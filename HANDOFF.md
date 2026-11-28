@@ -1,3 +1,7 @@
+## Kiosk wall user run (2026-11-28, Pi 5, partial)
+1. **Done:** backup `pre-kiosk` (288865e6); `ha core check` clean. Wall user not created (no tool can; I42). Fully Kiosk step skipped (owner away). Note `docs/sessions/2026-11-28-kiosk-wall-user.md`.
+2. **Owner next:** Settings, People, Users, Add user: Kiosk / `wall`, not admin, local network only ON, type the password; then say "wall done".
+
 ## Kiosk tablet (2026-11-28, cloud session): wall user and Fully Kiosk approved, Pi 5 prompt written
 1. **Done:** tablet is a Redmi Pad 2, model 25040RP0AL (11", 2560x1600, HyperOS 2; the old 10.1" 1920x1200 spec was wrong, I84). Owner answers recorded as D93. No HA change. Note `docs/sessions/2026-11-28-kiosk-setup.md`.
 2. **Owner next (2026-11-28: away from home, DHCP reservation postponed; tablet steps wait until home):** run the Pi 5 prompt now for backup and wall user only (step 3 skips); later tablet IP plus router DHCP reservation (set Wi-Fi MAC to device MAC first); install Fully Kiosk Plus, enable Remote Admin (local network only); HyperOS: battery "No restrictions", autostart on, lock in Recents. Then run the Pi 5 prompt `docs/prompts/pi5/2026-11-28-kiosk-wall-user-fully-kiosk.md` (GREEN LIGHT given for wall user and Fully Kiosk only).

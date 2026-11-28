@@ -11,3 +11,6 @@ Recommendation, not built: do not run Claude Code on the tablet. Claude already 
 
 ## Resume point
 Owner: confirm tablet IP and DHCP reservation, install Fully Kiosk Plus, enable Remote Admin (local network only), HyperOS: battery "No restrictions", autostart on, lock in Recents. Then run the Pi 5 prompt. Then: battery automation (needs the plug's entity ID), idle schedule automation.
+
+## Update (later 2026-11-28)
+Owner is away from home: no DHCP reservation, no tablet IP, no plug entity yet. Prompt changed (`8339708`, branch only) so the wall user runs first and the Fully Kiosk step skips until the IP and Remote Admin are confirmed. The Pi 5 cannot install or configure Fully Kiosk. Resume: owner runs the prompt for the wall user; at home, tablet steps, IP, reservation, then step 3 and the battery and idle automations.

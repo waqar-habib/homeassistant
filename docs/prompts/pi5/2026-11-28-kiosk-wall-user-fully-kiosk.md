@@ -12,7 +12,7 @@ Read HANDOFF.md, docs/issues.md (I84) and docs/decisions.md D93. Never print sec
 
 Step 0 (Tier 0) Read only.
 - HA version, `ha core check` clean, existing users (ha-mcp or `ha`; if the user list is unreadable, say so, I42).
-- Ask the owner for: tablet IP (router DHCP reservation done?), and that Fully Kiosk Plus is installed with Remote Admin enabled (Local network access only). Stop and wait until both are confirmed.
+- Step 2 (wall user) does NOT need the tablet. Do it first. Step 3 needs the tablet IP (DHCP reservation) and Fully Kiosk Plus with Remote Admin on (local network only). Those two steps happen ON the tablet and in the router; the Pi 5 cannot install or configure Fully Kiosk. If they are not confirmed by the owner, do steps 1, 2 and 4, skip step 3 and say so.
 
 Step 1 (Tier 2) Backup: `ha backups new --name "pre-kiosk"`. Confirm it exists.
 

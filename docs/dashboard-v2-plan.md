@@ -6,7 +6,7 @@ Status: v0.5 draft (v0.4 plus D56: FamFam replaces the CalDAV and HA Family Hub 
 Three purpose-built dashboards on one design system, easy to change:
 1. **habib-wh** (owner iPhone): dashboard layout with the daily controls above the fold.
 2. **habib-mkh** (MKH iPhone, also her iPad): stupidly simple, loads at app launch, no admin chrome.
-3. **habib-kiosk** (wall tablet, 10.1", Android 16, 1920x1200): key light buttons, Ring camera, prayer times, family calendar, indoor temperature.
+3. **habib-kiosk** (wall tablet; corrected 2026-11-28: Redmi Pad 2, 11", 2560x1600, HyperOS 2, see I84): key light buttons, Ring camera, prayer times, family calendar, indoor temperature.
 
 ## 2. Owner decisions (details in `docs/decisions.md` D52 to D55)
 1. Drop Nuvio for the new dashboards. Design language: Material 3 with frosted glass by default on all three, inside a performance budget (section 4).

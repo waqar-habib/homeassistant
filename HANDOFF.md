@@ -1,3 +1,8 @@
+## Kiosk tablet (2026-11-28, cloud session): wall user and Fully Kiosk approved, Pi 5 prompt written
+1. **Done:** tablet is a Redmi Pad 2, model 25040RP0AL (11", 2560x1600, HyperOS 2; the old 10.1" 1920x1200 spec was wrong, I84). Owner answers recorded as D93. No HA change. Note `docs/sessions/2026-11-28-kiosk-setup.md`.
+2. **Owner next:** tablet IP plus router DHCP reservation; install Fully Kiosk Plus, enable Remote Admin (local network only); HyperOS: battery "No restrictions", autostart on, lock in Recents. Then run the Pi 5 prompt `docs/prompts/pi5/2026-11-28-kiosk-wall-user-fully-kiosk.md` (GREEN LIGHT given for wall user and Fully Kiosk only).
+3. **Claude next:** battery automation (needs the tablet plug's entity ID) and idle schedule (5 min dim clock, screen off 23:00 to 05:00). Claude on the tablet not built (see note); ADB needs its own GREEN LIGHT.
+
 ## Away lights check (2026-11-26 23:31 CST, Pi 5, read-only, I83): lamps still on, owner decision needed
 ## Garage arrival LIVE (2026-11-27, Pi 5): switch ON, first real open is the test
 1. **Done:** the arrival notice said "Test" because `arrival_garage_live` was OFF (by design). Trace showed every safety check passed on Waqar's drive home. Switch turned ON on the owner's request. Note `docs/sessions/2026-11-27-garage-live.md`.

@@ -11,3 +11,9 @@
 
 ## Resume point
 Owner creates `wall`, then says "wall done". Claude verifies it (non-admin, not owner), then at home: tablet steps, step 3, plug entity ID, battery automation.
+
+## Update 2026-11-29: tablet IP and wall user
+- Owner created the `wall` user (kept admin during setup; demote before family use). Not verifiable from the Pi (I42).
+- DHCP reservation for the Redmi Pad 2: 192.168.1.250 (owner, router). Ping from the Pi 5 OK (about 74 ms, Wi-Fi). Port 2323 (Fully Kiosk Remote Admin) closed, so Fully Kiosk Remote Admin is not on yet.
+- The tablet already reports through the HA Companion app: `device_tracker.kiosk` (home), `sensor.kiosk_battery_level` (89), `sensor.kiosk_battery_state`, `notify.kiosk`. Enough for the battery automation; Fully Kiosk entities (screen, brightness, screensaver) still need step 3.
+- Charger plug: owner has a spare Matter plug to reset and add to Apple Home as "Kiosk charger".

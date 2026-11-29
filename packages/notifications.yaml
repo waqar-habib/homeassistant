@@ -7,6 +7,7 @@
 #   quiet  = passive: no sound, no banner wake, lands in Notification Center
 #   normal = active: default sound
 #   urgent = time-sensitive: breaks through Focus and Sleep (failures only)
+#   critical = iOS critical alert: also bypasses silent mode, may show on CarPlay (D94, test, failures only)
 # Uses the per-device mobile_app actions, because notify.send_message cannot carry
 # iOS options (interruption level, grouping).
 
@@ -50,6 +51,7 @@ script:
               - quiet
               - normal
               - urgent
+              - critical
       group:
         name: Group
         description: "Notices with the same group stack together on the lock screen."
@@ -63,6 +65,12 @@ script:
       n_group: "{{ group | default('home') }}"
       n_level: >-
         {{ {'quiet': 'passive', 'normal': 'active', 'urgent': 'time-sensitive'}.get(level | default('normal'), 'active') }}
+      n_push: >-
+        {% if (level | default('normal')) == 'critical' %}
+          {{ {'interruption-level': 'critical', 'sound': {'name': 'default', 'critical': 1, 'volume': 0.6}} }}
+        {% else %}
+          {{ {'interruption-level': n_level} }}
+        {% endif %}
     sequence:
       - if:
           - condition: template
@@ -75,8 +83,7 @@ script:
               message: "{{ message }}"
               data:
                 group: "{{ n_group }}"
-                push:
-                  interruption-level: "{{ n_level }}"
+                push: "{{ n_push }}"
       - if:
           - condition: template
             value_template: "{{ recipients in ['both', 'maham'] }}"
@@ -88,5 +95,4 @@ script:
               message: "{{ message }}"
               data:
                 group: "{{ n_group }}"
-                push:
-                  interruption-level: "{{ n_level }}"
+                push: "{{ n_push }}"

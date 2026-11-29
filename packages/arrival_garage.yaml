@@ -172,7 +172,7 @@ automation:
                             data:
                               title: "Garage: {{ who }} arriving"
                               message: "Garage Door failed to open, check logs."
-                              level: urgent
+                              level: critical
                           - stop: "Garage did not move"
                             error: true
                       - action: script.arrival_garage_notify

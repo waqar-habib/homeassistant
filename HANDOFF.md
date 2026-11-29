@@ -1,3 +1,8 @@
+## Adhan failing since 2026-11-28 (2026-11-29 17:40 CST, Pi 5): no adhan plays
+1. **Done:** diagnosed; every `script.adhan_play` run fails at the volume step with "Failed to send the command to the Apple TV" (Dhuhr, Asr, Maghrib today). Both Apple TV entries reloaded, manual Maghrib run (GREEN LIGHT) still failed. Nothing played, volumes unchanged. Note `docs/sessions/2026-11-29-adhan-maghrib-failure.md` (I85).
+2. **Owner next:** decide on the per-speaker volume test (declined for now); re-pairing from the HomePod may be needed.
+3. **Claude next:** find which HomePod fails; Isha and Fajr will likely fail too until fixed.
+
 ## Kiosk wall user run (2026-11-28, Pi 5, partial)
 1. **Done:** backup `pre-kiosk` (288865e6); `ha core check` clean. Wall user not created (no tool can; I42). Fully Kiosk step skipped (owner away). Note `docs/sessions/2026-11-28-kiosk-wall-user.md`.
 2. **Owner next:** Settings, People, Users, Add user: Kiosk / `wall`, not admin, local network only ON, type the password; then say "wall done".

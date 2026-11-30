@@ -10,7 +10,7 @@ Entity IDs are as read from ha-mcp; re-verify before building (rule 9).
 |---|---|---|
 | Groups | `light.living_room_lights`, `light.bedroom_lights`, `light.nursery_lights`, `light.upstairs_lights`, `light.downstairs_lights` | `light.nursery_lights` members: bookshelf, changing_table, nursery_floor_lamp (no Hatch) |
 | Living Room | `light.buffet`, `light.floor_lamp`, `light.side_table`, `light.console_lamp` | |
-| Master | `light.dresser`, `light.mahams_lamp`, `light.waqars_lamp` | both lamps unavailable on 2026-11-29 |
+| Master | `light.dresser`, `light.mahams_lamp`, `light.waqars_lamp` | both lamps are fine; offline 2026-11-29 only because furniture was moved |
 | Nursery | `light.bookshelf`, `light.changing_table`, `light.nursery_floor_lamp` | bookshelf is in the Nursery group and area, not Living Room |
 | Upstairs | `light.game_room`, `light.upstairs_guest`, `light.study_lamp` | `study_lamp` friendly name is "Nightstand" |
 | Outdoor | `light.smart_wi_fi_light_switch` | friendly name "Porch" |
@@ -33,7 +33,7 @@ Entity IDs are as read from ha-mcp; re-verify before building (rule 9).
 3. Front door contact: `binary_sensor.living_room_front_door_current_status_of_the_door` (`on` = open)
 4. Cameras: `camera.outdoor_front_door_live_view`, `camera.general_garage_door_camera`
 5. Alerts, show only when active: `binary_sensor.living_room_front_door_lock_jammed`, `binary_sensor.living_room_front_door_intrusion`, `binary_sensor.living_room_front_door_replace_battery_soon`, `binary_sensor.living_room_front_door_replace_battery_now`
-6. Batteries: `sensor.living_room_front_door_battery_level`, `sensor.804_front_door_battery` (23% on 2026-11-29, low), `sensor.outdoor_front_door_battery` (doorbell)
+6. Batteries: `sensor.living_room_front_door_battery_level`, `sensor.804_front_door_battery`, `sensor.outdoor_front_door_battery` (doorbell)
 
 ## 5. Appliances
 
@@ -50,7 +50,7 @@ Entity IDs are as read from ha-mcp; re-verify before building (rule 9).
 ## 6. Media
 
 1. Speakers: `media_player.master_bedroom_homepod`, `media_player.living_room_living_room_homepod`
-2. TV: `media_player.living_room_living_room_tv` (unavailable on 2026-11-29)
+2. TV: `media_player.living_room_living_room_tv` (unavailable on 2026-11-29, cause not checked)
 3. Adhan controls: `input_boolean.adhan_enabled`, `switch.adhan_pause`
 
 ## 7. Prayer, sun, weather
@@ -90,6 +90,5 @@ Entity IDs are as read from ha-mcp; re-verify before building (rule 9).
 
 ## Open checks
 
-1. Unavailable: Maham's Lamp, Waqar's Lamp, Living Room TV. No tiles until they return.
-2. I85 (adhan playback) was open at the time of this list; not rechecked.
-3. `sensor.804_front_door_battery` at 23%.
+1. Maham's Lamp and Waqar's Lamp read unavailable on 2026-11-29 because of a furniture move. Keep their tiles.
+2. Living Room TV unavailable on 2026-11-29. No tile until it returns.

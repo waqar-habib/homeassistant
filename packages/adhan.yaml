@@ -107,6 +107,7 @@ script:
         {% set ns = namespace(r=[]) %}{% for sp in speakers %}{% if sp in names %}{% set ns.r = ns.r + [names[sp]] %}{% endif %}{% endfor %}
         {{ 'the ' ~ (ns.r | join(' and ')) if ns.r else 'the HomePods' }}
       fail_reason: ""
+      vol_tol: 0.05
       volume_touched: false
       play_started: 0
       track_s: 0
@@ -148,23 +149,31 @@ script:
           - condition: template
             value_template: "{{ fail_reason == '' }}"
         then:
+          # Skip volume_set for speakers already within vol_tol of the target (the Apple TV integration rejected volume_set from 2026-11-28, I85).
+          # A failed call is not fatal; the read-back below still fails closed if a speaker is not at the target.
           - variables:
-              volume_touched: true
+              volume_touched: >-
+                {% set ns = namespace(n=false) %}{% for s in speakers %}{% if (state_attr(s, 'volume_level') | float(-1) - target_volume) | abs > vol_tol %}{% set ns.n = true %}{% endif %}{% endfor %}{{ ns.n }}
           - repeat:
               for_each: "{{ speakers }}"
               sequence:
-                - action: media_player.volume_set
-                  target:
-                    entity_id: "{{ repeat.item }}"
-                  data:
-                    volume_level: "{{ target_volume }}"
+                - if:
+                    - condition: template
+                      value_template: "{{ (state_attr(repeat.item, 'volume_level') | float(-1) - target_volume) | abs > vol_tol }}"
+                  then:
+                    - action: media_player.volume_set
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ repeat.item }}"
+                      data:
+                        volume_level: "{{ target_volume }}"
           - wait_template: >-
-              {% set ns = namespace(ok=true) %}{% for s in speakers %}{% if (state_attr(s, 'volume_level') | float(-1) - target_volume) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
+              {% set ns = namespace(ok=true) %}{% for s in speakers %}{% if (state_attr(s, 'volume_level') | float(-1) - target_volume) | abs > vol_tol %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
             timeout: "00:00:10"
           - if:
               - condition: template
                 value_template: >-
-                  {% set ns = namespace(ok=true) %}{% for s in speakers %}{% if (state_attr(s, 'volume_level') | float(-1) - target_volume) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
+                  {% set ns = namespace(ok=true) %}{% for s in speakers %}{% if (state_attr(s, 'volume_level') | float(-1) - target_volume) | abs > vol_tol %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
             then:
               - variables:
                   fail_reason: volume set failed
@@ -185,6 +194,7 @@ script:
             value_template: "{{ fail_reason == '' }}"
         then:
           - action: media_player.play_media
+            continue_on_error: true
             target:
               entity_id: "{{ speakers }}"
             data:
@@ -240,7 +250,7 @@ script:
       - alias: Stop playback on failure or if still playing
         if:
           - condition: template
-            value_template: "{% set ns = namespace(any=false) %}{% for s in speakers %}{% if is_state(s, 'playing') %}{% set ns.any = true %}{% endif %}{% endfor %}{{ volume_touched and (fail_reason != '' or ns.any) }}"
+            value_template: "{% set ns = namespace(any=false) %}{% for s in speakers %}{% if is_state(s, 'playing') %}{% set ns.any = true %}{% endif %}{% endfor %}{{ fail_reason != '' or ns.any }}"
         then:
           - action: media_player.media_stop
             target:
@@ -255,34 +265,40 @@ script:
           - repeat:
               for_each: "{{ range(speakers | length) | list }}"
               sequence:
-                - action: media_player.volume_set
-                  target:
-                    entity_id: "{{ speakers[repeat.item] }}"
-                  data:
-                    volume_level: "{{ v0_list[repeat.item] }}"
+                - if:
+                    - condition: template
+                      value_template: "{{ (state_attr(speakers[repeat.item], 'volume_level') | float(-1) - v0_list[repeat.item] | float(0)) | abs > vol_tol }}"
+                  then:
+                    - action: media_player.volume_set
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ speakers[repeat.item] }}"
+                      data:
+                        volume_level: "{{ v0_list[repeat.item] }}"
           - wait_template: >-
-              {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
+              {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > vol_tol %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
             timeout: "00:00:10"
           - if:
               - condition: template
                 value_template: >-
-                  {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
+                  {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > vol_tol %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
             then:
               - repeat:
                   for_each: "{{ range(speakers | length) | list }}"
                   sequence:
                     - action: media_player.volume_set
+                      continue_on_error: true
                       target:
                         entity_id: "{{ speakers[repeat.item] }}"
                       data:
                         volume_level: "{{ v0_list[repeat.item] }}"
               - wait_template: >-
-                  {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
+                  {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > vol_tol %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
                 timeout: "00:00:10"
               - if:
                   - condition: template
                     value_template: >-
-                      {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
+                      {% set ns = namespace(ok=true) %}{% for i in range(speakers | length) %}{% if (state_attr(speakers[i], 'volume_level') | float(-1) - v0_list[i] | float(0)) | abs > vol_tol %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
                 then:
                   - variables:
                       fail_reason: restore failed, check speakers and the saved volume helper
@@ -507,3 +523,28 @@ automation:
           entity_id: input_number.adhan_saved_volume
         data:
           value: 0
+
+  # Safety net: any uncaught error inside the Adhan script or automations still reaches Waqar's iPhone (I85).
+  # Caught failures already notify from the script's own outcome step, so this fires only on unexpected errors.
+  - id: adhan_error_notice
+    alias: "Adhan: notify on uncaught error"
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: system_log_event
+        event_data:
+          level: ERROR
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.event.data.name | string is search('automation.adhan_|script.adhan_play') }}
+    actions:
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "Adhan"
+          message: "An Adhan run failed unexpectedly. Check the HomePods."
+          to: waqar
+          level: urgent
+          group: adhan
+      - delay: "00:01:00"

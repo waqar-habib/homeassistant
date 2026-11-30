@@ -1,3 +1,7 @@
+## Adhan fix (2026-11-30 ~22:55 CST, Pi 5, I85): fixed and tested
+1. **Done:** `adhan_play` skips volume_set within 0.05 of target, volume/play errors non-fatal, ungated stop step, new `adhan_error_notice` (urgent to Waqar). Tests 0.53 and 0.23 both passed. Backup `pre-adhan-volume-fix`. Note `docs/sessions/2026-11-30-adhan-volume-fix.md`.
+2. **Claude next:** read the Isha and Fajr traces; failure notice not yet seen live. Rollback: restore the backup or revert the merge.
+
 ## Adhan failing since 2026-11-28 (2026-11-29 17:40 CST, Pi 5): no adhan plays
 1. **Done:** diagnosed; every `script.adhan_play` run fails at the volume step with "Failed to send the command to the Apple TV" (Dhuhr, Asr, Maghrib today). Both Apple TV entries reloaded, manual Maghrib run (GREEN LIGHT) still failed. Nothing played, volumes unchanged. Note `docs/sessions/2026-11-29-adhan-maghrib-failure.md` (I85).
 2. **Owner next:** decide on the per-speaker volume test (declined for now); re-pairing from the HomePod may be needed.

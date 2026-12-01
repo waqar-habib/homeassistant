@@ -120,12 +120,23 @@ automation:
           {{ state_attr('automation.evening_away_lights_on_for_2_hours_when_no_one_is_home', 'current') | int(0) == 0 }}
     actions:
       - variables:
+          # Dark and before 22:00: after switching the rest off, start Evening Away so the
+          # house is not dark on the first evening of a trip (owner 2026-12-01). Those four
+          # lamps are left on instead of being switched off and on again.
+          start_away: >-
+            {{ is_state('sun.sun', 'below_horizon') and 12 <= now().hour < 22 }}
+          away_lamps:
+            - light.console_lamp
+            - light.game_room
+            - light.dresser
+            - light.side_table
           lamp_lights: >-
             {{ states.light
                | map(attribute='entity_id')
                | reject('in', area_entities('Nursery'))
                | reject('search', 'nursery')
                | reject('eq', 'light.smart_wi_fi_light_switch')
+               | reject('in', away_lamps if start_away else [])
                | select('is_state', 'on')
                | list }}
           plug_lamps: >-
@@ -133,7 +144,7 @@ automation:
                | select('is_state', 'on') | list }}
       - if:
           - condition: template
-            value_template: "{{ (lamp_lights + plug_lamps) | count == 0 }}"
+            value_template: "{{ (lamp_lights + plug_lamps) | count == 0 and not start_away }}"
         then:
           - stop: "Nothing is on"
       - action: light.turn_off
@@ -153,13 +164,17 @@ automation:
           - condition: template
             value_template: "{{ still_on | count == 0 }}"
         then:
-          - action: script.notify_household
-            data:
-              title: "Lights"
-              message: "Everyone left. Lights are off."
-              to: waqar
-              level: quiet
-              group: lights
+          - if:
+              - condition: template
+                value_template: "{{ not start_away }}"
+            then:
+              - action: script.notify_household
+                data:
+                  title: "Lights"
+                  message: "Everyone left. Lights are off."
+                  to: waqar
+                  level: quiet
+                  group: lights
         else:
           - action: script.notify_household
             data:
@@ -168,3 +183,15 @@ automation:
               to: waqar
               level: urgent
               group: lights
+      # Last step on purpose: Evening Away waits 2 hours, and this run ends with it.
+      # Evening Away sends its own "4 lamps are on until ..." notice.
+      - if:
+          - condition: template
+            value_template: "{{ start_away }}"
+        then:
+          - action: automation.trigger
+            continue_on_error: true
+            target:
+              entity_id: automation.evening_away_lights_on_for_2_hours_when_no_one_is_home
+            data:
+              skip_condition: false

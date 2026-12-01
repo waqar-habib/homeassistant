@@ -56,6 +56,7 @@ automation:
             {{ states.light
                | map(attribute='entity_id')
                | reject('in', area_entities('Nursery'))
+               | reject('search', 'nursery')
                | reject('eq', 'light.smart_wi_fi_light_switch')
                | list }}
           plug_lamps:

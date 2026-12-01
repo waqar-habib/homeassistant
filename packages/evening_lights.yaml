@@ -97,3 +97,74 @@ automation:
               to: waqar
               level: urgent
               group: lights
+
+  # Departure (owner request 2026-12-01): sunset lights came on while someone was home for a
+  # short visit, then everyone left again and the lights stayed on. When the home zone has been
+  # empty for 5 minutes, turn off the same lamps the sunset automation turns on (Nursery and
+  # the Porch are left alone). Skipped while "Evening Away" is running, because that
+  # automation turns lamps on on purpose and switches them off itself after 2 hours.
+  - id: evening_lights_off_when_everyone_leaves
+    alias: "Evening: lights off when everyone has left"
+    description: "Zone home empty for 5 minutes: turn off lamps that are still on (not Nursery, not Porch). Skipped while Evening Away is running."
+    mode: single
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: numeric_state
+        entity_id: zone.home
+        below: 1
+        for: "00:05:00"
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ state_attr('automation.evening_away_lights_on_for_2_hours_when_no_one_is_home', 'current') | int(0) == 0 }}
+    actions:
+      - variables:
+          lamp_lights: >-
+            {{ states.light
+               | map(attribute='entity_id')
+               | reject('in', area_entities('Nursery'))
+               | reject('search', 'nursery')
+               | reject('eq', 'light.smart_wi_fi_light_switch')
+               | select('is_state', 'on')
+               | list }}
+          plug_lamps: >-
+            {{ ['switch.upstairs_guest_guest_nightstand', 'switch.study_study_floor_lamp']
+               | select('is_state', 'on') | list }}
+      - if:
+          - condition: template
+            value_template: "{{ (lamp_lights + plug_lamps) | count == 0 }}"
+        then:
+          - stop: "Nothing is on"
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: "{{ lamp_lights }}"
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: "{{ plug_lamps }}"
+      - delay: "00:00:30"
+      - variables:
+          still_on: >-
+            {{ (lamp_lights + plug_lamps) | select('is_state', 'on')
+               | map('state_attr', 'friendly_name') | list }}
+      - if:
+          - condition: template
+            value_template: "{{ still_on | count == 0 }}"
+        then:
+          - action: script.notify_household
+            data:
+              title: "Lights"
+              message: "Everyone left. Lights are off."
+              to: waqar
+              level: quiet
+              group: lights
+        else:
+          - action: script.notify_household
+            data:
+              title: "Lights"
+              message: "Everyone left. Still on: {{ still_on | join(', ') }}."
+              to: waqar
+              level: urgent
+              group: lights

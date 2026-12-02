@@ -1,5 +1,6 @@
-## AdGuard down after networkpi reboot (2026-12-02 ~07:30 CST, networkpi, I86): owner action needed
+## AdGuard back up (2026-12-02, networkpi, I86): fixed and enabled at boot; owner to confirm clients
 1. **Found:** owner reports no ads blocked. networkpi rebooted 07:02:52 CST. `adguardhome.service` is inactive and disabled (never enabled at boot), so nothing listens on :53. The router's primary DNS (`192.168.1.39`, stage 4) times out and clients fall back to the public secondary. Firewall fine. Cause of reboot unknown (journal not readable by `claude`).
+0. **Fixed 2026-12-02 (owner GREEN LIGHT):** `systemctl enable --now adguardhome` run by Claude. Active, enabled, :53 and :3001 listening, ad domains return 0.0.0.0. **Owner next:** reconnect Wi-Fi on a device, open `http://192.168.1.39:3001` and confirm it shows in the query log. Items 2 and 3 below are partly superseded (service step done).
 2. **Owner next (Pi Connect, networkpi terminal):** `sudo systemctl enable --now adguardhome`. Then `sudo journalctl --list-boots` and `sudo journalctl -b -1 -u adguardhome | tail -50` (reboot cause; paste the tail to Claude). The Mac stays on Automatic DNS (D94); do not set it to `192.168.1.39`. Check the Mac still resolves.
 3. **Claude next (read only):** verify `:53` and `:3001` listen and the service is active. Stage 2 and 4 stay as they are; stage 4 is not reopened.
 4. Rollback: owner sets router DNS back to Spectrum DNS (one change). Session note `docs/sessions/2026-12-02-adguard-down.md`.

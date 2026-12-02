@@ -50,3 +50,11 @@ Issue I86 (this report). M7 status updated. HANDOFF updated.
 - Effect now: every client that uses the router's primary waits for a timeout on each lookup before falling back to `1.1.1.1`. Expect slow browsing or stalls, not a clean failure.
 - The Mac still shows the old DHCP resolvers (`192.168.1.1`), so it has not renewed its lease since the change. Reconnecting Wi-Fi or renewing the lease should pick up the new settings.
 - Decision needed: enable AdGuard now (`sudo systemctl enable --now adguardhome`, owner GREEN LIGHT), or set the router primary to `1.1.1.1` until AdGuard is ready (owner, router app).
+
+## Fix applied (owner GREEN LIGHT "option 1", 2026-12-02)
+
+- Claude ran `sudo systemctl enable --now adguardhome` (new sudo rule `claude-sudo`, create/read/update, no delete).
+- Verified: service `active` and `enabled` (boots with the host). Listening on `192.168.1.39:53` (udp, tcp) and `:3001`. Available memory 301 MB.
+- DNS answers from `192.168.1.39`: `example.com`, `apple.com`, `delta.com` resolve; `doubleclick.net` and `googleadservices.com` return `0.0.0.0` (blocked).
+- Not yet verified: the 07:02 reboot cause (journal not read); that real client devices now appear in the AdGuard query log; the Mac and iPhone have renewed their DHCP lease and use the router DNS. Owner: reconnect Wi-Fi on a device, then open the AdGuard query log (`http://192.168.1.39:3001`).
+- Lesson: stage 1 was installed without `enable`, so any reboot silently ended filtering. Now fixed.

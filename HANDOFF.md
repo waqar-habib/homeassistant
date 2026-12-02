@@ -1,3 +1,8 @@
+## AdGuard config ACL prompt ready (2026-12-02, Mac, D96, I89): owner GREEN LIGHT given, not yet run
+1. **Done:** owner chose the ACL option (D96) and gave a GREEN LIGHT scoped to two `setfacl` commands on networkpi. Prompt `docs/prompts/networkpi/2026-12-02-adguard-config-acl.md` (ACL, checks, rollback, then the config backup script). It does not cover sudoers edits, package installs or AdGuard restarts.
+2. **networkpi next:** `git pull; read docs/prompts/networkpi/2026-12-02-adguard-config-acl.md; run it`.
+3. **Open:** off-device copy of the config (owner choice); router-path diagnosis prompt (Tier 0) not yet written.
+
 ## AdGuard config backup (2026-12-02, networkpi, I89): stopped at step 0, owner read decision needed
 1. **Done:** `git pull` to `5ef555a`. Prompt `docs/prompts/networkpi/2026-12-02-adguard-config-backup.md` run for step 0 only. `/opt/adguardhome` is `drwx------ adguard`, so `AdGuardHome.yaml` is not readable by `claude`. Stopped per the prompt; no copy, script or timer. Note `docs/sessions/2026-12-02-adguard-config-backup.md`.
 2. **Owner next:** pick a read path for the config (ACL or chmod on the file, a narrow sudo copy rule, or a copy in Pi Connect). Also check `ls -l /etc/sudoers.d/`: `sudo -n -l` suggests the `claude-sudo` draft (ALL, rm excluded) is already live.

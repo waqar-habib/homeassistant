@@ -1,3 +1,9 @@
+## AdGuard config ACL (2026-12-02, networkpi, I89, D96): stopped at preflight, `acl` package missing
+1. **Done:** `git pull` to `36e9f6e`. Preflight only: `sudo -n true` works, `systemctl is-active adguardhome` active, `/opt/adguardhome` still `drwx------ adguard`. No ACL set, no file changed. Note `docs/sessions/2026-12-02-adguard-config-acl.md`.
+2. **Owner next:** install the `acl` package on networkpi (Pi Connect: `sudo apt-get install -y acl`). Then say so.
+3. **Claude next (resume point):** rerun `docs/prompts/networkpi/2026-12-02-adguard-config-acl.md` from step 0, then its step 1 setfacl pair (GREEN LIGHT covers those two only).
+4. Rollback: none (no change made).
+
 ## AdGuard config ACL prompt ready (2026-12-02, Mac, D96, I89): owner GREEN LIGHT given, not yet run
 1. **Done:** owner chose the ACL option (D96) and gave a GREEN LIGHT scoped to two `setfacl` commands on networkpi. Prompt `docs/prompts/networkpi/2026-12-02-adguard-config-acl.md` (ACL, checks, rollback, then the config backup script). It does not cover sudoers edits, package installs or AdGuard restarts.
 2. **networkpi next:** `git pull; read docs/prompts/networkpi/2026-12-02-adguard-config-acl.md; run it`.

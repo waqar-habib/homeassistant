@@ -1,0 +1,16 @@
+# /etc/sudoers.d/claude-sudo  (DRAFT, not installed; owner installs it)
+# Owner request 2026-12-02: Claude may Create, Read and Update as root.
+# Delete is excluded. Deletions need an explicit owner GREEN LIGHT after review.
+#
+# LIMIT: the exclusions below block only the four named binaries. Root can still
+# delete with other tools (python3, find -delete, mv over a file, truncate, perl).
+# This rule is a guard rail and an audit trail, not a hard boundary. The delete
+# rule therefore also lives in CLAUDE.md and must be followed by behaviour.
+#
+# Install (owner, Pi Connect terminal):
+#   sudo install -m 0440 /home/claude/homeassistant/networkpi/sudoers/claude-sudo.sudoers /etc/sudoers.d/claude-sudo
+#   sudo visudo -c
+#
+# Rollback: sudo rm /etc/sudoers.d/claude-sudo   (itself a delete: owner runs it)
+
+claude ALL=(ALL) NOPASSWD: ALL, !/usr/bin/rm, !/usr/bin/rmdir, !/usr/bin/unlink, !/usr/bin/shred

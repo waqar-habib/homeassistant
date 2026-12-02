@@ -1,3 +1,9 @@
+## AdGuard config backup (2026-12-02, networkpi, I89): stopped at step 0, owner read decision needed
+1. **Done:** `git pull` to `5ef555a`. Prompt `docs/prompts/networkpi/2026-12-02-adguard-config-backup.md` run for step 0 only. `/opt/adguardhome` is `drwx------ adguard`, so `AdGuardHome.yaml` is not readable by `claude`. Stopped per the prompt; no copy, script or timer. Note `docs/sessions/2026-12-02-adguard-config-backup.md`.
+2. **Owner next:** pick a read path for the config (ACL or chmod on the file, a narrow sudo copy rule, or a copy in Pi Connect). Also check `ls -l /etc/sudoers.d/`: `sudo -n -l` suggests the `claude-sudo` draft (ALL, rm excluded) is already live.
+3. **Claude next (resume point):** after the choice, rerun step 0 (`test -r`), then step 1 (`backup-config.sh` on `feat/networkpi-adguard-backup`, Tier 2). Step 2 off-device copy still needs an owner choice.
+4. Rollback: none (no change made).
+
 ## AdGuard validation (2026-12-02, Mac, I87, I88, D95): leaks fixed, monitoring and backup prompts written
 1. **Done:** Mac, Xiaomi tablet and owner's iPhone block ad domains. Router: primary `192.168.1.39`, secondary `94.140.14.14` (kept, D95); networkpi address confirmed fixed. iPhone leak was Connectivity Assist (DNS over cellular); Zscaler web proxy is off and untouched. iPhone back on Automatic DNS. Router-forwarded queries are not seen by AdGuard Home (blocking likely by the public AdGuard DNS). Note `docs/sessions/2026-12-02-adguard-validation.md`.
 2. **Pi 5 next (Tier 2):** `git pull; read docs/prompts/pi5/2026-12-02-networkpi-dns-watch.md; run it` (DNS probe plus alert, no outage caused).

@@ -77,3 +77,24 @@ The router hands out its own address as DNS in both DHCPv4 (192.168.1.1) and DHC
 ## Next (owner decision, Tier 3, not done here)
 
 Set the router's LAN/DHCP DNS (IPv4) to 192.168.1.39, and stop advertising the IPv6 DNS (or point it at AdGuard's IPv6 address if it has one). Rollback: restore the router's previous DHCP DNS values, renew the lease. Also review DNSSEC state against D72, and consider adding a rule for googlesyndication.com.
+
+## Update, later 2026-12-02: router, Mac, tablet, iPhone
+
+1. **Router (Spectrum SBE1V1R, app-managed).** Primary DNS was already `192.168.1.39`, secondary `1.1.1.1`. Clients are handed the router itself (IPv4 and IPv6) and the router proxies. The app requires primary and secondary to differ. No DHCP DNS field exists.
+2. **Time-boxed test (owner, option 3).** Secondary changed from `1.1.1.1` to `94.140.14.14` (AdGuard public DNS; verified from the Mac to block `doubleclick.net` and `googleadservices.com`). Mac then got `0.0.0.0` for `doubleclick.net`, `googleadservices.com`, `adservice.google.com` through the router's IPv6 resolver. `googlesyndication.com` still resolves (not in the filter). So the `1.1.1.1` secondary was the leak.
+3. **Finding:** the router-forwarded lookups did not appear in the AdGuard Home log (only the Mac's direct tests). The blocking therefore likely comes from the public AdGuard DNS, not AdGuard Home. Inference, not proven.
+4. **Xiaomi Pad (kiosk tablet):** `doubleclick.net` refused to load in Chrome, so covered.
+5. **Owner's iPhone (employer management profile, Zscaler Client Connector 4.5.1):** `doubleclick.net` loaded. Zscaler tunnel log: ZIA web proxy is off ("proxy is off", "Not installing ZIA routes"), off-trusted-network, ZPA on with 0 bytes, a local DNS proxy with SystemDNSEnabled. With manual Wi-Fi DNS `192.168.1.39` the phone appeared in the AdGuard log as `iPhone-4.lan` and ad domains were blocked at AdGuard, yet the page still loaded. dnsleaktest.com showed Cloudflare resolvers plus one T-Mobile (cellular carrier) resolver.
+6. **Cause found by owner:** the iPhone Wi-Fi setting **Connectivity Assist** (Settings, Wi-Fi, network (i)) was on. It sent some DNS lookups over cellular to the carrier resolver, which does not block ads. Turning it off fixed the leak. (My earlier explanation that Zscaler proxied Safari was wrong; the Zscaler log shows its web proxy is off.)
+7. **Lesson:** on iPhone, check Connectivity Assist (and Private Relay, Limit IP Address Tracking) before blaming a VPN or management profile. Check what the dnsleaktest resolver list shows.
+8. **Not touched:** Zscaler and the management profile were not changed.
+
+## Open items
+
+1. Owner: iPhone Configure DNS back to Automatic (manual `192.168.1.39` was a test only); Limit IP Address Tracking was turned off for the test, owner decides to re-enable.
+2. Owner decision: keep secondary `94.140.14.14` (public AdGuard DNS, keeps blocking if networkpi is down, queries go to an outside service) or restore `1.1.1.1`. Current router value: `94.140.14.14` (not yet confirmed as final).
+3. Maham's iPhone: not tested yet. Test: Wi-Fi off and on, `http://doubleclick.net` in Safari; check Connectivity Assist if it loads.
+4. AdGuard Home is probably not receiving router-forwarded queries. Options: (a) keep as is (public AdGuard DNS blocks), (b) make AdGuard Home the DHCP server so clients get `192.168.1.39` directly (Tier 3, may not be possible on the Spectrum router, needs a runbook).
+5. Stricter blocklist (candidates: HaGeZi Pro, OISD Big, on top of the AdGuard DNS filter; D73 changes): only meaningful once AdGuard Home actually answers client queries (item 4). Tier 3, owner GREEN LIGHT.
+6. Optional custom rule for `googlesyndication.com`. DNSSEC is ON in AdGuard Home; D72 expects OFF (not changed).
+7. Content-blocker route for iPhone Safari (first-party ads such as cnn.com) was offered, not decided.

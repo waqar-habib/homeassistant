@@ -6,7 +6,7 @@
 
 ## AdGuard validation (2026-12-02, Mac, I87, I88, D95): leaks fixed, monitoring and backup prompts written
 1. **Done:** Mac, Xiaomi tablet and owner's iPhone block ad domains. Router: primary `192.168.1.39`, secondary `94.140.14.14` (kept, D95); networkpi address confirmed fixed. iPhone leak was Connectivity Assist (DNS over cellular); Zscaler web proxy is off and untouched. iPhone back on Automatic DNS. Router-forwarded queries are not seen by AdGuard Home (blocking likely by the public AdGuard DNS). Note `docs/sessions/2026-12-02-adguard-validation.md`.
-2. **Pi 5 next (Tier 2):** `git pull; read docs/prompts/pi5/2026-12-02-networkpi-dns-watch.md; run it` (DNS probe plus alert, no outage caused).
+2. **Done (Pi 5, 2026-12-02):** networkpi DNS watch added. dnsip `sensor.example_com` (resolver 192.168.1.39), ping `binary_sensor.192_168_1_39`, automations `networkpi_dns_down` and `networkpi_dns_recovered` in `packages/networkpi_watch.yaml`. Backup `pre-networkpi-dns-watch` (e9858e30). Down path not yet fired (AdGuard not stopped); notice delivery to Waqar not tested live. Session `docs/sessions/2026-12-02-networkpi-dns-watch.md`.
 3. **networkpi next (Tier 1-2):** `git pull; read docs/prompts/networkpi/2026-12-02-adguard-config-backup.md; run it` (local dated config copy; off-device copy needs an owner choice).
 4. **Owner next:** test Maham's iPhone (`http://doubleclick.net`, check Connectivity Assist if it loads).
 5. **Open, Tier 3 (GREEN LIGHT needed):** AdGuard Home as DHCP DNS, stricter blocklist (HaGeZi Pro or OISD Big), optional `googlesyndication.com` rule, DNSSEC state (D72 vs ON). Backlog: UPS, SSD or log2ram for networkpi, failover test (decisions.md).

@@ -36,3 +36,10 @@ Possible second effect, not verified: the Mac's Wi-Fi DNS was set manually to `1
 4. **Owner, if it keeps stopping:** the boot journal above. Until the cause is known, the router's secondary (public) keeps the house online while AdGuard is down.
 
 Issue I86 (this report). M7 status updated. HANDOFF updated.
+
+## Addendum: Mac DNS (owner report, same day)
+
+- `scutil --dns` on the Mac: resolvers `2603:8082:d840:62::1` and `192.168.1.1` (DHCP). No `192.168.1.39`. The Mac is on Automatic DNS, so AdGuard's status does not affect it.
+- The stage 2 manual DNS (D73) caused a Wi-Fi outage when the owner was on another network: a LAN-only resolver is unreachable away from home. Not recorded in the repo before this note.
+- Decision D94: Macs and laptops stay on Automatic DNS. No manual `192.168.1.39` on any device.
+- Router DNS fields still unchecked. Owner to report them.

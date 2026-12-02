@@ -32,7 +32,7 @@ Possible second effect, not verified: the Mac's Wi-Fi DNS was set manually to `1
 
 1. **Owner (Pi Connect, networkpi terminal):** `sudo systemctl enable --now adguardhome`. This starts AdGuard now and at every boot. Needs its own GREEN LIGHT as a Tier 3 change; the owner's 2026-11-16 D73 GREEN LIGHT covered "get this working", and the owner's report asks for it.
 2. **Claude after that (read only):** `systemctl is-active adguardhome`, `ss -lntup` shows `:53` and `:3001`, and the service log for errors if readable.
-3. **Owner:** check the Mac with `scutil --dns` (should show `192.168.1.39`). Check the Mac still resolves. Check the router's DNS fields.
+3. **Owner:** check the router's DNS fields. The Mac stays on Automatic DNS (D94), so do not set `192.168.1.39` on it. Confirm the Mac still resolves.
 4. **Owner, if it keeps stopping:** the boot journal above. Until the cause is known, the router's secondary (public) keeps the house online while AdGuard is down.
 
 Issue I86 (this report). M7 status updated. HANDOFF updated.

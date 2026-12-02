@@ -1,3 +1,6 @@
+## Pi 5 shutdown (2026-12-02, owner GREEN LIGHT)
+**Pi 5 is OFF.** Owner shut it down. To resume: power it on physically; HA starts on its own. Then check `ha core check`, the networkpi DNS watch automations and the tunnel. Session note `docs/sessions/2026-12-02-pi5-shutdown.md`.
+
 ## AdGuard config ACL (2026-12-02, networkpi, I89, D96): stopped at preflight, `acl` package missing
 1. **Done:** `git pull` to `36e9f6e`. Preflight only: `sudo -n true` works, `systemctl is-active adguardhome` active, `/opt/adguardhome` still `drwx------ adguard`. No ACL set, no file changed. Note `docs/sessions/2026-12-02-adguard-config-acl.md`.
 2. **Owner next:** install the `acl` package on networkpi (Pi Connect: `sudo apt-get install -y acl`). Then say so.

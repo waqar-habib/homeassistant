@@ -1,3 +1,9 @@
+## AdGuard down after networkpi reboot (2026-12-02 ~07:30 CST, networkpi, I86): owner action needed
+1. **Found:** owner reports no ads blocked. networkpi rebooted 07:02:52 CST. `adguardhome.service` is inactive and disabled (never enabled at boot), so nothing listens on :53. The router's primary DNS (`192.168.1.39`, stage 4) times out and clients fall back to the public secondary. Firewall fine. Cause of reboot unknown (journal not readable by `claude`).
+2. **Owner next (Pi Connect, networkpi terminal):** `sudo systemctl enable --now adguardhome`. Then `sudo journalctl --list-boots` and `sudo journalctl -b -1 -u adguardhome | tail -50` (reboot cause; paste the tail to Claude). Also check the Mac still resolves (`scutil --dns` should show `192.168.1.39`; if DNS is set to that only, the Mac has no resolver while AdGuard is down).
+3. **Claude next (read only):** verify `:53` and `:3001` listen and the service is active. Stage 2 and 4 stay as they are; stage 4 is not reopened.
+4. Rollback: owner sets router DNS back to Spectrum DNS (one change). Session note `docs/sessions/2026-12-02-adguard-down.md`.
+
 ## Adhan fix (2026-11-30 ~22:55 CST, Pi 5, I85): fixed and tested
 1. **Done:** `adhan_play` skips volume_set within 0.05 of target, volume/play errors non-fatal, ungated stop step, new `adhan_error_notice` (urgent to Waqar). Tests 0.53 and 0.23 both passed. Backup `pre-adhan-volume-fix`. Note `docs/sessions/2026-11-30-adhan-volume-fix.md`.
 2. **Claude next:** read the Isha and Fajr traces; failure notice not yet seen live. Rollback: restore the backup or revert the merge.
@@ -240,7 +246,7 @@ Theme 5.0.15, Utilities 2.1.28 and Material Symbols are already installed (18:02
 6. **Session note:** `docs/sessions/2026-11-11-mac-nuvio-build.md`. Decisions D47, D48. Issues I30 to I34. Milestone M18 done.
 
 ## Networkpi
-**AdGuard Home stage 1 running (2026-11-16):** service active, DNS on `192.168.1.39:53`, admin UI on `http://192.168.1.39:3001` (port 3000 failed in the wizard, see the session note). Zero filter lists, DHCP off, no clients. Verified: DNS A and AAAA answers, RSS 47 MB, 224 MB available. Session note `docs/sessions/2026-11-16-adguard-stage1.md`.
+**AdGuard Home stage 1 installed (2026-11-16); DOWN since networkpi reboot 2026-12-02 07:02 CST (I86), owner to enable:** was active 2026-11-16 service active, DNS on `192.168.1.39:53`, admin UI on `http://192.168.1.39:3001` (port 3000 failed in the wizard, see the session note). Zero filter lists, DHCP off, no clients. Verified: DNS A and AAAA answers, RSS 47 MB, 224 MB available. Session note `docs/sessions/2026-11-16-adguard-stage1.md`.
 - **Decided (D72):** admin port 3001 is standard. `3000/tcp` ufw rule deleted 2026-11-16.
 - **Done:** DNSSEC off (owner, 2026-11-16). **Owner next:** keep the sudo rule `/etc/sudoers.d/claude-adguard` until all AdGuard stages are done (owner decision 2026-11-16), then remove it. Check the journal at 24 h (about 2026-11-17 11:30 CST). Stage 2 needs its own GREEN LIGHT.
 

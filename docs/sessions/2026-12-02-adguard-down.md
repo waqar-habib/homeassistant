@@ -43,3 +43,10 @@ Issue I86 (this report). M7 status updated. HANDOFF updated.
 - The stage 2 manual DNS (D73) caused a Wi-Fi outage when the owner was on another network: a LAN-only resolver is unreachable away from home. Not recorded in the repo before this note.
 - Decision D94: Macs and laptops stay on Automatic DNS. No manual `192.168.1.39` on any device.
 - Router DNS fields still unchecked. Owner to report them.
+
+## Addendum: router DNS fields (owner, same day)
+
+- Router primary DNS: `192.168.1.39` (AdGuard, currently DOWN). Secondary DNS: `1.1.1.1`. So stage 4 is set in the router as planned.
+- Effect now: every client that uses the router's primary waits for a timeout on each lookup before falling back to `1.1.1.1`. Expect slow browsing or stalls, not a clean failure.
+- The Mac still shows the old DHCP resolvers (`192.168.1.1`), so it has not renewed its lease since the change. Reconnecting Wi-Fi or renewing the lease should pick up the new settings.
+- Decision needed: enable AdGuard now (`sudo systemctl enable --now adguardhome`, owner GREEN LIGHT), or set the router primary to `1.1.1.1` until AdGuard is ready (owner, router app).

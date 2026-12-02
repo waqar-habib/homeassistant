@@ -98,3 +98,11 @@ Set the router's LAN/DHCP DNS (IPv4) to 192.168.1.39, and stop advertising the I
 5. Stricter blocklist (candidates: HaGeZi Pro, OISD Big, on top of the AdGuard DNS filter; D73 changes): only meaningful once AdGuard Home actually answers client queries (item 4). Tier 3, owner GREEN LIGHT.
 6. Optional custom rule for `googlesyndication.com`. DNSSEC is ON in AdGuard Home; D72 expects OFF (not changed).
 7. Content-blocker route for iPhone Safari (first-party ads such as cnn.com) was offered, not decided.
+
+## Close-out, 2026-12-02
+
+1. Owner cleared iPhone browsing data and confirmed blocking works; iPhone Configure DNS is back to Automatic.
+2. Owner decisions recorded as D95 (secondary kept, networkpi address fixed, UPS and SSD to backlog, monitor and config backup approved). Failover test not requested.
+3. Risk review of a networkpi outage (best, base, worst): best, the router falls back to the secondary within a second or two; base, 1 to 5 s timeout on first lookups; worst, DNS stalls if the secondary were removed. Power loss can corrupt the SD card. Logged as I88.
+4. Prompts written: `docs/prompts/pi5/2026-12-02-networkpi-dns-watch.md`, `docs/prompts/networkpi/2026-12-02-adguard-config-backup.md` (commit b654508). Neither has been run.
+5. Resume point: run the two prompts on their devices; test Maham's iPhone; owner decides the Tier 3 items listed in HANDOFF.md.

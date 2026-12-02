@@ -1,7 +1,10 @@
-## AdGuard validation (2026-12-02, Mac, I87): leaks found, iPhone fixed, decisions open
-1. **Done:** Mac and Xiaomi tablet block ad domains; router secondary DNS changed by the owner from `1.1.1.1` to `94.140.14.14` (time-boxed test, final choice not confirmed). Owner's iPhone leak was Connectivity Assist (DNS over cellular); Zscaler web proxy is off. Router-forwarded queries are not seen by AdGuard Home (likely blocked by the public AdGuard DNS). Note `docs/sessions/2026-12-02-adguard-validation.md`.
-2. **Owner next:** iPhone DNS back to Automatic; confirm keep `94.140.14.14` or restore `1.1.1.1`; test Maham's iPhone; decide the iPhone content blocker.
-3. **Claude next (Tier 3, GREEN LIGHT needed):** DHCP takeover runbook, stricter blocklist (HaGeZi Pro or OISD Big), optional `googlesyndication.com` rule. Rollback for the router: secondary back to `1.1.1.1`.
+## AdGuard validation (2026-12-02, Mac, I87, I88, D95): leaks fixed, monitoring and backup prompts written
+1. **Done:** Mac, Xiaomi tablet and owner's iPhone block ad domains. Router: primary `192.168.1.39`, secondary `94.140.14.14` (kept, D95); networkpi address confirmed fixed. iPhone leak was Connectivity Assist (DNS over cellular); Zscaler web proxy is off and untouched. iPhone back on Automatic DNS. Router-forwarded queries are not seen by AdGuard Home (blocking likely by the public AdGuard DNS). Note `docs/sessions/2026-12-02-adguard-validation.md`.
+2. **Pi 5 next (Tier 2):** `git pull; read docs/prompts/pi5/2026-12-02-networkpi-dns-watch.md; run it` (DNS probe plus alert, no outage caused).
+3. **networkpi next (Tier 1-2):** `git pull; read docs/prompts/networkpi/2026-12-02-adguard-config-backup.md; run it` (local dated config copy; off-device copy needs an owner choice).
+4. **Owner next:** test Maham's iPhone (`http://doubleclick.net`, check Connectivity Assist if it loads).
+5. **Open, Tier 3 (GREEN LIGHT needed):** AdGuard Home as DHCP DNS, stricter blocklist (HaGeZi Pro or OISD Big), optional `googlesyndication.com` rule, DNSSEC state (D72 vs ON). Backlog: UPS, SSD or log2ram for networkpi, failover test (decisions.md).
+6. **Rollback:** router secondary back to `1.1.1.1`.
 
 ## AdGuard back up (2026-12-02, networkpi, I86): fixed and enabled at boot; owner to confirm clients
 1. **Found:** owner reports no ads blocked. networkpi rebooted 07:02:52 CST. `adguardhome.service` is inactive and disabled (never enabled at boot), so nothing listens on :53. The router's primary DNS (`192.168.1.39`, stage 4) times out and clients fall back to the public secondary. Firewall fine. Cause of reboot unknown (journal not readable by `claude`).

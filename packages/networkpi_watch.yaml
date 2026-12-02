@@ -1,0 +1,61 @@
+# networkpi DNS watch (I86/M6, HA side). Notice only; no device control.
+# Probes: sensor.example_com (dnsip, resolver 192.168.1.39, goes unavailable when DNS does not answer)
+#         binary_sensor.192_168_1_39 (ping, tells "host down" from "AdGuard down").
+# Rollback: disable the two automations, or restore backup pre-networkpi-dns-watch (slug e9858e30).
+
+automation:
+  - id: networkpi_dns_down
+    alias: "networkpi DNS down"
+    description: "Notify owner when networkpi DNS (AdGuard) stops answering for 5 minutes. At most one notice per hour."
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.example_com
+        to:
+          - unavailable
+          - unknown
+        for:
+          minutes: 5
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ (this.attributes.last_triggered is none)
+             or ((now() - this.attributes.last_triggered).total_seconds() > 3600) }}
+    actions:
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "Home"
+          message: >-
+            networkpi DNS is down. Ads may return; the internet still works via the secondary DNS.
+            {% if is_state('binary_sensor.192_168_1_39', 'on') %}networkpi still answers ping, so AdGuard is down.{% else %}networkpi does not answer ping, so the host is down.{% endif %}
+          to: waqar
+          level: normal
+          group: networkpi-dns
+
+  - id: networkpi_dns_recovered
+    alias: "networkpi DNS recovered"
+    description: "Notify owner when networkpi DNS answers again for 2 minutes after a down notice."
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.example_com
+        not_to:
+          - unavailable
+          - unknown
+        for:
+          minutes: 2
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ states.automation.networkpi_dns_down.attributes.last_triggered is not none
+             and (now() - states.automation.networkpi_dns_down.attributes.last_triggered).total_seconds() < 86400 }}
+    actions:
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "Home"
+          message: "networkpi DNS is back. Ad blocking is working again."
+          to: waqar
+          level: quiet
+          group: networkpi-dns

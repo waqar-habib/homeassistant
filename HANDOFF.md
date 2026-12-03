@@ -1,3 +1,12 @@
+## Geofence validation (2026-12-03, read only): 804 lock urgent, garage fixes proposed
+1. **Done:** validated the geofenced automations from the recorder (read only). Nothing changed. Findings in `docs/sessions/2026-12-03-geofence-validation.md`, issues I90 to I93.
+2. **Urgent, owner decision:** `input_boolean.arrival_804_live` has been ON since 2026-11-25. 13 of 16 arrival runs unlocked the 804 door, some on bad location fixes. Switch it OFF (Tier 3, needs GREEN LIGHT). Owner to say who turned it on.
+3. **Garage cause (likely):** Waqar's phone reports 100 m GPS accuracy on 12 of 17 runs (rule needs under 50 m). Maham's reports 3 to 5 m and her runs work. Check iOS Precise Location and Always for the Home Assistant app on Waqar's phone.
+4. **Owner answers needed:** 804 switch; garage live switch; notices to both phones or own phone only; compare notice times with the run times in the session note.
+5. **Claude next (after GREEN LIGHT):** rule changes in `packages/arrival_garage.yaml` and `packages/arrival_804_lock.yaml` (Tier 2 with backup `pre-geofence-fix`, `ha core check`, reload, verify traces).
+6. **Note:** the Pi 5 is ON (HA answered and the recorder has data to 2026-12-03 09:08 CST). The Pi 5 OFF section below is out of date.
+7. Rollback: nothing changed in this session.
+
 ## Pi 5 shutdown (2026-12-02, owner GREEN LIGHT)
 **Pi 5 is OFF.** Owner shut it down. To resume: power it on physically; HA starts on its own. Then check `ha core check`, the networkpi DNS watch automations and the tunnel. Session note `docs/sessions/2026-12-02-pi5-shutdown.md`.
 ## networkpi powered off (2026-12-02, owner GREEN LIGHT): AdGuard down until power-on

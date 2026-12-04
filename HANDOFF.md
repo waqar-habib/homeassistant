@@ -1,7 +1,7 @@
 ## Voice plan draft v0.2 (2026-12-04, Pi 5, read only): HA voice alongside Siri
 1. **Pivot (D98):** Siri stays; HA voice runs next to it; V4 (Siri off) parked.
 2. **Done:** plan `docs/voice-plan.md` (V0 ready, V1 kitchen pilot, V2 open questions, V3 more rooms). Owner step 1 answered: separate HA wake word works like "Hey Siri"; recommended "Hey Jarvis" (backup "Hey Luna"), custom models possible; Siri cross-trigger test in the pilot. Correction to I100: a satellite must sit in its room area for room-aware commands; only its screen and LED entities go to System and stay unexposed.
-3. **Owner next:** pick the wake word; next numbered steps of the pivot; GREEN LIGHT V0 (Assist clean-up, Speech-to-Phrase + Piper, new pipeline; Tier 2).
+3. **Owner next:** wake word leaning "Hey Luna" or "Luna", deciding after Maham tries them; next numbered steps of the pivot; GREEN LIGHT V0 (Assist clean-up, Speech-to-Phrase + Piper, new pipeline; Tier 2).
 
 ## Kiosk Satellite on the Redmi Pad 2 (2026-12-04, Pi 5, read only): owner installs today
 1. **Done:** repo and docs reviewed; brief + install checklist https://claude.ai/artifact/2KZdgyMdLSZUgdUpoDFars (copy `docs/design/kiosk-satellite-v0.1.html`). Note `docs/sessions/2026-12-04-kiosk-satellite.md`. Replaces Fully Kiosk (D97).

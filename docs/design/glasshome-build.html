@@ -1,0 +1,226 @@
+<title>Habib GlassHome Build</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one column checklist, sticky segmented tabs, cards only for widget rows. Evergreen from Habib Glass. */
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --fg:#14201b; --muted:#5b6b64; --line:#d9e2dd;
+  --accent:#1f6b4f; --accent-soft:#e1efe8; --warn:#9a5b00; --warn-soft:#fbefd9; --done:#7d8c85;
+  --display:"Outfit","Inter",system-ui,sans-serif; --text:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1512; --surface:#15201b; --fg:#e6efea; --muted:#94a69d; --line:#26342e;
+  --accent:#6fcf9f; --accent-soft:#1b3328; --warn:#f0b55c; --warn-soft:#33270f; --done:#62726a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1512; --surface:#15201b; --fg:#e6efea; --muted:#94a69d; --line:#26342e;
+  --accent:#6fcf9f; --accent-soft:#1b3328; --warn:#f0b55c; --warn-soft:#33270f; --done:#62726a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-weight:500;font-size:28px;letter-spacing:-.01em;padding-top:20px}
+h2{font-weight:600;font-size:19px;margin:28px 0 10px}
+h3{font-weight:600;font-size:15px;margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+p{margin:6px 0;max-width:65ch}
+.lede{color:var(--muted)}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:12px}
+.open{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.btn{font:600 14px var(--text);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:10px 14px;text-decoration:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;margin-top:12px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{font:600 13px var(--text);border:0;background:transparent;color:var(--muted);border-radius:8px;padding:8px 2px;cursor:pointer;min-height:40px}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--fg)}
+.tab small{display:block;font:400 11px var(--mono);color:var(--muted)}
+ol.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.check input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:0 0 22px;height:22px;border:2px solid var(--line);border-radius:6px;margin-top:1px;display:grid;place-items:center}
+.check input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.check input:checked+.box::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check.is-done .body{color:var(--done)}
+.check.is-done .body b{text-decoration:line-through}
+.body{min-width:0;flex:1}
+.body b{font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center}
+.pill{font:500 11px var(--mono);background:var(--accent-soft);color:var(--fg);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pill.size{background:transparent;border:1px solid var(--line)}
+.why{font-size:13px;color:var(--muted)}
+.note{background:var(--warn-soft);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
+.note b{color:var(--warn)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0;max-width:360px}
+.grid4 div{background:var(--accent-soft);border-radius:6px;font:500 10px var(--mono);padding:6px 4px;text-align:center;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--text);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}
+.progress{font:500 12px var(--mono);color:var(--muted);margin-left:auto}
+.h2row{display:flex;align-items:baseline;gap:8px}
+@media (prefers-reduced-motion:no-preference){.check{transition:background .15s}}
+</style>
+
+<div class="wrap">
+  <h1>Habib GlassHome Build</h1>
+  <p class="lede">Two dashboards in GlassHome (already installed and running, v1.5.1): <b>Home</b> for Waqar and <b>Lights</b> for Maham. Build on the phone layout first; every entity below exists in your Home Assistant today (checked 2026-12-04). Ticks are saved on this device.</p>
+  <div class="open">
+    <a class="btn primary" href="http://192.168.1.36:3123" target="_blank" rel="noopener">Open GlassHome (home Wi-Fi)</a>
+    <button class="btn" id="reset" type="button">Clear ticks</button>
+  </div>
+
+  <nav><div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="start">Start<small id="p-start"></small></button>
+    <button class="tab" role="tab" data-tab="waqar">Waqar<small id="p-waqar"></small></button>
+    <button class="tab" role="tab" data-tab="maham">Maham<small id="p-maham"></small></button>
+    <button class="tab" role="tab" data-tab="rules">Rules<small>10</small></button>
+    <button class="tab" role="tab" data-tab="fixes">Next<small>v2</small></button>
+  </div></nav>
+
+  <section data-panel="start">
+    <h2>How GlassHome works</h2>
+    <table><tbody>
+      <tr><th>What</th><td>A separate app in front of HA on port 3123. It talks to HA over WebSocket. Dashboards live in its own database, so they are built in its UI, not YAML.</td></tr>
+      <tr><th>Edit</th><td>Press and hold the dock → <b>Add widget</b> → pick widget → pick entity. Hold a widget to set it up. Hold the dock again or tap <b>Done</b>. It saves by itself.</td></tr>
+      <tr><th>Grid</th><td>Phone under 768 px: <b>4 columns</b>. Tablet: 8. Desktop: 12. Wide: 16. Each size has its own layout. The widgets are the same, only their places differ.</td></tr>
+      <tr><th>People</th><td>Owner, Admin, Member. Per person: Rooms, Control, and each dashboard set to Off, View or Edit. Locks, alarm, cameras and garage are off unless switched on.</td></tr>
+      <tr><th>Rooms</th><td>Taken from your HA areas. Dock <b>+</b> can build a dashboard from a room in one step.</td></tr>
+    </tbody></table>
+    <p class="why">A phone row is 4 squares. Two 2-wide tiles fill one row, which suits thumbs:</p>
+    <div class="grid4"><div style="grid-column:span 4">Header 4×1</div><div style="grid-column:span 2">Light 2×1</div><div style="grid-column:span 2">Light 2×1</div><div style="grid-column:span 4">Weather 4×2</div></div>
+
+    <h2 class="h2row">Setup, about 15 minutes <span class="progress" id="c-start"></span></h2>
+    <ol class="steps" data-list="start"></ol>
+  </section>
+
+  <section data-panel="waqar" hidden>
+    <h2 class="h2row">Home, for Waqar <span class="progress" id="c-waqar"></span></h2>
+    <p class="lede">Top to bottom: see, act, then watch. The home screen stays a summary. Each room gets its own dashboard from the dock (last step), so the home screen stays short.</p>
+    <ol class="steps" data-list="waqar"></ol>
+  </section>
+
+  <section data-panel="maham" hidden>
+    <h2 class="h2row">Lights, for Maham <span class="progress" id="c-maham"></span></h2>
+    <p class="lede">One job: lights on and off, by room, downstairs first. Build version A (3 minutes). If her room tiles show things other than lights, build version B as well, compare them on her phone, and keep the one she prefers.</p>
+    <ol class="steps" data-list="maham"></ol>
+  </section>
+
+  <section data-panel="rules" hidden>
+    <h2>UX rules used here</h2>
+    <ol class="steps" data-list="rules"></ol>
+  </section>
+
+  <section data-panel="fixes" hidden>
+    <h2>Found in HA, not changed</h2>
+    <p class="lede">These make GlassHome cleaner. Each is a small HA change. Say which ones you want.</p>
+    <ol class="steps" data-list="fixes"></ol>
+  </section>
+</div>
+
+<script>
+const D = {
+start: [
+  ["Theme","Settings → Theme → <b>Liquid Glass</b> (or Midnight Glass) → Use. Settings → General → Dark mode <b>Auto</b>, Sunset to sunrise.","",""],
+  ["Create “Home”","Settings → Dashboards → new dashboard <b>Home</b>. Switch the editor to the <b>phone</b> layout before adding widgets.","",""],
+  ["Build Home","Follow the Waqar tab, top to bottom.","",""],
+  ["Create “Lights”","Settings → Dashboards → new dashboard <b>Lights</b>. Phone layout first.","",""],
+  ["Build Lights","Follow the Maham tab.","",""],
+  ["Add Maham","Settings → People &amp; Devices → add person → <b>Local account</b> (invite link, 7 days, no HA login needed). Start from <b>Chosen rooms</b>.","",""],
+  ["Maham's rooms","Living Room, Kitchen, Master, Nursery, Outdoor, Game Room, Upstairs Guest, Study. Leave out Automation Switches, Laundry, Formal Living.","","Automation Switches would show as a room"],
+  ["Maham's access","Control <b>on</b>. Locks, alarm, cameras, garage stay <b>off</b>. Dashboards: Lights = <b>View</b>, Home = <b>Off</b>.","","She can't move tiles by accident"],
+  ["Send the invite","Text the invite link to Maham. On her iPhone: open it in Safari → Share → <b>Add to Home Screen</b>.","",""],
+  ["Her start screen","On her phone: Settings → main dashboard = <b>Lights</b>.","",""],
+  ["Your start screen","On your phone: main dashboard = <b>Home</b>. Swipe sideways to move between dashboards.","",""]
+],
+waqar: [
+  ["Header","Name “Home”. Chips: lights on; watch <b>Front Door</b>; scene <b>Turn off lights</b>.","header · lock.living_room_front_door · scene.turn_off_lights","4×1","See / at a glance"],
+  ["Weather","Forecast Home","weather.forecast_home","4×2","See"],
+  ["Pause Prayer","Switch, stops the next adhan","switch.adhan_pause","2×1","Act"],
+  ["Skip Evening Lights","Switch","switch.skip_evening_lights_tonight","2×1","Act"],
+  ["Front Door lock","Lock","lock.living_room_front_door","2×2","Act · security"],
+  ["Garage door","Cover","cover.general_garage_door_garage_door","2×2","Act · security"],
+  ["804 Front Door","Lock (not in a room yet)","lock.804_front_door","2×2","Act · security"],
+  ["Front Door camera","Camera. Hold it to open full screen","camera.outdoor_front_door_live_view","4×3","See · security"],
+  ["Downstairs climate","Climate","climate.downstairs","2×2","Act"],
+  ["Upstairs climate","Climate","climate.upstairs","2×2","Act"],
+  ["All lamps on / off","Two Scene widgets: Turn on lights, Turn off lights","scene.turn_on_lights · scene.turn_off_lights","2×1 each","Act"],
+  ["Living Room lights","Light (group, shows how many are on)","light.living_room_lights","2×2","Act"],
+  ["Waqar's Lamp","Light","light.waqars_lamp","2×2","Act"],
+  ["Porch, Driveway","Two Light widgets","light.outdoor_porch_2 · light.outdoor_driveway","2×1 each","Act"],
+  ["Noor's Bedtime","Switch","switch.noor_s_bedtime","2×1","Act · nursery"],
+  ["Hatch","Media Player, plus Scenes Brahms Lullaby and Brown Noise","media_player.nursery_hatch_media_player · scene.nursery_hatch_brahms_lullaby · scene.nursery_hatch_brown_noise","4×2 + 2×1","Act · nursery"],
+  ["Living Room TV","Media Player","media_player.living_room_living_room_tv","4×2","Act · media"],
+  ["HomePods","Two Media Player widgets","media_player.living_room_living_room_homepod · media_player.master_bedroom_homepod","4×2 each","Act · media"],
+  ["Dishwasher","Sensor, time remaining","sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining","2×1","Watch"],
+  ["Washer, Dryer","Two Sensors, current status","sensor.laundry_washer_current_status · sensor.laundry_dryer_current_status","2×1 each","Watch"],
+  ["Litter box","Sensor, waste drawer %","sensor.milos_poop_can_waste_drawer","2×1","Watch"],
+  ["Fridge water filter","Sensor (now 29%)","sensor.kitchen_refrigerator_water_filter","2×1","Watch"],
+  ["Batteries","Finds low batteries by itself","batteries","4×2","Watch"],
+  ["Room dashboards","Dock <b>+</b> → from a room: Living Room, Master, Nursery, Kitchen, Outdoor. One per room. Swipe between them.","dock +","auto","Detail lives here"],
+  ["Tablet and desktop","In edit mode pick the Tablet, then Desktop layout. Drag the same widgets into 2 or 3 columns. Add a Clock on tablet.","","8 / 12 cols","Later"]
+],
+maham: [
+  ["A · Room tiles","One <b>Area</b> widget per room, in this order: Living Room, Master, Nursery, Kitchen, Outdoor, Game Room, Upstairs Guest, Study. Each tile turns its room on or off; tap it for single lamps.","area ×8","4×2 each","Fastest build"],
+  ["A · Check on her phone","Open Lights on Maham's iPhone. Pass if every tile shows only lights. Fail if the oven, thermostat or setting switches show up. On a fail, build B.","","",""],
+  ["B · Header","Name “Lights”, chip: lights on. Then one Scene widget: Turn off lights (all indoor lamps).","header · scene.turn_off_lights","4×1 + 4×1","Always first"],
+  ["B · Living Room","Living Room Lights (group), then Buffet, Floor Lamp, Side Table, Console Lamp","light.living_room_lights · light.buffet · light.floor_lamp · light.side_table · light.console_lamp","4×1 + 2×1 ×4","Downstairs"],
+  ["B · Master","Maham's Lamp, Waqar's Lamp, Dresser","light.mahams_lamp · light.waqars_lamp · light.dresser","2×1 each","Downstairs"],
+  ["B · Nursery","Changing Table, Nursery Floor Lamp, Bookshelf","light.changing_table · light.nursery_floor_lamp · light.bookshelf","2×1 each","Downstairs"],
+  ["B · Kitchen","Kitchen","light.kitchen_kitchen","2×1","Downstairs"],
+  ["B · Outdoor","Porch, Driveway","light.outdoor_porch_2 · light.outdoor_driveway","2×1 each","Downstairs"],
+  ["B · Game Room","Game Room","light.game_room","2×1","Upstairs"],
+  ["B · Upstairs Guest","Upstairs Guest (Light), Guest Nightstand (Switch)","light.upstairs_guest · switch.upstairs_guest_guest_nightstand","2×1 each","Upstairs"],
+  ["B · Study","Nightstand (Light), Study Floor Lamp (Switch)","light.study_lamp · switch.study_study_floor_lamp","2×1 each","Upstairs"],
+  ["Keep one","Delete the version she likes less. Set her access to the one that stays.","","",""]
+],
+rules: [
+  ["One job per screen","Maham's screen does lights only. No climate, locks or media.","","",""],
+  ["Phone first","Build the 4-column layout first. Both of you use iPhones; the kiosk tablet comes later.","","",""],
+  ["Thumb-sized","Nothing narrower than 2 columns on the phone (about 170 px, well over Apple's 44 pt minimum).","","",""],
+  ["See, act, watch","Status at the top, frequent controls in the middle, slow-changing sensors at the bottom.","","",""],
+  ["Same order everywhere","Downstairs before Upstairs. Rooms in the same order on both screens.","","",""],
+  ["Short groups","At most about 7 tiles per room or group. More goes into a room dashboard.","","",""],
+  ["State without tapping","Lit tiles look lit; the header chip counts lights on.","","",""],
+  ["Risky controls stay with you","Locks, garage and cameras only on Home. GlassHome also blocks them for Maham by default.","","",""],
+  ["Plain names","Names people say out loud. Odd names are listed under Next.","","",""],
+  ["One look","One theme for both people, dark mode from sunset.","","",""]
+],
+fixes: [
+  ["Next prayer tile","GlassHome has no prayer widget. A small HA sensor “Next prayer: Asr 15:11” would make one tile. Tier 2.","packages/","",""],
+  ["Lamps that are switches","Guest Nightstand and Study Floor Lamp are switches. Turning them into lights (Show as: Light) gives them light tiles and puts them in room light groups. Tier 2.","switch.upstairs_guest_guest_nightstand · switch.study_study_floor_lamp","",""],
+  ["Scenes miss 2 lamps","Turn on lights and Turn off lights point to two lights that no longer exist (the two above), so those lamps are skipped.","light.study_study_floor_lamp · light.upstairs_guest_guest_nightstand","",""],
+  ["No room","804 Front Door, Hatch sound machine and a second Living Room TV entry have no area, so room dashboards miss them.","lock.804_front_door · switch.hatch · media_player.living_room_tv","",""],
+  ["Odd names","“Nightstand” is in the Study; “Console Lamp ” has a trailing space; garage shows as “Garage Door Light Garage door”.","light.study_lamp · light.console_lamp · cover.general_garage_door_garage_door","",""],
+  ["Room light groups","Only the Living Room has a light group. Groups for Master, Nursery and Upstairs give one-tap room tiles on both screens.","","",""]
+]};
+
+const KEY="habib-glasshome-ticks-v1";
+let ticks={};try{ticks=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+const checkable=["start","waqar","maham"];
+function render(){
+  for(const [list,rows] of Object.entries(D)){
+    const ol=document.querySelector(`[data-list="${list}"]`);ol.innerHTML="";
+    rows.forEach((r,i)=>{
+      const [t,desc,ent,size,why]=r, id=`${list}-${i}`, can=checkable.includes(list);
+      const li=document.createElement("li");
+      const meta=(ent?ent.split(" · ").map(e=>`<span class="pill">${e}</span>`).join(""):"")+(size?`<span class="pill size">${size}</span>`:"")+(why?`<span class="why">${why}</span>`:"");
+      const inner=`<div class="body"><b>${t}</b><div>${desc}</div>${meta?`<div class="meta">${meta}</div>`:""}</div>`;
+      li.innerHTML=can?`<label class="check ${ticks[id]?"is-done":""}" for="${id}"><input type="checkbox" id="${id}" ${ticks[id]?"checked":""}><span class="box"></span>${inner}</label>`:`<div class="check" style="cursor:default">${inner}</div>`;
+      ol.appendChild(li);
+    });
+  }
+  count();
+}
+function count(){for(const l of checkable){const n=D[l].length,d=D[l].filter((_,i)=>ticks[`${l}-${i}`]).length;
+  document.getElementById("p-"+l).textContent=`${d}/${n}`;document.getElementById("c-"+l).textContent=`${d} of ${n} done`;}}
+document.addEventListener("change",e=>{if(e.target.type!=="checkbox")return;ticks[e.target.id]=e.target.checked;save();
+  e.target.closest(".check").classList.toggle("is-done",e.target.checked);count();});
+document.getElementById("reset").addEventListener("click",()=>{ticks={};save();render();});
+function show(tab){document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==tab);
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  try{localStorage.setItem(KEY+"-tab",tab)}catch(e){}}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));
+render();let t="start";try{t=localStorage.getItem(KEY+"-tab")||"start"}catch(e){}show(t);
+</script>

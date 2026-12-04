@@ -1,3 +1,9 @@
+## GlassHome dashboards (2026-12-04, Pi 5, read only): build sheet ready, owner builds in the UI
+1. **Done:** GlassHome add-on (v1.5.1, port 3123, already installed and signed in) studied. Its dashboards are UI-only (own SQLite), so Claude wrote a build sheet: Home (Waqar) and Lights (Maham, version A Area tiles vs B lamp tiles), plus Maham's access settings. Artifact https://claude.ai/artifact/Fs3J7PgEdiL5EbJTUTBZxR, copy `docs/design/glasshome-build.html`. Note `docs/sessions/2026-12-04-glasshome-dashboards.md`. No HA change.
+2. **Owner next:** build both dashboards from the sheet; invite Maham as a Local account; report problems.
+3. **Claude next:** HA cleanups the owner picks (scenes pointing at 2 missing lights, unassigned 804 lock/Hatch, odd names, room light groups, next-prayer sensor). Tier 2.
+4. The geofence items below are still open (804 switch is the urgent one).
+
 ## Geofence validation (2026-12-03, read only): 804 lock urgent, garage fixes proposed
 1. **Done:** validated the geofenced automations from the recorder (read only). Nothing changed. Findings in `docs/sessions/2026-12-03-geofence-validation.md`, issues I90 to I93.
 2. **Urgent, owner decision:** `input_boolean.arrival_804_live` has been ON since 2026-11-25. 13 of 16 arrival runs unlocked the 804 door, some on bad location fixes. Switch it OFF (Tier 3, needs GREEN LIGHT). Owner to say who turned it on.

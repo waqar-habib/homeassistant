@@ -1,6 +1,19 @@
-# Voice plan: HA-managed voice, Siri phased out (draft v0.1, 2026-12-04)
+# Voice plan: HA voice alongside Siri (draft v0.2, 2026-12-04)
 
-Owner direction (2026-12-04): move to voice fully managed by Home Assistant, no external bridges, many voice devices around the house instead of two HomePods. Supersedes the decision rule in `docs/voice-feasibility.md` (Apple Home as front end) once approved. Draft until GREEN LIGHT.
+**Pivot (owner, 2026-12-04, D98): Siri stays.** HA voice runs next to Siri; it does not replace it. Siri is removed only if an HA assistant is proven fully functional and smarter than Siri, and Maham no longer depends on "Hey Siri". V4 (Siri off) is parked. The HomeKit Bridge stays (I94 still needs its include list narrowed).
+
+Earlier direction (v0.1, superseded): voice fully managed by Home Assistant, no external bridges. Draft until GREEN LIGHT.
+
+## Wake word (owner step 1, checked 2026-12-04 in the Kiosk Satellite repo)
+1. Yes: HA voice uses its own always-listening wake word, on the device, like "Hey Siri" (works with the screen black and in the background). Each Kiosk Satellite has Wake word 1 (Assistant 1) and Wake word 2 (Assistant 2).
+2. Built in, by engine:
+   - vsWakeWord (default): Hey Jarvis, Hey Luna, Hey Alfred, Hey Vesta, Hey Mycroft, Hey Home Assistant, Alexa, Ok Nabu, Ok Computer, Ok Nova, Ok Luna, Ok Vesta.
+   - microWakeWord (the ESPHome format, shared with Voice PE-class speakers): Hey Jarvis, Hey Luna, Hey Mycroft, Hey Home Assistant, Okay Nabu, Okay Computer, Alexa, Hey Baby.
+   - openWakeWord: Hey Jarvis, Hey Luna, Hey Mycroft, Hey Rhasspy, Home Assistant, Ok Nabu, Okay Computer, Alexa.
+3. Custom phrase: possible. Train a model (openWakeWord notebook with synthetic voices, or the microWakeWord trainer) and add it on the kiosk (Settings > Voice Satellite > Wake Word > Custom Models). ESPHome speakers take microWakeWord models only.
+4. Coexistence rule: the HA wake word must not sound like "Siri" or "Hey Siri", and Siri must not fire on it. Test: say "Hey Siri" 10 times near the kiosk, expect 0 HA wakes; say the HA word 10 times near a HomePod, expect 0 Siri wakes.
+5. Recommendation: "Hey Jarvis" as Wake word 1 (all three engines, most-used model, no sound overlap with Siri). Backup: "Hey Luna". Avoid "Alexa" (guest Echo devices) and "Hey Home Assistant" (5 syllables).
+6. Pilot pass: at least 9 of 10 wakes at 3 m in a normal voice, at most 1 false wake a day over 7 days (wake word diagnostics on), 0 cross-triggers with Siri.
 
 ## Facts (checked 2026-12-04)
 1. Only Assist pipeline: "Home Assistant" (preferred), agent `conversation.home_assistant`, no STT, no TTS, no wake word (I99).
@@ -26,7 +39,7 @@ Device wake word → HA pipeline: STT → conversation agent → TTS → back to
 - V1 Kitchen pilot (1 week): Kiosk Satellite voice on, device in the room area with the screen and LED entities overridden to System and not exposed (I100). Test card of 20 commands, both voices. Pass: at least 18 of 20 understood, reply under 2 s, zero wrong-room actions.
 - V2 Open questions (optional): second wake word on Kiosk Satellite → Whisper or Cloud pipeline, optionally Claude as agent. Record cost.
 - V3 More rooms: one satellite per room, starting with Living Room and Master. Satellites in the room area; volume and night mute schedule; Nursery without a mic unless the owner wants one.
-- V4 Siri off (Tier 3): move Siri habits (Noor's Bedtime) to Assist; audit Apple Home automations; HomeKit Bridge to a short list, then remove; decide the `Front Door` accessory; optionally remove Apple Home from the Matter fabrics. iPhones keep voice through the HA Companion app (Assist button or Shortcut, Watch). HomePods stay as adhan speakers or are retired later.
+- V4 Siri off (Tier 3): **parked by D98.** Only reopened by the owner once HA voice is proven better than Siri. Kept for reference: move Siri habits (Noor's Bedtime) to Assist; audit Apple Home automations; HomeKit Bridge to a short list, then remove; decide the `Front Door` accessory; optionally remove Apple Home from the Matter fabrics. iPhones keep voice through the HA Companion app (Assist button or Shortcut, Watch). HomePods stay as adhan speakers or are retired later.
 
 ## Safety rules for voice
 1. Never expose locks, garage or appliances directly. Expose one-way scripts only ("lock up": lock + close garage). No unlock or open by voice.

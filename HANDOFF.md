@@ -1,7 +1,7 @@
 ## Voice LLM agent draft v0.3 (2026-12-04, Pi 5, read only, D99)
 1. **Done:** Vatra rejected (D99). V2 "Ask" pipeline designed in `docs/voice-plan.md` ("V2 detail: LLM agent"): wake word 2 → Whisper → Claude Haiku 5.5 (prefer local intents) → Piper; the exposure list is the safety boundary. Note `docs/sessions/2026-12-04-voice-llm-agent.md`.
 2. **Blocked by V0:** I95 exposure clean-up and I99 STT/TTS.
-3. **Owner next:** provider/model, STT, wake word 2, spend limit; GREEN LIGHT V0, then V2a (API key = Tier 3). Also v0.4: GREEN LIGHT U1 (prayer answers package, Tier 2, can ship before V0) and the U2 Siri Shortcut test on a HomePod.
+3. **Owner next:** provider/model, STT, wake word 2, spend limit; GREEN LIGHT V0, then V2a (API key = Tier 3). Also v0.4: GREEN LIGHT U1 (prayer answers package, Tier 2, can ship before V0) and the U2 Siri Shortcut test on a HomePod. Goal widened (D100): v0.5 puts a "Hey Siri, ask home" Shortcut first; model picked by test; $10 monthly limit proposed.
 
 ## Vatra add-on feasibility (2026-12-04, Pi 5, read only): rejected by owner (D99)
 1. **Done:** full code read of RazvanR1/Vatra v2.11.3 + live ha-mcp audit. Nothing installed, no HA change. Note `docs/sessions/2026-12-04-vatra-feasibility.md`.

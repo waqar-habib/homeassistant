@@ -113,3 +113,16 @@ Owner pain point: "How much time is left for Dhuhr?" and "Is it time for Maghrib
 3. **U3, LLM instructions.** The agent's custom instructions get a glossary (prayer names and spellings, household names, the daughter's nickname), a rule to use the prayer sensors' minutes and never compute times itself, and one-sentence answers.
 4. **U4, nickname playlist (Siri side, $0).** A Siri Shortcut with an easy-to-say name runs "Play Playlist" on that playlist, or the playlist gets a phonetic name. HA cannot play Apple Music playlists on HomePods today. Music Assistant 2.7 (AirPlay 2 + Apple Music) is parked because of reports of HomePods not showing up and of Siri losing control.
 5. **Cost cap.** No change: Haiku 5.5 with a $5 monthly Console limit. Prayer questions never reach the LLM.
+
+## Goal and direction v0.5 (2026-12-04, D100)
+**Owner goal:** one low-friction way for Waqar and Maham to ask the house almost anything, from anywhere, and get a reliable answer, so small questions don't mean finding and unlocking a phone. Prayer questions are one example, not the scope.
+
+1. **Entry point first: "Hey Siri, ask home".** A Siri Shortcut on both iPhones and Watches dictates the question, sends it to HA Assist (pipeline "Ask" through the Companion app's "Assist in app" action, which can choose the pipeline; to verify) and speaks the answer. Siri already listens wherever the phones and Watches are. HomePods are to be tested. The kiosk wake word becomes the second way in. This moves V2 ahead of any satellite hardware. Expected friction: two steps ("ask home", then the question) and about 5 to 8 s; test whether a one-shot phrase works.
+2. **Pick the model by reliability, with a cap.** Run the V2a test card on `claude-haiku-5-5` and `claude-sonnet-5-5`. Choose the cheapest model that passes at least 90%. At 10 questions a day: about $0.35 a month on Haiku, about $7 on Sonnet; at 30 a day: about $1.10 or about $20. Console spend limit $10 a month.
+3. **General knowledge.** Turn on the integration's web fetch option for questions outside the house (the web search options are not yet verified on the official page). They cost more tokens; the spend limit covers that.
+4. **Household context.** The agent's instructions cover who's who, rooms, prayer method, routines and nicknames, plus "answer in one sentence" and "say you don't know rather than guess". They are stored in HA's agent settings, not in this public repo.
+5. **Promote loop.** Once a month, a 10-minute review of the Assist debug history. Frequent questions become deterministic local answers (like U1), so they are instant and cost nothing. Failures become instruction fixes. The LLM handles the long tail.
+6. **Division of labour (D98).** Siri keeps timers, alarms, calls, messages, reminders and music. HA + Claude take house state ("is anything left on?", "did the garage close?"), prayers and general questions.
+7. **Guardrails unchanged.** The exposure list is the limit: no locks, garage or appliances. A spend limit is set.
+
+**Order:** U1 prayer package → V0 exposure clean-up → V2a (integration, "Ask" pipeline, "Ask home" Shortcut, 30-question test card across house state, prayers, general knowledge, time zones and conversions, plus one week of real use) → kiosk wake word 2 with Whisper later.

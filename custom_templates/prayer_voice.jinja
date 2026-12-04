@@ -1,0 +1,87 @@
+{#- Prayer voice answers (U1, 2026-12-04, D100). Spec: docs/voice-plan.md "Upgrade proposal v0.4".
+    Reads the Islamic Prayer Times sensors (UTC timestamps) and answers in local time.
+    Read only: never touches the adhan automations.
+    Windows: Fajr to sunrise, Dhuhr to Asr, Asr to Maghrib, Maghrib to Isha, Isha to Islamic midnight.
+    `at` (ISO datetime) and `base` (sensor prefix) exist for tests only: tests/ha/suites/prayer_voice.yaml. -#}
+
+{%- macro _clock(d) -%}
+{{ (d.hour % 12) or 12 }}:{{ '%02d' | format(d.minute) }} {{ 'AM' if d.hour < 12 else 'PM' }}
+{%- endmacro -%}
+
+{%- macro _span(minutes) -%}
+{%- set m = minutes | int(0) -%}
+{%- if minutes | float(0) < 1 -%}less than a minute
+{%- else -%}
+{%- set h = m // 60 -%}{%- set r = m % 60 -%}
+{%- set hp = (h ~ ' hour' ~ ('s' if h != 1 else '')) if h > 0 else '' -%}
+{%- set rp = (r ~ ' minute' ~ ('s' if r != 1 else '')) if r > 0 else '' -%}
+{{ hp ~ (' and ' if hp and rp else '') ~ rp }}
+{%- endif -%}
+{%- endmacro -%}
+
+{#- Returns JSON: ok, now, and per prayer: start, end, state (upcoming|now|passed), next_start, minutes_until, minutes_since;
+    plus current (key or ''), next (key), next_start, next_minutes. -#}
+{%- macro prayer_data(at=none, base='sensor.living_room_adhan_') -%}
+{%- set order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] -%}
+{%- set src = {'fajr': 'fajr_prayer', 'dhuhr': 'dhuhr_prayer', 'asr': 'asr_prayer', 'maghrib': 'maghrib_prayer',
+               'isha': 'isha_prayer', 'sunrise': 'sunrise_time', 'midnight': 'midnight_time'} -%}
+{%- set ends = {'fajr': 'sunrise', 'dhuhr': 'asr', 'asr': 'maghrib', 'maghrib': 'isha', 'isha': 'midnight'} -%}
+{%- set n = as_local(as_datetime(at)) if at else now() -%}
+{%- set ns = namespace(ok=true, t={}) -%}
+{%- for k, v in src.items() -%}
+  {%- set d = as_datetime(states(base ~ v), none) -%}
+  {%- if d is none -%}{%- set ns.ok = false -%}
+  {%- else -%}{%- set ns.t = dict(ns.t, **{k: as_local(d)}) -%}{%- endif -%}
+{%- endfor -%}
+{%- if not ns.ok -%}
+{{ {'ok': false} | to_json }}
+{%- else -%}
+{%- set out = namespace(p={}, current='', next='', next_start=none) -%}
+{%- for k in order -%}
+  {%- set s = ns.t[k] -%}{%- set e = ns.t[ends[k]] -%}
+  {%- set st = 'upcoming' if n < s else ('now' if n < e else 'passed') -%}
+  {%- set nxt = s if st == 'upcoming' else s + timedelta(days=1) -%}
+  {%- set out.p = dict(out.p, **{k: {'start': s.isoformat(), 'end': e.isoformat(), 'state': st,
+        'next_start': nxt.isoformat(),
+        'minutes_until': ((nxt - n).total_seconds() / 60) | round(2),
+        'minutes_since': ((n - s).total_seconds() / 60) | round(2)}}) -%}
+  {%- if st == 'now' -%}{%- set out.current = k -%}{%- endif -%}
+  {%- if out.next_start is none or nxt < out.next_start -%}
+    {%- set out.next = k -%}{%- set out.next_start = nxt -%}
+  {%- endif -%}
+{%- endfor -%}
+{{ {'ok': true, 'now': n.isoformat(), 'prayers': out.p, 'current': out.current, 'next': out.next,
+    'next_start': out.next_start.isoformat(),
+    'next_minutes': ((out.next_start - n).total_seconds() / 60) | round(2),
+    'sunrise': ns.t['sunrise'].isoformat(), 'midnight': ns.t['midnight'].isoformat()} | to_json }}
+{%- endif -%}
+{%- endmacro -%}
+
+{#- One plain-English sentence. prayer: fajr, dhuhr, asr, maghrib, isha or next. -#}
+{%- macro prayer_answer(prayer, at=none, base='sensor.living_room_adhan_') -%}
+{%- set names = {'fajr': 'Fajr', 'dhuhr': 'Dhuhr', 'asr': 'Asr', 'maghrib': 'Maghrib', 'isha': 'Isha'} -%}
+{%- set end_label = {'fajr': 'sunrise', 'dhuhr': 'Asr', 'asr': 'Maghrib', 'maghrib': 'Isha', 'isha': 'Islamic midnight'} -%}
+{%- set d = prayer_data(at, base) | from_json -%}
+{%- if not d.ok -%}
+I can't read the prayer times right now.
+{%- elif prayer == 'next' -%}
+{%- set nx = names[d.next] ~ ', in ' ~ _span(d.next_minutes) ~ ', at ' ~ _clock(as_datetime(d.next_start)) -%}
+{%- if d.current -%}
+{%- set c = d.prayers[d.current] -%}
+It's {{ names[d.current] }} time now, until {{ _clock(as_datetime(c.end)) }}. The next prayer is {{ nx }}.
+{%- else -%}
+The next prayer is {{ nx }}.
+{%- endif -%}
+{%- elif prayer in names -%}
+{%- set p = d.prayers[prayer] -%}
+{%- if p.state == 'upcoming' -%}
+{{ names[prayer] }} is in {{ _span(p.minutes_until) }}, at {{ _clock(as_datetime(p.start)) }}.
+{%- elif p.state == 'now' -%}
+It's {{ names[prayer] }} time now. It started {{ _span(p.minutes_since) }} ago at {{ _clock(as_datetime(p.start)) }}, and {{ end_label[prayer] }} is at {{ _clock(as_datetime(p.end)) }}.
+{%- else -%}
+{{ names[prayer] }} was at {{ _clock(as_datetime(p.start)) }} today. The next one is tomorrow at about {{ _clock(as_datetime(p.next_start)) }}.
+{%- endif -%}
+{%- else -%}
+I can't read the prayer times right now.
+{%- endif -%}
+{%- endmacro -%}

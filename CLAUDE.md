@@ -56,6 +56,8 @@ homeassistant:
 7. **Back up first** (`ha backups new --name "pre-<change>"`) before multi-file or risky changes.
 8. **Verify, don't assume.** After a change, confirm via ha-mcp that the entity/automation exists and behaves (check traces).
 9. **Entity IDs come from `docs/entities.md` or ha-mcp** — never guess an entity ID.
+10. **Every build ships with tests** (owner, 2026-12-04). Add or extend `tests/ha/suites/<feature>.yaml` (read-only cases), run `python3 tests/ha/run.py <feature> --notify --build "..."` before merging, and commit the report. A failure means: log it in `docs/issues.md`, fix it on the branch, rerun. See `tests/ha/README.md`.
+11. **Every feature notifies Waqar in plain English** (owner, 2026-12-04): a success or failure notice when it is built (the test runner), and a failure notice when it fails in use (through `script.notify_household`; failures are urgent, D85). Add a daily self-test that notifies only on failure where it makes sense.
 
 ## Cross-device prompts
 

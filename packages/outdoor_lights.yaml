@@ -1,6 +1,6 @@
 # Outdoor lights: Porch and Driveway on at sunset, off at sunrise, every day.
 # Owner GREEN LIGHT 2026-11-25. No presence condition: runs whoever is home or away.
-# Devices are the TP-Link KS205 switches (owner: switch.outdoor_porch is the main porch
+# Devices are the TP-Link KS205 switches (owner: switch.outdoor_porch_tp (renamed from switch.outdoor_porch on 2026-12-03) is the main porch
 # control; the Matter porch entities are ignored).
 #
 # Reconcile design: sunset and sunrise set the state directly. If HA starts, or a switch
@@ -29,8 +29,8 @@ automation:
         id: resync
       - trigger: state
         entity_id:
-          - switch.outdoor_porch
-          - switch.outdoor_driveway
+          - switch.outdoor_porch_tp
+          - switch.outdoor_driveway_tp
         from: unavailable
         id: resync
     actions:
@@ -47,21 +47,21 @@ automation:
                 continue_on_error: true
                 target:
                   entity_id:
-                    - switch.outdoor_porch
-                    - switch.outdoor_driveway
+                    - switch.outdoor_porch_tp
+                    - switch.outdoor_driveway_tp
         default:
           - action: switch.turn_off
             continue_on_error: true
             target:
               entity_id:
-                - switch.outdoor_porch
-                - switch.outdoor_driveway
+                - switch.outdoor_porch_tp
+                - switch.outdoor_driveway_tp
       # Notices (owner 2026-11-25): quiet at sunset and sunrise, urgent if a switch did not
       # follow. A restart resync is silent unless it fails.
       - variables:
           want: "{{ 'on' if want_on | trim | lower == 'true' else 'off' }}"
       - wait_template: >-
-          {{ is_state('switch.outdoor_porch', want) and is_state('switch.outdoor_driveway', want) }}
+          {{ is_state('switch.outdoor_porch_tp', want) and is_state('switch.outdoor_driveway_tp', want) }}
         timeout: "00:00:30"
       - choose:
           - conditions: "{{ not wait.completed }}"
@@ -70,7 +70,7 @@ automation:
                 data:
                   title: "Lights"
                   message: >-
-                    {{ ['switch.outdoor_porch', 'switch.outdoor_driveway']
+                    {{ ['switch.outdoor_porch_tp', 'switch.outdoor_driveway_tp']
                        | reject('is_state', want) | map('state_attr', 'friendly_name') | join(' and ') }}
                     did not turn {{ want }}. Check the switch.
                   to: waqar

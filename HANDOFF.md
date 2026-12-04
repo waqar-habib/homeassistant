@@ -1,3 +1,10 @@
+## Session end (2026-12-04 09:05 CST, Pi 5): voice plan v0.2, Siri stays
+1. **State:** Pi 5 up, no HA config changed since the outdoor fix (I96, merged). networkpi: no work this session part (see older sections for its state).
+2. **Last completed:** voice plan v0.2 with the Siri pivot (D98) and wake word options; note `docs/sessions/2026-12-04-voice-plan.md`.
+3. **Claude next:** at about 17:29 CST read tonight's sunset trace (both `*_tp` switches on, no failure notice), close I96. Then "kiosk added" steps.
+4. **Owner next:** wake word after the Maham trial ("Hey Luna" or "Luna"); step 2 of the pivot; GREEN LIGHT V0; entity map decisions; kiosk install answers.
+5. **Blockers:** voice needs STT/TTS (I99) and Assist clean-up (I95). Older open: 804 arrival switch (I90, urgent, Tier 3).
+
 ## Voice plan draft v0.2 (2026-12-04, Pi 5, read only): HA voice alongside Siri
 1. **Pivot (D98):** Siri stays; HA voice runs next to it; V4 (Siri off) parked.
 2. **Done:** plan `docs/voice-plan.md` (V0 ready, V1 kitchen pilot, V2 open questions, V3 more rooms). Owner step 1 answered: separate HA wake word works like "Hey Siri"; recommended "Hey Jarvis" (backup "Hey Luna"), custom models possible; Siri cross-trigger test in the pilot. Correction to I100: a satellite must sit in its room area for room-aware commands; only its screen and LED entities go to System and stay unexposed.
@@ -7,7 +14,7 @@
 1. **Done:** repo and docs reviewed; brief + install checklist https://claude.ai/artifact/2KZdgyMdLSZUgdUpoDFars (copy `docs/design/kiosk-satellite-v0.1.html`). Note `docs/sessions/2026-12-04-kiosk-satellite.md`. Replaces Fully Kiosk (D97).
 2. **Blockers for voice:** no STT/TTS in the Assist pipeline (I99); Assist exposes appliances (I95). Install with voice off.
 3. **Owner next:** install per the checklist; say "kiosk added"; answer room, token, speech engine, Assist clean-up, Companion app, kiosk page.
-4. **Claude next:** System area for the device, motion sensor to the room, entity hide/exclude, out of bridge and Assist (I100), verify; then the speech engine (Tier 2) and Assist clean-up.
+4. **Claude next:** device in its room area (I100 corrected), screen and LED entities to System and unexposed, entity hide/exclude, out of bridge and Assist (I100), verify; then the speech engine (Tier 2) and Assist clean-up.
 
 ## Entity map draft v0.1 + outdoor fix (2026-12-04, Pi 5)
 1. **Done:** full registry review. Root cause of "turn on kitchen" hitting appliances: the HomeKit Bridge sends every switch to Apple Home (oven Sabbath mode = "Oven Clock Light"), and Assist exposes 72 entities (I94, I95). Draft v0.1 redesign: rooms hold lights and sensors only, system areas, room/floor/outdoor light groups, renames, voice lists, guardrails, Zigbee plan. Artifact https://claude.ai/artifact/TP4GtzoiZUxrbWrvQUjWN4, copy `docs/design/entity-map-v0.1.html`. Note `docs/sessions/2026-12-04-entity-map.md`.

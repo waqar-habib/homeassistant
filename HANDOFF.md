@@ -1,3 +1,13 @@
+## Session end (2026-12-04 ~10:10 CST, Pi 5): U1 + V0a built, test pipeline live (D101)
+1. **State:** Pi 5 up. Built and merged:
+   - U1 prayer answers (`1fda832`);
+   - V0a local voice basics (`861f4d9`): 36 exposed entities, Speech-to-Phrase + Piper, "Home (local)" preferred.
+   Tests: `prayer_voice` 27/27, `voice_v0` 14/14. Both build notices sent to Waqar. networkpi untouched.
+2. **New rules (CLAUDE.md 10-11):** every build runs `python3 tests/ha/run.py <feature> --notify` before merging; every feature notifies Waqar on build and on failure.
+3. **Claude next:** 17:29 CST sunset trace (I96); then U2 (Siri Shortcut steps for the owner); V1 after "kiosk added"; V2a after the API key GREEN LIGHT.
+4. **Owner next:** type "what's the next prayer" in Assist on the iPhone; U2 HomePod test; entity map decisions; kiosk; **I90 804 switch (urgent, Tier 3)**.
+5. **Blockers:** none for U2. V2a needs an Anthropic API key + spend limit (Tier 3).
+
 ## Voice LLM agent draft v0.3 (2026-12-04, Pi 5, read only, D99)
 1. **Done:** Vatra rejected (D99). V2 "Ask" pipeline designed in `docs/voice-plan.md` ("V2 detail: LLM agent"): wake word 2 → Whisper → Claude Haiku 5.5 (prefer local intents) → Piper; the exposure list is the safety boundary. Note `docs/sessions/2026-12-04-voice-llm-agent.md`.
 2. **Blocked by V0:** I95 exposure clean-up and I99 STT/TTS.

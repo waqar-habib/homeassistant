@@ -97,3 +97,19 @@ Wake word 2 → Whisper 2 to 4 s → local intent check (under 0.5 s) → LLM ab
 
 ### Rollback
 Delete the "Ask" pipeline and the wake word 2 assignment; remove the integration; revoke the key in the Anthropic Console. "Home (local)" is not touched.
+
+## Upgrade proposal v0.4 (2026-12-04): prayer questions and the nickname playlist
+Owner pain point: "How much time is left for Dhuhr?" and "Is it time for Maghrib?" Siri cannot answer these, and it cannot play a playlist named after our daughter's nickname. **Verdict on v0.3 alone: not reliable.**
+- It only listens at the kitchen kiosk.
+- The prayer sensors are UTC timestamps (`sensor.living_room_adhan_*_prayer`; Isha already shows tomorrow's UTC date), so the LLM would have to convert time zones and subtract.
+- Whisper can mishear prayer names.
+- Music is not covered.
+
+1. **U1, prayer answers computed in HA ($0, Tier 2, can ship before V0).** New package `packages/prayer_voice.yaml`:
+   - template sensors for the current prayer, the next prayer, minutes left, and a ready-made sentence, all in local time;
+   - one sentence-trigger automation with name variants (Dhuhr/Zuhr/Duhr, Asr/Asar, Maghrib/Magrib, Isha/Esha, Fajr/Fajar) and phrases such as "how much time is left for {prayer}", "is it time for {prayer}", "when is {prayer}", "what's the next prayer".
+   It reads the prayer sensors only and does not touch the adhan automations. Speech-to-Phrase learns sentence triggers (fixed lists, no wildcards). "Prefer local" answers it before the LLM, so these questions cost $0. The sensors are exposed so the LLM can answer odd phrasings from ready numbers.
+2. **U2, whole-house reach through Siri ($0).** A Siri Shortcut on both iPhones ("Prayer time", optionally "Time for Dhuhr" and so on) uses the HA Companion app's Assist action with fixed text and speaks the reply. Works on iPhone and Apple Watch. On a HomePod it needs a test: there is an unconfirmed report that HomePod mini on audioOS 26.4 no longer runs custom shortcuts. Fallback: the shortcut calls a webhook and HA plays the reply as TTS on that HomePod.
+3. **U3, LLM instructions.** The agent's custom instructions get a glossary (prayer names and spellings, household names, the daughter's nickname), a rule to use the prayer sensors' minutes and never compute times itself, and one-sentence answers.
+4. **U4, nickname playlist (Siri side, $0).** A Siri Shortcut with an easy-to-say name runs "Play Playlist" on that playlist, or the playlist gets a phonetic name. HA cannot play Apple Music playlists on HomePods today. Music Assistant 2.7 (AirPlay 2 + Apple Music) is parked because of reports of HomePods not showing up and of Siri losing control.
+5. **Cost cap.** No change: Haiku 5.5 with a $5 monthly Console limit. Prayer questions never reach the LLM.

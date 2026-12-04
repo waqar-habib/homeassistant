@@ -18,3 +18,6 @@ V0 first: the I95 exposure clean-up (otherwise the LLM can reach the oven and ot
 ## Resume point
 1. Owner decisions: LLM provider and model; STT (Whisper or cloud); wake word 2; monthly spend limit; GREEN LIGHT for V0, then V2a (the API key is a credential, Tier 3).
 2. Claude next after the GREEN LIGHT: V0 (exposure clean-up, Speech-to-Phrase, Piper, "Home (local)"), then V2a.
+
+## Follow-up: prayer questions (owner pain point)
+v0.3 alone is not reliable for prayer-time questions (kitchen-only reach, UTC timestamps, prayer names, music). Proposed v0.4 in `docs/voice-plan.md`: U1 package `prayer_voice.yaml` (sentence triggers + template sensors, Tier 2, can ship before V0), U2 Siri Shortcuts → HA Assist, U3 LLM glossary, U4 Siri Shortcut for the nickname playlist. Owner next: GREEN LIGHT U1 (and U2 test on a HomePod).

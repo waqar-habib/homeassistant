@@ -11,6 +11,11 @@ Suites live in tests/ha/suites/<feature>.yaml. Each case is one of:
     state:        entity `entity_id` must exist; its state must match `expect` (regex, optional);
                   `attributes` (map of name -> regex) optional.
     service_exists: `service` (domain.name) must be registered.
+    exposure:     Assist exposure (`assistant`, default conversation). `require`: must be exposed; `forbid`: must not be;
+                  `exact`: true means nothing outside `require` may be exposed.
+    tts:          `engine` speaks `text`; the audio must be at least `min_bytes` (default 2000).
+    voice_roundtrip: `tts` speaks `text`, `stt` transcribes it; the transcript must match `expect` (regex).
+                  Optional `answer_expect`: the transcript is then sent to Assist and the reply must match (questions only).
 Cases must be read only: never test by switching a device, unlocking or opening anything.
 
 Output: a table on stdout, a report at tests/ha/reports/<feature>.md (overwritten each run, committed with the build),
@@ -51,6 +56,40 @@ def call(method: str, path: str, body: dict | None = None):
         return e.code, e.read().decode()
 
 
+def ws_call(msg: dict):
+    """One WebSocket command (some settings, such as Assist exposure, have no REST endpoint)."""
+    import asyncio
+    import aiohttp
+
+    async def go():
+        async with aiohttp.ClientSession() as s:
+            async with s.ws_connect(API.replace("http", "ws", 1).rsplit("/api", 1)[0] + "/websocket") as ws:
+                await ws.receive_json()
+                await ws.send_json({"type": "auth", "access_token": TOKEN})
+                if (await ws.receive_json()).get("type") != "auth_ok":
+                    raise RuntimeError("websocket auth failed")
+                await ws.send_json({"id": 1, **msg})
+                while True:
+                    r = await ws.receive_json()
+                    if r.get("id") == 1:
+                        if not r.get("success"):
+                            raise RuntimeError(str(r.get("error")))
+                        return r.get("result")
+    return asyncio.run(go())
+
+
+def speak(engine: str, text: str) -> bytes:
+    code, raw = call("POST", "/tts_get_url", {"engine_id": engine, "message": text, "language": "en_US",
+                     "options": {"preferred_format": "wav", "preferred_sample_rate": 16000,
+                                 "preferred_sample_channels": 1, "preferred_sample_bytes": 2}})
+    if code != 200:
+        raise RuntimeError(f"tts HTTP {code}")
+    req = urllib.request.Request(API.rsplit("/api", 1)[0] + json.loads(raw)["path"],
+                                 headers={"Authorization": f"Bearer {TOKEN}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
 def run_case(case: dict) -> tuple[bool, str]:
     kind = case.get("type")
     expect = case.get("expect")
@@ -89,6 +128,33 @@ def run_case(case: dict) -> tuple[bool, str]:
             return False, f"HTTP {code}"
         found = any(d["domain"] == domain and name in d.get("services", {}) for d in json.loads(raw))
         return found, "registered" if found else "not registered"
+    if kind == "exposure":
+        res = ws_call({"type": "homeassistant/expose_entity/list"})["exposed_entities"]
+        who = case.get("assistant", "conversation")
+        exposed = {e for e, v in res.items() if v.get(who)}
+        missing = sorted(set(case.get("require") or []) - exposed)
+        leaked = sorted(set(case.get("forbid") or []) & exposed)
+        extra = sorted(exposed - set(case.get("require") or [])) if case.get("exact") else []
+        ok = not (missing or leaked or extra)
+        return ok, f"{len(exposed)} exposed" + (f"; missing {missing}" if missing else "") + \
+            (f"; must not be exposed {leaked}" if leaked else "") + (f"; not on the list {extra}" if extra else "")
+    if kind == "tts":
+        audio = speak(case["engine"], case["text"])
+        return len(audio) >= case.get("min_bytes", 2000), f"{len(audio)} bytes"
+    if kind == "voice_roundtrip":
+        audio = speak(case["tts"], case["text"])
+        pcm = audio[44:] if audio[:4] == b"RIFF" else audio
+        req = urllib.request.Request(f"{API}/stt/{case['stt']}", data=pcm, method="POST", headers={
+            "Authorization": f"Bearer {TOKEN}", "Content-Type": "application/octet-stream",
+            "X-Speech-Content": "format=wav; codec=pcm; sample_rate=16000; bit_rate=16; channel=1; language=en"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            out = json.loads(r.read().decode())
+        text = out.get("text") or ""
+        ok = out.get("result") == "success" and bool(re.search(case["expect"], text, re.I))
+        if ok and case.get("answer_expect"):
+            ok, reply = run_case({"type": "conversation", "text": text, "expect": case["answer_expect"]})
+            return ok, f"heard '{text}' -> {reply}"
+        return ok, text or str(out)
     return False, f"unknown case type {kind!r}"
 
 

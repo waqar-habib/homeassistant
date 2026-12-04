@@ -1,4 +1,4 @@
-# Voice plan: HA voice alongside Siri (draft v0.3, 2026-12-04)
+# Voice plan: HA voice alongside Siri (draft v0.5, 2026-12-04; U1 and V0a built)
 
 **Pivot (owner, 2026-12-04, D98): Siri stays.** HA voice runs next to Siri; it does not replace it. Siri is removed only if an HA assistant is proven fully functional and smarter than Siri, and Maham no longer depends on "Hey Siri". V4 (Siri off) is parked. The HomeKit Bridge stays (I94 still needs its include list narrowed).
 
@@ -126,3 +126,9 @@ Owner pain point: "How much time is left for Dhuhr?" and "Is it time for Maghrib
 7. **Guardrails unchanged.** The exposure list is the limit: no locks, garage or appliances. A spend limit is set.
 
 **Order:** U1 prayer package → V0 exposure clean-up → V2a (integration, "Ask" pipeline, "Ask home" Shortcut, 30-question test card across house state, prayers, general knowledge, time zones and conversions, plus one week of real use) → kiosk wake word 2 with Whisper later.
+
+## Build status (2026-12-04)
+1. **U1 built** (merge `1fda832`): `packages/prayer_voice.yaml`, `custom_templates/prayer_voice.jinja`, `sensor.next_prayer`, daily self-test at 03:15. Tests `prayer_voice` 27/27.
+2. **V0a built:** exposure cleaned to 36 entities (`docs/voice-exposure.md`); Speech-to-Phrase and Piper apps installed; pipeline "Home (local)" (Speech-to-Phrase, built-in agent, Piper `en_US-lessac-medium`) is preferred; `packages/voice_watch.yaml` sends engine down/back notices. Tests `voice_v0` 14/14, including Piper to Speech-to-Phrase voice round trips that check the spoken answer.
+3. **Not done in V0a:** entity map P1 to P3 (waiting for the owner's 8 decisions); HomeKit Bridge include list (I94, Tier 3).
+4. **Next:** U2 (Siri Shortcut "prayer time", HomePod test), the kiosk pilot V1 after "kiosk added", then V2a (needs the API key GREEN LIGHT).

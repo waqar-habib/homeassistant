@@ -1,0 +1,48 @@
+# Tests for V0a (owner GREEN LIGHT 2026-12-04): Assist exposure clean-up (I95), Speech-to-Phrase + Piper, pipeline "Home (local)".
+# Read only: questions only, never a command that switches, locks or opens anything.
+# Exposure source of truth: docs/voice-exposure.md. Run: python3 tests/ha/run.py voice_v0
+title: Voice V0 (local voice basics)
+cases:
+  - name: "Assist exposure matches the approved list"
+    type: exposure
+    exact: true
+    require: [todo.shopping_list,
+      light.kitchen_kitchen, light.living_room_lights, light.buffet, light.floor_lamp, light.side_table, light.console_lamp,
+      light.waqars_lamp, light.mahams_lamp, light.dresser, light.changing_table, light.nursery_floor_lamp, light.bookshelf,
+      light.study_lamp, light.game_room, light.upstairs_guest, light.outdoor_porch_2, light.outdoor_driveway,
+      switch.study_study_floor_lamp, switch.upstairs_guest_guest_nightstand,
+      climate.upstairs, climate.downstairs, sensor.nest_thermostat_temperature, sensor.nest_thermostat_temperature_2,
+      switch.noor_s_bedtime, switch.skip_evening_lights_tonight, switch.adhan_pause,
+      binary_sensor.living_room_front_door_current_status_of_the_door, binary_sensor.general_garage_door_door_open,
+      binary_sensor.kitchen_refrigerator_door,
+      sensor.next_prayer, sensor.living_room_adhan_fajr_prayer, sensor.living_room_adhan_dhuhr_prayer,
+      sensor.living_room_adhan_asr_prayer, sensor.living_room_adhan_maghrib_prayer, sensor.living_room_adhan_isha_prayer]
+  - name: "safety: no locks, garage, appliances, sprinklers or Hatch exposed"
+    type: exposure
+    forbid: [lock.living_room_front_door, lock.804_front_door, cover.general_garage_door_garage_door,
+      switch.kitchen_oven_sngd094556q_sabbath_mode, water_heater.kitchen_oven_sngd094556q_oven,
+      switch.kitchen_dishwasher_fd867033b_sabbath_mode, switch.laundry_washer_power, switch.laundry_dryer_power,
+      switch.rain_bird_sprinkler_1, switch.outdoor_front_door_motion_detection, switch.outdoor_garage_door_remote_control_lockout,
+      switch.hatch, media_player.nursery_hatch_media_player, vacuum.milos_poop_can_litter_box]
+  - {name: "lock is out of reach of Assist", type: conversation, text: "is the front door locked",
+     expect: "(?i)(not aware|sorry|couldn't|no device|don't know)"}
+  - {name: "oven is out of reach of Assist", type: conversation, text: "is the oven clock light on",
+     expect: "(?i)(not aware|sorry|couldn't|no device|don't know)"}
+  - {name: "a lamp state question still works", type: conversation, text: "is the dresser on",
+     expect: "(?i)^(yes|no)"}
+  - {name: "Speech-to-Phrase engine present", type: state, entity_id: stt.speech_to_phrase}
+  - {name: "Piper engine present", type: state, entity_id: tts.piper}
+  - {name: "Piper speaks", type: tts, engine: tts.piper, text: "The next prayer is Dhuhr."}
+  - {name: "voice: next prayer heard correctly", type: voice_roundtrip, tts: tts.piper, stt: stt.speech_to_phrase,
+     text: "what's the next prayer", expect: "^what.?s the next prayer$",
+     answer_expect: "^(The next prayer is|It's (Fajr|Dhuhr|Asr|Maghrib|Isha) time now)"}
+  - {name: "voice: time left for Dhuhr heard correctly", type: voice_roundtrip, tts: tts.piper, stt: stt.speech_to_phrase,
+     text: "how much time is left for dhuhr", expect: "^how much time is left for (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr)$",
+     answer_expect: "^(Dhuhr is in|It's Dhuhr time now|Dhuhr was at)"}
+  - {name: "voice: is it time for Maghrib, answered", type: voice_roundtrip, tts: tts.piper, stt: stt.speech_to_phrase,
+     text: "is it time for maghrib", expect: "maghrib|magrib|maghreb|mughrib|magreb",
+     answer_expect: "^(Maghrib is in|It's Maghrib time now|Maghrib was at)"}
+  - {name: "voice: lamp command heard correctly (not executed)", type: voice_roundtrip, tts: tts.piper, stt: stt.speech_to_phrase,
+     text: "turn on the dresser", expect: "^turn on the dresser$"}
+  - {name: "watch: engine-down notice is on", type: state, entity_id: automation.voice_speech_engine_stopped, expect: "^on$"}
+  - {name: "watch: engine-back notice is on", type: state, entity_id: automation.voice_speech_engine_back, expect: "^on$"}

@@ -1,0 +1,158 @@
+# Prayer voice answers (U1, owner GREEN LIGHT 2026-12-04, D100). Spec: docs/voice-plan.md "Upgrade proposal v0.4".
+# Answers spoken or typed prayer-time questions locally ("how much time is left for Dhuhr?", "is it time for Maghrib?",
+# "what's the next prayer?") from the Islamic Prayer Times sensors. Read only: it never touches the adhan automations.
+# Logic lives in custom_templates/prayer_voice.jinja. Tests: tests/ha/suites/prayer_voice.yaml (python3 tests/ha/run.py prayer_voice).
+# Sentences avoid wildcards so Speech-to-Phrase can learn them (V0a).
+# Notices (owner 2026-12-04): build success or failure from the test runner; at runtime, failures only, urgent, to Waqar.
+
+template:
+  - sensor:
+      - name: "Next prayer"
+        unique_id: prayer_voice_next_prayer
+        icon: mdi:mosque
+        # State: the next prayer's name. Attributes give the LLM agent (U3) ready numbers, so it never converts UTC itself.
+        state: >-
+          {% from 'prayer_voice.jinja' import prayer_data %}
+          {% set d = prayer_data() | from_json %}
+          {{ {'fajr': 'Fajr', 'dhuhr': 'Dhuhr', 'asr': 'Asr', 'maghrib': 'Maghrib', 'isha': 'Isha'}[d.next] if d.ok else 'unknown' }}
+        availability: >-
+          {% from 'prayer_voice.jinja' import prayer_data %}
+          {{ (prayer_data() | from_json).ok }}
+        attributes:
+          starts_at: >-
+            {% from 'prayer_voice.jinja' import prayer_data %}
+            {{ (prayer_data() | from_json).next_start }}
+          minutes_left: >-
+            {% from 'prayer_voice.jinja' import prayer_data %}
+            {{ (prayer_data() | from_json).next_minutes | int(0) }}
+          current_prayer: >-
+            {% from 'prayer_voice.jinja' import prayer_data %}
+            {% set c = (prayer_data() | from_json).current %}
+            {{ {'fajr': 'Fajr', 'dhuhr': 'Dhuhr', 'asr': 'Asr', 'maghrib': 'Maghrib', 'isha': 'Isha'}.get(c, 'none') }}
+          answer: >-
+            {% from 'prayer_voice.jinja' import prayer_answer %}
+            {{ prayer_answer('next') }}
+
+automation:
+  - id: prayer_voice_answer
+    alias: "Prayer voice: answer prayer-time questions"
+    description: "Answers prayer-time questions from Assist (typed, voice, Siri Shortcut) in one sentence, in local time. Read only."
+    mode: parallel
+    max: 10
+    triggers:
+      - trigger: conversation
+        id: fajr
+        command:
+          - "(how much|how long) [time] [is] [there] (left|remaining) (for|until|till|before|to) (fajr|fajar|fajir|fajer) [prayer]"
+          - "how (long|much time) [is it|do we have] (until|till|before|to) (fajr|fajar|fajir|fajer) [prayer]"
+          - "is it [time] (for|to pray) (fajr|fajar|fajir|fajer) [prayer] [yet]"
+          - "is it (fajr|fajar|fajir|fajer) [prayer] [time] [yet]"
+          - "has (fajr|fajar|fajir|fajer) [prayer] (started|begun|come in|come)"
+          - "(when|what time) is (fajr|fajar|fajir|fajer) [prayer] [today]"
+          - "(fajr|fajar|fajir|fajer) [prayer] time"
+      - trigger: conversation
+        id: dhuhr
+        command:
+          - "(how much|how long) [time] [is] [there] (left|remaining) (for|until|till|before|to) (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer]"
+          - "how (long|much time) [is it|do we have] (until|till|before|to) (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer]"
+          - "is it [time] (for|to pray) (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] [yet]"
+          - "is it (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] [time] [yet]"
+          - "has (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] (started|begun|come in|come)"
+          - "(when|what time) is (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] [today]"
+          - "(dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] time"
+      - trigger: conversation
+        id: asr
+        command:
+          - "(how much|how long) [time] [is] [there] (left|remaining) (for|until|till|before|to) (asr|asar|assar|aser) [prayer]"
+          - "how (long|much time) [is it|do we have] (until|till|before|to) (asr|asar|assar|aser) [prayer]"
+          - "is it [time] (for|to pray) (asr|asar|assar|aser) [prayer] [yet]"
+          - "is it (asr|asar|assar|aser) [prayer] [time] [yet]"
+          - "has (asr|asar|assar|aser) [prayer] (started|begun|come in|come)"
+          - "(when|what time) is (asr|asar|assar|aser) [prayer] [today]"
+          - "(asr|asar|assar|aser) [prayer] time"
+      - trigger: conversation
+        id: maghrib
+        command:
+          - "(how much|how long) [time] [is] [there] (left|remaining) (for|until|till|before|to) (maghrib|magrib|maghreb|mughrib|magreb) [prayer]"
+          - "how (long|much time) [is it|do we have] (until|till|before|to) (maghrib|magrib|maghreb|mughrib|magreb) [prayer]"
+          - "is it [time] (for|to pray) (maghrib|magrib|maghreb|mughrib|magreb) [prayer] [yet]"
+          - "is it (maghrib|magrib|maghreb|mughrib|magreb) [prayer] [time] [yet]"
+          - "has (maghrib|magrib|maghreb|mughrib|magreb) [prayer] (started|begun|come in|come)"
+          - "(when|what time) is (maghrib|magrib|maghreb|mughrib|magreb) [prayer] [today]"
+          - "(maghrib|magrib|maghreb|mughrib|magreb) [prayer] time"
+      - trigger: conversation
+        id: isha
+        command:
+          - "(how much|how long) [time] [is] [there] (left|remaining) (for|until|till|before|to) (isha|esha|eesha|ishaa) [prayer]"
+          - "how (long|much time) [is it|do we have] (until|till|before|to) (isha|esha|eesha|ishaa) [prayer]"
+          - "is it [time] (for|to pray) (isha|esha|eesha|ishaa) [prayer] [yet]"
+          - "is it (isha|esha|eesha|ishaa) [prayer] [time] [yet]"
+          - "has (isha|esha|eesha|ishaa) [prayer] (started|begun|come in|come)"
+          - "(when|what time) is (isha|esha|eesha|ishaa) [prayer] [today]"
+          - "(isha|esha|eesha|ishaa) [prayer] time"
+      - trigger: conversation
+        id: next
+        command:
+          - "(what is|what's|which is) [the] next prayer [time]"
+          - "which prayer is next"
+          - "(what|which) prayer is it [now]"
+          - "(what is|what's) the current prayer"
+          - "(when is|what time is) [the] next prayer"
+          - "[the] next prayer [time]"
+    actions:
+      - variables:
+          answer: >-
+            {% from 'prayer_voice.jinja' import prayer_answer %}
+            {{ prayer_answer(trigger.id) }}
+      - set_conversation_response: "{{ answer }}"
+      - if:
+          - condition: template
+            value_template: "{{ answer.startswith(\"I can't read\") }}"
+        then:
+          - action: script.notify_household
+            data:
+              to: waqar
+              level: urgent
+              group: prayer-voice
+              title: "Prayer answers"
+              message: >-
+                Someone asked a prayer-time question, but the prayer times aren't available right now.
+                Check the Islamic Prayer Times integration.
+
+  - id: prayer_voice_daily_self_test
+    alias: "Prayer voice: daily self-test"
+    description: "Asks Assist one prayer question at 03:15 and checks the reply. Notifies Waqar only when the check fails."
+    mode: single
+    triggers:
+      - trigger: time
+        at: "03:15:00"
+    actions:
+      - action: conversation.process
+        continue_on_error: true
+        data:
+          text: "what's the next prayer"
+          language: en
+          agent_id: conversation.home_assistant
+        response_variable: reply
+      - variables:
+          speech: "{{ (reply | default({})).get('response', {}).get('speech', {}).get('plain', {}).get('speech', '') }}"
+          passed: >-
+            {{ speech is match("^(The next prayer is (Fajr|Dhuhr|Asr|Maghrib|Isha), in .+, at \\d{1,2}:\\d{2} (AM|PM)\\.|It's (Fajr|Dhuhr|Asr|Maghrib|Isha) time now)") }}
+      - if:
+          - condition: template
+            value_template: "{{ not passed }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: prayer_voice_self_test
+              title: "Prayer answers: daily check failed"
+              message: "Reply was: {{ speech if speech else '(no reply)' }}. Ask Claude to run: python3 tests/ha/run.py prayer_voice"
+          - action: script.notify_household
+            data:
+              to: waqar
+              level: urgent
+              group: prayer-voice
+              title: "Prayer answers"
+              message: >-
+                This morning's check of the prayer-time answers failed, so asking
+                "what's the next prayer" may not work. Ask Claude to run the prayer tests.

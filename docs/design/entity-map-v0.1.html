@@ -1,0 +1,273 @@
+<title>Habib Home Entity Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: single reading column, sticky section nav, house tree as nested blocks, old→new rows that stack on phones. Evergreen from Habib Glass. */
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --fg:#14201b; --muted:#5b6b64; --line:#d9e2dd;
+  --accent:#1f6b4f; --accent-soft:#e1efe8; --warn:#9a5b00; --warn-soft:#fbefd9; --bad:#a3352b; --bad-soft:#f8e3e0; --sys:#3d5a80; --sys-soft:#e3eaf3;
+  --display:"Outfit","Inter",system-ui,sans-serif; --text:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1512; --surface:#15201b; --fg:#e6efea; --muted:#94a69d; --line:#26342e;
+  --accent:#6fcf9f; --accent-soft:#1b3328; --warn:#f0b55c; --warn-soft:#33270f; --bad:#f08a7e; --bad-soft:#3a1c18; --sys:#9fb9de; --sys-soft:#1c2636; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1512; --surface:#15201b; --fg:#e6efea; --muted:#94a69d; --line:#26342e;
+  --accent:#6fcf9f; --accent-soft:#1b3328; --warn:#f0b55c; --warn-soft:#33270f; --bad:#f08a7e; --bad-soft:#3a1c18; --sys:#9fb9de; --sys-soft:#1c2636; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-weight:500;font-size:28px;padding-top:20px}
+h2{font-weight:600;font-size:20px;margin:36px 0 10px;scroll-margin-top:72px}
+h3{font-weight:600;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+p{margin:6px 0;max-width:68ch}
+.lede{color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.ver{display:inline-block;font:500 11px var(--mono);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);margin-top:6px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;font:500 13px var(--text);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--accent-soft);color:var(--fg);outline:none}
+ol.num{padding-left:22px;margin:6px 0;display:flex;flex-direction:column;gap:8px}
+ol.num li{max-width:68ch}
+.chip{display:inline-block;font:500 11px var(--mono);border-radius:999px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
+.c-bad{background:var(--bad-soft);color:var(--bad)} .c-warn{background:var(--warn-soft);color:var(--warn)} .c-ok{background:var(--accent-soft);color:var(--accent)} .c-sys{background:var(--sys-soft);color:var(--sys)}
+.fixed{background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin:12px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 11px var(--text);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.floor{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;margin:10px 0}
+.floor>h4{font:600 16px var(--display);margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.room{border-left:3px solid var(--accent);padding:6px 10px;background:var(--bg);border-radius:0 8px 8px 0;min-width:0}
+.room.sys{border-left-color:var(--sys)}
+.room b{font:600 14px var(--display)}
+.room .g{font:400 12px var(--mono);color:var(--accent);display:block;overflow-wrap:anywhere}
+.room.sys .g{color:var(--sys)}
+.room ul{margin:4px 0 0;padding-left:16px;font-size:13px}
+.room .cap{font-size:12px;color:var(--muted)}
+.rn{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.rn:last-child{border-bottom:0}
+.rn .old{color:var(--muted)} .rn .old code{text-decoration:line-through;text-decoration-color:var(--line)}
+.rn .new code{color:var(--accent)}
+.rn .why{grid-column:1/-1;font-size:12px;color:var(--muted)}
+@media (max-width:520px){.rn{grid-template-columns:1fr}}
+.phase{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.phase:last-child{border-bottom:0}
+.phase .p{font:600 14px var(--mono);color:var(--accent)}
+.phase .meta{grid-column:2;font-size:13px;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.q{counter-increment:q;padding:12px 14px;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q::before{content:counter(q) ". ";font:600 14px var(--mono);color:var(--accent)}
+.qs{counter-reset:q}
+.q .opt{font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+
+<div class="wrap">
+  <h1>Habib Home Entity Map</h1>
+  <p class="lede">Your Home Assistant today (90 devices, 787 entities, read 2026-12-04 06:40 CST) and a new layout built so voice commands, automations and the coming Zigbee sensors only touch lights in the room you meant.</p>
+  <span class="ver">Draft v0.1 · nothing below is applied yet except the outdoor fix</span>
+
+  <nav aria-label="Sections">
+    <a href="#problems">Problems</a><a href="#today">Today</a><a href="#model">New model</a><a href="#groups">Room controls</a><a href="#renames">Renames</a><a href="#voice">Voice</a><a href="#guards">Guardrails</a><a href="#zigbee">Zigbee</a><a href="#rollout">Rollout</a><a href="#decide">Your calls</a>
+  </nav>
+
+  <h2 id="problems">Why "turn on kitchen" turns on the oven</h2>
+  <ol class="num">
+    <li><span class="chip c-bad">root cause</span> The Apple Home bridge (<code>HASS Bridge:21064</code>) sends <b>every</b> light, switch, lock and thermostat to Apple Home. Siri's "turn on kitchen" switches on everything in the Apple Home room. In Kitchen that includes <code>switch.kitchen_oven_sngd094556q_sabbath_mode</code>: the oven's <b>Sabbath mode</b>, renamed "Oven Clock Light".</li>
+    <li><span class="chip c-bad">root cause</span> Assist (HA voice) has <b>72</b> entities exposed. They include the oven, the dishwasher's Sabbath mode, washer and dryer power, 8 sprinkler zones, Ring motion detection and chime, and 12 entities that no longer exist.</li>
+    <li><span class="chip c-warn">structure</span> Rooms mix lights with everything else. Kitchen has 10 controls and only 1 is a light. Outdoor has 16 and only 2 are lights. Living Room holds a lock, the thermostat, the TV and a HomePod.</li>
+    <li><span class="chip c-warn">structure</span> Only one room has a single main control (<code>light.living_room_lights</code>). No room groups or floor groups exist for the other 8 rooms.</li>
+    <li><span class="chip c-warn">automation</span> The sunset routine turns on <b>every light in HA except the Nursery</b> by wildcard. Every new light you add will turn on at sunset, wherever it is.</li>
+    <li><span class="chip c-warn">data</span> The Study Floor Lamp and Guest Nightstand "light" versions exist but are <b>disabled</b>, so the two scenes skip them. Other leftovers: a duplicate Porch (Matter), <code>light.unk_1</code> and <code>light.unk_2</code>, a second TV entry, a disabled second garage, floor id typo <code>upstairss</code>, and labels that copy the floors.</li>
+  </ol>
+  <div class="fixed"><b>Fixed this session (Tier 2):</b> the outdoor sunset/sunrise automation pointed at <code>switch.outdoor_porch</code> and <code>switch.outdoor_driveway</code>, which were renamed to <code>*_tp</code> on 12-03. At 00:45 it sent you "None and None did not turn on", and at sunrise it would have left both lights on all day. It now points at the renamed switches. Backup <code>pre-outdoor-entity-fix</code>, branch <code>fix/outdoor-entity-ids</code>.</div>
+
+  <h2 id="today">Today, room by room</h2>
+  <p class="lede">Count of things that can be switched or acted on, not counting settings switches. Red means a room command can hit something other than a light.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Area</th><th>Floor</th><th>Lights</th><th>Other controls</th></tr></thead>
+    <tbody>
+      <tr><td>Living Room</td><td>Downstairs</td><td>4 + group</td><td><span class="chip c-bad">5</span> front door lock, thermostat, TV, HomePod, 2 remotes</td></tr>
+      <tr><td>Kitchen</td><td>Downstairs</td><td>1</td><td><span class="chip c-bad">5</span> oven (Sabbath switch + oven), 3 dishwasher buttons</td></tr>
+      <tr><td>Master</td><td>Downstairs</td><td>3</td><td><span class="chip c-warn">2</span> Bedroom HomePod + remote</td></tr>
+      <tr><td>Nursery</td><td>Downstairs</td><td>3</td><td><span class="chip c-warn">3</span> Hatch player + 2 Hatch scenes</td></tr>
+      <tr><td>Laundry</td><td>Downstairs</td><td>0</td><td><span class="chip c-bad">1</span> litter robot (washer and dryer power exposed to voice)</td></tr>
+      <tr><td>Outdoor</td><td>Downstairs</td><td>2</td><td><span class="chip c-bad">6</span> garage door, 2 cameras, Ring chime, Ring motion detection</td></tr>
+      <tr><td>Formal Living</td><td>Downstairs</td><td>0</td><td>0</td></tr>
+      <tr><td>Game Room</td><td>Upstairs</td><td>1</td><td><span class="chip c-bad">1</span> Upstairs thermostat</td></tr>
+      <tr><td>Upstairs Guest</td><td>Upstairs</td><td>1 + 1 plug</td><td>0</td></tr>
+      <tr><td>Study</td><td>Upstairs</td><td>1 + 1 plug</td><td>0</td></tr>
+      <tr><td>Automation Switches</td><td>none</td><td>0</td><td>3 routine switches</td></tr>
+      <tr><td>No area</td><td>none</td><td>0</td><td>804 lock, Hatch power, 2nd TV, 3 scenes</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="model">New model</h2>
+  <ol class="num">
+    <li><b>A room holds lights and sensors only.</b> Motion, temperature and buttons go in rooms, because a sensor can't be turned on. Anything that acts on the house (appliance, lock, garage, camera, thermostat) moves to a <b>system area</b> with no floor.</li>
+    <li><b>One main control per room:</b> a light group <code>light.&lt;room&gt;_lights</code>. It sets on/off, brightness and colour for every lamp in the room.</li>
+    <li><b>Three floors:</b> Downstairs, Upstairs and a new <b>Outside</b> floor, so "turn off downstairs" never touches the porch.</li>
+    <li><b>Voice sees a short list.</b> Siri and Assist get the room groups, lamps, thermostats, the front door lock and 3 routine switches. Nothing else.</li>
+    <li><b>Automations target groups or labels, never wildcards.</b> A new device does nothing until you give it a label.</li>
+  </ol>
+
+  <div class="floor"><h4>Downstairs <span class="chip c-ok">light.downstairs_lights</span></h4><div class="rooms">
+    <div class="room"><b>Living Room</b><span class="g">light.living_room_lights</span><ul><li>Buffet Lamp</li><li>Floor Lamp</li><li>Side Table Lamp</li><li>Console Lamp</li></ul><span class="cap">brightness · colour · white temp</span></div>
+    <div class="room"><b>Kitchen</b><span class="g">light.kitchen_lights</span><ul><li>Kitchen Ceiling Lights (recessed, KS205)</li></ul><span class="cap">on/off only (wall switch)</span></div>
+    <div class="room"><b>Master Bedroom</b><span class="g">light.master_bedroom_lights</span><ul><li>Waqar's Lamp</li><li>Maham's Lamp</li><li>Dresser Lamp</li></ul><span class="cap">brightness · colour · white temp</span></div>
+    <div class="room"><b>Nursery</b><span class="g">light.nursery_lights</span><ul><li>Changing Table Lamp</li><li>Nursery Floor Lamp</li><li>Bookshelf Lamp</li></ul><span class="cap">brightness · colour · white temp</span></div>
+    <div class="room"><b>Formal Living, Laundry</b><span class="g">no lights yet</span><ul><li>kept for sensors</li></ul></div>
+  </div></div>
+
+  <div class="floor"><h4>Upstairs <span class="chip c-ok">light.upstairs_lights</span></h4><div class="rooms">
+    <div class="room"><b>Game Room</b><span class="g">light.game_room_lights</span><ul><li>Game Room Lamp</li></ul><span class="cap">brightness · colour · white temp</span></div>
+    <div class="room"><b>Guest Room</b><span class="g">light.guest_room_lights</span><ul><li>Guest Room Lamp</li><li>Guest Nightstand (plug, shown as a light)</li></ul><span class="cap">lamp: full colour · plug: on/off</span></div>
+    <div class="room"><b>Study</b><span class="g">light.study_lights</span><ul><li>Study Nightstand</li><li>Study Floor Lamp (plug, shown as a light)</li></ul><span class="cap">lamp: full colour · plug: on/off</span></div>
+  </div></div>
+
+  <div class="floor"><h4>Outside <span class="chip c-warn">new floor</span></h4><div class="rooms">
+    <div class="room"><b>Outdoor</b><span class="g">light.outdoor_lights</span><ul><li>Porch</li><li>Driveway</li></ul><span class="cap">on/off · always together</span></div>
+  </div></div>
+
+  <div class="floor"><h4>System areas <span class="chip c-sys">no floor · not in room or floor commands</span></h4><div class="rooms">
+    <div class="room sys"><b>Appliances</b><span class="g">label: appliance</span><ul><li>Oven, Dishwasher, Microwave, Refrigerator</li><li>Washer, Dryer, Litter-Robot</li></ul></div>
+    <div class="room sys"><b>Security</b><span class="g">label: security</span><ul><li>Front Door lock</li><li>Ring doorbell, camera, chime</li><li>Garage door + camera</li></ul></div>
+    <div class="room sys"><b>804 (other property)</b><span class="g">label: offsite</span><ul><li>804 Front Door lock. Never in voice, never in house-wide commands (I41)</li></ul></div>
+    <div class="room sys"><b>Climate</b><span class="g">label: climate</span><ul><li>Downstairs Thermostat</li><li>Upstairs Thermostat</li></ul></div>
+    <div class="room sys"><b>Routines</b><span class="g">was "Automation Switches"</span><ul><li>Pause Prayer, Skip Evening Lights, Noor's Bedtime</li></ul></div>
+    <div class="room sys"><b>System</b><span class="g">label: infra</span><ul><li>Pi 5, networkpi, Kiosk tablet, Zigbee dongle</li></ul></div>
+  </div></div>
+  <p class="lede">HomePods, the TV and the Hatch stay in their rooms (for "play in the nursery" and adhan by room). They are kept out of voice on/off (see Voice). Decision 3 covers this.</p>
+
+  <h2 id="groups">Room controls to create</h2>
+  <p class="lede">UI light groups (Settings → Helpers → Group → Light). A group passes on/off, brightness and colour to its members. "All entities" stays off, so the group shows on when any lamp is on.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Group</th><th>Members</th></tr></thead>
+    <tbody>
+      <tr><td><code>light.living_room_lights</code> <span class="chip c-ok">exists</span></td><td>buffet, floor lamp, side table, console lamp</td></tr>
+      <tr><td><code>light.kitchen_lights</code></td><td>kitchen ceiling (more lamps later)</td></tr>
+      <tr><td><code>light.master_bedroom_lights</code></td><td>Waqar's lamp, Maham's lamp, dresser</td></tr>
+      <tr><td><code>light.nursery_lights</code></td><td>changing table, floor lamp, bookshelf</td></tr>
+      <tr><td><code>light.game_room_lights</code></td><td>game room lamp</td></tr>
+      <tr><td><code>light.guest_room_lights</code></td><td>guest room lamp, guest nightstand</td></tr>
+      <tr><td><code>light.study_lights</code></td><td>study nightstand, study floor lamp</td></tr>
+      <tr><td><code>light.outdoor_lights</code></td><td>porch, driveway</td></tr>
+      <tr><td><code>light.downstairs_lights</code></td><td>the 4 downstairs room groups</td></tr>
+      <tr><td><code>light.upstairs_lights</code></td><td>the 3 upstairs room groups</td></tr>
+      <tr><td><code>light.indoor_lights</code></td><td>downstairs + upstairs. Replaces the "Turn on/off lights" scenes</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Porch and driveway together:</b> the group makes every HA, Siri and dashboard command switch both. A press on one wall switch still only changes that one. An optional mirror automation can copy it to the other (decision 7).</p>
+
+  <h2 id="renames">Renames</h2>
+  <p class="lede">Pattern: <code>light.&lt;room&gt;_&lt;fixture&gt;</code>, name = what you'd say out loud. A lamp's name must differ from its room group's name, or Siri picks one at random. "Uses" counts the files that need the same change.</p>
+  <h3>Lights</h3>
+  <div class="card" id="rn"></div>
+  <h3>Areas and floors</h3>
+  <div class="card" id="rn2"></div>
+  <h3>Clean up (disable or delete)</h3>
+  <ol class="num">
+    <li>Turn on <code>light.study_study_floor_lamp</code> and <code>light.upstairs_guest_guest_nightstand</code> (both disabled). Hide their switches.</li>
+    <li>Leave the Matter Porch (<code>light.outdoor_porch</code>, disabled) disabled. Rename it <code>light.outdoor_porch_matter</code> so the plain name is free.</li>
+    <li>Remove the stale Assist entries and the empty labels <code>upstairs</code>, <code>downstairs</code> and <code>material_you</code>.</li>
+    <li>Retire the scenes <code>scene.turn_on_lights</code> and <code>scene.turn_off_lights</code> once <code>light.indoor_lights</code> replaces them. This is a deletion, so it needs a GREEN LIGHT.</li>
+  </ol>
+
+  <h2 id="voice">Voice: what Siri and Assist may see</h2>
+  <ol class="num">
+    <li><b>Siri (Apple Home bridge):</b> change from "every light, switch, lock and thermostat" to a named list: 8 room groups, 3 floor groups, 17 lamps, 2 thermostats, the front door lock and 3 routine switches. The 804 lock, oven, dishwasher, washer, dryer, Ring switches, sprinklers and thermostat power switches leave Apple Home.</li>
+    <li><b>Assist:</b> the same list, plus the media players (for "pause the living room"). Remove the other 40 or so.</li>
+    <li><b>In the Home app afterwards:</b> check each accessory's room matches the HA area. Apple Home keeps its own rooms and names, and a rename in HA does not reach the Home app.</li>
+    <li>Then "turn on kitchen" = kitchen ceiling only. "Turn off downstairs" = 4 rooms of lamps. "Turn on outdoor lights" = porch + driveway.</li>
+  </ol>
+
+  <h2 id="guards">Guardrails against random lights</h2>
+  <ol class="num">
+    <li><b>No wildcards.</b> The sunset routine targets label <code>evening</code> (lamps you choose) instead of "every light except Nursery". The away routine targets label <code>away</code>.</li>
+    <li><b>Motion only acts on its own room's group,</b> never an area or floor target. One automation per room, mode <code>restart</code>.</li>
+    <li><b>Each motion room gets a switch</b> <code>input_boolean.&lt;room&gt;_motion_lights</code>, plus a house mode <code>input_select.house_mode</code> (Home, Night, Away, Guest). At Night, motion uses 10–20% warm light and never full brightness.</li>
+    <li><b>Motion turns off only what it turned on.</b> If someone switched the room on by hand, motion leaves it alone.</li>
+    <li><b>The Nursery and Master Bedroom have no motion lights at night</b> (Noor sleeping). Use a button there instead.</li>
+    <li><b>A new device does nothing by default.</b> It gets an area at pairing, but no label and no voice exposure until you choose.</li>
+  </ol>
+
+  <h2 id="zigbee">Zigbee onboarding</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Device</th><th>Name at pairing</th><th>Entities</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>ZB Dongle-P</td><td>Zigbee Coordinator · area System</td><td>none</td><td>Plug into a 1–2 m USB extension, away from the Pi 5's USB 3 ports and any SSD (USB 3 noise cuts Zigbee range)</td></tr>
+      <tr><td>SNZB-03P motion</td><td>“&lt;Room&gt; Motion” · its room</td><td><code>binary_sensor.&lt;room&gt;_motion</code>, battery</td><td>Room group on with the guardrails. Good first rooms: Laundry, Kitchen, Game Room, Formal Living</td></tr>
+      <tr><td>SNZB-01P button</td><td>“&lt;Room&gt; Button” · its room</td><td>button event</td><td>1 press = toggle room group · 2 = cycle 30/70/100% · hold = floor off</td></tr>
+      <tr><td>SNZB-02M AirGuard</td><td>“&lt;Room&gt; Climate Sensor” · its room</td><td><code>sensor.&lt;room&gt;_temperature</code>, _humidity, _pressure, _dew_point, _vpd</td><td>Nursery first: notice under 30% or over 60% humidity (Threshold helper)</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="num">
+    <li><b>ZHA or Zigbee2MQTT.</b> ZHA is built in, needs no extra apps and has the fewest moving parts. Z2M usually supports new Sonoff models first, but needs Mosquitto plus Z2M (about 150 MB more RAM). The SNZB-02M is the newest model; check that ZHA supports it before pairing. If it doesn't, use Z2M.</li>
+    <li><b>Mesh.</b> All four device types run on batteries, so none of them relay signals. Upstairs sensors will drop out unless the house has 1–2 mains-powered Zigbee plugs acting as routers (one per floor, e.g. a Sonoff Zigbee plug).</li>
+    <li><b>Channel.</b> Pick Zigbee channel 15, 20 or 25 to stay clear of your Wi-Fi channel. Your Thread network (Matter) is on the same 2.4 GHz band, so keep them apart.</li>
+  </ol>
+
+  <h2 id="rollout">Rollout</h2>
+  <div class="card">
+    <div class="phase"><span class="p">P0</span><b>Outdoor fix</b><span class="meta">Done, Tier 2. The sunrise trace confirms it. Then merge to main.</span></div>
+    <div class="phase"><span class="p">P1</span><b>Structure: floors, areas, labels, groups, enable 2 lamps</b><span class="meta">Tier 2 · about 30 min · no entity IDs change, so nothing breaks · undo: move the devices back</span></div>
+    <div class="phase"><span class="p">P2</span><b>Voice lists for Siri and Assist</b><span class="meta">Tier 3 · Apple Home loses about 20 accessories, and Apple Home automations that use them stop working · undo: put the bridge back to all domains</span></div>
+    <div class="phase"><span class="p">P3</span><b>Entity ID renames + update 6 files and 1 dashboard</b><span class="meta">Tier 3 · renamed lamps come back to Apple Home as new accessories (reassign rooms) · do this before you build GlassHome</span></div>
+    <div class="phase"><span class="p">P4</span><b>Automations: evening and away by label, outdoor by group</b><span class="meta">Tier 2 · read the sunset trace afterwards</span></div>
+    <div class="phase"><span class="p">P5</span><b>Zigbee: dongle, router plugs, sensors one room at a time</b><span class="meta">Tier 2 per room · a motion automation starts in notify-only mode for 2 days</span></div>
+  </div>
+  <p><b>Renaming IDs, three ways:</b> best case, P3 takes about 45 min, every file is updated and Apple Home is fixed in 10 minutes of tapping. Base case, one Apple Home scene needs rebuilding by hand. Worst case, a missed dashboard card shows "entity not found" until it's fixed. If you skip P3 entirely, P1, P2 and P4 still fix the kitchen problem; the IDs just stay untidy.</p>
+
+  <h2 id="decide">Your calls</h2>
+  <div class="card qs">
+    <div class="q">Approve the model: rooms hold lights and sensors only; appliances, security and climate move to system areas.</div>
+    <div class="q">Entity ID renames (P3): yes, before GlassHome is built, or keep today's IDs and change names only?<div class="opt">Recommended: yes, now. Few files use these IDs, and GlassHome widgets will lock the IDs in once you build them.</div></div>
+    <div class="q">HomePods, TV and Hatch: stay in their rooms (recommended), or move to a Media area?</div>
+    <div class="q">Kitchen: you mentioned kitchen lamps as well as the recessed lights. HA has only the recessed switch. Are the lamps in Apple Home only?</div>
+    <div class="q">What are the Game Room and Upstairs Guest bulbs (ceiling, floor lamp, table lamp)? That sets their names.</div>
+    <div class="q">Outdoor: should pressing one wall switch also switch the other (mirror automation)?</div>
+    <div class="q">Zigbee: ZHA (simple) or Zigbee2MQTT (wider support)? Buy 2 router plugs?</div>
+    <div class="q">GREEN LIGHT for P1 now (Tier 2, no IDs change).</div>
+  </div>
+</div>
+
+<script>
+const R=[
+ ["light.buffet","Buffet","light.living_room_buffet","Buffet Lamp","scenes, wh-next dashboard"],
+ ["light.floor_lamp","Floor Lamp","light.living_room_floor_lamp","Floor Lamp","scenes, dashboard"],
+ ["light.side_table","Side Table","light.living_room_side_table","Side Table Lamp","2 packages, scenes, dashboard"],
+ ["light.console_lamp","Console Lamp␠ (trailing space)","light.living_room_console_lamp","Console Lamp","2 packages, scenes, dashboard"],
+ ["light.kitchen_kitchen","Kitchen","light.kitchen_ceiling","Kitchen Ceiling Lights","none. Same name as the room today, so voice can't tell them apart"],
+ ["light.waqars_lamp","Waqar’s Lamp","light.master_bedroom_waqars_lamp","Waqar's Lamp","scenes, dashboard"],
+ ["light.mahams_lamp","Maham’s Lamp","light.master_bedroom_mahams_lamp","Maham's Lamp","scenes, dashboard"],
+ ["light.dresser","Dresser","light.master_bedroom_dresser","Dresser Lamp","2 packages, scenes, dashboard"],
+ ["light.changing_table","Changing Table","light.nursery_changing_table","Changing Table Lamp","nursery_bedtime, scenes, dashboard"],
+ ["light.nursery_floor_lamp","Nursery Floor Lamp","light.nursery_floor_lamp","Nursery Floor Lamp","no change"],
+ ["light.bookshelf","Bookshelf","light.nursery_bookshelf","Bookshelf Lamp","scenes, dashboard"],
+ ["light.game_room","Game Room","light.game_room_lamp","Game Room Lamp","2 packages, scenes, dashboard. Same name as the room today"],
+ ["light.upstairs_guest","Upstairs Guest","light.guest_room_lamp","Guest Room Lamp","scenes, dashboard. Same name as the room today"],
+ ["light.upstairs_guest_guest_nightstand (disabled)","Guest Nightstand","light.guest_room_nightstand","Guest Nightstand","enable it; switch.upstairs_guest_guest_nightstand in evening_lights becomes this"],
+ ["light.study_lamp","Nightstand","light.study_nightstand","Study Nightstand","scenes, dashboard"],
+ ["light.study_study_floor_lamp (disabled)","Study Floor Lamp","light.study_floor_lamp","Study Floor Lamp","enable it; replaces switch.study_study_floor_lamp in evening_lights"],
+ ["light.outdoor_porch_2","Porch","light.outdoor_porch","Porch Light","wh-next dashboard; outdoor package moves to the group"],
+ ["light.outdoor_driveway","Driveway","light.outdoor_driveway","Driveway Light","no ID change"],
+ ["switch.kitchen_oven_sngd094556q_sabbath_mode","Oven Clock Light","switch.oven_sabbath_mode","Oven Sabbath Mode","not used. The current name hides what it really does"],
+ ["climate.downstairs / climate.upstairs","Downstairs / Upstairs","same IDs","Downstairs Thermostat / Upstairs Thermostat","name only. away_climate keeps working"]
+];
+const A=[
+ ["Floor upstairss","Upstairs","Floor upstairs","Upstairs","new floor with the correct id; move 3 areas; delete the old one"],
+ ["(none)","","Floor outside","Outside","new; Outdoor moves here from Downstairs"],
+ ["Area master","Master","master","Master Bedroom","name only"],
+ ["Area big_guest","Upstairs Guest","big_guest","Guest Room","name only (the id stays)"],
+ ["Area small_guest","Study","small_guest","Study","no change"],
+ ["Area automation_switches","Automation Switches","automation_switches","Routines","name only"],
+ ["(none)","","appliances · security · climate · system","Appliances · Security · Climate · System","new system areas, no floor"]
+];
+function fill(id,rows){document.getElementById(id).innerHTML=rows.map(r=>`<div class="rn"><div class="old"><code>${r[0]}</code><br>${r[1]}</div><div class="new"><code>${r[2]}</code><br><b>${r[3]}</b></div><div class="why">Uses: ${r[4]}</div></div>`).join("")}
+fill("rn",R);fill("rn2",A);
+</script>

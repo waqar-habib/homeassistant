@@ -1,3 +1,9 @@
+## Entity map draft v0.1 + outdoor fix (2026-12-04, Pi 5)
+1. **Done:** full registry review. Root cause of "turn on kitchen" hitting appliances: the HomeKit Bridge sends every switch to Apple Home (oven Sabbath mode = "Oven Clock Light"), and Assist exposes 72 entities (I94, I95). Draft v0.1 redesign: rooms hold lights and sensors only, system areas, room/floor/outdoor light groups, renames, voice lists, guardrails, Zigbee plan. Artifact https://claude.ai/artifact/TP4GtzoiZUxrbWrvQUjWN4, copy `docs/design/entity-map-v0.1.html`. Note `docs/sessions/2026-12-04-entity-map.md`.
+2. **Fixed (Tier 2, I96):** outdoor sunset/sunrise automation used the old switch IDs. Backup `pre-outdoor-entity-fix` (7cc44bad), branch `fix/outdoor-entity-ids` (`29caa67`), merged to `main`. Sunrise check skipped (owner turned the lights off by hand); **Claude next: read tonight's sunset trace** (about 17:29 CST, both `*_tp` on, no failure notice).
+3. **Owner next:** answer the 8 decisions in the draft. P1 (structure, Tier 2) on approval; P2 (voice lists) and P3 (ID renames) need a GREEN LIGHT. Hold the GlassHome build until P3 is decided.
+4. **Claude next:** P1 after approval; then P4 (evening by label, I97).
+
 ## GlassHome dashboards (2026-12-04, Pi 5, read only): build sheet ready, owner builds in the UI
 1. **Done:** GlassHome add-on (v1.5.1, port 3123, already installed and signed in) studied. Its dashboards are UI-only (own SQLite), so Claude wrote a build sheet: Home (Waqar) and Lights (Maham, version A Area tiles vs B lamp tiles), plus Maham's access settings. Artifact https://claude.ai/artifact/Fs3J7PgEdiL5EbJTUTBZxR, copy `docs/design/glasshome-build.html`. Note `docs/sessions/2026-12-04-glasshome-dashboards.md`. No HA change.
 2. **Owner next:** build both dashboards from the sheet; invite Maham as a Local account; report problems.

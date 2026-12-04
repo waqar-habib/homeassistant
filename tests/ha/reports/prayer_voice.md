@@ -1,21 +1,21 @@
 # Test report: Prayer answers (`prayer_voice`)
 
-Run 2026-12-04 10:00 CST. 27 of 27 passed. Build: Prayer answers (ask HA how long until Dhuhr, Maghrib and so on).
+Run 2026-12-04 10:06 CST. 27 of 27 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
-| 1 | next prayer | pass | The next prayer is Dhuhr, in 2 hours and 20 minutes, at 12:21 PM. |
-| 2 | time left for Dhuhr | pass | Dhuhr is in 2 hours and 20 minutes, at 12:21 PM. |
-| 3 | Zuhr spelling | pass | Dhuhr is in 2 hours and 20 minutes, at 12:21 PM. |
-| 4 | is it time for Maghrib | pass | Maghrib is in 7 hours and 29 minutes, at 5:30 PM. |
-| 5 | Magrib spelling | pass | Maghrib is in 7 hours and 29 minutes, at 5:30 PM. |
-| 6 | when is Asr | pass | Asr is in 5 hours and 10 minutes, at 3:11 PM. |
-| 7 | Asar spelling | pass | Asr is in 5 hours and 10 minutes, at 3:11 PM. |
-| 8 | when is Isha | pass | Isha is in 8 hours and 39 minutes, at 6:40 PM. |
-| 9 | Esha spelling | pass | Isha is in 8 hours and 39 minutes, at 6:40 PM. |
+| 1 | next prayer | pass | The next prayer is Dhuhr, in 2 hours and 14 minutes, at 12:21 PM. |
+| 2 | time left for Dhuhr | pass | Dhuhr is in 2 hours and 14 minutes, at 12:21 PM. |
+| 3 | Zuhr spelling | pass | Dhuhr is in 2 hours and 14 minutes, at 12:21 PM. |
+| 4 | is it time for Maghrib | pass | Maghrib is in 7 hours and 23 minutes, at 5:30 PM. |
+| 5 | Magrib spelling | pass | Maghrib is in 7 hours and 23 minutes, at 5:30 PM. |
+| 6 | when is Asr | pass | Asr is in 5 hours and 4 minutes, at 3:11 PM. |
+| 7 | Asar spelling | pass | Asr is in 5 hours and 4 minutes, at 3:11 PM. |
+| 8 | when is Isha | pass | Isha is in 8 hours and 33 minutes, at 6:40 PM. |
+| 9 | Esha spelling | pass | Isha is in 8 hours and 33 minutes, at 6:40 PM. |
 | 10 | when is Fajr | pass | Fajr was at 6:02 AM today. The next one is tomorrow at about 6:02 AM. |
-| 11 | has Dhuhr started | pass | Dhuhr is in 2 hours and 20 minutes, at 12:21 PM. |
-| 12 | built-in time question still works | pass | 10:00 AM |
+| 11 | has Dhuhr started | pass | Dhuhr is in 2 hours and 14 minutes, at 12:21 PM. |
+| 12 | built-in time question still works | pass | 10:06 AM |
 | 13 | 79 minutes before Dhuhr | pass | Dhuhr is in 1 hour and 19 minutes, at 12:21 PM. |
 | 14 | exactly 1 hour before Asr | pass | Asr is in 1 hour, at 3:11 PM. |
 | 15 | 30 seconds before Maghrib | pass | Maghrib is in less than a minute, at 5:30 PM. |

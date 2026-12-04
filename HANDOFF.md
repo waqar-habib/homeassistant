@@ -1,3 +1,7 @@
+## Voice plan draft v0.1 (2026-12-04, Pi 5, read only): HA-managed voice, Siri phased out
+1. **Done:** plan `docs/voice-plan.md` (V0 ready, V1 kitchen pilot, V2 open questions, V3 more rooms, V4 Siri off). Correction to I100: a satellite must sit in its room area for room-aware commands; only its screen and LED entities go to System and stay unexposed.
+2. **Owner next:** GREEN LIGHT V0 (Assist clean-up, Speech-to-Phrase + Piper, new pipeline; Tier 2) and answer the plan's open questions.
+
 ## Kiosk Satellite on the Redmi Pad 2 (2026-12-04, Pi 5, read only): owner installs today
 1. **Done:** repo and docs reviewed; brief + install checklist https://claude.ai/artifact/2KZdgyMdLSZUgdUpoDFars (copy `docs/design/kiosk-satellite-v0.1.html`). Note `docs/sessions/2026-12-04-kiosk-satellite.md`. Replaces Fully Kiosk (D97).
 2. **Blockers for voice:** no STT/TTS in the Assist pipeline (I99); Assist exposes appliances (I95). Install with voice off.

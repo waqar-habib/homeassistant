@@ -1,3 +1,9 @@
+## Kiosk Satellite on the Redmi Pad 2 (2026-12-04, Pi 5, read only): owner installs today
+1. **Done:** repo and docs reviewed; brief + install checklist https://claude.ai/artifact/2KZdgyMdLSZUgdUpoDFars (copy `docs/design/kiosk-satellite-v0.1.html`). Note `docs/sessions/2026-12-04-kiosk-satellite.md`. Replaces Fully Kiosk (D97).
+2. **Blockers for voice:** no STT/TTS in the Assist pipeline (I99); Assist exposes appliances (I95). Install with voice off.
+3. **Owner next:** install per the checklist; say "kiosk added"; answer room, token, speech engine, Assist clean-up, Companion app, kiosk page.
+4. **Claude next:** System area for the device, motion sensor to the room, entity hide/exclude, out of bridge and Assist (I100), verify; then the speech engine (Tier 2) and Assist clean-up.
+
 ## Entity map draft v0.1 + outdoor fix (2026-12-04, Pi 5)
 1. **Done:** full registry review. Root cause of "turn on kitchen" hitting appliances: the HomeKit Bridge sends every switch to Apple Home (oven Sabbath mode = "Oven Clock Light"), and Assist exposes 72 entities (I94, I95). Draft v0.1 redesign: rooms hold lights and sensors only, system areas, room/floor/outdoor light groups, renames, voice lists, guardrails, Zigbee plan. Artifact https://claude.ai/artifact/TP4GtzoiZUxrbWrvQUjWN4, copy `docs/design/entity-map-v0.1.html`. Note `docs/sessions/2026-12-04-entity-map.md`.
 2. **Fixed (Tier 2, I96):** outdoor sunset/sunrise automation used the old switch IDs. Backup `pre-outdoor-entity-fix` (7cc44bad), branch `fix/outdoor-entity-ids` (`29caa67`), merged to `main`. Sunrise check skipped (owner turned the lights off by hand); **Claude next: read tonight's sunset trace** (about 17:29 CST, both `*_tp` on, no failure notice).

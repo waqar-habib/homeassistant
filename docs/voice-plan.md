@@ -1,4 +1,4 @@
-# Voice plan: HA voice alongside Siri (draft v0.2, 2026-12-04)
+# Voice plan: HA voice alongside Siri (draft v0.3, 2026-12-04)
 
 **Pivot (owner, 2026-12-04, D98): Siri stays.** HA voice runs next to Siri; it does not replace it. Siri is removed only if an HA assistant is proven fully functional and smarter than Siri, and Maham no longer depends on "Hey Siri". V4 (Siri off) is parked. The HomeKit Bridge stays (I94 still needs its include list narrowed).
 
@@ -38,7 +38,7 @@ Device wake word → HA pipeline: STT → conversation agent → TTS → back to
 ## Phases
 - V0 Ready (Tier 2): clean up Assist exposure (lights, room and floor groups, thermostats, routine switches; no locks, garage or appliances); entity map P1 (+ P3 or at least names and aliases, because Speech-to-Phrase learns from names); install Speech-to-Phrase + Piper; new pipeline "Home (local)", preferred.
 - V1 Kitchen pilot (1 week): Kiosk Satellite voice on, device in the room area with the screen and LED entities overridden to System and not exposed (I100). Test card of 20 commands, both voices. Pass: at least 18 of 20 understood, reply under 2 s, zero wrong-room actions.
-- V2 Open questions (optional): second wake word on Kiosk Satellite → Whisper or Cloud pipeline, optionally Claude as agent. Record cost.
+- V2 Ask pipeline (optional, detailed below in "V2 detail: LLM agent", draft v0.3): second wake word on Kiosk Satellite → open STT → LLM agent with local intents first. Record cost.
 - V3 More rooms: one satellite per room, starting with Living Room and Master. Satellites in the room area; volume and night mute schedule; Nursery without a mic unless the owner wants one.
 - V4 Siri off (Tier 3): **parked by D98.** Only reopened by the owner once HA voice is proven better than Siri. Kept for reference: move Siri habits (Noor's Bedtime) to Assist; audit Apple Home automations; HomeKit Bridge to a short list, then remove; decide the `Front Door` accessory; optionally remove Apple Home from the Matter fabrics. iPhones keep voice through the HA Companion app (Assist button or Shortcut, Watch). HomePods stay as adhan speakers or are retired later.
 
@@ -53,3 +53,47 @@ Device wake word → HA pipeline: STT → conversation agent → TTS → back to
 3. What the `Front Door` HomeKit accessory is for.
 4. Maham's habits: Siri phrases she uses daily.
 5. Keep or retire the HomePods (adhan quality).
+
+## V2 detail: LLM agent (draft v0.3, 2026-12-04, D99)
+Chosen after the Vatra add-on was rejected (D99). Nothing is built yet. Installing the integration and creating the pipeline is Tier 2. The API key is a credential, so it is Tier 3.
+
+### Design
+1. **Two assistants on each satellite.**
+   - Wake word 1 → "Home (local)": Speech-to-Phrase + built-in intents + Piper. Unchanged from V0: fast commands.
+   - Wake word 2 → "Ask": open STT → LLM agent with "Prefer handling commands locally" ON → Piper.
+2. **Why open STT for "Ask":** Speech-to-Phrase only recognises the phrases it was trained on, so a free question never reaches the LLM. "Ask" needs Whisper or a cloud STT.
+3. **Safety boundary = the Assist exposure list.** The official LLM integrations act only through the Assist API, on exposed entities. The same list as V0 applies (I95 clean-up first): no locks, no garage cover, no appliances. For status questions, expose read-only sensors instead of actuators: `binary_sensor.general_garage_door_door_open`, `binary_sensor.living_room_front_door_current_status_of_the_door`, the prayer-time sensors, and indoor temperatures.
+4. **What leaves the house:** the transcript text, plus the names, areas and states of the exposed entities. Audio stays local if Whisper is used.
+
+### Options
+| Layer | Recommended | Alternatives | Notes |
+|---|---|---|---|
+| LLM | Anthropic (official integration), `claude-haiku-5-5` | `claude-sonnet-5-5` (smarter, about 20x the price); Google Gemini (one key for STT, TTS and LLM); OpenAI | Haiku 5.5 costs $0.10 per 1M input tokens and $0.50 per 1M output tokens (prompts up to 100K). Needs an API key from the Anthropic Console; a Claude subscription is not an API key |
+| STT ("Ask") | Whisper app, local | OpenAI or Gemini STT (cloud, audio leaves the house) | Whisper small-int8 on a Pi 5: about 2 to 4 s (secondary source, to be measured). Cloud only if Whisper fails the accent and name test |
+| TTS | Piper (V0) | Gemini or OpenAI TTS | Same voice for both assistants |
+| Wake word 2 | "Hey Jarvis" if wake word 1 is a Luna word | owner choice | Both are built in on all three engines; run the Siri cross-trigger test for both |
+
+### Cost estimate (Haiku 5.5, assumptions shown)
+Assumptions: about 40 exposed entities after I95. Each LLM call is about 5k input tokens (prompt, entities, tools) and is made about twice per request (a tool round trip), with about 300 output tokens per request.
+| Case | LLM requests per day | Per month |
+|---|---|---|
+| Best | 3 | about $0.10 |
+| Base | 10 | about $0.35 |
+| Worst | 30 | about $1.10 (Sonnet 5.5 at the same volume: about $20) |
+Set a monthly spend limit in the Anthropic Console (for example $5).
+
+### Latency (expected, to be measured in the pilot)
+Wake word 2 → Whisper 2 to 4 s → local intent check (under 0.5 s) → LLM about 1 to 3 s with the tool round trip → Piper about 0.5 s. Total: best 4 s, base 5 to 7 s, worst over 10 s. Community reports show "Prefer handling commands locally" sometimes adds delay or misroutes follow-up turns. The pilot measures this.
+
+### Steps
+1. V2a (Tier 2, after V0 and I95): add the Anthropic integration with an owner-created key (owner GREEN LIGHT for the credential). Create a conversation agent with Assist control on and "Prefer handling commands locally" on. Create pipeline "Ask" with no STT yet. Test by typing in the Assist dialog on the iPhone: 20 questions plus 10 commands.
+2. V2b (Tier 2): install the Whisper app; add it to "Ask"; set Kiosk Satellite wake word 2 to "Ask". One week in the kitchen.
+3. Pass criteria:
+   - at least 18 of 20 questions answered correctly;
+   - commands still handled locally (visible in the debug view);
+   - median reply time under 7 s;
+   - zero actions on unexposed entities;
+   - cost under $2 per month.
+
+### Rollback
+Delete the "Ask" pipeline and the wake word 2 assignment; remove the integration; revoke the key in the Anthropic Console. "Home (local)" is not touched.

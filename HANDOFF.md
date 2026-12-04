@@ -1,4 +1,9 @@
-## Vatra add-on feasibility (2026-12-04, Pi 5, read only): verdict Skip for now
+## Voice LLM agent draft v0.3 (2026-12-04, Pi 5, read only, D99)
+1. **Done:** Vatra rejected (D99). V2 "Ask" pipeline designed in `docs/voice-plan.md` ("V2 detail: LLM agent"): wake word 2 → Whisper → Claude Haiku 5.5 (prefer local intents) → Piper; the exposure list is the safety boundary. Note `docs/sessions/2026-12-04-voice-llm-agent.md`.
+2. **Blocked by V0:** I95 exposure clean-up and I99 STT/TTS.
+3. **Owner next:** provider/model, STT, wake word 2, spend limit; GREEN LIGHT V0, then V2a (API key = Tier 3).
+
+## Vatra add-on feasibility (2026-12-04, Pi 5, read only): rejected by owner (D99)
 1. **Done:** full code read of RazvanR1/Vatra v2.11.3 + live ha-mcp audit. Nothing installed, no HA change. Note `docs/sessions/2026-12-04-vatra-feasibility.md`.
 2. **Why skip:** agents/Jarvis need an LLM (none here; Pi 5 CPU too slow); habit learning counts Siri/Apple Home actions as human; Jarvis ignores Assist exposure (undoes I95); defaults are Bucharest time and 16-26 temperature limits; habits are written to `automations.yaml` outside the tier rules; P3 renames would orphan its memory; project is 4 weeks old, one maintainer, admin token.
 3. **Owner next:** accept or reject; pick alternatives (habit review via ha-mcp, native guard + `alert:`, LLM agent in the voice pipeline).

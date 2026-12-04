@@ -1,3 +1,8 @@
+## Vatra add-on feasibility (2026-12-04, Pi 5, read only): verdict Skip for now
+1. **Done:** full code read of RazvanR1/Vatra v2.11.3 + live ha-mcp audit. Nothing installed, no HA change. Note `docs/sessions/2026-12-04-vatra-feasibility.md`.
+2. **Why skip:** agents/Jarvis need an LLM (none here; Pi 5 CPU too slow); habit learning counts Siri/Apple Home actions as human; Jarvis ignores Assist exposure (undoes I95); defaults are Bucharest time and 16-26 temperature limits; habits are written to `automations.yaml` outside the tier rules; P3 renames would orphan its memory; project is 4 weeks old, one maintainer, admin token.
+3. **Owner next:** accept or reject; pick alternatives (habit review via ha-mcp, native guard + `alert:`, LLM agent in the voice pipeline).
+
 ## Session end (2026-12-04 09:05 CST, Pi 5): voice plan v0.2, Siri stays
 1. **State:** Pi 5 up, no HA config changed since the outdoor fix (I96, merged). networkpi: no work this session part (see older sections for its state).
 2. **Last completed:** voice plan v0.2 with the Siri pivot (D98) and wake word options; note `docs/sessions/2026-12-04-voice-plan.md`.

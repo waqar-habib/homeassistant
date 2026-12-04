@@ -13,8 +13,8 @@ Earlier direction (v0.1, superseded): voice fully managed by Home Assistant, no 
 3. Custom phrase: possible. Train a model (openWakeWord notebook with synthetic voices, or the microWakeWord trainer) and add it on the kiosk (Settings > Voice Satellite > Wake Word > Custom Models). ESPHome speakers take microWakeWord models only.
 4. Coexistence rule: the HA wake word must not sound like "Siri" or "Hey Siri", and Siri must not fire on it. Test: say "Hey Siri" 10 times near the kiosk, expect 0 HA wakes; say the HA word 10 times near a HomePod, expect 0 Siri wakes.
 5. Recommendation: "Hey Jarvis" as Wake word 1 (all three engines, most-used model, no sound overlap with Siri). Backup: "Hey Luna". Avoid "Alexa" (guest Echo devices) and "Hey Home Assistant" (5 syllables).
-7. Owner leaning (2026-12-04): "Hey Luna" or "Luna"; decides after seeing what comes naturally to Maham. "Hey Luna" (all three engines) and "Ok Luna" (vsWakeWord) are built in. "Luna" on its own is not built in: it needs a custom model, and a one-word, two-syllable wake word false-triggers more often.
 6. Pilot pass: at least 9 of 10 wakes at 3 m in a normal voice, at most 1 false wake a day over 7 days (wake word diagnostics on), 0 cross-triggers with Siri.
+7. Owner leaning (2026-12-04): "Hey Luna" or "Luna"; decides after seeing what comes naturally to Maham. "Hey Luna" (all three engines) and "Ok Luna" (vsWakeWord) are built in. "Luna" on its own is not built in: it needs a custom model, and a one-word, two-syllable wake word false-triggers more often.
 
 ## Facts (checked 2026-12-04)
 1. Only Assist pipeline: "Home Assistant" (preferred), agent `conversation.home_assistant`, no STT, no TTS, no wake word (I99).

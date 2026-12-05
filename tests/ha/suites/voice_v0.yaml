@@ -42,6 +42,9 @@ cases:
   - {name: "voice: is it time for Maghrib, answered", type: voice_roundtrip, tts: tts.piper, stt: stt.speech_to_phrase,
      text: "is it time for maghrib", expect: "maghrib|magrib|maghreb|mughrib|magreb",
      answer_expect: "^(Maghrib is in|It's Maghrib time now|Maghrib was at)"}
+  - {name: "voice: tomorrow's Zuhr heard and answered (I103)", type: voice_roundtrip, tts: tts.piper, stt: stt.speech_to_phrase,
+     text: "what time is zuhr prayer tomorrow", expect: "^what time is (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) prayer tomorrow$",
+     answer_expect: "^Tomorrow, Dhuhr is at about \\d{1,2}:\\d{2} PM\\.$"}
   - {name: "voice: lamp command heard correctly (not executed)", type: voice_roundtrip, tts: tts.piper, stt: stt.speech_to_phrase,
      text: "turn on the dresser", expect: "^turn on the dresser$"}
   - {name: "watch: engine-down notice is on", type: state, entity_id: automation.voice_speech_engine_stopped, expect: "^on$"}

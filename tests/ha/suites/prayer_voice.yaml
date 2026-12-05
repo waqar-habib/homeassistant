@@ -17,6 +17,12 @@ cases:
   - {name: "Esha spelling", type: conversation, text: "when is esha prayer", expect: "^(Isha is in|It's Isha time now|Isha was at)"}
   - {name: "when is Fajr", type: conversation, text: "when is fajr", expect: "^(Fajr is in|It's Fajr time now|Fajr was at)"}
   - {name: "has Dhuhr started", type: conversation, text: "has dhuhr started", expect: "^(Dhuhr is in|It's Dhuhr time now|Dhuhr was at)"}
+  - {name: "tomorrow's Dhuhr (I103)", type: conversation, text: "what time is dhuhr tomorrow",
+     expect: "^Tomorrow, Dhuhr is at about \\d{1,2}:\\d{2} PM\\.$"}
+  - {name: "tomorrow's Zuhr prayer (I103, owner's phrasing)", type: conversation, text: "what time is zuhr prayer tomorrow",
+     expect: "^Tomorrow, Dhuhr is at about \\d{1,2}:\\d{2} PM\\.$"}
+  - {name: "how long till Fajr always counts down (I102)", type: conversation, text: "how much time till fajr",
+     expect: "^(Fajr is in|It's Fajr time now|Fajr was at .+ The next Fajr is in .+, tomorrow at about)"}
   - {name: "built-in time question still works", type: conversation, text: "what time is it", expect: "^\\d{1,2}:\\d{2} (AM|PM)$"}
 
   # --- Deterministic logic (now pinned relative to today's sensor times) ---
@@ -49,7 +55,7 @@ cases:
     type: template
     template: >-
       {% from 'prayer_voice.jinja' import prayer_answer %}{% set d = as_local(as_datetime(states('sensor.living_room_adhan_isha_prayer'))) %}{{ prayer_answer('maghrib', at=(d + timedelta(minutes=5)).isoformat()) }}
-    expect: "^Maghrib was at \\d{1,2}:\\d{2} PM today\\. The next one is tomorrow at about \\d{1,2}:\\d{2} PM\\.$"
+    expect: "^Maghrib was at \\d{1,2}:\\d{2} PM today\\. The next Maghrib is in \\d+ hours?( and \\d+ minutes?)?, tomorrow at about \\d{1,2}:\\d{2} PM\\.$"
   - name: "next prayer after sunrise is Dhuhr"
     type: template
     template: >-
@@ -81,3 +87,13 @@ cases:
   - {name: "daily self-test is on", type: state, entity_id: automation.prayer_voice_daily_self_test, expect: "^on$"}
   - {name: "notify script available", type: service_exists, service: script.notify_household}
   - {name: "source: Dhuhr sensor", type: state, entity_id: sensor.living_room_adhan_dhuhr_prayer, expect: "^\\d{4}-\\d{2}-\\d{2}T"}
+  - name: "passed Fajr counts down to tomorrow (I102, owner's 10:48 PM case)"
+    type: template
+    template: >-
+      {% from 'prayer_voice.jinja' import prayer_answer %}{% set d = as_local(as_datetime(states('sensor.living_room_adhan_isha_prayer'))) %}{{ prayer_answer('fajr', at=(d + timedelta(minutes=90)).isoformat()) }}
+    expect: "^Fajr was at \\d{1,2}:\\d{2} AM today\\. The next Fajr is in \\d+ hours?( and \\d+ minutes?)?, tomorrow at about \\d{1,2}:\\d{2} AM\\.$"
+  - name: "tomorrow answer ignores the time of day (I103)"
+    type: template
+    template: >-
+      {% from 'prayer_voice.jinja' import prayer_answer %}{% set d = as_local(as_datetime(states('sensor.living_room_adhan_asr_prayer'))) %}{{ prayer_answer('asr', at=(d + timedelta(minutes=5)).isoformat(), day='tomorrow') }}
+    expect: "^Tomorrow, Asr is at about \\d{1,2}:\\d{2} PM\\.$"

@@ -57,8 +57,8 @@
 {%- endif -%}
 {%- endmacro -%}
 
-{#- One plain-English sentence. prayer: fajr, dhuhr, asr, maghrib, isha or next. -#}
-{%- macro prayer_answer(prayer, at=none, base='sensor.living_room_adhan_') -%}
+{#- One plain-English sentence. prayer: fajr, dhuhr, asr, maghrib, isha or next. day: '' (today) or 'tomorrow'. -#}
+{%- macro prayer_answer(prayer, at=none, base='sensor.living_room_adhan_', day='') -%}
 {%- set names = {'fajr': 'Fajr', 'dhuhr': 'Dhuhr', 'asr': 'Asr', 'maghrib': 'Maghrib', 'isha': 'Isha'} -%}
 {%- set end_label = {'fajr': 'sunrise', 'dhuhr': 'Asr', 'asr': 'Maghrib', 'maghrib': 'Isha', 'isha': 'Islamic midnight'} -%}
 {%- set d = prayer_data(at, base) | from_json -%}
@@ -74,12 +74,16 @@ The next prayer is {{ nx }}.
 {%- endif -%}
 {%- elif prayer in names -%}
 {%- set p = d.prayers[prayer] -%}
-{%- if p.state == 'upcoming' -%}
+{%- if day == 'tomorrow' -%}
+{#- I103: the sensors hold only today's times; tomorrow's drift about a minute, hence "about". -#}
+Tomorrow, {{ names[prayer] }} is at about {{ _clock(as_datetime(p.start)) }}.
+{%- elif p.state == 'upcoming' -%}
 {{ names[prayer] }} is in {{ _span(p.minutes_until) }}, at {{ _clock(as_datetime(p.start)) }}.
 {%- elif p.state == 'now' -%}
 It's {{ names[prayer] }} time now. It started {{ _span(p.minutes_since) }} ago at {{ _clock(as_datetime(p.start)) }}, and {{ end_label[prayer] }} is at {{ _clock(as_datetime(p.end)) }}.
 {%- else -%}
-{{ names[prayer] }} was at {{ _clock(as_datetime(p.start)) }} today. The next one is tomorrow at about {{ _clock(as_datetime(p.next_start)) }}.
+{#- I102: a passed prayer still answers "how long": count down to tomorrow's. -#}
+{{ names[prayer] }} was at {{ _clock(as_datetime(p.start)) }} today. The next {{ names[prayer] }} is in {{ _span(p.minutes_until) }}, tomorrow at about {{ _clock(as_datetime(p.next_start)) }}.
 {%- endif -%}
 {%- else -%}
 I can't read the prayer times right now.

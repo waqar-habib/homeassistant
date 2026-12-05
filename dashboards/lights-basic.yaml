@@ -53,7 +53,6 @@ views:
             icon: mdi:home-lightbulb-outline
           - { type: tile, entity: switch.outdoor_porch_tp, name: Porch, tap_action: { action: toggle } }
           - { type: tile, entity: switch.outdoor_driveway_tp, name: Driveway, tap_action: { action: toggle } }
-          - { type: tile, entity: light.smart_wi_fi_light_switch, name: Porch (Matter), tap_action: { action: toggle }, hold_action: { action: more-info } }
       - type: grid
         cards:
           - type: heading

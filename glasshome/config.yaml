@@ -85,8 +85,8 @@ rooms:
     entities: [light.game_room, light.upstairs_guest, switch.upstairs_guest_guest_nightstand, light.study_lamp, switch.study_study_floor_lamp, climate.upstairs]
   - name: Outdoor
     icon: mdi:home-lightbulb-outline
-    lights: [switch.outdoor_porch_tp, switch.outdoor_driveway_tp, light.smart_wi_fi_light_switch]
-    entities: [switch.outdoor_porch_tp, switch.outdoor_driveway_tp, light.smart_wi_fi_light_switch]
+    lights: [switch.outdoor_porch_tp, switch.outdoor_driveway_tp]
+    entities: [switch.outdoor_porch_tp, switch.outdoor_driveway_tp]
 
 # Dashboard-only names (Home Assistant keeps its own).
 devices:
@@ -108,7 +108,6 @@ devices:
   switch.study_study_floor_lamp: { name: Study floor lamp, icon: "mdi:floor-lamp" }
   switch.outdoor_porch_tp: { name: Porch, icon: "mdi:outdoor-lamp" }
   switch.outdoor_driveway_tp: { name: Driveway, icon: "mdi:outdoor-lamp" }
-  light.smart_wi_fi_light_switch: { name: Porch (Matter), icon: "mdi:outdoor-lamp" }
   climate.downstairs: { name: Downstairs, icon: "mdi:thermostat" }
   climate.upstairs: { name: Upstairs, icon: "mdi:thermostat" }
 

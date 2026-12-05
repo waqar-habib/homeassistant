@@ -1,0 +1,39 @@
+# Backup clean-up (owner GREEN LIGHT 2026-12-04, I107).
+# Every day at 04:30 (after the 03:00 automatic backup) delete manual backups older than 3 days,
+# always keeping the newest 3 manual backups. Automatic backups are never touched.
+# Logic: tools/backup_cleanup.py (Supervisor API). Tests: tests/ha/suites/backup_cleanup.yaml.
+# Notifies Waqar only on failure (rule 11, D85 urgent). Rollback: turn the automation off.
+
+shell_command:
+  backup_cleanup: "python3 /config/tools/backup_cleanup.py"
+
+automation:
+  - id: backup_cleanup_daily
+    alias: "Backups: delete manual backups older than 3 days"
+    description: "Daily 04:30. Keeps the newest 3 manual backups and every automatic backup. Notifies Waqar only if it fails."
+    mode: single
+    trace:
+      stored_traces: 10
+    triggers:
+      - trigger: time
+        at: "04:30:00"
+    actions:
+      - action: shell_command.backup_cleanup
+        continue_on_error: true
+        response_variable: result
+      - variables:
+          report: "{{ (result.stdout | default('{}')) | from_json(default={}) if result is defined else {} }}"
+          ok: "{{ result is defined and result.returncode | default(1) == 0 and report.ok | default(false) }}"
+      - if:
+          - condition: template
+            value_template: "{{ not ok }}"
+        then:
+          - action: script.notify_household
+            data:
+              title: "Backups"
+              message: >-
+                The daily backup clean-up failed. Old manual backups were not deleted.
+                {{ (report.errors | default([]) | join('; ')) or (result.stderr | default('No details.') if result is defined else 'The command did not run.') }}
+              to: waqar
+              level: urgent
+              group: system

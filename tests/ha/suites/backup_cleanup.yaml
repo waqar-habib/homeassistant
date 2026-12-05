@@ -1,0 +1,19 @@
+# Tests for the backup clean-up (owner GREEN LIGHT 2026-12-04, I107). Read only: the script runs with --dry-run.
+# Run: python3 tests/ha/run.py backup_cleanup
+title: Backup clean-up
+cases:
+  - {name: "daily clean-up automation is on", type: state, entity_id: automation.backups_delete_manual_backups_older_than_3_days, expect: "^on$"}
+  - {name: "clean-up command registered", type: service_exists, service: shell_command.backup_cleanup}
+  - {name: "notify script available", type: service_exists, service: script.notify_household}
+  - name: "no manual backup older than 3 days is left (newest 3 always kept)"
+    type: command
+    argv: [python3, tools/backup_cleanup.py, --dry-run]
+    expect: '"ok": true.*"would_delete": 0,'
+  - name: "automatic backups are still there"
+    type: command
+    argv: [python3, tools/backup_cleanup.py, --dry-run]
+    expect: '"automatic": [1-9]'
+  - name: "at least 3 manual backups kept"
+    type: command
+    argv: [python3, tools/backup_cleanup.py, --dry-run]
+    expect: '"manual": ([3-9]|\d{2,})'

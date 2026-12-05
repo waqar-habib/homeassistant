@@ -1,8 +1,8 @@
 ## Session end (2026-12-05 ~00:05 CST, Pi 5): tablet fix, backups, adaptive thermostats live
 1. **State:** Core 2026.12.0, OS 18.5, no repairs. Tablet removed from Waqar's person (I104 fixed); 804 auto-unlock OFF. Adaptive climate v0.2 merged (`6f37acd`, tests 26/26); old away_climate removed. 48 old backups deleted (17.68 GB). networkpi untouched.
-2. **Blocked:** daily backup job (`feat/backup-cleanup`) needs one HA restart to load `shell_command` (Tier 3, asked).
+2. **Backups:** daily clean-up live after the 00:08 restart (`419b2ff`, tests 6/6). I107 closed. All suites green after the restart.
 3. **Claude next:** after the first real "both away", check the climate traces (write path, no self-hold). Then the I96 sunset trace and U2.
-4. **Owner next:** GREEN LIGHT the restart; fix Maham's iPhone location reporting; optional: turn off location in the tablet's Companion app; 804 auto-unlock stays OFF until you decide (I90).
+4. **Owner next (AM):** fix Maham's iPhone location reporting; optional: turn off location in the tablet's Companion app; 804 auto-unlock stays OFF until you decide (I90).
 5. **Rollback:** climate: `git revert -m 1 6f37acd` + reload, or restore `pre-climate-adaptive`. Tablet: add `device_tracker.kiosk` back to the person.
 
 ## Review (2026-12-04 ~23:20 CST, Pi 5, read only): garage, away climate, backups

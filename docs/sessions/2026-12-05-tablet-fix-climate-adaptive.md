@@ -15,3 +15,6 @@ The write path (a real away run) and the 3-hour hold after a phone change. Matte
 2. Claude: after the first real "both away", read traces of `climate_adaptive_run`, `climate_adaptive_apply` and `climate_adaptive_manual_hold`.
 3. Maham's iPhone: location permission Always, Background App Refresh on.
 4. Optional: review the 2026.12 voice/AI features for the voice plan.
+
+## Addendum 00:08 CST: restart (owner GREEN LIGHT)
+`feat/backup-cleanup` merged (`419b2ff`), `ha core check` clean, HA restarted. `shell_command.backup_cleanup` loaded; live run from Core OK (nothing to delete). Tests after restart: backup_cleanup 6/6 (notice sent), climate_adaptive 26/26, prayer_voice 32/32, voice_v0 15/15. 804 auto-unlock still OFF. Day type became "warm" after midnight (today's high 82), household "home".

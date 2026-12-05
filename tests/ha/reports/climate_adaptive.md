@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-04 23:54 CST. 26 of 26 passed. Build: Weather-based thermostats: warm/cold/in-between day types, both-away only, coming-home pre-cool and heat, your changes win for 3 hours, checks while away.
+Run 2026-12-05 00:08 CST. 26 of 26 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Run 2026-12-04 23:54 CST. 26 of 26 passed. Build: Weather-based thermostats: war
 | 10 | someone home: no change | pass | {} |
 | 11 | summary text for the notice | pass | heat/cool 68 to 78 \| cool to 78 |
 | 12 | empty target counts as matching (no write) | pass | true |
-| 13 | day type is set | pass | state=mixed |
+| 13 | day type is set | pass | state=warm |
 | 14 | household is known | pass | state=home |
 | 15 | proximity: Waqar distance | pass | state=0.0 |
 | 16 | proximity: Maham distance | pass | state=23182.4146981627 |

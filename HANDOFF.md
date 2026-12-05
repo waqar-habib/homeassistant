@@ -1,3 +1,7 @@
+## Garage stale-phone guard (2026-12-05 ~01:00 CST, Pi 5)
+1. **Done (I108, owner GREEN LIGHT):** garage opens only if the previous location fix is 30 min old or less. Backup `pre-garage-stale-guard` (6d2d5d1c). New suite `arrival_garage` 10/10. Maham's location fixed by owner (Always).
+2. **Rollback:** revert the merge + reload, or restore the backup.
+
 ## Session end (2026-12-05 ~00:05 CST, Pi 5): tablet fix, backups, adaptive thermostats live
 1. **State:** Core 2026.12.0, OS 18.5, no repairs. Tablet removed from Waqar's person (I104 fixed); 804 auto-unlock OFF. Adaptive climate v0.2 merged (`6f37acd`, tests 26/26); old away_climate removed. 48 old backups deleted (17.68 GB). networkpi untouched.
 2. **Backups:** daily clean-up live after the 00:08 restart (`419b2ff`, tests 6/6). I107 closed. All suites green after the restart.

@@ -1,3 +1,10 @@
+## Session end (2026-12-05 ~00:05 CST, Pi 5): tablet fix, backups, adaptive thermostats live
+1. **State:** Core 2026.12.0, OS 18.5, no repairs. Tablet removed from Waqar's person (I104 fixed); 804 auto-unlock OFF. Adaptive climate v0.2 merged (`6f37acd`, tests 26/26); old away_climate removed. 48 old backups deleted (17.68 GB). networkpi untouched.
+2. **Blocked:** daily backup job (`feat/backup-cleanup`) needs one HA restart to load `shell_command` (Tier 3, asked).
+3. **Claude next:** after the first real "both away", check the climate traces (write path, no self-hold). Then the I96 sunset trace and U2.
+4. **Owner next:** GREEN LIGHT the restart; fix Maham's iPhone location reporting; optional: turn off location in the tablet's Companion app; 804 auto-unlock stays OFF until you decide (I90).
+5. **Rollback:** climate: `git revert -m 1 6f37acd` + reload, or restore `pre-climate-adaptive`. Tablet: add `device_tracker.kiosk` back to the person.
+
 ## Review (2026-12-04 ~23:20 CST, Pi 5, read only): garage, away climate, backups
 1. **Root cause found (I104, urgent):** the counter tablet's tracker is attached to Waqar's person, so HA marks him Home whenever the tablet reports. Caused the far-away garage notices, the 2026-12-02 silent miss (I105) and most of I90 to I92. The 804 unlock rule is still LIVE and can fire on these flips.
 2. **Away climate (I106):** acts when either person leaves (as built). Maham's iPhone silent since 12:59 CST.

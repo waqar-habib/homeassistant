@@ -1,3 +1,5 @@
+# LOCAL PATCH (Habib Home, D103): upstream v2.0.0-beta.1 plus one fix. Keep it when resyncing from upstream.
+#   Alerts template (about line 676): b.attributes.get('device_class') instead of a direct read, which errored on every render.
 # Glass Home dashboard (YAML mode). Install it as /config/glasshome/dashboard.yaml at the dashboard
 # URL "glass-home" (see docs/install.md). Every [[token]] is filled in from the glasshome: section below,
 # which reads your own settings from /config/glasshome/config.yaml. That file is never served publicly:

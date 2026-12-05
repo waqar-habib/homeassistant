@@ -1,0 +1,28 @@
+# Tests for the arrival garage rule (read only: nothing is opened). Started 2026-12-05 with the stale-phone guard (I108).
+# Run: python3 tests/ha/run.py arrival_garage
+title: Arrival garage
+cases:
+  # --- Stale-phone guard (custom_templates/arrival_garage.jinja) ---
+  - {name: "real drive (previous fix 1 min old) passes", type: template,
+     template: "{% from 'arrival_garage.jinja' import stale_location_problem %}[{{ stale_location_problem(1.2) | trim }}]",
+     expect: '^\[\]$'}
+  - {name: "previous fix 30 min old still passes", type: template,
+     template: "{% from 'arrival_garage.jinja' import stale_location_problem %}[{{ stale_location_problem(30) | trim }}]",
+     expect: '^\[\]$'}
+  - {name: "previous fix 31 min old is blocked", type: template,
+     template: "{% from 'arrival_garage.jinja' import stale_location_problem %}{{ stale_location_problem(31) | trim }}",
+     expect: '^the phone had not sent a location for 31 minutes before this$'}
+  - {name: "Maham's 00:36 case (about 12 hours silent) is blocked (I108)", type: template,
+     template: "{% from 'arrival_garage.jinja' import stale_location_problem %}{{ stale_location_problem(697) | trim }}",
+     expect: '^the phone had not sent a location for 12 hours before this$'}
+  - {name: "no previous state is blocked", type: template,
+     template: "{% from 'arrival_garage.jinja' import stale_location_problem %}{{ stale_location_problem(none) | trim }}",
+     expect: '^the phone had not sent a location for \d+ hours before this$'}
+
+  # --- Live pieces ---
+  - {name: "open-on-arrival rule is on", type: state, entity_id: automation.arrival_garage_open_on_arrival_dry_run_unless_live, expect: "^on$"}
+  - {name: "arming rule is on", type: state, entity_id: automation.arrival_garage_arm_a_person_after_10_minutes_outside_the_zone, expect: "^on$"}
+  - {name: "garage door reachable", type: state, entity_id: cover.general_garage_door_garage_door, expect: "^(open|closed|opening|closing)$"}
+  - {name: "Waqar tracked by his iPhone only (I104)", type: state, entity_id: person.waqar_habib,
+     attributes: {device_trackers: "^\\['device_tracker.waqars_iphone'\\]$"}}
+  - {name: "garage notice script available", type: service_exists, service: script.arrival_garage_notify}

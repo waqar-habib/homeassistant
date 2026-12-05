@@ -1,0 +1,62 @@
+# Tests for adaptive climate v0.2 (owner GREEN LIGHT 2026-12-04, I106). Read only: no thermostat is changed.
+# Run: python3 tests/ha/run.py climate_adaptive
+title: Adaptive thermostats
+cases:
+  # --- Settings table (custom_templates/climate_adaptive.jinja) ---
+  - {name: "warm + away: cool to 78", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('warm', 'away', 'downstairs') }}",
+     expect: '^\{"mode": ?"cool", ?"temp": ?78\}$'}
+  - {name: "warm + coming home: downstairs cools to 74", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('warm', 'coming_home', 'downstairs') }}",
+     expect: '"mode": ?"cool", ?"temp": ?74'}
+  - {name: "warm + coming home: upstairs stays 78", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('warm', 'coming_home', 'upstairs') }}",
+     expect: '"mode": ?"cool", ?"temp": ?78'}
+  - {name: "mixed + away: heat/cool 68 to 78", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('mixed', 'away', 'upstairs') }}",
+     expect: '"mode": ?"heat_cool", ?"low": ?68, ?"high": ?78'}
+  - {name: "mixed + coming home: still 68 to 78", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('mixed', 'coming_home', 'downstairs') }}",
+     expect: '"mode": ?"heat_cool", ?"low": ?68, ?"high": ?78'}
+  - {name: "cold + away: heat to 68", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'away', 'downstairs', 70) }}",
+     expect: '"mode": ?"heat", ?"temp": ?68'}
+  - {name: "cold + coming home, 65 F inside: downstairs heats to 70", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'coming_home', 'downstairs', 65) }}",
+     expect: '"mode": ?"heat", ?"temp": ?70'}
+  - {name: "cold + coming home, 69 F inside: no extra heat (68)", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'coming_home', 'downstairs', 69) }}",
+     expect: '"mode": ?"heat", ?"temp": ?68'}
+  - {name: "cold + coming home: upstairs stays 68", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'coming_home', 'upstairs', 60) }}",
+     expect: '"mode": ?"heat", ?"temp": ?68'}
+  - {name: "someone home: no change", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('warm', 'home', 'downstairs', 80) }}",
+     expect: '^\{\}$'}
+  - {name: "summary text for the notice", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_target, climate_summary %}{{ climate_summary(climate_target('mixed', 'away', 'upstairs')) }} | {{ climate_summary(climate_target('warm', 'away', 'upstairs')) }}",
+     expect: '^heat/cool 68 to 78 \| cool to 78$'}
+  - {name: "empty target counts as matching (no write)", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_matches %}{{ climate_matches('climate.upstairs', '{}') }}",
+     expect: '^true$'}
+
+  # --- Live inputs ---
+  - {name: "day type is set", type: state, entity_id: sensor.climate_day_type, expect: "^(warm|mixed|cold)$",
+     attributes: {forecast_ok: "^True$"}}
+  - {name: "household is known", type: state, entity_id: sensor.climate_household, expect: "^(home|away|coming_home)$"}
+  - {name: "proximity: Waqar distance", type: state, entity_id: sensor.home_waqar_habib_distance, expect: "^\\d"}
+  - {name: "proximity: Maham distance", type: state, entity_id: sensor.home_maham_habib_distance, expect: "^\\d"}
+  - {name: "Waqar tracked by his iPhone only (I104)", type: state, entity_id: person.waqar_habib,
+     attributes: {device_trackers: "^\\['device_tracker.waqars_iphone'\\]$"}}
+  - {name: "thermostat Upstairs online", type: state, entity_id: climate.upstairs, expect: "^(off|heat|cool|heat_cool)$"}
+  - {name: "thermostat Downstairs online", type: state, entity_id: climate.downstairs, expect: "^(off|heat|cool|heat_cool)$"}
+
+  # --- Rule pieces ---
+  - {name: "adaptive rule is on", type: state, entity_id: automation.climate_adaptive_targets_when_away_or_coming_home, expect: "^on$"}
+  - {name: "your-change-wins rule is on", type: state, entity_id: automation.climate_your_change_wins_for_3_hours, expect: "^on$"}
+  - {name: "away checks are on", type: state, entity_id: automation.climate_checks_while_away, expect: "^on$"}
+  - {name: "daily self-test is on", type: state, entity_id: automation.climate_daily_self_test, expect: "^on$"}
+  - {name: "apply script registered", type: service_exists, service: script.climate_adaptive_apply}
+  - {name: "notify script available", type: service_exists, service: script.notify_household}
+  - {name: "old either-person-away rule is gone", type: template,
+     template: "{{ states('automation.away_climate_heat_cool_68_to_78_when_either_person_is_away') }}", expect: "^unknown$"}

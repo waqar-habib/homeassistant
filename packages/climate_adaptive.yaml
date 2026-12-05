@@ -1,0 +1,385 @@
+# Adaptive climate v0.2 (owner GREEN LIGHT 2026-12-04; replaces packages/away_climate.yaml, I106).
+# Targets: custom_templates/climate_adaptive.jinja (the settings table). Tests: tests/ha/suites/climate_adaptive.yaml.
+#
+# 1. Day type at 05:00 from the daily forecast (weather.forecast_home): warm (high >= 75), cold (high <= 60), else mixed.
+#    Noon re-check: if the outdoor temperature is 8 F or more off today's forecast high, it decides instead (cold fronts).
+#    No forecast: mixed (heat/cool 68 to 78) and a notice.
+# 2. Household: home (someone home, or a phone silent for 2 h, or a person unknown: play safe), away (both out),
+#    coming_home (both out and one within 5 km heading home; proximity integration "Home").
+# 3. Acts only when away (10 min) or coming home. Home: no change. Thermostats that are off are left off.
+# 4. Your changes win: any setpoint or mode change not made by this rule (thermostat, Nest app, Apple Home, HA app)
+#    holds that thermostat for 3 hours.
+# 5. Checks while away: inside below 60 or above 85, thermostat offline 15 min, a change that did not take,
+#    no forecast. Daily self-test at 06:15 notifies only on failure. Failures are urgent (D85).
+# Rollback: git revert, reload; or restore backup pre-climate-adaptive.
+
+input_text:
+  climate_intent_upstairs:
+    name: "Climate rule target: Upstairs"
+    max: 255
+  climate_intent_downstairs:
+    name: "Climate rule target: Downstairs"
+    max: 255
+
+input_datetime:
+  climate_last_write_upstairs:
+    name: "Climate rule last change: Upstairs"
+    has_date: true
+    has_time: true
+  climate_last_write_downstairs:
+    name: "Climate rule last change: Downstairs"
+    has_date: true
+    has_time: true
+  climate_hold_until_upstairs:
+    name: "Climate hold (your change) until: Upstairs"
+    has_date: true
+    has_time: true
+  climate_hold_until_downstairs:
+    name: "Climate hold (your change) until: Downstairs"
+    has_date: true
+    has_time: true
+  climate_last_alert:
+    name: "Climate last away alert"
+    has_date: true
+    has_time: true
+
+template:
+  - triggers:
+      - trigger: time
+        at: "05:00:00"
+        id: morning
+      - trigger: time
+        at: "12:00:00"
+        id: noon
+      - trigger: homeassistant
+        event: start
+        id: start
+      - trigger: event
+        event_type: event_template_reloaded
+        id: start
+    actions:
+      - action: weather.get_forecasts
+        continue_on_error: true
+        target:
+          entity_id: weather.forecast_home
+        data:
+          type: daily
+        response_variable: fc
+    sensor:
+      - name: "Climate day type"
+        unique_id: climate_adaptive_day_type
+        icon: mdi:weather-partly-cloudy
+        state: >-
+          {%- set all = (fc['weather.forecast_home'].forecast if fc is defined and fc and 'weather.forecast_home' in fc else []) -%}
+          {%- set today = all | selectattr('datetime', 'search', now().strftime('%Y-%m-%d')) | list -%}
+          {%- set f = today if today else all -%}
+          {%- set high = f[0].temperature | float(none) if f else none -%}
+          {%- set now_t = state_attr('weather.forecast_home', 'temperature') | float(none) -%}
+          {%- set eff = high -%}
+          {%- if trigger.id == 'noon' and high is number and now_t is number and (now_t - high) | abs >= 8 -%}{%- set eff = now_t -%}{%- endif -%}
+          {%- if eff is not number -%}mixed
+          {%- elif eff >= 75 -%}warm
+          {%- elif eff <= 60 -%}cold
+          {%- else -%}mixed{%- endif -%}
+        attributes:
+          forecast_high: >-
+            {%- set all = (fc['weather.forecast_home'].forecast if fc is defined and fc and 'weather.forecast_home' in fc else []) -%}
+            {%- set today = all | selectattr('datetime', 'search', now().strftime('%Y-%m-%d')) | list -%}
+            {{ (today or all)[0].temperature if (today or all) else none }}
+          forecast_low: >-
+            {%- set all = (fc['weather.forecast_home'].forecast if fc is defined and fc and 'weather.forecast_home' in fc else []) -%}
+            {%- set today = all | selectattr('datetime', 'search', now().strftime('%Y-%m-%d')) | list -%}
+            {{ (today or all)[0].templow if (today or all) else none }}
+          outdoor_now: "{{ state_attr('weather.forecast_home', 'temperature') }}"
+          forecast_ok: "{{ fc is defined and fc and 'weather.forecast_home' in fc and (fc['weather.forecast_home'].forecast | count) > 0 }}"
+          decided_by: "{{ trigger.id }}"
+          updated: "{{ now().isoformat() }}"
+
+  - sensor:
+      - name: "Climate household"
+        unique_id: climate_adaptive_household
+        icon: mdi:home-account
+        state: >-
+          {%- set people = {'waqar_habib': 'device_tracker.waqars_iphone', 'maham_habib': 'device_tracker.mahams_iphone'} -%}
+          {%- set ns = namespace(home=false, unsure=false, coming=false) -%}
+          {%- for p, phone in people.items() -%}
+            {%- set s = states('person.' ~ p) -%}
+            {%- if s == 'home' -%}{%- set ns.home = true -%}
+            {%- elif s in ['unknown', 'unavailable'] or states[phone] is none
+                 or now() - states[phone].last_updated > timedelta(hours=2) -%}{%- set ns.unsure = true -%}
+            {%- else -%}
+              {%- set d = distance('person.' ~ p, 'zone.home') -%}
+              {%- if d is number and d <= 5 and is_state('sensor.home_' ~ p ~ '_direction_of_travel', 'towards') -%}{%- set ns.coming = true -%}{%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ 'home' if ns.home or ns.unsure else ('coming_home' if ns.coming else 'away') }}
+        attributes:
+          reason: >-
+            {%- set people = {'Waqar': ('person.waqar_habib', 'device_tracker.waqars_iphone'), 'Maham': ('person.maham_habib', 'device_tracker.mahams_iphone')} -%}
+            {%- set out = namespace(r=[]) -%}
+            {%- for n, e in people.items() -%}
+              {%- set age = ((now() - states[e[1]].last_updated).total_seconds() / 60) | round(0) if states[e[1]] is not none else 'no phone' -%}
+              {%- set out.r = out.r + [n ~ ': ' ~ states(e[0]) ~ ', phone ' ~ age ~ ' min old'] -%}
+            {%- endfor -%}
+            {{ out.r | join('; ') }}
+
+script:
+  climate_adaptive_apply:
+    alias: "Climate: apply the adaptive target to one thermostat"
+    description: "Sets one thermostat to the settings-table target unless it is off, held by your change, or already there. Checks it took after 2 minutes."
+    mode: parallel
+    max: 4
+    fields:
+      thermostat:
+        description: "upstairs or downstairs"
+        example: downstairs
+    sequence:
+      - variables:
+          entity: "climate.{{ thermostat }}"
+          name: "{{ thermostat | capitalize }}"
+          target: >-
+            {% from 'climate_adaptive.jinja' import climate_target %}
+            {{ climate_target(states('sensor.climate_day_type'), states('sensor.climate_household'), thermostat, state_attr('climate.' ~ thermostat, 'current_temperature') | float(none)) }}
+          held: "{{ now().timestamp() < (state_attr('input_datetime.climate_hold_until_' ~ thermostat, 'timestamp') | float(0)) }}"
+      - condition: template
+        value_template: >-
+          {% from 'climate_adaptive.jinja' import climate_matches %}
+          {{ target | string not in ['{}', ''] and not held and states(entity) not in ['off', 'unavailable', 'unknown']
+             and climate_matches(entity, target) | trim != 'true' }}
+      - variables:
+          t: "{{ target | from_json if target is string else target }}"
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.climate_intent_{{ thermostat }}"
+        data:
+          value: "{{ t | to_json }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: "input_datetime.climate_last_write_{{ thermostat }}"
+        data:
+          timestamp: "{{ now().timestamp() }}"
+      - if:
+          - condition: template
+            value_template: "{{ t.mode == 'heat_cool' }}"
+        then:
+          - action: climate.set_temperature
+            continue_on_error: true
+            target:
+              entity_id: "{{ entity }}"
+            data:
+              hvac_mode: heat_cool
+              target_temp_low: "{{ t.low }}"
+              target_temp_high: "{{ t.high }}"
+        else:
+          - action: climate.set_temperature
+            continue_on_error: true
+            target:
+              entity_id: "{{ entity }}"
+            data:
+              hvac_mode: "{{ t.mode }}"
+              temperature: "{{ t.temp }}"
+      - delay: "00:02:00"
+      - if:
+          - condition: template
+            value_template: >-
+              {% from 'climate_adaptive.jinja' import climate_matches %}
+              {{ climate_matches(entity, t) | trim != 'true'
+                 and now().timestamp() >= (state_attr('input_datetime.climate_hold_until_' ~ thermostat, 'timestamp') | float(0)) }}
+        then:
+          - action: script.notify_household
+            data:
+              title: "Thermostats"
+              message: >-
+                {% from 'climate_adaptive.jinja' import climate_summary %}
+                {{ name }} did not take the change to {{ climate_summary(t) }}. It reads {{ states(entity) }},
+                {{ state_attr(entity, 'temperature') or (state_attr(entity, 'target_temp_low') ~ ' to ' ~ state_attr(entity, 'target_temp_high')) }}.
+              to: waqar
+              level: urgent
+              group: climate
+
+automation:
+  - id: climate_adaptive_run
+    alias: "Climate: adaptive targets when away or coming home"
+    description: "Both away 10 min, someone coming home, day type change, or 05:05: apply the settings table to both thermostats. Notice when both leave."
+    mode: queued
+    max: 3
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: sensor.climate_household
+        to: away
+        for: "00:10:00"
+        id: away
+      - trigger: state
+        entity_id: sensor.climate_household
+        to: coming_home
+        id: coming
+      - trigger: state
+        entity_id: sensor.climate_day_type
+        not_from: [unknown, unavailable]
+        id: day
+      - trigger: time
+        at: "05:05:00"
+        id: daily
+    conditions:
+      - condition: state
+        entity_id: sensor.climate_household
+        state: [away, coming_home]
+    actions:
+      - action: script.turn_on
+        target:
+          entity_id: script.climate_adaptive_apply
+        data:
+          variables:
+            thermostat: upstairs
+      - action: script.turn_on
+        target:
+          entity_id: script.climate_adaptive_apply
+        data:
+          variables:
+            thermostat: downstairs
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id == 'away' and trigger.from_state.state == 'home' }}"
+        then:
+          - action: script.notify_household
+            data:
+              title: "Thermostats"
+              message: >-
+                {% from 'climate_adaptive.jinja' import climate_target, climate_summary %}
+                Waqar & Maham are away. Thermostats: {{ climate_summary(climate_target(states('sensor.climate_day_type'), 'away', 'downstairs')) }}
+                ({{ states('sensor.climate_day_type') }} day).
+              to: waqar
+              level: quiet
+              group: climate
+
+  - id: climate_adaptive_manual_hold
+    alias: "Climate: your change wins for 3 hours"
+    description: "A setpoint or mode change not made by the climate rule holds that thermostat for 3 hours."
+    mode: queued
+    max: 10
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: [climate.upstairs, climate.downstairs]
+        to: ~
+      - trigger: state
+        entity_id: [climate.upstairs, climate.downstairs]
+        attribute: temperature
+      - trigger: state
+        entity_id: [climate.upstairs, climate.downstairs]
+        attribute: target_temp_low
+      - trigger: state
+        entity_id: [climate.upstairs, climate.downstairs]
+        attribute: target_temp_high
+    conditions:
+      - condition: template
+        value_template: >-
+          {% from 'climate_adaptive.jinja' import climate_matches %}
+          {% set floor_key = trigger.entity_id.split('.')[1] %}
+          {% set intent = states('input_text.climate_intent_' ~ floor_key) %}
+          {{ trigger.from_state is not none and trigger.from_state.state not in ['unavailable', 'unknown']
+             and trigger.to_state.state not in ['unavailable', 'unknown']
+             and intent not in ['', 'unknown', 'unavailable', '{}']
+             and now().timestamp() - (state_attr('input_datetime.climate_last_write_' ~ floor_key, 'timestamp') | float(0)) > 90
+             and climate_matches(trigger.entity_id, intent) | trim != 'true' }}
+    actions:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: "input_datetime.climate_hold_until_{{ trigger.entity_id.split('.')[1] }}"
+        data:
+          timestamp: "{{ (now() + timedelta(hours=3)).timestamp() }}"
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.climate_intent_{{ trigger.entity_id.split('.')[1] }}"
+        data:
+          value: "{}"
+
+  - id: climate_adaptive_watch
+    alias: "Climate: checks while away"
+    description: "While away or coming home: inside below 60 or above 85, or a thermostat offline 15 min (urgent, at most every 2 hours). No forecast at 05:00: notice."
+    mode: queued
+    max: 3
+    triggers:
+      - trigger: time_pattern
+        minutes: "/30"
+        id: check
+      - trigger: state
+        entity_id: [climate.upstairs, climate.downstairs]
+        to: unavailable
+        for: "00:15:00"
+        id: offline
+      - trigger: state
+        entity_id: sensor.climate_day_type
+        attribute: forecast_ok
+        to: false
+        id: forecast
+    actions:
+      - variables:
+          problems: >-
+            {%- set p = namespace(l=[]) -%}
+            {%- if trigger.id == 'forecast' -%}
+              {%- set p.l = p.l + ['There is no weather forecast this morning, so the thermostats use heat/cool 68 to 78 today.'] -%}
+            {%- elif states('sensor.climate_household') in ['away', 'coming_home'] -%}
+              {%- for e in ['climate.upstairs', 'climate.downstairs'] -%}
+                {%- set n = e.split('.')[1] | capitalize -%}
+                {%- set t = state_attr(e, 'current_temperature') | float(none) -%}
+                {%- if states(e) in ['unavailable', 'unknown'] -%}{%- set p.l = p.l + [n ~ ' thermostat is offline.'] -%}
+                {%- elif t is number and t < 60 -%}{%- set p.l = p.l + [n ~ ' is ' ~ t | round(0) | int ~ ' F inside (below 60).'] -%}
+                {%- elif t is number and t > 85 -%}{%- set p.l = p.l + [n ~ ' is ' ~ t | round(0) | int ~ ' F inside (above 85).'] -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            {{ p.l | join(' ') }}
+          quiet_period: "{{ now().timestamp() - (state_attr('input_datetime.climate_last_alert', 'timestamp') | float(0)) < 7200 }}"
+      - condition: template
+        value_template: "{{ problems | length > 0 and (trigger.id == 'forecast' or not quiet_period) }}"
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id != 'forecast' }}"
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.climate_last_alert
+            data:
+              timestamp: "{{ now().timestamp() }}"
+      - action: script.notify_household
+        data:
+          title: "Thermostats"
+          message: "{{ problems }}"
+          to: waqar
+          level: "{{ 'normal' if trigger.id == 'forecast' else 'urgent' }}"
+          group: climate
+
+  - id: climate_adaptive_self_test
+    alias: "Climate: daily self-test"
+    description: "06:15 every day. Notifies Waqar only if something the adaptive climate rule needs is broken."
+    mode: single
+    triggers:
+      - trigger: time
+        at: "06:15:00"
+    actions:
+      - variables:
+          problems: >-
+            {%- set p = namespace(l=[]) -%}
+            {%- if states('sensor.climate_day_type') not in ['warm', 'mixed', 'cold'] -%}{%- set p.l = p.l + ['day type is ' ~ states('sensor.climate_day_type')] -%}{%- endif -%}
+            {%- set upd = as_datetime(state_attr('sensor.climate_day_type', 'updated'), none) -%}
+            {%- if upd is none or now() - upd > timedelta(hours=26) -%}{%- set p.l = p.l + ['day type not updated since ' ~ (upd or 'never')] -%}{%- endif -%}
+            {%- if states('sensor.climate_household') not in ['home', 'away', 'coming_home'] -%}{%- set p.l = p.l + ['household is ' ~ states('sensor.climate_household')] -%}{%- endif -%}
+            {%- for e in ['climate.upstairs', 'climate.downstairs', 'weather.forecast_home', 'sensor.home_waqar_habib_distance', 'sensor.home_maham_habib_distance'] -%}
+              {%- if states(e) in ['unavailable', 'unknown'] -%}{%- set p.l = p.l + [e ~ ' is ' ~ states(e)] -%}{%- endif -%}
+            {%- endfor -%}
+            {%- for a in ['automation.climate_adaptive_targets_when_away_or_coming_home', 'automation.climate_your_change_wins_for_3_hours', 'automation.climate_checks_while_away'] -%}
+              {%- if not is_state(a, 'on') -%}{%- set p.l = p.l + [a ~ ' is ' ~ states(a)] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ p.l | join('; ') }}
+      - condition: template
+        value_template: "{{ problems | length > 0 }}"
+      - action: script.notify_household
+        data:
+          title: "Thermostats self-test failed"
+          message: "The adaptive thermostat rule has a problem: {{ problems }}."
+          to: waqar
+          level: urgent
+          group: climate

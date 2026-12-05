@@ -1,8 +1,9 @@
 ## Review (2026-12-04 ~23:20 CST, Pi 5, read only): garage, away climate, backups
 1. **Root cause found (I104, urgent):** the counter tablet's tracker is attached to Waqar's person, so HA marks him Home whenever the tablet reports. Caused the far-away garage notices, the 2026-12-02 silent miss (I105) and most of I90 to I92. The 804 unlock rule is still LIVE and can fire on these flips.
 2. **Away climate (I106):** acts when either person leaves (as built). Maham's iPhone silent since 12:59 CST.
-3. **Backups (I107):** 46 manual backups older than 3 days = 16.7 GB.
-4. **Owner next:** answer (a) to (d) in `docs/sessions/2026-12-04-geofence-climate-backups-review.md`.
+3. **Backups (I107):** GREEN LIGHT given; 48 old manual backups deleted (17.68 GB). Daily job on `feat/backup-cleanup`, waiting for a restart GREEN LIGHT, then merge.
+3b. **Climate:** owner answers in: both-away only, no notice for one away, phone/app changes also win, cold + coming home heats if indoor below 68, heat/cool always 68 to 78, self-checks while away. Draft v0.2 sent; waiting for GREEN LIGHT (Tier 3).
+4. **Owner next:** GREEN LIGHT for (a) tablet off Waqar's person + 804 live OFF, (b) one HA restart, (c) climate v0.2; see in `docs/sessions/2026-12-04-geofence-climate-backups-review.md`.
 5. **Claude next:** build after answers; nothing changed tonight.
 
 ## Session end (2026-12-04 ~22:58 CST, Pi 5): prayer answer fixes U1b live (I102, I103 closed)

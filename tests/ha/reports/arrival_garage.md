@@ -1,6 +1,6 @@
 # Test report: Arrival garage (`arrival_garage`)
 
-Run 2026-12-05 00:52 CST. 10 of 10 passed. Build: Garage guard: a phone that wakes up after more than 30 minutes without location no longer opens the garage.
+Run 2026-12-05 01:53 CST. 10 of 10 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

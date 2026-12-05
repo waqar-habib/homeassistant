@@ -1,8 +1,8 @@
 ## Glass Home go-live (2026-12-05 ~01:40 CST, Pi 5): parked before Tier 3 (I109)
-1. **Done:** pulled D103 (0961158). No URL clash. Stale Matter porch id removed (`24abea6`). `ha core check` passed; glasshome suite 7/8 (card-mod only).
+1. **Done:** pulled D103 (0961158). No URL clash. Stale Matter porch id removed (`cf1bba1`). `ha core check` passed; glasshome suite 7/8 (card-mod only).
 2. **Blocked:** card-mod install and the Core restart. This session's permission check refused the HACS install because the GREEN LIGHT came only through the Mac session. **Nothing is live yet.**
 3. **Owner next:** say "GREEN LIGHT: card-mod + restart" in the Pi 5 session, or install card-mod in Settings > Marketplace and restart from the UI. Then Claude runs steps 3 to 6 of `docs/prompts/pi5/2026-12-05-glasshome-mvp.md`.
-4. **Rollback:** nothing live. Fix: `git revert 24abea6`. Note `docs/sessions/2026-12-05-glasshome-golive-parked.md`.
+4. **Rollback:** nothing live. Fix: `git revert cf1bba1`. Note `docs/sessions/2026-12-05-glasshome-golive-parked.md`.
 ## Glass Home phone dashboard MVP (2026-12-05 ~01:45 CST, Mac, D103)
 1. **Built and on main, not live yet:** Glass Home at `/glass-home` + native safety net **Lights** at `/lights-basic` (`1a8747d`, docs `0961158`). Chosen over Homeframe: it works on `ha.thehabibfam.cc` with no tunnel change.
 2. **Pi 5 next (owner GREEN LIGHT incl. one restart):** run `docs/prompts/pi5/2026-12-05-glasshome-mvp.md` (sent to the Pi 5 session). Do not toggle lights at night.

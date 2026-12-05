@@ -1,0 +1,31 @@
+# Tests for the Glass Home MVP and the Lights (basic) safety net (D103, 2026-12-05).
+# Read only. Run: python3 tests/ha/run.py glasshome [--notify --build "..."]
+# The id lists mirror glasshome/config.yaml and dashboards/lights-basic.yaml: update them together.
+title: Glass Home dashboard
+cases:
+  - name: "every Glass Home entity exists"
+    type: template
+    template: >-
+      {% set ids = ['climate.downstairs', 'climate.upstairs', 'light.bookshelf', 'light.buffet', 'light.changing_table', 'light.console_lamp', 'light.dresser', 'light.floor_lamp', 'light.game_room', 'light.mahams_lamp', 'light.nursery_floor_lamp', 'light.side_table', 'light.smart_wi_fi_light_switch', 'light.study_lamp', 'light.upstairs_guest', 'light.waqars_lamp', 'scene.turn_off_lights', 'scene.turn_on_lights', 'sensor.nest_thermostat_temperature_2', 'switch.kitchen_kitchen', 'switch.outdoor_driveway_tp', 'switch.outdoor_porch_tp', 'switch.study_study_floor_lamp', 'switch.upstairs_guest_guest_nightstand', 'weather.forecast_home'] %}{{ ids | reject('in', states | map(attribute='entity_id') | list) | list }}
+    expect: "^\\[\\]$"
+  - name: "every Lights (basic) entity exists"
+    type: template
+    template: >-
+      {% set ids = ['climate.downstairs', 'climate.upstairs', 'light.bookshelf', 'light.buffet', 'light.changing_table', 'light.console_lamp', 'light.dresser', 'light.floor_lamp', 'light.game_room', 'light.mahams_lamp', 'light.nursery_floor_lamp', 'light.side_table', 'light.smart_wi_fi_light_switch', 'light.study_lamp', 'light.upstairs_guest', 'light.waqars_lamp', 'scene.turn_off_lights', 'scene.turn_on_lights', 'switch.kitchen_kitchen', 'switch.outdoor_driveway_tp', 'switch.outdoor_porch_tp', 'switch.study_study_floor_lamp', 'switch.upstairs_guest_guest_nightstand'] %}{{ ids | reject('in', states | map(attribute='entity_id') | list) | list }}
+    expect: "^\\[\\]$"
+  - name: "no dashboard light or switch is unavailable"
+    type: template
+    template: >-
+      {% set ids = ['climate.downstairs', 'climate.upstairs', 'light.bookshelf', 'light.buffet', 'light.changing_table', 'light.console_lamp', 'light.dresser', 'light.floor_lamp', 'light.game_room', 'light.mahams_lamp', 'light.nursery_floor_lamp', 'light.side_table', 'light.smart_wi_fi_light_switch', 'light.study_lamp', 'light.upstairs_guest', 'light.waqars_lamp', 'scene.turn_off_lights', 'scene.turn_on_lights', 'switch.kitchen_kitchen', 'switch.outdoor_driveway_tp', 'switch.outdoor_porch_tp', 'switch.study_study_floor_lamp', 'switch.upstairs_guest_guest_nightstand'] %}{{ ids | select('match', '^(light|switch)\\.') | select('is_state', 'unavailable') | list }}
+    expect: "^\\[\\]$"
+  - {name: "light service available", type: service_exists, service: light.toggle}
+  - {name: "switch service available", type: service_exists, service: switch.toggle}
+  - {name: "scene service available", type: service_exists, service: scene.turn_on}
+  - name: "Glass Home files in place"
+    type: command
+    argv: ["sh", "-c", "test -s www/glasshome/glasshome-cards.js && test -s glasshome/dashboard.yaml && test -s glasshome/config.yaml && test -s dashboards/lights-basic.yaml && test -s themes/glasshome/glasshome.yaml && echo ok"]
+    expect: "^ok"
+  - name: "card-mod installed (Glass Home styling needs it)"
+    type: command
+    argv: ["sh", "-c", "ls www/community 2>/dev/null | grep -i card-mod || echo missing"]
+    expect: "card-mod"

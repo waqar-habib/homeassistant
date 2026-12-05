@@ -1,0 +1,125 @@
+# Glass Home settings for Habib Home (MVP, 2026-12-05, D103). Included by glasshome/dashboard.yaml.
+# Not web-served (/config/glasshome is outside /config/www). Entity ids and display text only, no secrets.
+# Sources: docs/dashboard-entities-kiosk.md (ha-mcp read 2026-11-29), docs/entities.md, packages/outdoor_lights.yaml
+# (outdoor switches renamed to *_tp on 2026-12-03, I96). The Pi 5 re-checks every id with ha-mcp before go-live
+# (rule 9); tests: tests/ha/suites/glasshome.yaml.
+# MVP scope: lights, plugs, scenes, thermostats, weather. Left out on purpose: front door lock, garage, 804 lock,
+# cameras, Hatch, Rain Bird, appliances (D60/D35: access controls stay off dashboards until the owner decides).
+# Edit here, commit, pull on the Pi, then reload the browser page. No restart needed for changes to this file.
+
+setup: { complete: true, version: 1 }
+
+household:
+  name: Habib Home
+  show_greeting: false
+  timezone: America/Chicago
+  locale: en-US
+  clock: 12
+  temperature_unit: "°F"
+  distance_unit: mi
+
+features:
+  weather: true
+  lighting: true
+  climate: true
+  news: false
+  presence: false
+  heating_hive: false
+  energy: false
+  media: false
+  spotify: false
+  music: false
+  tv_power: false
+  cctv: false
+  laundry: false
+  bins: false
+  floorplan: false
+
+weather:
+  entity: weather.forecast_home
+
+# Favourites (max 4): the lights most used at night.
+lighting:
+  lights: [light.waqars_lamp, light.mahams_lamp, light.nursery_floor_lamp, light.floor_lamp]
+  # "All on / All off": indoor lights only. Outdoor runs on its own sunset automation.
+  all:
+    - light.buffet
+    - light.console_lamp
+    - light.floor_lamp
+    - light.side_table
+    - light.dresser
+    - light.mahams_lamp
+    - light.waqars_lamp
+    - light.bookshelf
+    - light.changing_table
+    - light.nursery_floor_lamp
+    - light.game_room
+    - light.upstairs_guest
+    - light.study_lamp
+    - switch.study_study_floor_lamp
+    - switch.upstairs_guest_guest_nightstand
+    - switch.kitchen_kitchen
+  status_only: []
+
+# The first three rooms get a room switch on the Lights page: Master, Nursery, Living Room.
+rooms:
+  - name: Master
+    icon: mdi:bed-king-outline
+    lights: [light.waqars_lamp, light.mahams_lamp, light.dresser]
+    entities: [light.waqars_lamp, light.mahams_lamp, light.dresser]
+  - name: Nursery
+    icon: mdi:baby-face-outline
+    lights: [light.nursery_floor_lamp, light.changing_table, light.bookshelf]
+    entities: [light.nursery_floor_lamp, light.changing_table, light.bookshelf]
+  - name: Living Room
+    icon: mdi:sofa-outline
+    lights: [light.floor_lamp, light.side_table, light.console_lamp, light.buffet]
+    entities: [light.floor_lamp, light.side_table, light.console_lamp, light.buffet, climate.downstairs]
+  - name: Kitchen
+    icon: mdi:silverware-fork-knife
+    lights: [switch.kitchen_kitchen]
+    entities: [switch.kitchen_kitchen]
+  - name: Upstairs
+    icon: mdi:stairs-up
+    lights: [light.game_room, light.upstairs_guest, switch.upstairs_guest_guest_nightstand, light.study_lamp, switch.study_study_floor_lamp]
+    entities: [light.game_room, light.upstairs_guest, switch.upstairs_guest_guest_nightstand, light.study_lamp, switch.study_study_floor_lamp, climate.upstairs]
+  - name: Outdoor
+    icon: mdi:home-lightbulb-outline
+    lights: [switch.outdoor_porch_tp, switch.outdoor_driveway_tp, light.smart_wi_fi_light_switch]
+    entities: [switch.outdoor_porch_tp, switch.outdoor_driveway_tp, light.smart_wi_fi_light_switch]
+
+# Dashboard-only names (Home Assistant keeps its own).
+devices:
+  light.waqars_lamp: { name: "Waqar's lamp", icon: "mdi:lamp" }
+  light.mahams_lamp: { name: "Maham's lamp", icon: "mdi:lamp" }
+  light.dresser: { name: Dresser, icon: "mdi:lamp-outline" }
+  light.nursery_floor_lamp: { name: Nursery lamp, icon: "mdi:floor-lamp" }
+  light.changing_table: { name: Changing table, icon: "mdi:lamp-outline" }
+  light.bookshelf: { name: Bookshelf, icon: "mdi:bookshelf" }
+  light.floor_lamp: { name: Living floor lamp, icon: "mdi:floor-lamp" }
+  light.side_table: { name: Side table, icon: "mdi:lamp-outline" }
+  light.console_lamp: { name: Console, icon: "mdi:lamp-outline" }
+  light.buffet: { name: Buffet, icon: "mdi:lamp-outline" }
+  switch.kitchen_kitchen: { name: Kitchen light, icon: "mdi:ceiling-light" }
+  light.game_room: { name: Game room, icon: "mdi:ceiling-light" }
+  light.upstairs_guest: { name: Guest room, icon: "mdi:ceiling-light" }
+  switch.upstairs_guest_guest_nightstand: { name: Guest nightstand, icon: "mdi:lamp" }
+  light.study_lamp: { name: Study nightstand, icon: "mdi:lamp" }
+  switch.study_study_floor_lamp: { name: Study floor lamp, icon: "mdi:floor-lamp" }
+  switch.outdoor_porch_tp: { name: Porch, icon: "mdi:outdoor-lamp" }
+  switch.outdoor_driveway_tp: { name: Driveway, icon: "mdi:outdoor-lamp" }
+  light.smart_wi_fi_light_switch: { name: Porch (Matter), icon: "mdi:outdoor-lamp" }
+  climate.downstairs: { name: Downstairs, icon: "mdi:thermostat" }
+  climate.upstairs: { name: Upstairs, icon: "mdi:thermostat" }
+
+# Existing whole-house scenes; the other scene buttons stay hidden.
+scenes:
+  bright: scene.turn_on_lights
+  all_off: scene.turn_off_lights
+
+climate:
+  thermostat: climate.downstairs
+  temperature: sensor.nest_thermostat_temperature_2
+
+layout: { fit: reflow }
+navigation: { home: home, settings: true }

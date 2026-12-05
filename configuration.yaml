@@ -16,6 +16,26 @@ frontend:
   themes: !include_dir_merge_named themes
   extra_module_url:
     - /hacsfiles/material-you-utilities/material-you-utilities.min.js
+    # Glass Home cards (D103). Loaded here instead of a UI resource so the install stays in git (rule 3).
+    - /local/glasshome/glasshome-cards.js?v=2.0.0-beta.1
+
+# YAML-file dashboards (D103). UI-made dashboards are unaffected.
+lovelace:
+  dashboards:
+    glass-home:
+      mode: yaml
+      filename: glasshome/dashboard.yaml
+      title: Glass Home
+      icon: mdi:home-variant-outline
+      show_in_sidebar: true
+      require_admin: false
+    lights-basic:
+      mode: yaml
+      filename: dashboards/lights-basic.yaml
+      title: Lights
+      icon: mdi:lightbulb-group
+      show_in_sidebar: true
+      require_admin: false
 
 panel_custom:
   - name: material-you-panel

@@ -1,0 +1,65 @@
+# Lights (basic): the safety net next to Glass Home (D103, 2026-12-05).
+# Native Home Assistant cards only: no custom JS, no card-mod, no theme dependency. If Glass Home breaks after an
+# update, this page still turns any light on or off, on the phone (HA app or https://ha.thehabibfam.cc/lights-basic).
+# Same entity set as glasshome/config.yaml. Registered in configuration.yaml (lovelace: dashboards: lights-basic).
+title: Lights
+views:
+  - title: Lights
+    path: lights
+    icon: mdi:lightbulb-group
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Master
+            icon: mdi:bed-king-outline
+          - { type: tile, entity: light.waqars_lamp, name: "Waqar's lamp", tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.mahams_lamp, name: "Maham's lamp", tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.dresser, name: Dresser, tap_action: { action: toggle }, hold_action: { action: more-info } }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Nursery
+            icon: mdi:baby-face-outline
+          - { type: tile, entity: light.nursery_floor_lamp, name: Nursery lamp, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.changing_table, name: Changing table, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.bookshelf, name: Bookshelf, tap_action: { action: toggle }, hold_action: { action: more-info } }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Living Room
+            icon: mdi:sofa-outline
+          - { type: tile, entity: light.floor_lamp, name: Floor lamp, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.side_table, name: Side table, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.console_lamp, name: Console, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.buffet, name: Buffet, tap_action: { action: toggle }, hold_action: { action: more-info } }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Kitchen and upstairs
+            icon: mdi:stairs-up
+          - { type: tile, entity: switch.kitchen_kitchen, name: Kitchen light, tap_action: { action: toggle } }
+          - { type: tile, entity: light.game_room, name: Game room, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.upstairs_guest, name: Guest room, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: switch.upstairs_guest_guest_nightstand, name: Guest nightstand, tap_action: { action: toggle } }
+          - { type: tile, entity: light.study_lamp, name: Study nightstand, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: switch.study_study_floor_lamp, name: Study floor lamp, tap_action: { action: toggle } }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Outdoor
+            icon: mdi:home-lightbulb-outline
+          - { type: tile, entity: switch.outdoor_porch_tp, name: Porch, tap_action: { action: toggle } }
+          - { type: tile, entity: switch.outdoor_driveway_tp, name: Driveway, tap_action: { action: toggle } }
+          - { type: tile, entity: light.smart_wi_fi_light_switch, name: Porch (Matter), tap_action: { action: toggle }, hold_action: { action: more-info } }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Whole house
+            icon: mdi:home
+          - { type: tile, entity: scene.turn_on_lights, name: All lights on, tap_action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.turn_on_lights } } }
+          - { type: tile, entity: scene.turn_off_lights, name: All lights off, tap_action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.turn_off_lights } } }
+          - { type: tile, entity: climate.downstairs, name: Downstairs, features: [{ type: target-temperature }] }
+          - { type: tile, entity: climate.upstairs, name: Upstairs, features: [{ type: target-temperature }] }

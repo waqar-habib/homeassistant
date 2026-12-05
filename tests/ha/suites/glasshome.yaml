@@ -29,3 +29,7 @@ cases:
     type: command
     argv: ["sh", "-c", "ls www/community 2>/dev/null | grep -i card-mod || echo missing"]
     expect: "card-mod"
+  - name: "Glass Home alerts template reads battery class safely (no direct attributes.device_class)"
+    type: command
+    argv: ["sh", "-c", "grep -c \"b.attributes.device_class ==\" glasshome/dashboard.yaml || true"]
+    expect: "^0"

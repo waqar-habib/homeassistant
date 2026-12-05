@@ -673,7 +673,7 @@ views:
                   {%- for c in states.camera if c.state in ['unavailable', 'unknown'] -%}
                   {%- set n.items = n.items + ['<ha-icon icon="mdi:cctv-off"></ha-icon>' ~ c.name ~ ' is offline'] -%}
                   {%- endfor -%}
-                  {%- for b in states.sensor if b.attributes.device_class == 'battery' and b.state | int(100) < 20 -%}
+                  {%- for b in states.sensor if b.attributes.get('device_class') == 'battery' and b.state | int(100) < 20 -%}
                   {%- set n.items = n.items + ['<ha-icon icon="mdi:battery-low"></ha-icon>' ~ b.name ~ ' is low (' ~ b.state ~ '%)'] -%}
                   {%- endfor -%}
                   {%- set ups = states.update | selectattr('state', 'eq', 'on') | list | count -%}

@@ -1,0 +1,11 @@
+{#- Arrival garage guard (owner GREEN LIGHT 2026-12-05, I108).
+    A real drive home sends location fixes every few minutes (3 checked arrivals: previous fix under 2 min old).
+    A phone that wakes up after hours without location jumps straight to Home: its previous fix is old.
+    stale_location_problem(minutes): '' when the previous fix is fresh (30 min or less), else a plain-English reason. -#}
+
+{%- macro stale_location_problem(minutes, limit=30) -%}
+{%- set m = minutes | float(99999) -%}
+{%- if m > limit -%}
+the phone had not sent a location for {{ (m / 60) | round(0) | int ~ ' hours' if m >= 120 else m | round(0) | int ~ ' minutes' }} before this
+{%- endif -%}
+{%- endmacro -%}

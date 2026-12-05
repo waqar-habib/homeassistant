@@ -1,3 +1,10 @@
+## Review (2026-12-04 ~23:20 CST, Pi 5, read only): garage, away climate, backups
+1. **Root cause found (I104, urgent):** the counter tablet's tracker is attached to Waqar's person, so HA marks him Home whenever the tablet reports. Caused the far-away garage notices, the 2026-12-02 silent miss (I105) and most of I90 to I92. The 804 unlock rule is still LIVE and can fire on these flips.
+2. **Away climate (I106):** acts when either person leaves (as built). Maham's iPhone silent since 12:59 CST.
+3. **Backups (I107):** 46 manual backups older than 3 days = 16.7 GB.
+4. **Owner next:** answer (a) to (d) in `docs/sessions/2026-12-04-geofence-climate-backups-review.md`.
+5. **Claude next:** build after answers; nothing changed tonight.
+
 ## Session end (2026-12-04 ~22:58 CST, Pi 5): prayer answer fixes U1b live (I102, I103 closed)
 1. **State:** Pi 5 up. `fix/prayer-voice-u1b` merged (`020841e`): passed prayers now count down to tomorrow; "what time is Dhuhr tomorrow" answered. Tests `prayer_voice` 32/32, `voice_v0` 15/15 (new spoken "tomorrow" case). Backup `pre-prayer-voice-u1b`. networkpi untouched.
 2. **Owner next:** retest "how much time till Fajr" late at night, and "what time is zuhr prayer tomorrow" typed and spoken.

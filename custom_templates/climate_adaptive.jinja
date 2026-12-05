@@ -1,0 +1,41 @@
+{#- Adaptive climate (owner GREEN LIGHT 2026-12-04, v0.2, replaces away_climate, I106).
+    Settings table, the single place to change targets:
+      day:   warm (forecast high >= 75), mixed, cold (high <= 60)
+      house: home (someone home), away (both out), coming_home (both out, one within 5 km heading home)
+      floor: upstairs, downstairs
+    Home: the rule changes nothing. Heat/cool is always 68 to 78.
+    Returns JSON: {} = no change, or {"mode": cool|heat|heat_cool, "temp": n} / {"mode": "heat_cool", "low": 68, "high": 78}. -#}
+
+{%- macro climate_target(day, house, floor, indoor=none) -%}
+{%- set band = {'mode': 'heat_cool', 'low': 68, 'high': 78} -%}
+{%- set t = {} -%}
+{%- if house == 'away' -%}
+  {%- if day == 'warm' -%}{%- set t = {'mode': 'cool', 'temp': 78} -%}
+  {%- elif day == 'cold' -%}{%- set t = {'mode': 'heat', 'temp': 68} -%}
+  {%- else -%}{%- set t = band -%}{%- endif -%}
+{%- elif house == 'coming_home' -%}
+  {%- if day == 'warm' -%}{%- set t = {'mode': 'cool', 'temp': 74 if floor == 'downstairs' else 78} -%}
+  {%- elif day == 'cold' -%}
+    {%- set cold_inside = indoor is number and indoor < 68 -%}
+    {%- set t = {'mode': 'heat', 'temp': 70 if (floor == 'downstairs' and cold_inside) else 68} -%}
+  {%- else -%}{%- set t = band -%}{%- endif -%}
+{%- endif -%}
+{{ t | to_json }}
+{%- endmacro -%}
+
+{#- Plain-English summary of a target, e.g. "cool to 78" or "heat/cool 68 to 78". -#}
+{%- macro climate_summary(t) -%}
+{%- set t = t | from_json if t is string else t -%}
+{%- if not t -%}no change
+{%- elif t.mode == 'heat_cool' -%}heat/cool {{ t.low }} to {{ t.high }}
+{%- else -%}{{ t.mode }} to {{ t.temp }}{%- endif -%}
+{%- endmacro -%}
+
+{#- true when the thermostat already holds the target (or the target is empty). -#}
+{%- macro climate_matches(entity, t) -%}
+{%- set t = t | from_json if t is string else t -%}
+{%- if not t -%}true
+{%- elif states(entity) != t.mode -%}false
+{%- elif t.mode == 'heat_cool' -%}{{ 'true' if (state_attr(entity, 'target_temp_low') | float(-1)) == t.low and (state_attr(entity, 'target_temp_high') | float(-1)) == t.high else 'false' }}
+{%- else -%}{{ 'true' if (state_attr(entity, 'temperature') | float(-1)) == t.temp else 'false' }}{%- endif -%}
+{%- endmacro -%}

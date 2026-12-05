@@ -1,3 +1,10 @@
+## Glass Home phone dashboard MVP (2026-12-05 ~01:45 CST, Mac, D103)
+1. **Built and on main, not live yet:** Glass Home at `/glass-home` + native safety net **Lights** at `/lights-basic` (`1a8747d`, docs `0961158`). Chosen over Homeframe: it works on `ha.thehabibfam.cc` with no tunnel change.
+2. **Pi 5 next (owner GREEN LIGHT incl. one restart):** run `docs/prompts/pi5/2026-12-05-glasshome-mvp.md` (sent to the Pi 5 session). Do not toggle lights at night.
+3. **Owner next:** `docs/glasshome-quickstart.md` (open, set as the phone's default, feedback for round 2).
+4. **Paused by owner:** U2, I90 804 decision, V1, V2a, entity map, I94, I85.
+5. **Rollback:** revert `1a8747d`, check, restart; or backup `pre-glasshome-mvp`.
+
 ## Garage stale-phone guard (2026-12-05 ~01:00 CST, Pi 5)
 1. **Done (I108, owner GREEN LIGHT):** garage opens only if the previous location fix is 30 min old or less. Backup `pre-garage-stale-guard` (6d2d5d1c). New suite `arrival_garage` 10/10. Maham's location fixed by owner (Always).
 2. **Rollback:** revert the merge + reload, or restore the backup.

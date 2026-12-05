@@ -1,3 +1,10 @@
+## Session end (2026-12-04 ~22:58 CST, Pi 5): prayer answer fixes U1b live (I102, I103 closed)
+1. **State:** Pi 5 up. `fix/prayer-voice-u1b` merged (`020841e`): passed prayers now count down to tomorrow; "what time is Dhuhr tomorrow" answered. Tests `prayer_voice` 32/32, `voice_v0` 15/15 (new spoken "tomorrow" case). Backup `pre-prayer-voice-u1b`. networkpi untouched.
+2. **Owner next:** retest "how much time till Fajr" late at night, and "what time is zuhr prayer tomorrow" typed and spoken.
+3. **Claude next:** unchanged from the section below (I96 sunset trace, U2, V1 after "kiosk added", V2a after the API key GREEN LIGHT).
+4. **Blockers:** none new. I90 804 switch still urgent (Tier 3).
+5. **Rollback:** `git revert -m 1 020841e` + reload, or restore `pre-prayer-voice-u1b`.
+
 ## Session end (2026-12-04 ~10:10 CST, Pi 5): U1 + V0a built, test pipeline live (D101)
 1. **State:** Pi 5 up. Built and merged:
    - U1 prayer answers (`1fda832`);

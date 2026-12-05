@@ -13,6 +13,7 @@ Suites live in tests/ha/suites/<feature>.yaml. Each case is one of:
     service_exists: `service` (domain.name) must be registered.
     exposure:     Assist exposure (`assistant`, default conversation). `require`: must be exposed; `forbid`: must not be;
                   `exact`: true means nothing outside `require` may be exposed.
+    command:      run local read-only `argv` (list) from /config; stdout must match `expect`.
     tts:          `engine` speaks `text`; the audio must be at least `min_bytes` (default 2000).
     voice_roundtrip: `tts` speaks `text`, `stt` transcribes it; the transcript must match `expect` (regex).
                   Optional `answer_expect`: the transcript is then sent to Assist and the reply must match (questions only).
@@ -141,6 +142,12 @@ def run_case(case: dict) -> tuple[bool, str]:
     if kind == "tts":
         audio = speak(case["engine"], case["text"])
         return len(audio) >= case.get("min_bytes", 2000), f"{len(audio)} bytes"
+    if kind == "command":
+        # Local read-only command (argv list, run from /config); stdout must match `expect`.
+        import subprocess
+        p = subprocess.run(case["argv"], cwd=ROOT.parent.parent, capture_output=True, text=True, timeout=120)
+        out = (p.stdout or p.stderr).strip()
+        return bool(re.search(expect, out)), out[:300]
     if kind == "voice_roundtrip":
         audio = speak(case["tts"], case["text"])
         pcm = audio[44:] if audio[:4] == b"RIFF" else audio

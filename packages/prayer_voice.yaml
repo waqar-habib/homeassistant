@@ -48,8 +48,8 @@ automation:
           - "is it [time] (for|to pray) (fajr|fajar|fajir|fajer) [prayer] [yet]"
           - "is it (fajr|fajar|fajir|fajer) [prayer] [time] [yet]"
           - "has (fajr|fajar|fajir|fajer) [prayer] (started|begun|come in|come)"
-          - "(when|what time) is (fajr|fajar|fajir|fajer) [prayer] [today]"
-          - "(fajr|fajar|fajir|fajer) [prayer] time"
+          - "(when|what time) is (fajr|fajar|fajir|fajer) [prayer] [today|tomorrow]"
+          - "(fajr|fajar|fajir|fajer) [prayer] time [today|tomorrow]"
       - trigger: conversation
         id: dhuhr
         command:
@@ -58,8 +58,8 @@ automation:
           - "is it [time] (for|to pray) (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] [yet]"
           - "is it (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] [time] [yet]"
           - "has (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] (started|begun|come in|come)"
-          - "(when|what time) is (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] [today]"
-          - "(dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] time"
+          - "(when|what time) is (dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] [today|tomorrow]"
+          - "(dhuhr|zuhr|duhr|zohar|zuhar|dhuhar|zohr|thuhr) [prayer] time [today|tomorrow]"
       - trigger: conversation
         id: asr
         command:
@@ -68,8 +68,8 @@ automation:
           - "is it [time] (for|to pray) (asr|asar|assar|aser) [prayer] [yet]"
           - "is it (asr|asar|assar|aser) [prayer] [time] [yet]"
           - "has (asr|asar|assar|aser) [prayer] (started|begun|come in|come)"
-          - "(when|what time) is (asr|asar|assar|aser) [prayer] [today]"
-          - "(asr|asar|assar|aser) [prayer] time"
+          - "(when|what time) is (asr|asar|assar|aser) [prayer] [today|tomorrow]"
+          - "(asr|asar|assar|aser) [prayer] time [today|tomorrow]"
       - trigger: conversation
         id: maghrib
         command:
@@ -78,8 +78,8 @@ automation:
           - "is it [time] (for|to pray) (maghrib|magrib|maghreb|mughrib|magreb) [prayer] [yet]"
           - "is it (maghrib|magrib|maghreb|mughrib|magreb) [prayer] [time] [yet]"
           - "has (maghrib|magrib|maghreb|mughrib|magreb) [prayer] (started|begun|come in|come)"
-          - "(when|what time) is (maghrib|magrib|maghreb|mughrib|magreb) [prayer] [today]"
-          - "(maghrib|magrib|maghreb|mughrib|magreb) [prayer] time"
+          - "(when|what time) is (maghrib|magrib|maghreb|mughrib|magreb) [prayer] [today|tomorrow]"
+          - "(maghrib|magrib|maghreb|mughrib|magreb) [prayer] time [today|tomorrow]"
       - trigger: conversation
         id: isha
         command:
@@ -88,8 +88,8 @@ automation:
           - "is it [time] (for|to pray) (isha|esha|eesha|ishaa) [prayer] [yet]"
           - "is it (isha|esha|eesha|ishaa) [prayer] [time] [yet]"
           - "has (isha|esha|eesha|ishaa) [prayer] (started|begun|come in|come)"
-          - "(when|what time) is (isha|esha|eesha|ishaa) [prayer] [today]"
-          - "(isha|esha|eesha|ishaa) [prayer] time"
+          - "(when|what time) is (isha|esha|eesha|ishaa) [prayer] [today|tomorrow]"
+          - "(isha|esha|eesha|ishaa) [prayer] time [today|tomorrow]"
       - trigger: conversation
         id: next
         command:
@@ -103,7 +103,7 @@ automation:
       - variables:
           answer: >-
             {% from 'prayer_voice.jinja' import prayer_answer %}
-            {{ prayer_answer(trigger.id) }}
+            {{ prayer_answer(trigger.id, day=('tomorrow' if 'tomorrow' in (trigger.sentence | default('') | lower) else '')) }}
       - set_conversation_response: "{{ answer }}"
       - if:
           - condition: template

@@ -1,3 +1,9 @@
+## Entity map P1 + P4 done, I113 closed (2026-12-06 ~02:15 CST, Pi 5): P3 and P2 wait on owner timing
+1. **Done (owner GREEN LIGHT):** I113 fix (porch and driveway stay on); P1 structure (Outside floor, system areas, labels, 10 room/floor/indoor light groups, 2 plug lamps enabled); P4 evening lights by label `evening` (13 lamps) and `away` (4 lamps). Backup `pre-entity-map-p1`. Note `docs/sessions/2026-12-06-entity-map-p1-p4.md`. I110, I111, I113, I97, I98 closed.
+2. **Held on purpose:** P3 (ID renames) and P2 (named Siri/Assist lists). Homeframe boards the owner is building use today's IDs; a rename would break them. Owner chooses timing.
+3. **Claude next:** after 04:30 CST backup clean-up check (I112, suite `backup_cleanup` 5/6); sunset trace tonight (evening lights by label: 13 lamps on, Nursery stays off; porch and driveway stay on after everyone leaves).
+4. **Rollback:** `git revert -m 1 16ab0dc` + reload; or restore `pre-entity-map-p1` (6ea4f062). Groups and labels are removable in the UI.
+
 ## Claude Remote always-on servers (2026-12-06 01:25 CST, Pi 5): done, I115 closed (D105)
 1. **Done:** four servers (`rc-budgeter`, `rc-hijrah`, `rc-homeassistant`, `rc-resume-agent`) up, survive an add-on restart, and a new session in `/data/repos/homeassistant` answered from the Claude app.
 2. **Check any time:** `cd /data/repos/homeassistant && git pull -q && sh scripts/rc-check.sh` in the Remote terminal (read only).

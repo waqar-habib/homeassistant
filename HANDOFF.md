@@ -1,3 +1,9 @@
+## Claude Remote API fix (2026-12-06 ~00:25 CST, Pi 5): option A applied (I114)
+1. **Done (owner GREEN LIGHT):** `homeassistant_api: true` and `hassio_api: true` added to the Claude Remote add-on (`/addons/claude_remote/config.yaml`, not in git), rebuilt twice; Supervisor shows both True. Role left at default.
+2. **Owner next:** in Claude Remote run the `/core/api/` and `/supervisor/info` curls from the prompt (expect 200). Optional: the ha-mcp URL step is no longer required.
+3. **Claude next:** after 04:30 CST check I112 (backup clean-up, repair cleared). I113 fix waits for GREEN LIGHT.
+4. **Rollback:** delete the two config lines, `ha store reload`, `ha addons rebuild local_claude_remote`.
+
 ## Live API check + porch finding (2026-12-06 00:15 CST, Pi 5, read only): I113 open
 1. **API works** in this session (add-on token, Core proxy 200; ha-mcp tools load). No fix needed. Note `docs/sessions/2026-12-05-live-api-access.md`.
 2. **Porch/driveway cause (I113):** sunset ran fine at 17:29, then `Evening: lights off when everyone has left` turned both off at 20:40 (its "not Porch" exclusion is the old Matter light). Driveway also went off at 17:45:57 from outside HA (unknown). I96 closed.

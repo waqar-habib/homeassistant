@@ -285,7 +285,7 @@ Findings:
 - **TP-Link KS205 wall switches (area Outdoor unless noted):** `switch.outdoor_porch` (main porch control, D82), `switch.outdoor_driveway`, `switch.kitchen_kitchen` (Kitchen). Each also has `*_led`, `*_auto_off_enabled` (all off) and `*_auto_update_enabled` switches and a `number.*_turn_off_in` (120, unused).
 - **Rain Bird (integration 820-sprinkler):** `switch.rain_bird_sprinkler_1` to `_8`, all off, no area; `calendar.rain_sensor`; buttons `button.rain_sensor_run_pgm_a` to `_c`.
 - **GE Home (SmartHQ) and LG ThinQ appliances:** `switch.kitchen_oven_sngd094556q_control_lock`, `_hour_12_shutoff_enabled`, `_sabbath_mode`; `switch.kitchen_dishwasher_fd867033b_sabbath_mode`; `switch.kitchen_refrigerator_express_mode`; `switch.laundry_washer_power`; `switch.laundry_dryer_power`; microwave, dishwasher, washer and dryer sensors.
-- **Automation-owned helpers (2026-11-25):** `input_boolean.arrival_804_live` (owner only, OFF), `arrival_804_armed_waqar`, `arrival_804_armed_maham`, `input_datetime.arrival_804_last_action`, `script.arrival_804_notify`.
+- **Automation-owned helpers (2026-11-25):** `input_boolean.arrival_804_live` (owner only, OFF), `arrival_804_armed_waqar`, `arrival_804_armed_maham`, `input_datetime.arrival_804_last_action_waqar` and `_maham` (per person, I90), `script.arrival_804_notify`.
 - **Removed 2026-11-25:** `automation.one_time_re_enable_*` (three entries).
 - Living Room TV entities stay `unavailable` (TV unplugged, I10).
 

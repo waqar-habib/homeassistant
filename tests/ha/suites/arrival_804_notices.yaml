@@ -1,0 +1,11 @@
+# Tests for I90 notices: per-person 30 minute guard, clear wording. Read only, never touches the lock.
+# Run: python3 tests/ha/run.py arrival_804_notices
+title: Arrival 804 notices are per person and never unlock in tests
+cases:
+  - {name: "dry run is still ON (live switch off)", type: state, entity_id: input_boolean.arrival_804_live, expect: "^off$"}
+  - {name: "Waqar last-run helper exists", type: state, entity_id: input_datetime.arrival_804_last_action_waqar, expect: "^\\d{4}-"}
+  - {name: "Maham last-run helper exists", type: state, entity_id: input_datetime.arrival_804_last_action_maham, expect: "^\\d{4}-"}
+  - {name: "unlock automation is on", type: state, entity_id: automation.arrival_804_unlock_on_arrival_dry_run_unless_live, expect: "^on$"}
+  - {name: "arm automation is on", type: state, entity_id: automation.arrival_804_arm_a_person_after_10_minutes_outside_the_zone, expect: "^on$"}
+  - {name: "unlock automation queues (second arrival is not dropped)", type: template, template: "{{ state_attr('automation.arrival_804_unlock_on_arrival_dry_run_unless_live','mode') }}", expect: "^queued$"}
+  - {name: "the 804 door is locked (nothing was unlocked)", type: state, entity_id: lock.804_front_door, expect: "^locked$"}

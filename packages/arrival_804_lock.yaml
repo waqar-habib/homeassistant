@@ -10,7 +10,7 @@
 #      Armed state is cleared on every arrival run.
 #   2. GPS accuracy better than 50 m, person state not unknown or unavailable.
 #   3. The lock is reachable. Already unlocked: notice "804 is already unlocked." and no action. Locked: unlock, then notice "804 is now unlocked."
-#   4. At least 30 minutes since the last run (any person).
+#   4. At least 30 minutes since the last run for the same person.
 # Never relocks. No lock codes, coordinates or addresses are stored here.
 # Radius note: zone.sasural is 200 m (D65). That is large for a door unlock; before going
 # live, consider a smaller dedicated arrival zone (owner creates it in the UI).
@@ -29,8 +29,15 @@ input_boolean:
     icon: mdi:shield-check
 
 input_datetime:
-  arrival_804_last_action:
-    name: "Arrival 804 last run"
+  # I90 (2026-12-06): the 30 minute guard is per person. One shared stamp made Maham's
+  # arrival 2 minutes after Waqar's report "it already ran for {{ who }} in the last 30 minutes".
+  arrival_804_last_action_waqar:
+    name: "Arrival 804 last run: Waqar"
+    has_date: true
+    has_time: true
+    initial: "2000-01-01 00:00:00"
+  arrival_804_last_action_maham:
+    name: "Arrival 804 last run: Maham"
     has_date: true
     has_time: true
     initial: "2000-01-01 00:00:00"
@@ -85,8 +92,8 @@ automation:
   - id: arrival_804_unlock
     alias: "Arrival 804: unlock on arrival (dry run unless live)"
     description: "Armed person enters zone.sasural: unlock the 804 door if live, otherwise notify only."
-    mode: single
-    max_exceeded: silent
+    mode: queued
+    max: 4
     trace:
       stored_traces: 20
     triggers:
@@ -125,8 +132,8 @@ automation:
             {%- if states(door) not in ['locked', 'unlocked'] -%}
               {%- set p = p + ['the lock is ' ~ states(door)] -%}
             {%- endif -%}
-            {%- if now().timestamp() - (state_attr('input_datetime.arrival_804_last_action', 'timestamp') | float(0)) < 1800 -%}
-              {%- set p = p + ['it already ran in the last 30 minutes'] -%}
+            {%- if now().timestamp() - (state_attr('input_datetime.arrival_804_last_action_' ~ trigger.id, 'timestamp') | float(0)) < 1800 -%}
+              {%- set p = p + ['it already ran for {{ who }} in the last 30 minutes'] -%}
             {%- endif -%}
             {{ p | join(', ') }}
       - choose:
@@ -136,7 +143,7 @@ automation:
             sequence:
               - action: input_datetime.set_datetime
                 target:
-                  entity_id: input_datetime.arrival_804_last_action
+                  entity_id: "input_datetime.arrival_804_last_action_{{ trigger.id }}"
                 data:
                   datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
               - choose:
@@ -178,11 +185,11 @@ automation:
                 default:
                   - action: script.arrival_804_notify
                     data:
-                      message: "Test: 804 would unlock now for {{ who }}. Nothing was unlocked."
+                      message: "Test run: {{ who }} arrived at 804. The door would be unlocked now. It was NOT unlocked."
         default:
           - action: script.arrival_804_notify
             data:
-              message: "804 did not unlock for {{ who }}: {{ problems }}."
+              message: "{{ who }} arrived at 804 and the door was NOT unlocked. Reason: {{ problems }}."
 
   - id: arrival_804_low_battery
     alias: "804 lock: low battery notice"

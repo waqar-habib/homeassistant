@@ -1,0 +1,10 @@
+# Tests for I113: "everyone left" must not switch off the porch and driveway. Read only.
+# Run: python3 tests/ha/run.py evening_outdoor
+title: Evening lights leave the outdoor lights alone
+cases:
+  - {name: "porch light entity exists", type: state, entity_id: light.outdoor_porch_2, expect: "^(on|off)$"}
+  - {name: "driveway light entity exists", type: state, entity_id: light.outdoor_driveway, expect: "^(on|off)$"}
+  - {name: "off-automation selection excludes porch and driveway", type: template,
+     template: "{{ (states.light | map(attribute='entity_id') | reject('eq','light.outdoor_porch_2') | reject('eq','light.outdoor_driveway') | list) | select('in', ['light.outdoor_porch_2','light.outdoor_driveway']) | list | count }}",
+     expect: '^0$'}
+  - {name: "everyone-left automation is on", type: state, entity_id: automation.evening_lights_off_when_everyone_has_left, expect: "^on$"}

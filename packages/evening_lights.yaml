@@ -136,6 +136,8 @@ automation:
                | reject('in', area_entities('Nursery'))
                | reject('search', 'nursery')
                | reject('eq', 'light.smart_wi_fi_light_switch')
+               | reject('eq', 'light.outdoor_porch_2')
+               | reject('eq', 'light.outdoor_driveway')
                | reject('in', away_lamps if start_away else [])
                | select('is_state', 'on')
                | list }}

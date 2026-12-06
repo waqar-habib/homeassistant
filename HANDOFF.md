@@ -1,3 +1,9 @@
+## Entity map P3 + P2 done, 804 notices fixed (2026-12-06, Pi 5): owner updates Homeframe and Apple Home
+1. **Done (owner GREEN LIGHT):** I90 notices (per-person guard, clearer text, still dry run, door never touched); P3 renames (17 IDs, consumers, 8 group helpers, `habib-wh-next`); P2 (HomeKit bridge 35 named entities, Assist groups). Tests green: `arrival_804_notices`, `entity_map_p3`, `entity_map_p2`, `voice_v0`, `evening_outdoor`.
+2. **Owner next (I116):** update Homeframe with `docs/design/entity-renames-2026-12-06.md`; in Apple Home reassign rooms and names for the lamps that came back as new accessories. `glasshome` suite fails until then.
+3. **Claude next:** sunset trace tonight; I112 check after 04:30 CST; optional retire of the two old scenes (GREEN LIGHT).
+4. **Rollback:** backups `pre-804-notices`, `pre-entity-map-p3`, `pre-entity-map-p2`; `git revert -m 1` of merges `658c2b0`, `ce2bbbc`, `4681b97`. Session note `docs/sessions/2026-12-06-entity-map-p3-p2-804.md`.
+
 ## Entity map P1 + P4 done, I113 closed (2026-12-06 ~02:15 CST, Pi 5): P3 and P2 wait on owner timing
 1. **Done (owner GREEN LIGHT):** I113 fix (porch and driveway stay on); P1 structure (Outside floor, system areas, labels, 10 room/floor/indoor light groups, 2 plug lamps enabled); P4 evening lights by label `evening` (13 lamps) and `away` (4 lamps). Backup `pre-entity-map-p1`. Note `docs/sessions/2026-12-06-entity-map-p1-p4.md`. I110, I111, I113, I97, I98 closed.
 2. **Held on purpose:** P3 (ID renames) and P2 (named Siri/Assist lists). Homeframe boards the owner is building use today's IDs; a rename would break them. Owner chooses timing.

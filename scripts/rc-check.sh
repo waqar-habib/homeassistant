@@ -4,7 +4,7 @@
 for r in budgeter hijrah homeassistant resume-agent; do
   echo "=== $r"
   if tmux has-session -t "rc-$r" 2>/dev/null; then
-    tmux capture-pane -p -t "rc-$r" | grep -v '^[[:space:]]*$' | tail -8
+    tmux capture-pane -p -t "rc-$r" | grep -v '^[[:space:]]*$' | tail -3 | cut -c1-70
   else
     echo "MISSING: no tmux session rc-$r"
   fi

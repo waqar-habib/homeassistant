@@ -1,6 +1,6 @@
-## Claude Remote always-on servers (2026-12-06 00:27 CST, Pi 5): applied, needs owner check (D105, I115)
-1. **Done (owner GREEN LIGHT):** `run.sh` starts one `claude remote-control` per repo (`budgeter`, `hijrah`, `homeassistant`, `resume-agent`) in tmux `rc-<repo>`; add-on rebuilt and `started`. Not verified from inside the container.
-2. **Owner next:** open the Claude app: four named sessions should appear. If not, in the Remote terminal run `tmux ls`, then `tmux attach -t rc-<repo>` and answer the trust prompt or `/login`.
+## Claude Remote always-on servers (2026-12-06 01:13 CST, Pi 5): all four up (D105, I115)
+1. **Done:** `rc-budgeter`, `rc-hijrah`, `rc-homeassistant`, `rc-resume-agent` show the live Remote Control screen (`sh scripts/rc-check.sh` in the Remote terminal, read only). First-run prompts answered by owner via `tmux send-keys` (trust y for hijrah and resume-agent, spawn mode 1 for all).
+2. **Owner next:** confirm the four sessions in the Claude app. After the next add-on restart rerun the check; if prompts return, persisting them in `run.sh` is Tier 3.
 3. **Rollback:** restore the old `run.sh` (saved in the Terminal scratchpad only), `ha store reload`, `ha addons rebuild local_claude_remote`.
 
 ## Claude Remote API fix (2026-12-06 ~00:25 CST, Pi 5): option A applied (I114)

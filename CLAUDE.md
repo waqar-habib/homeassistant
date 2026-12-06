@@ -70,7 +70,7 @@ Prompts for another device or session live in `docs/prompts/<target>/`, where `<
 
 ## Session protocol (hardened)
 
-**Start of every session:** read `HANDOFF.md`, then the open items in `docs/issues.md` and `docs/decisions.md`. Resume from the recorded point. Do not ask the owner to re-explain prior work.
+**Start of every session or conversation** (owner, 2026-12-06): before the first reply, even to a trivial message like "ping", run `git pull` and read `HANDOFF.md`, the open items in `docs/issues.md`, `docs/decisions.md` (including the backlog), `docs/milestones.md` and the newest three notes in `docs/sessions/`. Before touching any feature, grep `docs/` and `docs/sessions/` for it and read the hits in full. Resume from the recorded point. Do not ask the owner to re-explain prior work.
 
 **End of every session or partial stop**, including "end at step 1.5, resume 1.6 later". Do all of this without being asked:
 1. Write `docs/sessions/YYYY-MM-DD-<slug>.md`: work completed up to the last finished step, decisions, problems, and the exact resume point.

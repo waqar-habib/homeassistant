@@ -1,6 +1,6 @@
 # Test report: Entity map P3, renamed lights and their groups (`entity_map_p3`)
 
-Run 2026-12-06 07:25 CST. 6 of 6 passed. Build: entity map P3 renames.
+Run 2026-12-06 07:28 CST. 6 of 6 passed. Build: entity map P2 voice lists.
 
 | # | Case | Result | Got |
 |---|---|---|---|

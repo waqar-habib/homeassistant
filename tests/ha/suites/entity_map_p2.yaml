@@ -1,0 +1,6 @@
+# Tests for entity map P2: HomeKit bridge named list. Read only.
+# Run: python3 tests/ha/run.py entity_map_p2
+title: Entity map P2, Siri and Assist lists
+cases:
+  - {name: "HomeKit bridge entities all exist", type: template,
+     template: "{% set ids = ['climate.downstairs','climate.upstairs','lock.living_room_front_door','switch.noor_s_bedtime','switch.adhan_pause','switch.skip_evening_lights_tonight','light.living_room_lights','light.kitchen_lights','light.master_bedroom_lights','light.nursery_lights','light.game_room_lights','light.guest_room_lights','light.study_lights','light.outdoor_lights','light.downstairs_lights','light.upstairs_lights','light.indoor_lights','light.living_room_buffet','light.kitchen_ceiling','light.guest_room_nightstand','light.study_floor_lamp','light.outdoor_porch','light.outdoor_driveway'] %}{{ ids | reject('has_value') | list | join(',') or 'none' }}", expect: '^none$'}

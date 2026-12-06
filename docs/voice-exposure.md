@@ -4,8 +4,8 @@ Changes to this list go through the voice safety rules in `docs/voice-plan.md`. 
 
 | Group | Entities |
 |---|---|
-| Lights (17) | `light.kitchen_kitchen`, `light.living_room_lights` (group), `light.buffet`, `light.floor_lamp`, `light.side_table`, `light.console_lamp`, `light.waqars_lamp`, `light.mahams_lamp`, `light.dresser`, `light.changing_table`, `light.nursery_floor_lamp`, `light.bookshelf`, `light.study_lamp`, `light.game_room`, `light.upstairs_guest`, `light.outdoor_porch_2`, `light.outdoor_driveway` |
-| Plug lamps (2) | `switch.study_study_floor_lamp`, `switch.upstairs_guest_guest_nightstand` (their light wrappers are disabled, I98) |
+| Lights (17 + 9 groups, P2 2026-12-06) | `light.kitchen_ceiling`, `light.living_room_lights` (group), `light.living_room_buffet`, `light.living_room_floor_lamp`, `light.living_room_side_table`, `light.living_room_console_lamp`, `light.master_bedroom_waqars_lamp`, `light.master_bedroom_mahams_lamp`, `light.master_bedroom_dresser`, `light.nursery_changing_table`, `light.nursery_floor_lamp`, `light.nursery_bookshelf`, `light.study_nightstand`, `light.game_room_lamp`, `light.guest_room_lamp`, `light.outdoor_porch`, `light.outdoor_driveway`; groups `light.master_bedroom_lights`, `light.nursery_lights`, `light.guest_room_lights`, `light.study_lights`, `light.outdoor_lights`, `light.downstairs_lights`, `light.upstairs_lights`, `light.indoor_lights` |
+| Plug lamps (2) | `light.study_floor_lamp`, `light.guest_room_nightstand` (light wrappers enabled in P1; the plug switches are no longer exposed) |
 | Climate (4) | `climate.upstairs`, `climate.downstairs`, `sensor.nest_thermostat_temperature`, `sensor.nest_thermostat_temperature_2` |
 | Routines (3) | `switch.noor_s_bedtime`, `switch.skip_evening_lights_tonight`, `switch.adhan_pause` |
 | Read-only status (3) | `binary_sensor.living_room_front_door_current_status_of_the_door`, `binary_sensor.general_garage_door_door_open`, `binary_sensor.kitchen_refrigerator_door` |

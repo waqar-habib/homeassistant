@@ -38,10 +38,10 @@ Notes:
 | `binary_sensor.living_room_front_door_replace_battery_now` | Front Door Replace battery now | binary_sensor | zwave_js | off |
 | `binary_sensor.living_room_front_door_system_hardware_failure` | Front Door System hardware failure | binary_sensor | zwave_js | off |
 | `button.living_room_front_door_ping` | Front Door Ping | button | zwave_js | last pressed 2026-10-05 |
-| `light.buffet` | Buffet | light | aidot | off |
-| `light.console_lamp` | Console Lamp | light | aidot | off |
-| `light.floor_lamp` | Floor Lamp | light | aidot | off |
-| `light.side_table` | Side Table | light | aidot | off |
+| `light.living_room_buffet` | Buffet | light | aidot | off |
+| `light.living_room_console_lamp` | Console Lamp | light | aidot | off |
+| `light.living_room_floor_lamp` | Floor Lamp | light | aidot | off |
+| `light.living_room_side_table` | Side Table | light | aidot | off |
 | `lock.living_room_front_door` | Front Door | lock | zwave_js | locked |
 | `media_player.living_room_living_room_homepod` | Living Room HomePod | media_player | apple_tv | playing |
 | `remote.living_room_living_room_homepod` | Living Room HomePod | remote | apple_tv | on |
@@ -65,9 +65,9 @@ Notes:
 | `binary_sensor.mahams_lamp_overheated` | Maham's Lamp Overheated | binary_sensor | tplink | off |
 | `binary_sensor.waqars_lamp_cloud_connection` | Waqar's Lamp Cloud connection | binary_sensor | tplink | on |
 | `binary_sensor.waqars_lamp_overheated` | Waqar's Lamp Overheated | binary_sensor | tplink | off |
-| `light.dresser` | Dresser | light | tplink | off |
-| `light.mahams_lamp` | Maham's Lamp | light | tplink | off |
-| `light.waqars_lamp` | Waqar's Lamp | light | tplink | off |
+| `light.master_bedroom_dresser` | Dresser | light | tplink | off |
+| `light.master_bedroom_mahams_lamp` | Maham's Lamp | light | tplink | off |
+| `light.master_bedroom_waqars_lamp` | Waqar's Lamp | light | tplink | off |
 | `number.dresser_smooth_on` | Dresser Smooth on | number | tplink | 1 |
 | `number.dresser_smooth_off` | Dresser Smooth off | number | tplink | 1 |
 | `number.mahams_lamp_smooth_on` | Maham's Lamp Smooth on | number | tplink | 2 |
@@ -92,8 +92,8 @@ Notes:
 | `binary_sensor.changing_table_overheated` | Changing Table Overheated | binary_sensor | tplink | off |
 | `binary_sensor.nursery_floor_lamp_cloud_connection` | Nursery Floor Lamp Cloud connection | binary_sensor | tplink | on |
 | `binary_sensor.nursery_floor_lamp_overheated` | Nursery Floor Lamp Overheated | binary_sensor | tplink | off |
-| `light.bookshelf` | Bookshelf | light | aidot | off |
-| `light.changing_table` | Changing Table | light | tplink | off |
+| `light.nursery_bookshelf` | Bookshelf | light | aidot | off |
+| `light.nursery_changing_table` | Changing Table | light | tplink | off |
 | `light.nursery_floor_lamp` | Nursery Floor Lamp | light | tplink | off |
 | `number.changing_table_smooth_on` | Changing Table Smooth on | number | tplink | 1 |
 | `number.changing_table_smooth_off` | Changing Table Smooth off | number | tplink | 1 |
@@ -144,14 +144,14 @@ No entities are assigned to this area.
 
 | Entity | Friendly name | Domain | Integration | State |
 |---|---|---|---|---|
-| `light.game_room` | Game Room | light | aidot | off |
+| `light.game_room_lamp` | Game Room | light | aidot | off |
 
 ## Upstairs Guest (6 live)
 
 | Entity | Friendly name | Domain | Integration | State |
 |---|---|---|---|---|
-| `light.upstairs_guest` | Upstairs Guest | light | aidot | off |
-| `light.upstairs_guest_guest_nightstand` | Guest Nightstand | light | switch_as_x | off |
+| `light.guest_room_lamp` | Upstairs Guest | light | aidot | off |
+| `light.guest_room_nightstand` | Guest Nightstand | light | switch_as_x | off |
 | `switch.upstairs_guest_guest_nightstand` | Guest Nightstand | switch | matter | off |
 | `button.smart_plug_identify_2` | Guest Nightstand Identify | button | matter | unknown |
 | `select.smart_plug_power_on_behavior_2` | Guest Nightstand Power-on behavior | select | matter | previous |
@@ -161,8 +161,8 @@ No entities are assigned to this area.
 
 | Entity | Friendly name | Domain | Integration | State |
 |---|---|---|---|---|
-| `light.study_lamp` | Nightstand | light | aidot | off |
-| `light.study_study_floor_lamp` | Study Floor Lamp | light | switch_as_x | off |
+| `light.study_nightstand` | Nightstand | light | aidot | off |
+| `light.study_floor_lamp` | Study Floor Lamp | light | switch_as_x | off |
 | `switch.study_study_floor_lamp` | Study Floor Lamp | switch | matter | off |
 | `button.smart_plug_identify` | Study Floor Lamp Identify | button | matter | last pressed 2026-10-22 |
 | `select.smart_plug_power_on_behavior` | Study Floor Lamp Power-on behavior | select | matter | previous |
@@ -264,20 +264,20 @@ Unassigned entries with no state (disabled by their integration) are not listed 
 Findings:
 - **No HomeKit Device pairings.** There are no `homekit_controller` config entries. HA does not pull any device in through HomeKit Device pairing.
 - **HomeKit Bridge (HA to Apple Home).** The bridge's filter is domains `light` and `lock`, with no entity or exclude lists. It exposes 16 entities: all 15 lights and the lock. The HomePods, Nest thermostats, and smart-plug switches are not in those domains, so they are not bridged.
-- **Duplicates in Apple Home.** The two Matter-backed `switch_as_x` lights (`light.study_study_floor_lamp`, `light.upstairs_guest_guest_nightstand`) are also in Apple Home through Matter. The bridge exposes them as lights too. The lock is not duplicated: Apple Home shows it only as the standalone "Front Door" accessory, and the bridge's 15 accessories are all lights (owner-verified 2026-10-23). The bridge is named "HASS Bridge:21064" in both HA and Apple Home (renamed in Apple Home by the owner). Its firmware shows 2026.10.2, the HA version.
+- **Duplicates in Apple Home.** The two Matter-backed `switch_as_x` lights (`light.study_floor_lamp`, `light.guest_room_nightstand`) are also in Apple Home through Matter. The bridge exposes them as lights too. The lock is not duplicated: Apple Home shows it only as the standalone "Front Door" accessory, and the bridge's 15 accessories are all lights (owner-verified 2026-10-23). The bridge is named "HASS Bridge:21064" in both HA and Apple Home (renamed in Apple Home by the owner). Its firmware shows 2026.10.2, the HA version.
 - **Not checked.** The TP-Link and aidot lights are not Matter or HomeKit devices in HA. Whether either is HomeKit-native is not verified here.
-- **Proposed fix (not applied).** Remove `light.study_study_floor_lamp` from the bridge (the Guest Nightstand shows once in Apple Home and stays). Dropping the `lock` domain from the bridge filter is optional hygiene only, since the bridge does not expose the lock. If done, bundle it with the same reload. This is a Tier 3 change (HomeKit Bridge reload) and waits for owner GREEN LIGHT. Full detail is in `docs/issues.md` (I7).
+- **Proposed fix (not applied).** Remove `light.study_floor_lamp` from the bridge (the Guest Nightstand shows once in Apple Home and stays). Dropping the `lock` domain from the bridge filter is optional hygiene only, since the bridge does not expose the lock. If done, bundle it with the same reload. This is a Tier 3 change (HomeKit Bridge reload) and waits for owner GREEN LIGHT. Full detail is in `docs/issues.md` (I7).
 
 ## Open items
 
 1. `media_player.living_room_tv` is unavailable and has no area. The TV is unplugged for now (I10, backlog).
 2. Assign areas to the no-area entities above, starting with the Nest thermostats and the Waqar's iPhone sensors.
 3. Kitchen and Formal Living have no entities. Add devices there or remove the areas.
-4. I7 (backlog): `light.study_study_floor_lamp` shows twice in Apple Home. Remove it from the bridge filter after GREEN LIGHT. The Guest Nightstand shows once and needs no change.
+4. I7 (backlog): `light.study_floor_lamp` shows twice in Apple Home. Remove it from the bridge filter after GREEN LIGHT. The Guest Nightstand shows once and needs no change.
 
 ## Recorded 2026-11-14 (fresh lights and switches check)
 - **New with Porch (smart switch install):** `light.smart_wi_fi_light_switch` ("Porch", area Outdoor), on.
-- **Removed in the owner's cleanup (2026-11-14):** `light.study_study_floor_lamp`, `light.upstairs_guest_guest_nightstand`, `light.unk_1`, `light.unk_2`, `switch.nursery_hatch_toddler_lock`. Owner confirmed the cleanup.
+- **Removed in the owner's cleanup (2026-11-14):** `light.study_floor_lamp`, `light.guest_room_nightstand`, `light.unk_1`, `light.unk_2`, `switch.nursery_hatch_toddler_lock`. Owner confirmed the cleanup.
 - **Nest thermostat switches:** `switch.nest_thermostat` (Game Room) and `switch.nest_thermostat_2` (Living Room) now have areas.
 - **Not part of this household, kept separate:** `switch.804_front_door_1_touch_locking` and `switch.804_front_door_keypress_beep`. Owner: "804 lock is NOT a part of this household, keep separate." Do not include in household scenes, automations or the household inventory.
 
@@ -302,4 +302,4 @@ Findings:
 | `light.downstairs_lights` | light.living_room_lights, light.bedroom_lights (Nursery excluded) | color_temp/hs/rgbw |
 | `switch.outdoor_lights` | switch.outdoor_porch, switch.outdoor_driveway | on/off |
 
-Note: `light.study_study_floor_lamp` and `light.upstairs_guest_guest_nightstand` (switch_as_x) are disabled by the owner; use the `switch.*` entities.
+Note: `light.study_floor_lamp` and `light.guest_room_nightstand` (switch_as_x) are disabled by the owner; use the `switch.*` entities.

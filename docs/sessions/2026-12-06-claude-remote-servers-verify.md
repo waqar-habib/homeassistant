@@ -18,3 +18,6 @@
 ## Update 01:18 CST
 - Owner restarted the Remote add-on to test persistence: all four returned on the live screen with no prompts. No `run.sh` change needed.
 - Claude app lists resume-agent, hijrah, budgeter; `homeassistant` not yet seen. Resume point: owner confirms it, then close I115.
+
+## Closed 01:25 CST
+- Owner started a new session on local-claude-remote in /data/repos/homeassistant from the app; it replied to a ping. All four servers confirmed, I115 closed. No open items.

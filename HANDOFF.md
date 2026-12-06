@@ -1,6 +1,6 @@
-## Claude Remote always-on servers (2026-12-06 01:13 CST, Pi 5): all four up (D105, I115)
-1. **Done:** `rc-budgeter`, `rc-hijrah`, `rc-homeassistant`, `rc-resume-agent` show the live Remote Control screen (`sh scripts/rc-check.sh` in the Remote terminal, read only). First-run prompts answered by owner via `tmux send-keys` (trust y for hijrah and resume-agent, spawn mode 1 for all).
-2. **Restart test passed (01:18 CST):** all four back with no prompts; no `run.sh` change needed. App shows resume-agent, hijrah, budgeter; **owner next:** confirm `homeassistant` appears in the Claude app, then close I115.
+## Claude Remote always-on servers (2026-12-06 01:25 CST, Pi 5): done, I115 closed (D105)
+1. **Done:** four servers (`rc-budgeter`, `rc-hijrah`, `rc-homeassistant`, `rc-resume-agent`) up, survive an add-on restart, and a new session in `/data/repos/homeassistant` answered from the Claude app.
+2. **Check any time:** `cd /data/repos/homeassistant && git pull -q && sh scripts/rc-check.sh` in the Remote terminal (read only).
 3. **Rollback:** restore the old `run.sh` (saved in the Terminal scratchpad only), `ha store reload`, `ha addons rebuild local_claude_remote`.
 
 ## Claude Remote API fix (2026-12-06 ~00:25 CST, Pi 5): option A applied (I114)

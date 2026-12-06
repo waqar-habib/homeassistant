@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-05 00:08 CST. 26 of 26 passed.
+Run 2026-12-06 01:47 CST. 26 of 26 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -16,13 +16,13 @@ Run 2026-12-05 00:08 CST. 26 of 26 passed.
 | 10 | someone home: no change | pass | {} |
 | 11 | summary text for the notice | pass | heat/cool 68 to 78 \| cool to 78 |
 | 12 | empty target counts as matching (no write) | pass | true |
-| 13 | day type is set | pass | state=warm |
+| 13 | day type is set | pass | state=mixed |
 | 14 | household is known | pass | state=home |
 | 15 | proximity: Waqar distance | pass | state=0.0 |
-| 16 | proximity: Maham distance | pass | state=23182.4146981627 |
+| 16 | proximity: Maham distance | pass | state=0.0 |
 | 17 | Waqar tracked by his iPhone only (I104) | pass | state=home |
-| 18 | thermostat Upstairs online | pass | state=heat_cool |
-| 19 | thermostat Downstairs online | pass | state=heat_cool |
+| 18 | thermostat Upstairs online | pass | state=cool |
+| 19 | thermostat Downstairs online | pass | state=cool |
 | 20 | adaptive rule is on | pass | state=on |
 | 21 | your-change-wins rule is on | pass | state=on |
 | 22 | away checks are on | pass | state=on |

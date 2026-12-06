@@ -52,16 +52,12 @@ automation:
               group: lights
           - stop: "Skip switch is on"
       - variables:
+          # Label "evening" (owner approved P4, 2026-12-06): only labelled lamps, no wildcard,
+          # so new lights and room/floor groups never turn on by themselves. The two plug
+          # lamps are lights now (switch_as_x), so they are in the label too.
           lamp_lights: >-
-            {{ states.light
-               | map(attribute='entity_id')
-               | reject('in', area_entities('Nursery'))
-               | reject('search', 'nursery')
-               | reject('eq', 'light.smart_wi_fi_light_switch')
-               | list }}
-          plug_lamps:
-            - switch.upstairs_guest_guest_nightstand
-            - switch.study_study_floor_lamp
+            {{ label_entities('evening') | select('match', '^light\.') | list }}
+          plug_lamps: []
       - action: light.turn_on
         continue_on_error: true
         target:
@@ -131,19 +127,11 @@ automation:
             - light.dresser
             - light.side_table
           lamp_lights: >-
-            {{ states.light
-               | map(attribute='entity_id')
-               | reject('in', area_entities('Nursery'))
-               | reject('search', 'nursery')
-               | reject('eq', 'light.smart_wi_fi_light_switch')
-               | reject('eq', 'light.outdoor_porch_2')
-               | reject('eq', 'light.outdoor_driveway')
+            {{ label_entities('evening') | select('match', '^light\.')
                | reject('in', away_lamps if start_away else [])
                | select('is_state', 'on')
                | list }}
-          plug_lamps: >-
-            {{ ['switch.upstairs_guest_guest_nightstand', 'switch.study_study_floor_lamp']
-               | select('is_state', 'on') | list }}
+          plug_lamps: []
       - if:
           - condition: template
             value_template: "{{ (lamp_lights + plug_lamps) | count == 0 and not start_away }}"

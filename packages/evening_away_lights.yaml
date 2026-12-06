@@ -7,7 +7,7 @@
 automation:
   - id: evening_away_lights_120_min
     alias: "Evening Away: lights on for 2 hours when no one is home"
-    description: "At sunset, if no person is home, turn on the console lamp, game room, dresser and side table (no Nursery lights, owner 2026-11-15), then turn them off after 120 minutes."
+    description: "At sunset, if no person is home, turn on the console lamp, game room, dresser and side table (no Nursery lights, owner 2026-11-15), then turn them off after 120 minutes. The four lamps carry the label \"away\"."
     mode: single
     trace:
       stored_traces: 20
@@ -22,11 +22,7 @@ automation:
     actions:
       - action: light.turn_on
         target:
-          entity_id:
-            - light.console_lamp
-            - light.game_room
-            - light.dresser
-            - light.side_table
+          label_id: away
       - action: script.notify_household
         data:
           title: "Lights"
@@ -40,11 +36,7 @@ automation:
           seconds: 0
       - action: light.turn_off
         target:
-          entity_id:
-            - light.console_lamp
-            - light.game_room
-            - light.dresser
-            - light.side_table
+          label_id: away
       - action: script.notify_household
         data:
           title: "Lights"

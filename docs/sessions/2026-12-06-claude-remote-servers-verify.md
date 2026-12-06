@@ -14,3 +14,7 @@
 - Owner confirms the four sessions in the Claude app.
 - After an add-on restart, rerun `sh scripts/rc-check.sh`. If prompts return, persist trust/spawn answers in `run.sh` (Tier 3, needs GREEN LIGHT).
 - Lesson: Terminal cannot see Remote's tmux; verify there.
+
+## Update 01:18 CST
+- Owner restarted the Remote add-on to test persistence: all four returned on the live screen with no prompts. No `run.sh` change needed.
+- Claude app lists resume-agent, hijrah, budgeter; `homeassistant` not yet seen. Resume point: owner confirms it, then close I115.

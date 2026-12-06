@@ -1,3 +1,8 @@
+## Supervisor token repair (2026-12-05, Pi 5): backup clean-up moved to the socket (I112)
+1. **Done:** `tools/backup_cleanup.py` uses `SUPERVISOR_SOCKET` inside Core (no token). On `main`. Note `docs/sessions/2026-12-05-supervisor-token.md`.
+2. **Claude next:** after the 04:30 run on 2026-12-06, check the trace, rerun the `backup_cleanup` suite (was 5/6, one old backup pending), confirm the repair cleared, close I112.
+3. **Blockers:** none.
+
 ## Porch and 804 check (2026-12-05, Pi 5, read only): OPEN (I110, I111)
 1. **Done:** code on `main` checked. Porch/driveway use the `*_tp` switches. 804 is in dry-run (`input_boolean.arrival_804_live` OFF since I104), so it does not unlock by design. Live traces could not be read: Supervisor token gets 401 from Core API in this session. Nothing changed. Session note `docs/sessions/2026-12-05-porch-804-check.md`.
 2. **Owner next:** say what the porch notice or switch showed, and whether the 804 "would unlock, nothing unlocked" notice arrived. Owner decides on 804 live (Tier 3).

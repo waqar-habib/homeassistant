@@ -1,3 +1,8 @@
+## Porch and 804 check (2026-12-05, Pi 5, read only): OPEN (I110, I111)
+1. **Done:** code on `main` checked. Porch/driveway use the `*_tp` switches. 804 is in dry-run (`input_boolean.arrival_804_live` OFF since I104), so it does not unlock by design. Live traces could not be read: Supervisor token gets 401 from Core API in this session. Nothing changed. Session note `docs/sessions/2026-12-05-porch-804-check.md`.
+2. **Owner next:** say what the porch notice or switch showed, and whether the 804 "would unlock, nothing unlocked" notice arrived. Owner decides on 804 live (Tier 3).
+3. **Claude next:** restore live API access, read the sunset and arrival traces, close I110/I111. Close I96 after tonight's sunset run.
+
 ## Homeframe chosen, go-live planned (2026-12-05, Mac, D104, M24)
 1. **Decision:** Homeframe replaces Glass Home 2.0 (D104 supersedes D103) on both iPhones and the living room TV. Kitchen tablet: Kiosk Satellite only, no Homeframe (owner) (Onn, Google TV). Compared 1:1 with the GlassHome app: Homeframe has a TV app, is open source and free with Cloudflare; GlassHome needs Pro ($39.99) for a Cloudflare address. Owner GREEN LIGHT: "set up Cloudflare + Homeframe".
 2. **Remote:** `home.thehabibfam.cc` on tunnel `ha-pi5` to `192.168.1.36:8095`, Cloudflare Access (email PIN) created first.

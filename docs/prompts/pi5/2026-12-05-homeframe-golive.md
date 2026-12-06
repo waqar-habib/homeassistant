@@ -5,7 +5,7 @@ Date: 2026-12-05
 Tier: 3 (add-on update and start; new public hostname on the tunnel; new package with a failure notice)
 GREEN LIGHT: yes, owner 2026-12-05 (Mac session): "GREEN LIGHT to set up Cloudflare + Homeframe." Covers: Homeframe add-on update/config/start, the Homeframe package and tests, the `home.thehabibfam.cc` route and its Cloudflare Access application. Not covered: HA Core or host restarts, the existing `ha.thehabibfam.cc` route, DNS, locks, garage, removing Glass Home 2.0 or any other deletion. If the Pi 5 permission check refuses a step because this GREEN LIGHT came through a prompt (see I109), stop and ask the owner to confirm in this session.
 
-Why: Homeframe replaces Glass Home 2.0 (D104) on both iPhones, the kitchen tablet (adopted Kiosk Satellite) and the living room TV (Onn, Google TV). Owner checklist: docs/homeframe-setup.md (Parts A to F). This prompt is the Pi 5's part (A and D) plus support while the owner does B, C and E.
+Why: Homeframe replaces Glass Home 2.0 (D104) on both iPhones, the kitchen tablet (shown inside Kiosk Satellite, which stays the main app; Homeframe gets no control of it) and the living room TV (Onn, Google TV). Owner checklist: docs/homeframe-setup.md (Parts A to F). This prompt is the Pi 5's part (A and D) plus support while the owner does B, C and E.
 
 ```
 Read HANDOFF.md (top), docs/decisions.md D104, docs/homeframe-setup.md and CLAUDE.md rules 1 to 11. Do not switch any light or device while testing.
@@ -36,7 +36,7 @@ Step 4 (Tier 2) Package, failure notice, tests (rules 10 and 11). Branch feat/ho
 
 Step 5 (Tier 0) Devices (owner does Part E; you support).
 - TV: confirm the TV shows under Screens after pairing; if the Onn box needs Android 11+, read its version from the screen record.
-- Tablet: confirm Kiosk Satellite was adopted and shows the board; its voice entities (ESPHome) are unchanged.
+- Tablet: Kiosk Satellite is the main app (owner 2026-12-05). It shows the Homeframe kitchen board as its page, set by hand. Homeframe must NOT adopt it (no remote admin password, no Homeframe tablet app). Confirm the page loads and its voice entities (ESPHome) are unchanged.
 
 Step 6 Session end (CLAUDE.md protocol). Session note, HANDOFF (both devices), milestones M24, issues. Glass Home 2.0 stays for a week; its removal is a separate Tier 3 GREEN LIGHT.
 

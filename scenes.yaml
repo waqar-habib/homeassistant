@@ -1,68 +1,68 @@
 - id: turn_on_lights
   name: Turn on lights
   entities:
-    light.study_study_floor_lamp:
+    light.study_floor_lamp:
       state: 'on'
-    light.upstairs_guest_guest_nightstand:
+    light.guest_room_nightstand:
       state: 'on'
-    light.dresser:
+    light.master_bedroom_dresser:
       state: 'on'
     light.nursery_floor_lamp:
       state: 'on'
-    light.changing_table:
+    light.nursery_changing_table:
       state: 'on'
-    light.waqars_lamp:
+    light.master_bedroom_waqars_lamp:
       state: 'on'
-    light.mahams_lamp:
+    light.master_bedroom_mahams_lamp:
       state: 'on'
-    light.bookshelf:
+    light.nursery_bookshelf:
       state: 'on'
-    light.buffet:
+    light.living_room_buffet:
       state: 'on'
-    light.floor_lamp:
+    light.living_room_floor_lamp:
       state: 'on'
-    light.side_table:
+    light.living_room_side_table:
       state: 'on'
-    light.console_lamp:
+    light.living_room_console_lamp:
       state: 'on'
-    light.study_lamp:
+    light.study_nightstand:
       state: 'on'
-    light.game_room:
+    light.game_room_lamp:
       state: 'on'
-    light.upstairs_guest:
+    light.guest_room_lamp:
       state: 'on'
 - id: turn_off_lights
   name: Turn off lights
   entities:
-    light.study_study_floor_lamp:
+    light.study_floor_lamp:
       state: 'off'
-    light.upstairs_guest_guest_nightstand:
+    light.guest_room_nightstand:
       state: 'off'
-    light.dresser:
+    light.master_bedroom_dresser:
       state: 'off'
     light.nursery_floor_lamp:
       state: 'off'
-    light.changing_table:
+    light.nursery_changing_table:
       state: 'off'
-    light.waqars_lamp:
+    light.master_bedroom_waqars_lamp:
       state: 'off'
-    light.mahams_lamp:
+    light.master_bedroom_mahams_lamp:
       state: 'off'
-    light.bookshelf:
+    light.nursery_bookshelf:
       state: 'off'
-    light.buffet:
+    light.living_room_buffet:
       state: 'off'
-    light.floor_lamp:
+    light.living_room_floor_lamp:
       state: 'off'
-    light.side_table:
+    light.living_room_side_table:
       state: 'off'
-    light.console_lamp:
+    light.living_room_console_lamp:
       state: 'off'
-    light.study_lamp:
+    light.study_nightstand:
       state: 'off'
-    light.game_room:
+    light.game_room_lamp:
       state: 'off'
-    light.upstairs_guest:
+    light.guest_room_lamp:
       state: 'off'
 - id: away
   name: Away

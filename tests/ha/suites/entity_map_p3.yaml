@@ -1,0 +1,14 @@
+# Tests for entity map P3 (renames). Read only.
+# Run: python3 tests/ha/run.py entity_map_p3
+title: Entity map P3, renamed lights and their groups
+cases:
+  - {name: "no light is unavailable or unknown", type: template,
+     template: "{{ states.light | selectattr('state','in',['unavailable','unknown']) | map(attribute='entity_id') | list | join(',') or 'none' }}", expect: '^none$'}
+  - {name: "every group member exists", type: template,
+     template: "{% set ns = namespace(m=[]) %}{% for g in states.light if g.attributes.entity_id is defined %}{% for m in g.attributes.entity_id if states(m) in ['unknown','unavailable'] or m not in states.light|map(attribute='entity_id')|list %}{% set ns.m = ns.m + [m] %}{% endfor %}{% endfor %}{{ ns.m | join(',') or 'none' }}", expect: '^none$'}
+  - {name: "old IDs are gone", type: template,
+     template: "{{ ['light.buffet','light.floor_lamp','light.side_table','light.console_lamp','light.kitchen_kitchen','light.waqars_lamp','light.mahams_lamp','light.dresser','light.changing_table','light.bookshelf','light.game_room','light.upstairs_guest','light.study_lamp','light.outdoor_porch_2'] | select('has_value') | list | count }}", expect: '^0$'}
+  - {name: "18 individual lights and 11 groups", type: template,
+     template: "{{ states.light | selectattr('attributes.entity_id','undefined') | list | count }}|{{ states.light | selectattr('attributes.entity_id','defined') | list | count }}", expect: '^18\|11$'}
+  - {name: "evening label still 13 lamps", type: template, template: "{{ label_entities('evening') | select('match','^light\\.') | list | count }}", expect: '^13$'}
+  - {name: "Master Bedroom and Guest Room area names", type: template, template: "{{ area_name('light.master_bedroom_dresser') }}|{{ area_name('light.guest_room_lamp') }}", expect: '^Master Bedroom\|Guest Room$'}

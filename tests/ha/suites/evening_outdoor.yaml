@@ -2,10 +2,10 @@
 # Run: python3 tests/ha/run.py evening_outdoor
 title: Evening lights leave the outdoor lights alone
 cases:
-  - {name: "porch light entity exists", type: state, entity_id: light.outdoor_porch_2, expect: "^(on|off)$"}
+  - {name: "porch light entity exists", type: state, entity_id: light.outdoor_porch, expect: "^(on|off)$"}
   - {name: "driveway light entity exists", type: state, entity_id: light.outdoor_driveway, expect: "^(on|off)$"}
   - {name: "off-automation selection excludes porch and driveway", type: template,
-     template: "{{ (states.light | map(attribute='entity_id') | reject('eq','light.outdoor_porch_2') | reject('eq','light.outdoor_driveway') | list) | select('in', ['light.outdoor_porch_2','light.outdoor_driveway']) | list | count }}",
+     template: "{{ (states.light | map(attribute='entity_id') | reject('eq','light.outdoor_porch') | reject('eq','light.outdoor_driveway') | list) | select('in', ['light.outdoor_porch','light.outdoor_driveway']) | list | count }}",
      expect: '^0$'}
   - {name: "everyone-left automation is on", type: state, entity_id: automation.evening_lights_off_when_everyone_has_left, expect: "^on$"}
   - {name: "evening label: 13 lamps, no groups, no nursery, no outdoor", type: template,
@@ -13,4 +13,4 @@ cases:
      expect: '^13\|0$'}
   - {name: "away label: the four lamps", type: template,
      template: "{{ label_entities('away') | sort | join(',') }}",
-     expect: '^light.console_lamp,light.dresser,light.game_room,light.side_table$'}
+     expect: '^light.game_room_lamp,light.living_room_console_lamp,light.living_room_side_table,light.master_bedroom_dresser$'}

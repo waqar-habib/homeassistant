@@ -122,10 +122,10 @@ automation:
           start_away: >-
             {{ is_state('sun.sun', 'below_horizon') and 12 <= now().hour < 22 }}
           away_lamps:
-            - light.console_lamp
-            - light.game_room
-            - light.dresser
-            - light.side_table
+            - light.living_room_console_lamp
+            - light.game_room_lamp
+            - light.master_bedroom_dresser
+            - light.living_room_side_table
           lamp_lights: >-
             {{ label_entities('evening') | select('match', '^light\.')
                | reject('in', away_lamps if start_away else [])

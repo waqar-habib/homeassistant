@@ -1,6 +1,6 @@
 # Test report: Arrival 804 notices are per person and never unlock in tests (`arrival_804_notices`)
 
-Run 2026-12-06 07:18 CST. 7 of 7 passed. Build: I90 804 notices per-person guard.
+Run 2026-12-06 07:23 CST. 7 of 7 passed. Build: entity map P3 renames.
 
 | # | Case | Result | Got |
 |---|---|---|---|

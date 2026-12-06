@@ -20,13 +20,13 @@ script:
             {{ area_entities('Nursery')
                | select('match', 'light\.')
                | reject('in', integration_entities('ha_hatch'))
-               | reject('eq', 'light.changing_table')
+               | reject('eq', 'light.nursery_changing_table')
                | list }}
       # Changing Table first, in one call, so it never flashes at its last brightness.
       - action: light.turn_on
         continue_on_error: true
         target:
-          entity_id: light.changing_table
+          entity_id: light.nursery_changing_table
         data:
           brightness_pct: 7
           hs_color: [0, 100]

@@ -15,37 +15,37 @@ views:
           - type: heading
             heading: Master
             icon: mdi:bed-king-outline
-          - { type: tile, entity: light.waqars_lamp, name: "Waqar's lamp", tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.mahams_lamp, name: "Maham's lamp", tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.dresser, name: Dresser, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.master_bedroom_waqars_lamp, name: "Waqar's lamp", tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.master_bedroom_mahams_lamp, name: "Maham's lamp", tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.master_bedroom_dresser, name: Dresser, tap_action: { action: toggle }, hold_action: { action: more-info } }
       - type: grid
         cards:
           - type: heading
             heading: Nursery
             icon: mdi:baby-face-outline
           - { type: tile, entity: light.nursery_floor_lamp, name: Nursery lamp, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.changing_table, name: Changing table, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.bookshelf, name: Bookshelf, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.nursery_changing_table, name: Changing table, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.nursery_bookshelf, name: Bookshelf, tap_action: { action: toggle }, hold_action: { action: more-info } }
       - type: grid
         cards:
           - type: heading
             heading: Living Room
             icon: mdi:sofa-outline
-          - { type: tile, entity: light.floor_lamp, name: Floor lamp, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.side_table, name: Side table, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.console_lamp, name: Console, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.buffet, name: Buffet, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.living_room_floor_lamp, name: Floor lamp, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.living_room_side_table, name: Side table, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.living_room_console_lamp, name: Console, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.living_room_buffet, name: Buffet, tap_action: { action: toggle }, hold_action: { action: more-info } }
       - type: grid
         cards:
           - type: heading
             heading: Kitchen and upstairs
             icon: mdi:stairs-up
-          - { type: tile, entity: switch.kitchen_kitchen, name: Kitchen light, tap_action: { action: toggle } }
-          - { type: tile, entity: light.game_room, name: Game room, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: light.upstairs_guest, name: Guest room, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: switch.upstairs_guest_guest_nightstand, name: Guest nightstand, tap_action: { action: toggle } }
-          - { type: tile, entity: light.study_lamp, name: Study nightstand, tap_action: { action: toggle }, hold_action: { action: more-info } }
-          - { type: tile, entity: switch.study_study_floor_lamp, name: Study floor lamp, tap_action: { action: toggle } }
+          - { type: tile, entity: light.kitchen_ceiling, name: Kitchen light, tap_action: { action: toggle } }
+          - { type: tile, entity: light.game_room_lamp, name: Game room, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.guest_room_lamp, name: Guest room, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.guest_room_nightstand, name: Guest nightstand, tap_action: { action: toggle } }
+          - { type: tile, entity: light.study_nightstand, name: Study nightstand, tap_action: { action: toggle }, hold_action: { action: more-info } }
+          - { type: tile, entity: light.study_floor_lamp, name: Study floor lamp, tap_action: { action: toggle } }
       - type: grid
         cards:
           - type: heading

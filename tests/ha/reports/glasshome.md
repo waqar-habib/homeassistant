@@ -1,6 +1,6 @@
 # Test report: Glass Home dashboard (`glasshome`)
 
-Run 2026-12-06 01:47 CST. 9 of 9 passed.
+Run 2026-12-06 14:26 CST. 9 of 9 passed. Build: dashboards follow renames.
 
 | # | Case | Result | Got |
 |---|---|---|---|

@@ -1,8 +1,8 @@
 ## Homeframe chosen, go-live planned (2026-12-05, Mac, D104, M24)
-1. **Decision:** Homeframe replaces Glass Home 2.0 (D104 supersedes D103) on both iPhones, the kitchen tablet (Kiosk Satellite stays the primary app and shows the Homeframe board; Homeframe has no control of it) and the living room TV (Onn, Google TV). Compared 1:1 with the GlassHome app: Homeframe has a TV app, is open source and free with Cloudflare; GlassHome needs Pro ($39.99) for a Cloudflare address. Owner GREEN LIGHT: "set up Cloudflare + Homeframe".
+1. **Decision:** Homeframe replaces Glass Home 2.0 (D104 supersedes D103) on both iPhones and the living room TV. Kitchen tablet: Kiosk Satellite only, no Homeframe (owner) (Onn, Google TV). Compared 1:1 with the GlassHome app: Homeframe has a TV app, is open source and free with Cloudflare; GlassHome needs Pro ($39.99) for a Cloudflare address. Owner GREEN LIGHT: "set up Cloudflare + Homeframe".
 2. **Remote:** `home.thehabibfam.cc` on tunnel `ha-pi5` to `192.168.1.36:8095`, Cloudflare Access (email PIN) created first.
 3. **MCP:** Homeframe's MCP server reads boards but cannot edit them in v0.2.0; owner builds boards, Claude reads.
-4. **Next:** Pi 5 runs `docs/prompts/pi5/2026-12-05-homeframe-golive.md`; owner follows `docs/homeframe-setup.md` Parts B, C, E. Glass Home 2.0 and Lights stay as fallback; Glass Home removal after a week (Tier 3).
+4. **Next:** Pi 5 runs `docs/prompts/pi5/2026-12-05-homeframe-golive.md`; owner follows `docs/homeframe-setup.md` Parts B, C, E (phones and TV). Glass Home 2.0 and Lights stay as fallback; Glass Home removal after a week (Tier 3).
 5. **Owner notes:** `habib-wh-next` and `glass-demo` were hidden from the sidebar by the owner on purpose (no action). Round-2 dashboard revisions move to Homeframe in a dedicated session.
 6. **Still open from before:** entity map decisions, U2, I90 decision, V1, V2a, I96 trace, climate traces after first both-away.
 

@@ -1,7 +1,7 @@
-# Homeframe setup: phones, tablet, TV and remote access (D104, M24)
+# Homeframe setup: phones, TV and remote access (D104, M24)
 
 Owner GREEN LIGHT 2026-12-05: "GREEN LIGHT to set up Cloudflare + Homeframe."
-Kiosk Satellite stays the tablet's main app; Homeframe is only the page it shows. Homeframe v0.2.0 runs as an HA add-on on the Pi 5. Screens use port **8095** (TV app 8520). Its admin also opens from HA's sidebar.
+Homeframe is for the phones and the TV only; the kitchen tablet runs Kiosk Satellite without Homeframe. Homeframe v0.2.0 runs as an HA add-on on the Pi 5. Screens use port **8095** (TV app 8520). Its admin also opens from HA's sidebar.
 
 Who does what: **Pi 5** = Claude on the Pi 5 (prompt `docs/prompts/pi5/2026-12-05-homeframe-golive.md`). **You** = steps in a browser or on a device. Do the parts in order.
 
@@ -32,7 +32,7 @@ Same Cloudflare account as `ha.thehabibfam.cc`. **Do step 1 before step 2**, so 
 ## Part D. Pi 5: verify, tests, failure notice
 The Pi 5 checks the add-on and both addresses, adds the `homeframe` test suite and runs it (you get the build notice). It also adds a notice that fires when Homeframe stops (CLAUDE.md rules 10 and 11).
 
-## Part E. You: the screens
+## Part E. You: the screens (phones and TV)
 1. **iPhones (yours, then Maham's):**
    - In Safari open `https://home.thehabibfam.cc`.
    - Enter your email and the PIN Cloudflare emails you, then sign in to Homeframe.
@@ -41,10 +41,7 @@ The Pi 5 checks the add-on and both addresses, adds the `homeframe` test suite a
 2. **Living room TV (Onn, Google TV):**
    - On the Onn box: Settings → System → About, tap **Build** 7 times to turn on developer mode. Then Developer options → turn on **USB debugging** and **Wireless debugging**.
    - In Homeframe: **Screens → Add a screen → TV** and follow the steps. Homeframe installs its TV app over the home network. Your usual Google TV home screen stays installed.
-3. **Kitchen tablet (Redmi Pad): Kiosk Satellite is the main app and stays in charge** (owner, 2026-12-05):
-   - In Homeframe: **Screens → Add a screen → a browser screen** for the kitchen, with a board for it. Copy the screen's address.
-   - In **Kiosk Satellite**: set that address as its page (its default dashboard / custom page).
-   - Don't give Homeframe Kiosk Satellite's remote admin password, and don't install Homeframe's tablet app. Homeframe can't change the page, turn the screen off or pop things up on the tablet. Kiosk Satellite keeps voice, screen and wake.
+3. **Kitchen tablet: no Homeframe.** Kiosk Satellite is the tablet's primary app (owner, 2026-12-05). Don't add the tablet in Homeframe and don't install Homeframe's tablet app. What Kiosk Satellite shows is decided in the kiosk track.
 
 ## Part F. Later: Claude and Homeframe's MCP server
 Homeframe has a built-in MCP server. In v0.2.0 it can **read** boards, rooms and screens, and send messages and list items. It **cannot add or move tiles yet** (Homeframe's docs list that as a follow-up). So for now you build the boards and Claude reads them and suggests changes. Turning it on: Features → AI assistants → on; Settings → API and assistants → new key with only the `read` scope. The key goes into Claude's local settings, never into the repo.

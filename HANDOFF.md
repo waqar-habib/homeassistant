@@ -1,6 +1,6 @@
 ## Claude Remote API fix (2026-12-06 ~00:25 CST, Pi 5): option A applied (I114)
 1. **Done (owner GREEN LIGHT):** `homeassistant_api: true` and `hassio_api: true` added to the Claude Remote add-on (`/addons/claude_remote/config.yaml`, not in git), rebuilt twice; Supervisor shows both True. Role left at default.
-2. **Owner next:** in Claude Remote run the `/core/api/` and `/supervisor/info` curls from the prompt (expect 200). Optional: the ha-mcp URL step is no longer required.
+2. **Verified by owner:** both curls return 200 from Claude Remote (I114 closed). The ha-mcp URL step is no longer required.
 3. **Claude next:** after 04:30 CST check I112 (backup clean-up, repair cleared). I113 fix waits for GREEN LIGHT.
 4. **Rollback:** delete the two config lines, `ha store reload`, `ha addons rebuild local_claude_remote`.
 

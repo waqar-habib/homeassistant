@@ -1,3 +1,9 @@
+## Live API check + porch finding (2026-12-06 00:15 CST, Pi 5, read only): I113 open
+1. **API works** in this session (add-on token, Core proxy 200; ha-mcp tools load). No fix needed. Note `docs/sessions/2026-12-05-live-api-access.md`.
+2. **Porch/driveway cause (I113):** sunset ran fine at 17:29, then `Evening: lights off when everyone has left` turned both off at 20:40 (its "not Porch" exclusion is the old Matter light). Driveway also went off at 17:45:57 from outside HA (unknown). I96 closed.
+3. **Owner next:** GREEN LIGHT or comment on the I113 fix (Tier 2); say if the 804 "would unlock" notice came at about 20:32.
+4. **Claude next:** after 04:30 CST check the backup clean-up (I112), `ha resolution info`, suite `backup_cleanup`.
+
 ## Supervisor token repair (2026-12-05, Pi 5): backup clean-up moved to the socket (I112)
 1. **Done:** `tools/backup_cleanup.py` uses `SUPERVISOR_SOCKET` inside Core (no token). On `main`. Note `docs/sessions/2026-12-05-supervisor-token.md`.
 2. **Claude next:** after the 04:30 run on 2026-12-06, check the trace, rerun the `backup_cleanup` suite (was 5/6, one old backup pending), confirm the repair cleared, close I112.

@@ -1,3 +1,8 @@
+## Claude Remote always-on servers (2026-12-06 00:27 CST, Pi 5): applied, needs owner check (D105, I115)
+1. **Done (owner GREEN LIGHT):** `run.sh` starts one `claude remote-control` per repo (`budgeter`, `hijrah`, `homeassistant`, `resume-agent`) in tmux `rc-<repo>`; add-on rebuilt and `started`. Not verified from inside the container.
+2. **Owner next:** open the Claude app: four named sessions should appear. If not, in the Remote terminal run `tmux ls`, then `tmux attach -t rc-<repo>` and answer the trust prompt or `/login`.
+3. **Rollback:** restore the old `run.sh` (saved in the Terminal scratchpad only), `ha store reload`, `ha addons rebuild local_claude_remote`.
+
 ## Claude Remote API fix (2026-12-06 ~00:25 CST, Pi 5): option A applied (I114)
 1. **Done (owner GREEN LIGHT):** `homeassistant_api: true` and `hassio_api: true` added to the Claude Remote add-on (`/addons/claude_remote/config.yaml`, not in git), rebuilt twice; Supervisor shows both True. Role left at default.
 2. **Verified by owner:** both curls return 200 from Claude Remote (I114 closed). The ha-mcp URL step is no longer required.

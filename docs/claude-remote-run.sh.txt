@@ -1,0 +1,35 @@
+#!/usr/bin/with-contenv bash
+set -euo pipefail
+
+export HOME=/data/home
+export PATH="/root/.local/bin:$PATH"
+export USE_BUILTIN_RIPGREP=0 DISABLE_AUTOUPDATER=1
+export TERM=xterm-256color
+
+mkdir -p "$HOME/.ssh" /data/repos
+chmod 700 "$HOME/.ssh"
+# SSH looks in /root, so point it at persistent storage
+rm -rf /root/.ssh
+ln -s "$HOME/.ssh" /root/.ssh
+
+# Terminal listens inside the app only
+ttyd -i lo -p 7681 -W tmux new -A -s main -c /data/repos bash &
+
+# Only the Home Assistant ingress proxy may connect
+socat TCP-LISTEN:8099,fork,reuseaddr,range=172.30.32.2/32 TCP:127.0.0.1:7681 &
+
+# One always-on Remote Control server per git repo in /data/repos.
+# Each runs in its own detached tmux session (rc-<repo>) and restarts 15 s after it exits.
+# A repo cloned later is picked up at the next add-on start. Attach with: tmux attach -t rc-<repo>
+# New folders need `claude` run once by hand first (trust prompt), and `/login` once for the account.
+for dir in /data/repos/*/; do
+  repo="$(basename "$dir")"
+  [ -d "$dir/.git" ] || continue
+  tmux has-session -t "rc-$repo" 2>/dev/null && continue
+  tmux new-session -d -s "rc-$repo" -c "$dir" \
+    "while true; do claude remote-control --name '$repo' --permission-mode auto; sleep 15; done"
+done
+
+# Exit if either process dies
+wait -n
+exit 1

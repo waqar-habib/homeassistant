@@ -7,7 +7,9 @@
       "Write(*)",
       "WebFetch",
       "WebSearch",
-      "mcp__ha-mcp__*"
+      "mcp__ha-mcp__*",
+      "Bash(git rebase:*)",
+      "Bash(rm -r /tmp/claude-0/*)"
     ],
     "deny": [
       "Read(secrets.yaml)",
@@ -34,7 +36,6 @@
       "Bash(ha core update:*)",
       "Bash(git reset --hard:*)",
       "Bash(git clean:*)",
-      "Bash(git rebase:*)",
       "Bash(git restore:*)",
       "Bash(git checkout --:*)",
       "Bash(git checkout .:*)",
@@ -60,7 +61,6 @@
       "Bash(ha network:*)",
       "Bash(reboot:*)",
       "Bash(shutdown:*)",
-      "Bash(rm -r:*)",
       "Bash(git push origin --delete:*)",
       "mcp__ha-mcp__ha_restart",
       "mcp__ha-mcp__ha_remove_device",
@@ -74,7 +74,19 @@
       "mcp__ha-mcp__ha_config_delete_dashboard",
       "mcp__ha-mcp__ha_manage_backup",
       "mcp__ha-mcp__ha_set_integration",
-      "mcp__ha-mcp__ha_manage_updates"
+      "mcp__ha-mcp__ha_manage_updates",
+      "Bash(rm -r /config*)",
+      "Bash(rm -r /data*)",
+      "Bash(rm -r /media*)",
+      "Bash(rm -r /share*)",
+      "Bash(rm -r /backup*)",
+      "Bash(rm -r /ssl*)",
+      "Bash(rm -r /addon_configs*)",
+      "Bash(rm -r ~*)",
+      "Bash(rm -r .*)",
+      "Bash(rm -fr:*)",
+      "Bash(rm -R:*)",
+      "Bash(rm -Rf:*)"
     ]
   }
 }

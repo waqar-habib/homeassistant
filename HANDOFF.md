@@ -1,3 +1,7 @@
+## 804 live, dashboards fixed, I112 closed (2026-12-06, Pi 5)
+1. **Done (owner GREEN LIGHT):** 804 arrival unlock is LIVE (`arrival_804_live` on, backup `pre-804-live`; rollback: switch off). Lights and Glass Home dashboards follow the renames. I112 closed (clean-up ran 04:30 CST, 6/6).
+2. **Next:** watch the first real 804 arrival (notice and trace); sunset trace; owner: Homeframe boards and Apple Home rooms (I116).
+
 ## Entity map P3 + P2 done, 804 notices fixed (2026-12-06, Pi 5): owner updates Homeframe and Apple Home
 1. **Done (owner GREEN LIGHT):** I90 notices (per-person guard, clearer text, still dry run, door never touched); P3 renames (17 IDs, consumers, 8 group helpers, `habib-wh-next`); P2 (HomeKit bridge 35 named entities, Assist groups). Tests green: `arrival_804_notices`, `entity_map_p3`, `entity_map_p2`, `voice_v0`, `evening_outdoor`.
 2. **Owner next (I116):** update Homeframe with `docs/design/entity-renames-2026-12-06.md`; in Apple Home reassign rooms and names for the lamps that came back as new accessories. `glasshome` suite fails until then.

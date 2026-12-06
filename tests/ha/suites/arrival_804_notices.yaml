@@ -2,7 +2,7 @@
 # Run: python3 tests/ha/run.py arrival_804_notices
 title: Arrival 804 notices are per person and never unlock in tests
 cases:
-  - {name: "dry run is still ON (live switch off)", type: state, entity_id: input_boolean.arrival_804_live, expect: "^off$"}
+  - {name: "live switch exists (on = live, owner GREEN LIGHT 2026-12-06)", type: state, entity_id: input_boolean.arrival_804_live, expect: "^(on|off)$"}
   - {name: "Waqar last-run helper exists", type: state, entity_id: input_datetime.arrival_804_last_action_waqar, expect: "^\\d{4}-"}
   - {name: "Maham last-run helper exists", type: state, entity_id: input_datetime.arrival_804_last_action_maham, expect: "^\\d{4}-"}
   - {name: "unlock automation is on", type: state, entity_id: automation.arrival_804_unlock_on_arrival_dry_run_unless_live, expect: "^on$"}

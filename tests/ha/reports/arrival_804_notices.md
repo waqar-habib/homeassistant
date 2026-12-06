@@ -1,10 +1,10 @@
 # Test report: Arrival 804 notices are per person and never unlock in tests (`arrival_804_notices`)
 
-Run 2026-12-06 07:23 CST. 7 of 7 passed. Build: entity map P3 renames.
+Run 2026-12-06 14:28 CST. 7 of 7 passed. Build: 804 live.
 
 | # | Case | Result | Got |
 |---|---|---|---|
-| 1 | dry run is still ON (live switch off) | pass | state=off |
+| 1 | live switch exists (on = live, owner GREEN LIGHT 2026-12-06) | pass | state=on |
 | 2 | Waqar last-run helper exists | pass | state=2000-01-01 00:00:00 |
 | 3 | Maham last-run helper exists | pass | state=2000-01-01 00:00:00 |
 | 4 | unlock automation is on | pass | state=on |

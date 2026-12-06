@@ -8,7 +8,8 @@ Policy:
   - The newest --keep (default 3) manual backups are always kept, whatever their age.
 
 Runs inside the HA Core container (shell_command.backup_cleanup, daily) or the Claude Terminal app.
-Uses the Supervisor API with SUPERVISOR_TOKEN from the environment; reads no secrets file.
+Uses the Supervisor API: the Unix socket (SUPERVISOR_SOCKET) inside HA Core, else SUPERVISOR_TOKEN over TCP
+(Claude Terminal). Reads no secrets file.
 Prints one JSON line. Exit code 0 = fine, 1 = something failed (the automation then notifies Waqar).
 A run stops deleting after --budget seconds (default 45, under shell_command's 60 s limit);
 what is left is deleted on the next run and reported as "remaining".
@@ -21,13 +22,41 @@ import json
 import os
 import sys
 import time
+import http.client
+import socket
 import urllib.request
 
 API = os.environ.get("SUPERVISOR_API", "http://supervisor")
 TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
+# Inside HA Core, the Supervisor is reached over a Unix socket with no token (the SUPERVISOR_TOKEN
+# over TCP is deprecated and stops working in HA 2027.6.0). The Claude Terminal app has no socket,
+# so it keeps using the token over TCP.
+SOCKET = os.environ.get("SUPERVISOR_SOCKET", "")
+
+
+class _UnixConnection(http.client.HTTPConnection):
+    def __init__(self, path: str, timeout: int):
+        super().__init__("localhost", timeout=timeout)
+        self._path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self._path)
 
 
 def call(method: str, path: str, timeout: int = 30) -> dict:
+    if SOCKET:
+        conn = _UnixConnection(SOCKET, timeout)
+        try:
+            conn.request(method, path, headers={"Content-Type": "application/json"})
+            r = conn.getresponse()
+            body = r.read().decode()
+            if r.status >= 400:
+                raise RuntimeError(f"HTTP {r.status} {method} {path}: {body[:200]}")
+            return json.loads(body or "{}")
+        finally:
+            conn.close()
     req = urllib.request.Request(f"{API}{path}", method=method,
                                  headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -43,8 +72,8 @@ def main() -> int:
     a = ap.parse_args()
     out = {"ok": True, "dry_run": a.dry_run, "deleted": 0, "freed_gb": 0.0, "would_delete": 0,
            "remaining": 0, "manual": 0, "automatic": 0, "errors": []}
-    if not TOKEN:
-        out.update(ok=False, errors=["SUPERVISOR_TOKEN missing"])
+    if not TOKEN and not SOCKET:
+        out.update(ok=False, errors=["SUPERVISOR_SOCKET and SUPERVISOR_TOKEN both missing"])
         print(json.dumps(out))
         return 1
     start = time.monotonic()

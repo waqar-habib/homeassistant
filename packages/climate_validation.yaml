@@ -1,0 +1,94 @@
+# Climate validation week (owner request 2026-12-07). NOTICES ONLY: nothing here changes a thermostat.
+# 1. After the adaptive rule should have acted (both away, or coming home): did each thermostat take the target?
+# 2. Daily 12:15, 12-07 to 12-12: are both still on heat/cool, and what would the rule do today?
+#    12-12 is the review day (switch back to cool?). Both rules go quiet after 12-12; delete this file then.
+
+automation:
+  - id: climate_validation_after_action
+    alias: "Climate validation: did the rule work"
+    description: "Checks the thermostats after the adaptive rule should have changed them, and says pass or fail."
+    mode: queued
+    max: 3
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: sensor.climate_household
+        to: away
+        for: "00:13:00"
+        id: away
+      - trigger: state
+        entity_id: sensor.climate_household
+        to: coming_home
+        id: coming_home
+    conditions:
+      - condition: template
+        value_template: "{{ now().date().isoformat() <= '2026-12-12' }}"
+    actions:
+      - variables:
+          house: "{{ trigger.id }}"
+          day: "{{ states('sensor.climate_day_type') }}"
+      - if:
+          - condition: template
+            value_template: "{{ house == 'coming_home' }}"
+        then:
+          - delay: "00:03:00"
+      - variables:
+          result: >-
+            {%- from 'climate_adaptive.jinja' import climate_target, climate_summary, climate_matches -%}
+            {%- set r = namespace(l=[], fail=false) -%}
+            {%- for f in ['upstairs', 'downstairs'] -%}
+              {%- set e = 'climate.' ~ f -%}
+              {%- set t = climate_target(day, house, f, state_attr(e, 'current_temperature') | float(none)) -%}
+              {%- set n = f | capitalize -%}
+              {%- if states(e) == 'off' -%}{%- set v = 'is off, left off' -%}
+              {%- elif now().timestamp() < (state_attr('input_datetime.climate_hold_until_' ~ f, 'timestamp') | float(0)) -%}{%- set v = 'held (your change wins)' -%}
+              {%- elif climate_matches(e, t) | trim == 'true' -%}{%- set v = 'PASS, ' ~ climate_summary(t) -%}
+              {%- else -%}{%- set r.fail = true -%}{%- set v = 'FAIL, expected ' ~ climate_summary(t) ~ ' but it is on ' ~ states(e) -%}
+              {%- endif -%}
+              {%- set r.l = r.l + [n ~ ': ' ~ v] -%}
+            {%- endfor -%}
+            {{ {'fail': r.fail, 'text': r.l | join('. ')} }}
+      - action: script.notify_household
+        data:
+          title: "Thermostat check"
+          message: "{{ 'Both away' if house == 'away' else 'Coming home' }} ({{ day }} day). {{ result.text }}."
+          to: waqar
+          level: "{{ 'urgent' if result.fail else 'normal' }}"
+          group: climate
+
+  - id: climate_validation_daily
+    alias: "Climate validation: daily report"
+    description: "12:15 daily until 12-12: thermostat modes against the heat/cool week, and what the rule would do today."
+    mode: single
+    triggers:
+      - trigger: time
+        at: "12:15:00"
+    conditions:
+      - condition: template
+        value_template: "{{ now().date().isoformat() <= '2026-12-12' }}"
+    actions:
+      - variables:
+          review: "{{ now().date().isoformat() == '2026-12-12' }}"
+          problems: >-
+            {%- from 'climate_adaptive.jinja' import climate_window_problems -%}
+            {%- set l = [] if now().date().isoformat() == '2026-12-12' else [climate_window_problems(states('climate.upstairs'), states('climate.downstairs'), states('sensor.climate_household')) | trim] -%}
+            {%- set off = namespace(l=[]) -%}
+            {%- for a in ['automation.climate_adaptive_targets_when_away_or_coming_home', 'automation.climate_your_change_wins_for_3_hours', 'automation.climate_checks_while_away'] -%}
+              {%- if not is_state(a, 'on') -%}{%- set off.l = off.l + [state_attr(a, 'friendly_name') ~ ' is not on.'] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ (l + off.l) | select | join(' ') }}
+          summary: >-
+            {%- from 'climate_adaptive.jinja' import climate_target, climate_summary -%}
+            {%- set day = states('sensor.climate_day_type') -%}
+            Today is {{ day }} (high {{ state_attr('sensor.climate_day_type', 'forecast_high') }}).
+            Upstairs {{ states('climate.upstairs') }}, downstairs {{ states('climate.downstairs') }}.
+            If you both leave, the rule sets {{ climate_summary(climate_target(day, 'away', 'downstairs')) }}.
+      - action: script.notify_household
+        data:
+          title: "{{ 'Thermostats: review day' if review else 'Thermostat daily check' }}"
+          message: >-
+            {{ 'FAIL. ' ~ problems if problems else ('Heat/cool week is over. Switch to cool?' if review else 'PASS.') }} {{ summary }}
+          to: waqar
+          level: "{{ 'urgent' if problems else 'normal' }}"
+          group: climate

@@ -39,3 +39,13 @@
 {%- elif t.mode == 'heat_cool' -%}{{ 'true' if (state_attr(entity, 'target_temp_low') | float(-1)) == t.low and (state_attr(entity, 'target_temp_high') | float(-1)) == t.high else 'false' }}
 {%- else -%}{{ 'true' if (state_attr(entity, 'temperature') | float(-1)) == t.temp else 'false' }}{%- endif -%}
 {%- endmacro -%}
+
+{#- Validation window (owner 2026-12-07): thermostats should stay on heat/cool Mon 12-07 to Fri 12-11.
+    Returns a plain-English problem list, empty when all is well. A mode the rule itself set (away) is not a problem. -#}
+{%- macro climate_window_problems(up, down, house) -%}
+{%- set p = namespace(l=[]) -%}
+{%- for n, mode in [('Upstairs', up), ('Downstairs', down)] -%}
+  {%- if mode != 'heat_cool' and not (house != 'home' and mode in ['heat', 'cool']) -%}{%- set p.l = p.l + [n ~ ' is on ' ~ mode ~ ', not heat/cool.'] -%}{%- endif -%}
+{%- endfor -%}
+{{ p.l | join(' ') }}
+{%- endmacro -%}

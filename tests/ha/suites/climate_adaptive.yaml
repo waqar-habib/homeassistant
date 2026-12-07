@@ -60,3 +60,19 @@ cases:
   - {name: "notify script available", type: service_exists, service: script.notify_household}
   - {name: "old either-person-away rule is gone", type: template,
      template: "{{ states('automation.away_climate_heat_cool_68_to_78_when_either_person_is_away') }}", expect: "^unknown$"}
+
+  # --- Validation week (2026-12-07) ---
+  - {name: "both heat/cool: no problem", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('heat_cool', 'heat_cool', 'home') }}",
+     expect: '^$'}
+  - {name: "home with cool: flagged", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('cool', 'heat_cool', 'home') }}",
+     expect: '^Upstairs is on cool, not heat/cool\.$'}
+  - {name: "away, rule set heat: not flagged", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('heat', 'heat', 'away') }}",
+     expect: '^$'}
+  - {name: "off: flagged", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('off', 'heat_cool', 'away') }}",
+     expect: '^Upstairs is on off'}
+  - {name: "validation did the rule work is on", type: state, entity_id: automation.climate_validation_did_the_rule_work, expect: "^on$"}
+  - {name: "validation daily report is on", type: state, entity_id: automation.climate_validation_daily_report, expect: "^on$"}

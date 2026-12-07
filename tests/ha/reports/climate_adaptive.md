@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-06 01:47 CST. 26 of 26 passed.
+Run 2026-12-07 00:31 CST. 32 of 32 passed. Build: Thermostat validation notices.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -16,13 +16,13 @@ Run 2026-12-06 01:47 CST. 26 of 26 passed.
 | 10 | someone home: no change | pass | {} |
 | 11 | summary text for the notice | pass | heat/cool 68 to 78 \| cool to 78 |
 | 12 | empty target counts as matching (no write) | pass | true |
-| 13 | day type is set | pass | state=mixed |
+| 13 | day type is set | pass | state=cold |
 | 14 | household is known | pass | state=home |
 | 15 | proximity: Waqar distance | pass | state=0.0 |
 | 16 | proximity: Maham distance | pass | state=0.0 |
 | 17 | Waqar tracked by his iPhone only (I104) | pass | state=home |
-| 18 | thermostat Upstairs online | pass | state=cool |
-| 19 | thermostat Downstairs online | pass | state=cool |
+| 18 | thermostat Upstairs online | pass | state=heat_cool |
+| 19 | thermostat Downstairs online | pass | state=heat_cool |
 | 20 | adaptive rule is on | pass | state=on |
 | 21 | your-change-wins rule is on | pass | state=on |
 | 22 | away checks are on | pass | state=on |
@@ -30,3 +30,9 @@ Run 2026-12-06 01:47 CST. 26 of 26 passed.
 | 24 | apply script registered | pass | registered |
 | 25 | notify script available | pass | registered |
 | 26 | old either-person-away rule is gone | pass | unknown |
+| 27 | both heat/cool: no problem | pass |  |
+| 28 | home with cool: flagged | pass | Upstairs is on cool, not heat/cool. |
+| 29 | away, rule set heat: not flagged | pass |  |
+| 30 | off: flagged | pass | Upstairs is on off, not heat/cool. |
+| 31 | validation did the rule work is on | pass | state=on |
+| 32 | validation daily report is on | pass | state=on |

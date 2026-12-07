@@ -1,7 +1,8 @@
 ## Homeframe live, remote verified (2026-12-07, Pi 5)
 1. **Done:** Homeframe v0.2.0 fresh install; `home.thehabibfam.cc` behind Cloudflare Access (PIN + passkey), cellular verified, Home Screen icon. Watch + suite `homeframe` 13/13 (`9e55da4`). `dashboard.thehabibfam.cc` route deleted.
 2. **Resume here (new session):** Homeframe room boards, Living Room first (I116). Tile table in the session note under "Resume point". Then Maham's account and the TV (M24).
-3. **Claude next:** first real 804 arrival; evening lights trace. Note `docs/sessions/2026-12-07-homeframe-golive.md`.
+3. **Claude next:** first real 804 arrival; evening lights trace.
+4. **Themes:** `mushroom` deleted, Material You removal committed. `themes/visionos/` kept (untracked): two user profiles use its "Liquid Glass" theme; owner decides. `.shopping_list.json` stays as is (iCloud grocery sync). Note `docs/sessions/2026-12-07-homeframe-golive.md`.
 
 ## 804 live, dashboards fixed, I112 closed (2026-12-06, Pi 5)
 1. **Done (owner GREEN LIGHT):** 804 arrival unlock is LIVE (`arrival_804_live` on, backup `pre-804-live`; rollback: switch off). Lights and Glass Home dashboards follow the renames. I112 closed (clean-up ran 04:30 CST, 6/6).

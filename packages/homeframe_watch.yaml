@@ -1,0 +1,111 @@
+# Homeframe watch (D104, go-live). Notice only; controls no device.
+# Probes: tools/homeframe_probe.py (plain GET requests, read only).
+#   input_boolean.homeframe_up    set every minute by the poller: does the add-on answer on 192.168.1.36:8095
+#   daily 03:20 self-test         add-on answers, the Homeframe web address still redirects to the Cloudflare login, ha address answers
+# Notices go through script.notify_household (failures are urgent, D85). Tests: tests/ha/suites/homeframe.yaml.
+# Rollback: turn off the three automations (or delete this file and reload).
+
+input_boolean:
+  homeframe_up:
+    name: "Homeframe answering"
+    icon: mdi:view-dashboard-outline
+
+shell_command:
+  homeframe_lan: "python3 /config/tools/homeframe_probe.py lan"
+  homeframe_selftest: "python3 /config/tools/homeframe_probe.py selftest"
+
+automation:
+  - id: homeframe_poll
+    alias: "Homeframe: check every minute"
+    description: "Every minute, asks Homeframe on the home network if it answers and records yes or no. Silent."
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    actions:
+      - action: shell_command.homeframe_lan
+        response_variable: probe
+        continue_on_error: true
+      - action: "input_boolean.turn_{{ 'on' if (probe is defined and probe.stdout | default('') | trim == 'on') else 'off' }}"
+        target:
+          entity_id: input_boolean.homeframe_up
+
+  - id: homeframe_down
+    alias: "Homeframe: stopped answering"
+    description: "Urgent notice when Homeframe has not answered on the home network for 5 minutes. At most one notice per hour."
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.homeframe_up
+        to: "off"
+        for:
+          minutes: 5
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ (this.attributes.last_triggered is none)
+             or ((now() - this.attributes.last_triggered).total_seconds() > 3600) }}
+    actions:
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "Homeframe"
+          message: >-
+            Homeframe (the room boards) has not answered for 5 minutes. Wall boards and phone shortcuts will not load.
+            Home Assistant and the lights themselves are not affected. Restart the Homeframe app under Settings, Apps, or ask Claude.
+          to: waqar
+          level: urgent
+          group: homeframe
+
+  - id: homeframe_recovered
+    alias: "Homeframe: answering again"
+    description: "Quiet notice when Homeframe answers again for 2 minutes after a stopped notice."
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.homeframe_up
+        to: "on"
+        for:
+          minutes: 2
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ states.automation.homeframe_down.attributes.last_triggered is not none
+             and (now() - states.automation.homeframe_down.attributes.last_triggered).total_seconds() < 86400 }}
+    actions:
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "Homeframe"
+          message: "Homeframe is back. The room boards load again."
+          to: waqar
+          level: quiet
+          group: homeframe
+
+  - id: homeframe_daily_self_test
+    alias: "Homeframe: daily self-test"
+    description: "03:20 daily. Checks the add-on, the Cloudflare login in front of it and the ha address. Notifies only on failure."
+    mode: single
+    trace:
+      stored_traces: 10
+    triggers:
+      - trigger: time
+        at: "03:20:00"
+    actions:
+      - action: shell_command.homeframe_selftest
+        response_variable: probe
+        continue_on_error: true
+      - variables:
+          result: >-
+            {{ (probe.stdout | default('{}') | from_json(default={})) if probe is defined else {} }}
+          problems: "{{ result.get('problems', ['the self-test could not run']) if result else ['the self-test could not run'] }}"
+      - condition: template
+        value_template: "{{ problems | length > 0 }}"
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "Homeframe"
+          message: "Homeframe daily check failed: {{ problems | join('; ') }}."
+          to: waqar
+          level: urgent
+          group: homeframe

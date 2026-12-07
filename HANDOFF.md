@@ -1,3 +1,8 @@
+## Thermostat validation week (2026-12-07 ~00:40 CST, Pi 5)
+1. **Done:** `packages/climate_validation.yaml` (notices only): pass/fail after the away or coming-home action, daily 12:15 report to 12-12. Suite `climate_adaptive` 32/32. Backup `pre-climate-validation`.
+2. **Owner decision open:** on cold days (high 60 or less) the live rule sets **heat 68** when both are away, not heat/cool; and nothing switches back to cool while someone is home. Change only on GREEN LIGHT.
+3. **Next:** read the first check notices; delete the validation package after 12-12; then Homeframe room boards (below).
+
 ## Homeframe live, remote verified (2026-12-07, Pi 5)
 1. **Done:** Homeframe v0.2.0 fresh install; `home.thehabibfam.cc` behind Cloudflare Access (PIN + passkey), cellular verified, Home Screen icon. Watch + suite `homeframe` 13/13 (`9e55da4`). `dashboard.thehabibfam.cc` route deleted.
 2. **Resume here (new session):** Homeframe room boards, Living Room first (I116). Tile table in the session note under "Resume point". Then Maham's account and the TV (M24).

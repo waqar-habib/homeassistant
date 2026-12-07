@@ -12,7 +12,30 @@
 - Opening Homeframe from the HA sidebar signs in as the HA user automatically.
 - Homeframe Network values: names `192.168.1.36, home.thehabibfam.cc`; home network `192.168.1.0/24`; trusted proxy `172.30.33.2`. These are Homeframe's settings, not HA's Settings -> System -> Network.
 
-## Resume point
-1. Owner: room boards in Homeframe (new IDs: `docs/design/entity-renames-2026-12-06.md`); Maham's account and iPhone; living room TV (M24).
-2. Claude: first real 804 arrival (notice, trace); evening lights trace.
-3. Later, separate GREEN LIGHT: remove Glass Home once Homeframe is the keeper.
+## Resume point: build the room boards
+**Start the new session with:** "Resume Homeframe room boards."
+
+1. First board: **Living Room**. Group tile first, then the lamps. Check it on the iPhone, then repeat per room.
+2. Set the owner's home board under People -> Waqar Habib -> Edit.
+3. Nursery on/off only. Outdoor gets its own board. No 804 lock, oven, appliances or plug switches.
+4. Then: Maham's account (People -> Add a person -> Invite to phone) and iPhone; living room TV (Screens -> Add a screen -> TV; Onn box needs developer options and wireless debugging). Together these close M24.
+
+| Board | Group tile (first) | Lamps (live members, 2026-12-07) |
+|---|---|---|
+| Living Room Lights | `light.living_room_lights` | `light.living_room_buffet`, `light.living_room_console_lamp`, `light.living_room_floor_lamp`, `light.living_room_side_table` |
+| Kitchen Lights | `light.kitchen_lights` | `light.kitchen_ceiling` |
+| Master Bedroom Lights | `light.master_bedroom_lights` | `light.master_bedroom_waqars_lamp`, `light.master_bedroom_mahams_lamp`, `light.master_bedroom_dresser` |
+| Nursery Lights | `light.nursery_lights` | `light.nursery_changing_table`, `light.nursery_floor_lamp`, `light.nursery_bookshelf` |
+| Game Room Lights | `light.game_room_lights` | `light.game_room_lamp` |
+| Guest Room Lights | `light.guest_room_lights` | `light.guest_room_lamp`, `light.guest_room_nightstand` |
+| Study Lights | `light.study_lights` | `light.study_nightstand`, `light.study_floor_lamp` |
+| Outdoor Lights | `light.outdoor_lights` | `light.outdoor_porch`, `light.outdoor_driveway` |
+
+Climate tiles: `climate.upstairs`, `climate.downstairs`.
+
+Note: Homeframe's AI/MCP access is read-only in v0.2.0, so the owner places the tiles and Claude guides.
+
+## Also open (Claude)
+1. First real 804 arrival: notice and trace.
+2. Evening lights trace (13 `evening` lamps on, Nursery off, porch and driveway stay on).
+3. Later, separate GREEN LIGHT: remove Glass Home.

@@ -30,3 +30,7 @@ cases:
   - {name: "daily self-test automation is on", type: state, entity_id: automation.homeframe_daily_self_test, expect: "^on$"}
   - {name: "self-test shell command registered", type: service_exists, service: shell_command.homeframe_selftest}
   - {name: "notify script available", type: service_exists, service: script.notify_household}
+  - {name: "answers to ha.thehabibfam.cc (I117)", type: command,
+     argv: [curl, -s, -m, "8", -o, /dev/null, -w, "%{http_code}", -H, "Host: ha.thehabibfam.cc", "http://192.168.1.36:8095/healthz"], expect: "^200$"}
+  - {name: "answers to localhost (I117)", type: command,
+     argv: [curl, -s, -m, "8", -o, /dev/null, -w, "%{http_code}", -H, "Host: localhost:8095", "http://192.168.1.36:8095/healthz"], expect: "^200$"}

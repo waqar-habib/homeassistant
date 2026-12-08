@@ -1,6 +1,6 @@
 # Test report: Homeframe go-live and watch (`homeframe`)
 
-Run 2026-12-06 19:40 CST. 13 of 13 passed. Build: Homeframe go-live (D104).
+Run 2026-12-07 20:49 CST. 15 of 15 passed. Build: Homeframe sidebar fix.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -17,3 +17,5 @@ Run 2026-12-06 19:40 CST. 13 of 13 passed. Build: Homeframe go-live (D104).
 | 11 | daily self-test automation is on | pass | state=on |
 | 12 | self-test shell command registered | pass | registered |
 | 13 | notify script available | pass | registered |
+| 14 | answers to ha.thehabibfam.cc (I117) | pass | 200 |
+| 15 | answers to localhost (I117) | pass | 200 |

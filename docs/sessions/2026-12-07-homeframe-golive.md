@@ -39,3 +39,5 @@ Note: Homeframe's AI/MCP access is read-only in v0.2.0, so the owner places the 
 1. First real 804 arrival: notice and trace.
 2. Evening lights trace (13 `evening` lamps on, Nursery off, porch and driveway stay on).
 3. Later, separate GREEN LIGHT: remove Glass Home.
+
+Update 2026-12-07 evening (I117): Network names are now `192.168.1.36, home.thehabibfam.cc, ha.thehabibfam.cc, homeassistant.local, localhost, 127.0.0.1`. A change needs an add-on restart. Next: owner builds the Living Room board.

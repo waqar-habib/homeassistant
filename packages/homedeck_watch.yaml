@@ -1,5 +1,5 @@
 # HomeDeck safety check (D108). Notice only; controls no device and changes no setting.
-# tools/homedeck_check.py: garage still asks before moving, 804 door not shown, no "Turn all on", version reviewed.
+# tools/homedeck_check.py: garage still asks before moving, 804 door not shown, no "Turn all on", no card pointing at a missing device, version reviewed.
 # Daily 03:25. Notifies only on failure (urgent, D85). Tests: tests/ha/suites/homedeck.yaml.
 
 shell_command:

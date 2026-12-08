@@ -1,9 +1,12 @@
-# HomeDeck daily-use setup (D108). Read only: nothing is switched, opened or unlocked.
+# HomeDeck design (D108, D109). Read only: nothing is switched, opened or unlocked.
 title: HomeDeck setup
 cases:
-  - {name: "safety settings and version", type: command, argv: [python3, tools/homedeck_check.py], expect: '^\{"problems": \[\]\}$'}
+  - {name: "safety settings, no missing devices, reviewed version", type: command, argv: [python3, tools/homedeck_check.py], expect: '^\{"problems": \[\]\}$'}
   - {name: "sidebar page registered", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; print('homedeck' in run.ws_call({'type':'get_panels'}))"], expect: "^True$"}
-  - {name: "ten rooms chosen, 804 not among them", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; r=run.ws_call({'type':'homedeck/config'})['selected_rooms']; print(len(r), '804_offsite' in r)"], expect: "^10 False$"}
-  - {name: "free trial within limits", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; c=run.ws_call({'type':'homedeck/config'}); import json,urllib.request; ids={s['entity_id'] for s in json.loads(run.call('GET','/states')[1])}; d=c['free_devices']; print(len(c['free_rooms'])<=4 and len(d)<=10 and all(e in ids for e in d))"], expect: "^True$"}
+  - {name: "Pro licence active", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; l=run.ws_call({'type':'homedeck/license'}); print(l['plan'], l['status'])"], expect: "^pro active$"}
+  - {name: "eight rooms plus security, 804 not among them", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; r=run.ws_call({'type':'homedeck/config'})['selected_rooms']; print(len(r), '804_offsite' in r)"], expect: "^9 False$"}
+  - {name: "pages and menu order", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; c=run.ws_call({'type':'homedeck/config'}); print([p['title'] for p in c['pages']], c['navigation']['order'])"], expect: "^\\['Security', 'Appliances'\\] \\['security-home', 'cameras', 'appliances', 'media'\\]$"}
+  - {name: "cameras show stills until tapped, no scene strip", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; c=run.ws_call({'type':'homedeck/config'}); print(c['live_cameras'], c['visibility']['home_cards']['scenes'])"], expect: "^False False$"}
+  - {name: "room temperatures come from the right thermostat", type: template, template: "{{ device_id('sensor.nest_thermostat_temperature_2') == device_id('climate.downstairs') and device_id('sensor.nest_thermostat_temperature') == device_id('climate.upstairs') }}", expect: "^True$"}
   - {name: "daily check is on", type: state, entity_id: automation.homedeck_daily_safety_check, expect: "^on$"}
   - {name: "check command registered", type: service_exists, service: shell_command.homedeck_check}

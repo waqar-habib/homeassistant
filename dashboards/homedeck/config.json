@@ -4,9 +4,9 @@
   "calendars": [],
   "show_calendar": true,
   "show_todo": true,
-  "today_card": false,
+  "today_card": true,
   "todo_entity": "",
-  "todo_no_date": false
+  "todo_no_date": true
  },
  "background": {
   "animated": true,
@@ -28,10 +28,10 @@
  },
  "dashboard": {},
  "doorbell": {
-  "camera": "",
-  "enabled": false,
+  "camera": "camera.outdoor_front_door_live_view",
+  "enabled": true,
   "seconds": 60,
-  "trigger": ""
+  "trigger": "event.outdoor_front_door_ding"
  },
  "energy": {
   "battery": "",
@@ -46,6 +46,53 @@
    "not_security": true
   },
   "cover.general_garage_door_garage_door": {
+   "confirm": true
+  },
+  "sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining": {
+   "visible_when": {
+    "rules": [
+     {
+      "entity": "sensor.kitchen_dishwasher_fd867033b_dishwasher_operating_mode",
+      "is": "neq",
+      "value": "Off"
+     }
+    ]
+   }
+  },
+  "sensor.kitchen_oven_sngd094556q_cook_time_remaining": {
+   "visible_when": {
+    "rules": [
+     {
+      "entity": "sensor.kitchen_oven_sngd094556q_cook_time_remaining",
+      "is": "above",
+      "value": "0"
+     }
+    ]
+   }
+  },
+  "sensor.laundry_dryer_remaining_time": {
+   "visible_when": {
+    "rules": [
+     {
+      "entity": "sensor.laundry_dryer_current_status",
+      "is": "neq",
+      "value": "power_off"
+     }
+    ]
+   }
+  },
+  "sensor.laundry_washer_remaining_time": {
+   "visible_when": {
+    "rules": [
+     {
+      "entity": "sensor.laundry_washer_current_status",
+      "is": "neq",
+      "value": "power_off"
+     }
+    ]
+   }
+  },
+  "switch.noor_s_bedtime": {
    "confirm": true
   }
  },
@@ -83,7 +130,50 @@
  "highlight_color": "#ffc94d",
  "home": {
   "assist_button": true,
-  "badges": [],
+  "badge_rules": {
+   "cover.general_garage_door_garage_door": {
+    "rules": [
+     {
+      "entity": "cover.general_garage_door_garage_door",
+      "is": "eq",
+      "value": "open"
+     }
+    ]
+   },
+   "sensor.living_room_front_door_battery_level": {
+    "rules": [
+     {
+      "entity": "sensor.living_room_front_door_battery_level",
+      "is": "below",
+      "value": "20"
+     }
+    ]
+   },
+   "vacuum.milos_poop_can_litter_box": {
+    "rules": [
+     {
+      "entity": "vacuum.milos_poop_can_litter_box",
+      "is": "eq",
+      "value": "error"
+     }
+    ]
+   }
+  },
+  "badge_taps": {},
+  "badge_texts": {
+   "binary_sensor.kitchen_dishwasher_fd867033b_dishwasher_is_clean": "Dishes are clean",
+   "binary_sensor.kitchen_refrigerator_door": "Fridge door open",
+   "cover.general_garage_door_garage_door": "Garage open",
+   "sensor.living_room_front_door_battery_level": "Door battery low",
+   "vacuum.milos_poop_can_litter_box": "Litter box"
+  },
+  "badges": [
+   "cover.general_garage_door_garage_door",
+   "binary_sensor.kitchen_dishwasher_fd867033b_dishwasher_is_clean",
+   "binary_sensor.kitchen_refrigerator_door",
+   "vacuum.milos_poop_can_litter_box",
+   "sensor.living_room_front_door_battery_level"
+  ],
   "ha_notifications": true,
   "presence_people": [
    "person.waqar_habib",
@@ -100,10 +190,119 @@
   "featured_room": null
  },
  "layouts": {
-  "home": {
+  "cameras": {
    "added": [],
    "hidden": [],
    "order": [],
+   "small": [],
+   "tall": [],
+   "wide": []
+  },
+  "home": {
+   "added": [],
+   "hidden": [
+    "room:security",
+    "widget:climate",
+    "widget:media"
+   ],
+   "order": [
+    "section:home-0",
+    "entity:lock.living_room_front_door",
+    "entity:cover.general_garage_door_garage_door",
+    "entity:climate.downstairs",
+    "entity:climate.upstairs",
+    "section:home-1",
+    "entity:light.living_room_lights",
+    "entity:light.kitchen_ceiling",
+    "entity:light.master_bedroom_lights",
+    "entity:light.upstairs_lights",
+    "entity:light.outdoor_lights",
+    "section:home-2",
+    "room:living_room",
+    "room:kitchen",
+    "room:master",
+    "room:nursery",
+    "section:home-3",
+    "room:game_room",
+    "room:big_guest",
+    "room:small_guest",
+    "room:outdoor",
+    "section:home-4",
+    "widget:today",
+    "widget:security",
+    "entity:switch.noor_s_bedtime",
+    "entity:switch.skip_evening_lights_tonight",
+    "entity:switch.adhan_pause"
+   ],
+   "sections": {
+    "section:home-0": "Doors & climate",
+    "section:home-1": "Lights",
+    "section:home-2": "Downstairs",
+    "section:home-3": "Upstairs & outside",
+    "section:home-4": "Today & routines"
+   },
+   "small": [],
+   "tall": [],
+   "wide": []
+  },
+  "media": {
+   "added": [],
+   "hidden": [
+    "entity:media_player.nursery_hatch_media_player"
+   ],
+   "order": [],
+   "small": [],
+   "tall": [],
+   "wide": []
+  },
+  "page:appliances": {
+   "added": [],
+   "hidden": [],
+   "order": [
+    "section:appliances-0",
+    "entity:sensor.laundry_washer_current_status",
+    "entity:sensor.laundry_washer_remaining_time",
+    "entity:sensor.laundry_dryer_current_status",
+    "entity:sensor.laundry_dryer_remaining_time",
+    "section:appliances-1",
+    "entity:sensor.kitchen_dishwasher_fd867033b_dishwasher_operating_mode",
+    "entity:sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining",
+    "entity:binary_sensor.kitchen_dishwasher_fd867033b_dishwasher_is_clean",
+    "entity:binary_sensor.kitchen_refrigerator_door",
+    "entity:sensor.kitchen_refrigerator_water_filter",
+    "entity:sensor.kitchen_refrigerator_fresh_air_filter",
+    "entity:sensor.kitchen_oven_sngd094556q_cook_time_remaining",
+    "section:appliances-2",
+    "entity:vacuum.milos_poop_can_litter_box",
+    "entity:sensor.milos_poop_can_litter_level",
+    "entity:sensor.milos_poop_can_waste_drawer",
+    "entity:sensor.milos_poop_can_pet_weight"
+   ],
+   "sections": {
+    "section:appliances-0": "Laundry",
+    "section:appliances-1": "Kitchen",
+    "section:appliances-2": "Milo"
+   },
+   "small": [],
+   "tall": [],
+   "wide": []
+  },
+  "page:security-home": {
+   "added": [],
+   "hidden": [],
+   "order": [
+    "section:security-home-0",
+    "entity:lock.living_room_front_door",
+    "entity:cover.general_garage_door_garage_door",
+    "section:security-home-1",
+    "entity:binary_sensor.living_room_front_door_intrusion",
+    "entity:sensor.living_room_front_door_battery_level",
+    "entity:sensor.outdoor_front_door_last_activity"
+   ],
+   "sections": {
+    "section:security-home-0": "Doors",
+    "section:security-home-1": "Status"
+   },
    "small": [],
    "tall": [],
    "wide": []
@@ -115,7 +314,14 @@
     "entity:light.guest_room_lights",
     "entity:select.smart_plug_power_on_behavior_2"
    ],
-   "order": [],
+   "order": [
+    "section:big_guest-0",
+    "entity:light.guest_room_lamp",
+    "entity:light.guest_room_nightstand"
+   ],
+   "sections": {
+    "section:big_guest-0": "Lights"
+   },
    "small": [],
    "tall": [],
    "wide": []
@@ -132,11 +338,22 @@
    "wide": []
   },
   "room:game_room": {
-   "added": [],
+   "added": [
+    "climate.upstairs"
+   ],
    "hidden": [
     "entity:light.game_room_lights"
    ],
-   "order": [],
+   "order": [
+    "section:game_room-0",
+    "entity:light.game_room_lamp",
+    "section:game_room-1",
+    "entity:climate.upstairs"
+   ],
+   "sections": {
+    "section:game_room-0": "Lights",
+    "section:game_room-1": "Comfort"
+   },
    "small": [],
    "tall": [],
    "wide": []
@@ -152,7 +369,13 @@
     "entity:switch.kitchen_kitchen_auto_update_enabled",
     "entity:switch.kitchen_kitchen_led"
    ],
-   "order": [],
+   "order": [
+    "section:kitchen-0",
+    "entity:light.kitchen_ceiling"
+   ],
+   "sections": {
+    "section:kitchen-0": "Lights"
+   },
    "small": [],
    "tall": [],
    "wide": []
@@ -171,7 +394,21 @@
     "entity:sensor.living_room_adhan_sunrise_time",
     "entity:light.living_room_lights"
    ],
-   "order": [],
+   "order": [
+    "section:living_room-0",
+    "entity:light.living_room_floor_lamp",
+    "entity:light.living_room_side_table",
+    "entity:light.living_room_console_lamp",
+    "entity:light.living_room_buffet",
+    "section:living_room-1",
+    "entity:climate.downstairs",
+    "entity:media_player.living_room_living_room_tv",
+    "entity:media_player.living_room_living_room_homepod"
+   ],
+   "sections": {
+    "section:living_room-0": "Lights",
+    "section:living_room-1": "Comfort & media"
+   },
    "small": [],
    "tall": [],
    "wide": []
@@ -196,13 +433,26 @@
     "entity:switch.mahams_lamp_auto_update_enabled",
     "entity:switch.dresser_auto_update_enabled"
    ],
-   "order": [],
+   "order": [
+    "section:master-0",
+    "entity:light.master_bedroom_waqars_lamp",
+    "entity:light.master_bedroom_mahams_lamp",
+    "entity:light.master_bedroom_dresser",
+    "section:master-1",
+    "entity:media_player.master_bedroom_homepod"
+   ],
+   "sections": {
+    "section:master-0": "Lights",
+    "section:master-1": "Media"
+   },
    "small": [],
    "tall": [],
    "wide": []
   },
   "room:nursery": {
-   "added": [],
+   "added": [
+    "switch.noor_s_bedtime"
+   ],
    "hidden": [
     "entity:select.nursery_floor_lamp_light_preset",
     "entity:select.changing_table_light_preset",
@@ -223,23 +473,16 @@
     "entity:switch.nursery_floor_lamp_auto_update_enabled"
    ],
    "order": [
-    "section:mxf8ghtu",
-    "entity:select.nursery_floor_lamp_light_preset",
-    "entity:select.changing_table_light_preset",
-    "entity:scene.nursery_hatch_brahms_lullaby",
-    "entity:scene.nursery_hatch_brown_noise",
-    "entity:binary_sensor.nursery_floor_lamp_cloud_connection",
-    "entity:binary_sensor.changing_table_cloud_connection",
-    "entity:binary_sensor.nursery_floor_lamp_overheated",
-    "entity:binary_sensor.changing_table_overheated",
-    "entity:binary_sensor.nursery_hatch_wifi",
-    "entity:sensor.nursery_hatch_battery",
-    "entity:sensor.nursery_hatch_charging_status",
-    "entity:sensor.nursery_floor_lamp_signal_level",
-    "entity:sensor.changing_table_signal_level"
+    "section:nursery-0",
+    "entity:light.nursery_changing_table",
+    "entity:light.nursery_floor_lamp",
+    "entity:light.nursery_bookshelf",
+    "section:nursery-1",
+    "entity:switch.noor_s_bedtime"
    ],
    "sections": {
-    "section:mxf8ghtu": "Lights"
+    "section:nursery-0": "Lights",
+    "section:nursery-1": "Bedtime"
    },
    "small": [],
    "tall": [],
@@ -262,7 +505,14 @@
     "entity:switch.outdoor_driveway_led",
     "entity:switch.outdoor_porch_led"
    ],
-   "order": [],
+   "order": [
+    "section:outdoor-0",
+    "entity:light.outdoor_porch",
+    "entity:light.outdoor_driveway"
+   ],
+   "sections": {
+    "section:outdoor-0": "Lights"
+   },
    "small": [],
    "tall": [],
    "wide": []
@@ -305,25 +555,117 @@
     "entity:light.study_lights",
     "entity:select.smart_plug_power_on_behavior"
    ],
-   "order": [],
+   "order": [
+    "section:small_guest-0",
+    "entity:light.study_floor_lamp",
+    "entity:light.study_nightstand"
+   ],
+   "sections": {
+    "section:small_guest-0": "Lights"
+   },
+   "small": [],
+   "tall": [],
+   "wide": []
+  },
+  "sidebar": {
+   "added": [],
+   "hidden": [
+    "room:security"
+   ],
+   "order": [
+    "room:living_room",
+    "room:kitchen",
+    "room:master",
+    "room:nursery",
+    "room:game_room",
+    "room:big_guest",
+    "room:small_guest",
+    "room:outdoor"
+   ],
    "small": [],
    "tall": [],
    "wide": []
   }
  },
- "live_cameras": true,
+ "live_cameras": false,
  "locale": "auto",
- "names": {},
+ "names": {
+  "binary_sensor.kitchen_dishwasher_fd867033b_dishwasher_is_clean": "Dishes clean",
+  "binary_sensor.kitchen_refrigerator_door": "Fridge door",
+  "binary_sensor.living_room_front_door_intrusion": "Door tamper",
+  "camera.general_garage_door_camera": "Garage",
+  "camera.outdoor_front_door_live_view": "Front Door",
+  "cover.general_garage_door_garage_door": "Garage",
+  "lock.living_room_front_door": "Front Door",
+  "sensor.kitchen_dishwasher_fd867033b_dishwasher_operating_mode": "Dishwasher",
+  "sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining": "Dishwasher time left",
+  "sensor.kitchen_oven_sngd094556q_cook_time_remaining": "Oven time left",
+  "sensor.kitchen_refrigerator_fresh_air_filter": "Fridge air filter",
+  "sensor.kitchen_refrigerator_water_filter": "Water filter",
+  "sensor.laundry_dryer_current_status": "Dryer",
+  "sensor.laundry_dryer_remaining_time": "Dryer time left",
+  "sensor.laundry_washer_current_status": "Washer",
+  "sensor.laundry_washer_remaining_time": "Washer time left",
+  "sensor.living_room_front_door_battery_level": "Door battery",
+  "sensor.milos_poop_can_litter_level": "Litter level",
+  "sensor.milos_poop_can_pet_weight": "Milo's weight",
+  "sensor.milos_poop_can_waste_drawer": "Waste drawer",
+  "sensor.outdoor_front_door_last_activity": "Last doorbell activity",
+  "vacuum.milos_poop_can_litter_box": "Litter box"
+ },
  "navigation": {
   "cameras": true,
   "media": true,
+  "order": [
+   "security-home",
+   "cameras",
+   "appliances",
+   "media"
+  ],
   "plan": false,
   "rooms": true,
-  "scenes": true,
-  "security": true
+  "scenes": false,
+  "security": false
  },
  "onboarding_complete": true,
- "pages": [],
+ "pages": [
+  {
+   "entity_ids": [
+    "lock.living_room_front_door",
+    "cover.general_garage_door_garage_door",
+    "binary_sensor.living_room_front_door_intrusion",
+    "sensor.living_room_front_door_battery_level",
+    "sensor.outdoor_front_door_last_activity"
+   ],
+   "icon": "shield",
+   "id": "security-home",
+   "title": "Security",
+   "type": "custom"
+  },
+  {
+   "entity_ids": [
+    "sensor.laundry_washer_current_status",
+    "sensor.laundry_washer_remaining_time",
+    "sensor.laundry_dryer_current_status",
+    "sensor.laundry_dryer_remaining_time",
+    "sensor.kitchen_dishwasher_fd867033b_dishwasher_operating_mode",
+    "sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining",
+    "binary_sensor.kitchen_dishwasher_fd867033b_dishwasher_is_clean",
+    "binary_sensor.kitchen_refrigerator_door",
+    "sensor.kitchen_refrigerator_water_filter",
+    "sensor.kitchen_refrigerator_fresh_air_filter",
+    "sensor.kitchen_oven_sngd094556q_cook_time_remaining",
+    "vacuum.milos_poop_can_litter_box",
+    "sensor.milos_poop_can_litter_level",
+    "sensor.milos_poop_can_waste_drawer",
+    "sensor.milos_poop_can_pet_weight"
+   ],
+   "icon": "laundry",
+   "id": "appliances",
+   "title": "Appliances",
+   "type": "custom"
+  }
+ ],
  "preferences": {
   "clock": "12",
   "temperature_unit": "auto"
@@ -335,13 +677,26 @@
   "security": true
  },
  "recent_media": [],
- "room_names": {},
+ "room_names": {
+  "home": {
+   "climate.downstairs": "Downstairs",
+   "climate.upstairs": "Upstairs",
+   "light.kitchen_ceiling": "Kitchen",
+   "light.living_room_lights": "Living Room",
+   "light.master_bedroom_lights": "Bedroom",
+   "light.outdoor_lights": "Outdoor",
+   "light.upstairs_lights": "Upstairs"
+  }
+ },
  "room_photos": {},
  "room_scenes": false,
  "room_sensors": true,
  "rooms": {
-  "living_room": {
+  "game_room": {
    "temperature": "sensor.nest_thermostat_temperature"
+  },
+  "living_room": {
+   "temperature": "sensor.nest_thermostat_temperature_2"
   },
   "master": {
    "name": "Bedroom"
@@ -366,20 +721,19 @@
   "off": []
  },
  "selected_rooms": [
-  "master",
   "living_room",
-  "nursery",
   "kitchen",
+  "master",
+  "nursery",
   "game_room",
   "big_guest",
   "small_guest",
   "outdoor",
-  "climate",
   "security"
  ],
  "theme": "glass",
  "version": 9,
- "view_mode": "grid",
+ "view_mode": "sidebar",
  "visibility": {
   "hidden_home_entities": [],
   "hidden_home_rooms": [],
@@ -387,15 +741,29 @@
   "home_cards": {
    "priority": true,
    "rooms": true,
-   "scenes": true,
+   "scenes": false,
    "shortcuts": true,
    "status": true
   },
-  "visible_home_entities": []
+  "visible_home_entities": [
+   "lock.living_room_front_door",
+   "cover.general_garage_door_garage_door",
+   "climate.downstairs",
+   "climate.upstairs",
+   "light.living_room_lights",
+   "light.kitchen_ceiling",
+   "light.master_bedroom_lights",
+   "light.upstairs_lights",
+   "light.outdoor_lights",
+   "switch.noor_s_bedtime",
+   "switch.skip_evening_lights_tonight",
+   "switch.adhan_pause"
+  ]
  },
  "weather": {
   "entity_id": "weather.forecast_home",
-  "forecast_type": "daily"
+  "forecast_type": "daily",
+  "header_days": 5
  },
  "widgets": {
   "bins": false,

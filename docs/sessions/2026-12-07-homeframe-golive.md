@@ -57,3 +57,8 @@ Prompt `docs/prompts/mac/2026-12-07-homeframe-living-room.md`.
    - Board settings > Alerts can narrow alerts per board (Door unlocked, Garage left open, Lock jammed and others). This hides notices, not devices.
    - No per-lock hide switch seen on the Features page. It lists "PIN for locks, garage and alarm" (always on): unlocking from a screen asks for a PIN. So the earlier "view-only" note above is not confirmed. Whether a PIN is set was not checked.
    - The top banner reads "Dishwasher ... door status open" with a lock icon. It is noise; unticking an alert type to hide it might also hide real door alerts.
+
+## iPhone check (2026-12-07 ~21:05 CST, Mac)
+1. Owner opened the board on the iPhone. Both tile names were cut to "Living Ro..."; renamed to "Lights" and "HomePod" and published. Names fit at 500 px width on the Mac.
+2. At phone width the long dishwasher banner pushes the people circles and the ⋮ button off screen, so Heating & cooling cannot be reached there (adds to I118). The thermostat tile is not on the phone face either.
+3. Next: owner closes the dishwasher door, refreshes, checks ⋮ and the lights tile.

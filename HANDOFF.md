@@ -1,3 +1,8 @@
+## Kiosk Satellite setup started (2026-12-07, Pi 5)
+1. Tablet signs in as the existing user `820kiosk` (820 Purmela). Owner: keep Administrator ON and "Local access only" OFF during setup. **Turn Administrator off and Local access only on when setup is done.**
+2. Next: owner installs the app (voice off, node `kitchen-kiosk`) and says "kiosk added". Then Claude files the entities (I100). First page: `lights-basic`.
+3. Homeframe boards parked (owner finds the model confusing); sidebar fixed (I117).
+
 ## Homeframe Living Room board built (2026-12-07 ~21:00 CST, Mac)
 1. **Done:** Living Room board published (lights, Downstairs thermostat, HomePod) and set as Waqar's home board. No light switched, theme unchanged, no HA config changed.
 2. **Owner next:** on the iPhone, open the board, check that the lights tile opens four lamps, and look at the layout. Say if the theme should change.

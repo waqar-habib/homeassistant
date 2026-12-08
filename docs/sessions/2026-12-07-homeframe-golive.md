@@ -43,3 +43,17 @@ Note: Homeframe's AI/MCP access is read-only in v0.2.0, so the owner places the 
 Update 2026-12-07 evening (I117): Network names are now `192.168.1.36, home.thehabibfam.cc, ha.thehabibfam.cc, homeassistant.local, localhost, 127.0.0.1`. A change needs an add-on restart. Next: owner builds the Living Room board.
 
 Update (board build): the lamp-per-tile table above is wrong for Homeframe. Each room gets ONE lights tile covering every light in the HA area; single lamps are reached by tapping it (from source on `main`, not the v0.2.0 tag; owner to confirm on the phone). Living Room tiles: lights, Downstairs thermostat, HomePod, TV. No per-lock hide setting was found; locks and doors show view-only.
+
+## Living Room board built (2026-12-07 ~21:00 CST, Mac, Claude in Chrome)
+Prompt `docs/prompts/mac/2026-12-07-homeframe-living-room.md`.
+
+1. **Published** (v2): tiles lights (4 lights together), `climate.downstairs` labelled "Downstairs", Living Room HomePod. TV tile left off (owner; TV unplugged, I10).
+2. **Home board** for Waqar's account: Living Room. Nothing else on the account changed.
+3. **Thermostat not on the board face** (I118). It is in the tile list but is not rendered. Both thermostats are under ⋮ > Heating & cooling. Cause unknown.
+4. **Sizing:** no "Arrange tiles" control seen in the board editor. The board is sized iPad 1024x1366. Phone width not checked (window resize had no effect). Theme not changed.
+5. **Lights tile opens four lamps: not verified.** A tap may switch the lights, so the owner checks on the iPhone. No light switched.
+6. **Doors and locks (report only):**
+   - This board and its ⋮ menu show no lock, door or garage control.
+   - Board settings > Alerts can narrow alerts per board (Door unlocked, Garage left open, Lock jammed and others). This hides notices, not devices.
+   - No per-lock hide switch seen on the Features page. It lists "PIN for locks, garage and alarm" (always on): unlocking from a screen asks for a PIN. So the earlier "view-only" note above is not confirmed. Whether a PIN is set was not checked.
+   - The top banner reads "Dishwasher ... door status open" with a lock icon. It is noise; unticking an alert type to hide it might also hide real door alerts.

@@ -1,3 +1,9 @@
+## Homeframe Living Room board built (2026-12-07 ~21:00 CST, Mac)
+1. **Done:** Living Room board published (lights, Downstairs thermostat, HomePod) and set as Waqar's home board. No light switched, theme unchanged, no HA config changed.
+2. **Owner next:** on the iPhone, open the board, check that the lights tile opens four lamps, and look at the layout. Say if the theme should change.
+3. **Open:** I118 (thermostat tile not shown on the board face). Then the other room boards, Maham's account and the TV (M24).
+4. Note `docs/sessions/2026-12-07-homeframe-golive.md`. Rollback: remove tiles under Rooms > Living Room and publish; set Home board back to none.
+
 ## Thermostat validation week (2026-12-07 ~00:40 CST, Pi 5)
 1. **Done:** `packages/climate_validation.yaml` (notices only): pass/fail after the away or coming-home action, daily 12:15 report to 12-12. Suite `climate_adaptive` 32/32. Backup `pre-climate-validation`.
 2. **Done (GREEN LIGHT A, D106):** cold days use heat/cool 68 to 78; only a 75+ day picks cool. Nothing changes while someone is home. Backup `pre-climate-cold-band`.

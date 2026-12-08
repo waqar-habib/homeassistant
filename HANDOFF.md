@@ -1,3 +1,8 @@
+## HomeDeck replaces Homeframe: plan drafted (2026-12-08, Pi 5)
+1. **Done:** site and repo read, plan `docs/homedeck-plan.md` draft v0.1 (D107). Nothing installed.
+2. **Waiting on owner:** GREEN LIGHT for install (HA restart), front door + garage on it, 804 left out.
+3. **Still open:** Kiosk Satellite setup (below); climate validation to 12-12; Homeframe still running and exposed behind Cloudflare Access until retired.
+
 ## Kiosk Satellite setup started (2026-12-07, Pi 5)
 1. Tablet signs in as the existing user `820kiosk` (820 Purmela). Owner: keep Administrator ON and "Local access only" OFF during setup. **Turn Administrator off and Local access only on when setup is done.**
 2. Next: owner installs the app (voice off, node `kitchen-kiosk`) and says "kiosk added". Then Claude files the entities (I100). First page: `lights-basic`.

@@ -62,3 +62,11 @@ Prompt `docs/prompts/mac/2026-12-07-homeframe-living-room.md`.
 1. Owner opened the board on the iPhone. Both tile names were cut to "Living Ro..."; renamed to "Lights" and "HomePod" and published. Names fit at 500 px width on the Mac.
 2. At phone width the long dishwasher banner pushes the people circles and the ⋮ button off screen, so Heating & cooling cannot be reached there (adds to I118). The thermostat tile is not on the phone face either.
 3. Next: owner closes the dishwasher door, refreshes, checks ⋮ and the lights tile.
+
+## Dishwasher removed from the board (2026-12-07 ~21:10 CST, Mac, owner request)
+1. HA change: `binary_sensor.kitchen_dishwasher_fd867033b_dishwasher_door_status` **Type** (Show as) Door -> **Window**, in the HA UI. Rollback: set Type back to "Default (Door)" and republish the board. No backup made (one reversible UI setting).
+2. Republished the Living Room board; the dishwasher is gone from the banner and the Doors list.
+3. Why this works (Homeframe v0.2.0 source, `core/window_plan.py`): the door list is every `binary_sensor` with device class door, garage_door or opening, built at publish. Hiding the entity in HA does not remove it.
+4. Tapping the banner opens **Doors**: 804 Front Door, Front Door, garage, microwave, refrigerator, front door contact. Status only, no lock or unlock buttons on this board. This replaces the two earlier statements (no door or lock on this board; view-only not confirmed): doors are listed, view-only.
+5. Banner now shows `binary_sensor.living_room_front_door_current_status_of_the_door` = open while the lock says Locked (I119). Microwave and refrigerator doors will also show when open.
+6. Owner confirmed the lights tile works as expected.

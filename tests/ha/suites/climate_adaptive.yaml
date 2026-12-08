@@ -18,18 +18,15 @@ cases:
   - {name: "mixed + coming home: still 68 to 78", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('mixed', 'coming_home', 'downstairs') }}",
      expect: '"mode": ?"heat_cool", ?"low": ?68, ?"high": ?78'}
-  - {name: "cold + away: heat to 68", type: template,
+  - {name: "cold + away: heat/cool 68 to 78", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'away', 'downstairs', 70) }}",
-     expect: '"mode": ?"heat", ?"temp": ?68'}
-  - {name: "cold + coming home, 65 F inside: downstairs heats to 70", type: template,
+     expect: '"mode": ?"heat_cool", ?"low": ?68, ?"high": ?78'}
+  - {name: "cold + coming home, 65 F inside: still 68 to 78", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'coming_home', 'downstairs', 65) }}",
-     expect: '"mode": ?"heat", ?"temp": ?70'}
-  - {name: "cold + coming home, 69 F inside: no extra heat (68)", type: template,
-     template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'coming_home', 'downstairs', 69) }}",
-     expect: '"mode": ?"heat", ?"temp": ?68'}
-  - {name: "cold + coming home: upstairs stays 68", type: template,
+     expect: '"mode": ?"heat_cool", ?"low": ?68, ?"high": ?78'}
+  - {name: "cold + coming home: upstairs 68 to 78", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('cold', 'coming_home', 'upstairs', 60) }}",
-     expect: '"mode": ?"heat", ?"temp": ?68'}
+     expect: '"mode": ?"heat_cool", ?"low": ?68, ?"high": ?78'}
   - {name: "someone home: no change", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_target %}{{ climate_target('warm', 'home', 'downstairs', 80) }}",
      expect: '^\{\}$'}
@@ -68,8 +65,8 @@ cases:
   - {name: "home with cool: flagged", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('cool', 'heat_cool', 'home') }}",
      expect: '^Upstairs is on cool, not heat/cool\.$'}
-  - {name: "away, rule set heat: not flagged", type: template,
-     template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('heat', 'heat', 'away') }}",
+  - {name: "away, warm day cool: not flagged", type: template,
+     template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('cool', 'cool', 'away') }}",
      expect: '^$'}
   - {name: "off: flagged", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('off', 'heat_cool', 'away') }}",

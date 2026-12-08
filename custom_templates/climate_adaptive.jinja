@@ -4,6 +4,7 @@
       house: home (someone home), away (both out), coming_home (both out, one within 5 km heading home)
       floor: upstairs, downstairs
     Home: the rule changes nothing. Heat/cool is always 68 to 78.
+    Cold days use the same band as mixed days (D106, 2026-12-07): only a warm day switches to cool.
     Returns JSON: {} = no change, or {"mode": cool|heat|heat_cool, "temp": n} / {"mode": "heat_cool", "low": 68, "high": 78}. -#}
 
 {%- macro climate_target(day, house, floor, indoor=none) -%}
@@ -11,13 +12,9 @@
 {%- set t = {} -%}
 {%- if house == 'away' -%}
   {%- if day == 'warm' -%}{%- set t = {'mode': 'cool', 'temp': 78} -%}
-  {%- elif day == 'cold' -%}{%- set t = {'mode': 'heat', 'temp': 68} -%}
   {%- else -%}{%- set t = band -%}{%- endif -%}
 {%- elif house == 'coming_home' -%}
   {%- if day == 'warm' -%}{%- set t = {'mode': 'cool', 'temp': 74 if floor == 'downstairs' else 78} -%}
-  {%- elif day == 'cold' -%}
-    {%- set cold_inside = indoor is number and indoor < 68 -%}
-    {%- set t = {'mode': 'heat', 'temp': 70 if (floor == 'downstairs' and cold_inside) else 68} -%}
   {%- else -%}{%- set t = band -%}{%- endif -%}
 {%- endif -%}
 {{ t | to_json }}
@@ -45,7 +42,7 @@
 {%- macro climate_window_problems(up, down, house) -%}
 {%- set p = namespace(l=[]) -%}
 {%- for n, mode in [('Upstairs', up), ('Downstairs', down)] -%}
-  {%- if mode != 'heat_cool' and not (house != 'home' and mode in ['heat', 'cool']) -%}{%- set p.l = p.l + [n ~ ' is on ' ~ mode ~ ', not heat/cool.'] -%}{%- endif -%}
+  {%- if mode != 'heat_cool' and not (house != 'home' and mode == 'cool') -%}{%- set p.l = p.l + [n ~ ' is on ' ~ mode ~ ', not heat/cool.'] -%}{%- endif -%}
 {%- endfor -%}
 {{ p.l | join(' ') }}
 {%- endmacro -%}

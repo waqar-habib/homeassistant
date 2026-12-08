@@ -1,6 +1,6 @@
 ## Thermostat validation week (2026-12-07 ~00:40 CST, Pi 5)
 1. **Done:** `packages/climate_validation.yaml` (notices only): pass/fail after the away or coming-home action, daily 12:15 report to 12-12. Suite `climate_adaptive` 32/32. Backup `pre-climate-validation`.
-2. **Owner decision open:** on cold days (high 60 or less) the live rule sets **heat 68** when both are away, not heat/cool; and nothing switches back to cool while someone is home. Change only on GREEN LIGHT.
+2. **Done (GREEN LIGHT A, D106):** cold days use heat/cool 68 to 78; only a 75+ day picks cool. Nothing changes while someone is home. Backup `pre-climate-cold-band`.
 3. **Next:** read the first check notices; delete the validation package after 12-12; then Homeframe room boards (below).
 
 ## Homeframe live, remote verified (2026-12-07, Pi 5)

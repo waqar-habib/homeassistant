@@ -1,7 +1,7 @@
 # Adaptive climate v0.2 (owner GREEN LIGHT 2026-12-04; replaces packages/away_climate.yaml, I106).
 # Targets: custom_templates/climate_adaptive.jinja (the settings table). Tests: tests/ha/suites/climate_adaptive.yaml.
 #
-# 1. Day type at 05:00 from the daily forecast (weather.forecast_home): warm (high >= 75), cold (high <= 60), else mixed.
+# 1. Day type at 05:00 from the daily forecast (weather.forecast_home): warm (high >= 75), cold (high <= 60), else mixed. Cold and mixed share targets (D106).
 #    Noon re-check: if the outdoor temperature is 8 F or more off today's forecast high, it decides instead (cold fronts).
 #    No forecast: mixed (heat/cool 68 to 78) and a notice.
 # 2. Household: home (someone home, or a phone silent for 2 h, or a person unknown: play safe), away (both out),

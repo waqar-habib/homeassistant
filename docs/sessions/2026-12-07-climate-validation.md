@@ -9,3 +9,5 @@ History check: the rule acted on 12-05 (away cool 78, coming home 74).
 2. **Owner decision open:** on cold days (high 60 or less) the live rule sets **heat 68** when both are away, not heat/cool; and nothing switches back to cool while someone is home. Change only on GREEN LIGHT.
 3. **Next:** read the first check notices; delete the validation package after 12-12; then Homeframe room boards (below).
 
+
+Update ~00:45: owner "GREEN LIGHT A" (D106), built and tested.

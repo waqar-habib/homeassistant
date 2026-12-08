@@ -1,3 +1,10 @@
+## HomeDeck full design live (2026-12-08 ~18:00 CST, Pi 5)
+1. **Done (GREEN LIGHT, D109):** Pro active. `tools/homedeck_design.py` applied; suite `homedeck` 9/9; backup `pre-homedeck-design`. No restart, no HA area or group changed.
+2. **Owner next:** close and reopen the HA app, test Home, rooms, Security, Cameras, Appliances; report layout changes.
+3. **Then:** Maham's phone, Kiosk Satellite (Administrator off when done), retire Homeframe and Glass Home (GREEN LIGHT).
+4. **Open:** garage still unavailable after a myQ reload (I120); litter box in `error` since 15:55; front door contact reads open (I119).
+5. **Undo:** `python3 tools/homedeck_setup.py restore dashboards/homedeck/config-before-design.json`.
+
 ## HomeDeck set up for daily use (2026-12-08 ~16:10 CST, Pi 5)
 1. **Done (D108):** `tools/homedeck_setup.py apply` (settings before and after in `dashboards/homedeck/`), `packages/homedeck_watch.yaml` daily 03:25, suite `homedeck` 6/6. Backup `pre-homedeck-config`. No restart.
 2. **Owner next:** reopen the HA app, test, buy Pro (Settings, Plan), set HomeDeck as first screen.

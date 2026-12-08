@@ -41,3 +41,5 @@ Note: Homeframe's AI/MCP access is read-only in v0.2.0, so the owner places the 
 3. Later, separate GREEN LIGHT: remove Glass Home.
 
 Update 2026-12-07 evening (I117): Network names are now `192.168.1.36, home.thehabibfam.cc, ha.thehabibfam.cc, homeassistant.local, localhost, 127.0.0.1`. A change needs an add-on restart. Next: owner builds the Living Room board.
+
+Update (board build): the lamp-per-tile table above is wrong for Homeframe. Each room gets ONE lights tile covering every light in the HA area; single lamps are reached by tapping it (from source on `main`, not the v0.2.0 tag; owner to confirm on the phone). Living Room tiles: lights, Downstairs thermostat, HomePod, TV. No per-lock hide setting was found; locks and doors show view-only.

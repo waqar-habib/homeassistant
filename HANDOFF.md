@@ -1,3 +1,9 @@
+## 804 arrival rebuilt, live (2026-12-09 ~19:10 CST, Pi 5)
+1. **Done (D112, I124):** 804 unlock mirrors the garage rule: new passive 100 m `zone.arrival_804`, Automotive check, stale-phone guard, watchdog (notify only). Suite 17/17, merge `2cd33a1`, backup `pre-804-guards`. Live switch ON.
+2. **Owner next:** test at the next visit to 804; tell Claude the result (Waqar's phone often reads Unknown, so a blocked arrival is possible).
+3. **Pending from the owner (not started):** climate card (heat_cool range), kiosk-as-home fix, scenes, kiosk sleep/wake/charging, kiosk dashboard ideas, I122 return lights. Questions are in the last reply.
+4. **Undo:** `git revert -m 1 2cd33a1`, reload automations.
+
 ## Garage arrival lights ROLLED BACK (2026-12-09 ~18:30 CST, Pi 5)
 1. **Done:** D110 automation reverted (`d4a3e28`), package and suite removed, automations reloaded. Reason (I123): owner turned lights off to leave for dinner, pressed the garage button, and all lights came back on. A garage opening is not an arrival.
 2. **Open:** I122 (no lights on a late return) needs a new design with the owner: trigger on a real arrival, not the door alone. Nothing is built.

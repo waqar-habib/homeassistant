@@ -9,3 +9,22 @@ cases:
   - {name: "arm automation is on", type: state, entity_id: automation.arrival_804_arm_a_person_after_10_minutes_outside_the_zone, expect: "^on$"}
   - {name: "unlock automation queues (second arrival is not dropped)", type: template, template: "{{ state_attr('automation.arrival_804_unlock_on_arrival_dry_run_unless_live','mode') }}", expect: "^queued$"}
   - {name: "the 804 door is locked (nothing was unlocked)", type: state, entity_id: lock.804_front_door, expect: "^locked$"}
+  # --- D112 (2026-12-09): mirror of the garage rule, 100 m zone, watchdog. Read only. ---
+  - {name: "zone Arrival 804 is 100 m", type: template, template: "{{ state_attr('zone.arrival_804','radius') | int }}", expect: "^100$"}
+  - {name: "zone Arrival 804 is passive (person states do not change)", type: template, template: "{{ state_attr('zone.arrival_804','passive') }}", expect: "^True$"}
+  - {name: "zone Arrival 804 sits on the pin (within 5 m of the owner's coordinates)", type: template,
+     template: "{{ (distance(30.511402640663746, -97.78019557119269, state_attr('zone.arrival_804','latitude'), state_attr('zone.arrival_804','longitude')) * 1000) < 5 }}",
+     expect: "^True$"}
+  - {name: "watchdog automation is on", type: state, entity_id: automation.arrival_804_warn_if_the_door_stays_unlocked_with_nobody_there, expect: "^on$"}
+  - {name: "watchdog stamp helper exists", type: state, entity_id: input_datetime.arrival_804_unlocked_at, expect: "^\\d{4}-"}
+  - {name: "Waqar's activity sensor exists", type: state, entity_id: sensor.waqars_iphone_activity, expect: ".+"}
+  - {name: "Maham's activity sensor exists", type: state, entity_id: sensor.mahams_iphone_activity, expect: ".+"}
+  - {name: "stale guard: 31 minute old fix blocked", type: template,
+     template: "{% from 'arrival_garage.jinja' import stale_location_problem %}{{ stale_location_problem(31) | trim }}",
+     expect: '^the phone had not sent a location for 31 minutes before this$'}
+  - {name: "stale guard: 1 minute old fix passes", type: template,
+     template: "{% from 'arrival_garage.jinja' import stale_location_problem %}[{{ stale_location_problem(1.2) | trim }}]",
+     expect: '^\[\]$'}
+  - {name: "both persons have a distance to the zone", type: template,
+     template: "{{ distance('person.waqar_habib','zone.arrival_804') is number and distance('person.maham_habib','zone.arrival_804') is number }}",
+     expect: "^True$"}

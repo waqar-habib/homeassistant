@@ -1,19 +1,26 @@
-# Arrival 804 lock: unlock lock.804_front_door when Waqar or Maham arrives at zone.sasural.
+# Arrival 804 lock: unlock lock.804_front_door when Waqar or Maham arrives at zone.arrival_804.
 # Separate residence, separate from the primary house garage (D60, D66, D68).
-# Owner request 2026-11-25 ("yes, let's set up"). BUILT IN DRY RUN: while
-# input_boolean.arrival_804_live is OFF the automation only sends a notice saying what it
-# would do and never calls lock.unlock. Only the owner turns the switch ON, and that is a
-# Tier 3 step that needs the owner's explicit GREEN LIGHT.
+# Built in dry run 2026-11-25; live since 2026-12-06 (owner GREEN LIGHT, I90).
+# Rebuilt 2026-12-09 (owner GREEN LIGHT, D112) to mirror the proven garage rule (D68, I108):
+#   zone.arrival_804 is a 100 m passive zone at the owner's pin (passive: person states do not
+#   change, like zone.arrival_home). zone.arrival_804 (200 m) is no longer used here.
 #
-# Rules (all must hold to act):
-#   1. Armed: the person was outside zone.sasural for at least 10 minutes (anti-jitter).
+# Rules (all must hold to unlock):
+#   1. Armed: the person was outside zone.arrival_804 for at least 10 minutes (anti-jitter).
 #      Armed state is cleared on every arrival run.
-#   2. GPS accuracy better than 50 m, person state not unknown or unavailable.
-#   3. The lock is reachable. Already unlocked: notice "804 is already unlocked." and no action. Locked: unlock, then notice "804 is now unlocked."
-#   4. At least 30 minutes since the last run for the same person.
+#   2. Driving: that person's iPhone Activity reads Automotive at entry.
+#   3. Fresh phone: the previous location fix was 30 minutes old or less (stale guard, I108).
+#   4. GPS accuracy better than 50 m, person state not unknown or unavailable.
+#   5. The lock is reachable. Already unlocked: notice "804 is already unlocked." and no action.
+#      Locked: unlock, then notice "804 is now unlocked."
+#   6. At least 30 minutes since the last run for the same person.
+# Notices (owner 2026-12-09): both phones, normal level: unlocked, already unlocked, or NOT
+# unlocked with the reason; urgent if the unlock failed. Worst case the door stays locked and
+# the owner uses the Schlage app.
+# Watchdog: if the door is still unlocked 30 minutes after this automation unlocked it and
+# nobody is in the zone, urgent notice to both phones, every 30 minutes, 3 times. It never
+# relocks (a relock could lock a family member out).
 # Never relocks. No lock codes, coordinates or addresses are stored here.
-# Radius note: zone.sasural is 200 m (D65). That is large for a door unlock; before going
-# live, consider a smaller dedicated arrival zone (owner creates it in the UI).
 #
 # Also here: a low-battery notice for the 804 lock (battery read 27% on 2026-11-25).
 
@@ -42,6 +49,13 @@ input_datetime:
     has_time: true
     initial: "2000-01-01 00:00:00"
 
+  # Watchdog (D112): when this automation last unlocked the door.
+  arrival_804_unlocked_at:
+    name: "Arrival 804 last unlocked by automation"
+    has_date: true
+    has_time: true
+    initial: "2000-01-01 00:00:00"
+
 script:
   # Notices (owner 2026-11-25): plain English, both phones, through script.notify_household.
   arrival_804_notify:
@@ -66,7 +80,7 @@ script:
 automation:
   - id: arrival_804_arm
     alias: "Arrival 804: arm a person after 10 minutes outside the zone"
-    description: "Sets the person's armed switch once they have been outside zone.sasural for 10 minutes."
+    description: "Sets the person's armed switch once they have been outside zone.arrival_804 for 10 minutes."
     mode: parallel
     max: 4
     trace:
@@ -75,14 +89,14 @@ automation:
       - trigger: template
         id: waqar
         value_template: >-
-          {% set d = distance('person.waqar_habib', 'zone.sasural') %}
-          {{ d is number and d * 1000 > (state_attr('zone.sasural', 'radius') | float(0)) }}
+          {% set d = distance('person.waqar_habib', 'zone.arrival_804') %}
+          {{ d is number and d * 1000 > (state_attr('zone.arrival_804', 'radius') | float(0)) }}
         for: "00:10:00"
       - trigger: template
         id: maham
         value_template: >-
-          {% set d = distance('person.maham_habib', 'zone.sasural') %}
-          {{ d is number and d * 1000 > (state_attr('zone.sasural', 'radius') | float(0)) }}
+          {% set d = distance('person.maham_habib', 'zone.arrival_804') %}
+          {{ d is number and d * 1000 > (state_attr('zone.arrival_804', 'radius') | float(0)) }}
         for: "00:10:00"
     actions:
       - action: input_boolean.turn_on
@@ -91,7 +105,7 @@ automation:
 
   - id: arrival_804_unlock
     alias: "Arrival 804: unlock on arrival (dry run unless live)"
-    description: "Armed person enters zone.sasural: unlock the 804 door if live, otherwise notify only."
+    description: "Armed person enters zone.arrival_804 (100 m) while driving with a fresh, precise location: unlock the 804 door if live and locked, otherwise notify only. Notices go to both phones."
     mode: queued
     max: 4
     trace:
@@ -100,12 +114,12 @@ automation:
       - trigger: zone
         id: waqar
         entity_id: person.waqar_habib
-        zone: zone.sasural
+        zone: zone.arrival_804
         event: enter
       - trigger: zone
         id: maham
         entity_id: person.maham_habib
-        zone: zone.sasural
+        zone: zone.arrival_804
         event: enter
     conditions:
       - condition: template
@@ -117,12 +131,24 @@ automation:
       - variables:
           who: "{{ 'Waqar' if trigger.id == 'waqar' else 'Maham' }}"
           person_id: "person.{{ trigger.id }}_habib"
+          activity: "sensor.{{ 'waqars' if trigger.id == 'waqar' else 'mahams' }}_iphone_activity"
           door: lock.804_front_door
           dist_m: >-
-            {% set d = distance(person_id, 'zone.sasural') %}
+            {% set d = distance(person_id, 'zone.arrival_804') %}
             {{ (d * 1000) | round(0) | int if d is number else 'unknown' }}
+          prev_fix_minutes: >-
+            {{ ((now() - trigger.from_state.last_updated).total_seconds() / 60) | round(1)
+               if trigger.from_state is not none else 99999 }}
           problems: >-
+            {%- from 'arrival_garage.jinja' import stale_location_problem -%}
             {%- set p = [] -%}
+            {%- set stale = stale_location_problem(prev_fix_minutes) | trim -%}
+            {%- if stale -%}
+              {%- set p = p + [stale] -%}
+            {%- endif -%}
+            {%- if (states(activity) | lower) != 'automotive' -%}
+              {%- set p = p + ['the phone does not show driving'] -%}
+            {%- endif -%}
             {%- if (state_attr(person_id, 'gps_accuracy') | float(9999)) >= 50 -%}
               {%- set p = p + ['the phone location is not precise enough'] -%}
             {%- endif -%}
@@ -133,7 +159,7 @@ automation:
               {%- set p = p + ['the lock is ' ~ states(door)] -%}
             {%- endif -%}
             {%- if now().timestamp() - (state_attr('input_datetime.arrival_804_last_action_' ~ trigger.id, 'timestamp') | float(0)) < 1800 -%}
-              {%- set p = p + ['it already ran for {{ who }} in the last 30 minutes'] -%}
+              {%- set p = p + ['it already ran for ' ~ who ~ ' in the last 30 minutes'] -%}
             {%- endif -%}
             {{ p | join(', ') }}
       - choose:
@@ -174,6 +200,11 @@ automation:
                                 entity_id: lock.804_front_door
                                 state: unlocked
                             sequence:
+                              - action: input_datetime.set_datetime
+                                target:
+                                  entity_id: input_datetime.arrival_804_unlocked_at
+                                data:
+                                  datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
                               - action: script.arrival_804_notify
                                 data:
                                   message: "804 is now unlocked."
@@ -190,6 +221,49 @@ automation:
           - action: script.arrival_804_notify
             data:
               message: "{{ who }} arrived at 804 and the door was NOT unlocked. Reason: {{ problems }}."
+
+  # Watchdog (owner 2026-12-09, D112): the automation must never be the reason a family
+  # member's door stays unlocked. Fires only for an unlock this automation made (the lock
+  # went unlocked within 2 minutes of the stamp). Notify only: no relock.
+  - id: arrival_804_unlocked_watchdog
+    alias: "Arrival 804: warn if the door stays unlocked with nobody there"
+    description: "Door unlocked by the arrival automation and still unlocked 30 minutes later with nobody in zone.arrival_804: urgent notice to both phones, every 30 minutes, up to 3 times. Never relocks."
+    mode: single
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: lock.804_front_door
+        to: unlocked
+        for: "00:30:00"
+    conditions:
+      - condition: template
+        value_template: >-
+          {% set stamp = state_attr('input_datetime.arrival_804_unlocked_at', 'timestamp') | float(0) %}
+          {{ (states.lock['804_front_door'] is defined) and
+             (as_timestamp(states.lock['804_front_door'].last_changed) - stamp) | abs < 120 }}
+    actions:
+      - repeat:
+          count: 3
+          sequence:
+            - if:
+                - condition: not
+                  conditions:
+                    - condition: state
+                      entity_id: lock.804_front_door
+                      state: unlocked
+              then:
+                - stop: "The door was locked again"
+            - if:
+                - condition: numeric_state
+                  entity_id: zone.arrival_804
+                  below: 1
+              then:
+                - action: script.arrival_804_notify
+                  data:
+                    message: "804 has been unlocked for {{ 30 * repeat.index }} minutes and nobody is there. Lock it from the Schlage app."
+                    level: urgent
+            - delay: "00:30:00"
 
   - id: arrival_804_low_battery
     alias: "804 lock: low battery notice"

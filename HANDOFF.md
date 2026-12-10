@@ -1,4 +1,8 @@
-# RESUME POINT (end of session, 2026-12-10 ~11:30 CST)
+# RESUME POINT (end of session, 2026-12-10 ~15:30 CST, Pi 5, read only)
+
+**Latest, Aura Domu feasibility (nothing changed on any device):** report `docs/aura-domu-feasibility.md`, note `docs/sessions/2026-12-10-aura-domu-feasibility.md`, issue I127. Verdict: Aura Domu does not fix the heat/cool range gap, HomeDeck has no white background, Aura is too new and per-user to replace HomeDeck. Recommendation: stay on HomeDeck, keep `/dashboard-climate`, file the HomeDeck issue (draft ready, not posted), decide on the refund by 2026-12-18. **Owner next:** pick option A, B or C (report section 6), say whether to post the issue. The queue below is unchanged.
+
+# Earlier resume point (2026-12-10 ~11:30 CST)
 
 **Where we are:** everything from this session is merged to `main` and pushed. Nothing is half-built. HA, Pi 5 and networkpi are untouched except as listed below.
 

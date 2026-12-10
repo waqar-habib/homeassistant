@@ -1,69 +1,126 @@
 - id: turn_on_lights
   name: Turn on lights
   entities:
-    light.study_floor_lamp:
-      state: 'on'
-    light.guest_room_nightstand:
-      state: 'on'
-    light.master_bedroom_dresser:
-      state: 'on'
-    light.nursery_floor_lamp:
-      state: 'on'
-    light.nursery_changing_table:
-      state: 'on'
-    light.master_bedroom_waqars_lamp:
-      state: 'on'
-    light.master_bedroom_mahams_lamp:
-      state: 'on'
-    light.nursery_bookshelf:
-      state: 'on'
     light.living_room_buffet:
+      state: 'on'
+    light.living_room_console_lamp:
       state: 'on'
     light.living_room_floor_lamp:
       state: 'on'
     light.living_room_side_table:
       state: 'on'
-    light.living_room_console_lamp:
+    light.master_bedroom_dresser:
       state: 'on'
-    light.study_nightstand:
+    light.master_bedroom_mahams_lamp:
+      state: 'on'
+    light.master_bedroom_waqars_lamp:
       state: 'on'
     light.game_room_lamp:
       state: 'on'
-    light.guest_room_lamp:
-      state: 'on'
+  icon: mdi:lightbulb-on
 - id: turn_off_lights
   name: Turn off lights
   entities:
-    light.study_floor_lamp:
-      state: 'off'
-    light.guest_room_nightstand:
-      state: 'off'
-    light.master_bedroom_dresser:
-      state: 'off'
     light.nursery_floor_lamp:
       state: 'off'
     light.nursery_changing_table:
       state: 'off'
-    light.master_bedroom_waqars_lamp:
-      state: 'off'
-    light.master_bedroom_mahams_lamp:
-      state: 'off'
     light.nursery_bookshelf:
       state: 'off'
+    light.kitchen_ceiling:
+      state: 'off'
     light.living_room_buffet:
+      state: 'off'
+    light.living_room_console_lamp:
       state: 'off'
     light.living_room_floor_lamp:
       state: 'off'
     light.living_room_side_table:
       state: 'off'
-    light.living_room_console_lamp:
+    light.master_bedroom_dresser:
       state: 'off'
-    light.study_nightstand:
+    light.master_bedroom_mahams_lamp:
+      state: 'off'
+    light.master_bedroom_waqars_lamp:
       state: 'off'
     light.game_room_lamp:
       state: 'off'
     light.guest_room_lamp:
       state: 'off'
+    light.guest_room_nightstand:
+      state: 'off'
+    light.study_floor_lamp:
+      state: 'off'
+    light.study_nightstand:
+      state: 'off'
+  icon: mdi:lightbulb-off
 - id: away
   name: Away
   entities: {}
+- id: im_leaving
+  name: I'm Leaving
+  entities:
+    light.master_bedroom_dresser:
+      state: 'on'
+    light.living_room_console_lamp:
+      state: 'on'
+    light.living_room_side_table:
+      state: 'on'
+    light.game_room_lamp:
+      state: 'on'
+    light.nursery_floor_lamp:
+      state: 'off'
+    light.nursery_changing_table:
+      state: 'off'
+    light.nursery_bookshelf:
+      state: 'off'
+    light.kitchen_ceiling:
+      state: 'off'
+    light.living_room_buffet:
+      state: 'off'
+    light.living_room_floor_lamp:
+      state: 'off'
+    light.master_bedroom_mahams_lamp:
+      state: 'off'
+    light.master_bedroom_waqars_lamp:
+      state: 'off'
+    light.guest_room_lamp:
+      state: 'off'
+    light.guest_room_nightstand:
+      state: 'off'
+    light.study_floor_lamp:
+      state: 'off'
+    light.study_nightstand:
+      state: 'off'
+  icon: mdi:exit-run
+- id: im_home
+  name: I'm Home
+  entities:
+    light.living_room_buffet:
+      state: 'on'
+    light.living_room_console_lamp:
+      state: 'on'
+    light.living_room_floor_lamp:
+      state: 'on'
+    light.living_room_side_table:
+      state: 'on'
+    light.master_bedroom_dresser:
+      state: 'on'
+    light.master_bedroom_mahams_lamp:
+      state: 'on'
+    light.master_bedroom_waqars_lamp:
+      state: 'on'
+  icon: mdi:home-lightbulb
+- id: story_time
+  name: Story time
+  entities:
+    light.nursery_floor_lamp:
+      state: 'on'
+      brightness: 128
+    light.nursery_changing_table:
+      state: 'on'
+      brightness: 128
+    light.nursery_bookshelf:
+      state: 'on'
+      brightness: 128
+  icon: mdi:book-open-page-variant

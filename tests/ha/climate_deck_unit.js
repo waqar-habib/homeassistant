@@ -13,19 +13,11 @@ const t = (name, fn) => { fn(); n += 1; console.log("ok  " + name); };
 const eq = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));
 const near = (a, b, e = 0.01) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`);
 
-t("value to angle: min is 135, max is 405", () => { near(h.valueToAngle(50, 50, 90), 135); near(h.valueToAngle(90, 50, 90), 405); near(h.valueToAngle(70, 50, 90), 270); });
-t("value is clamped", () => { near(h.valueToAngle(10, 50, 90), 135); near(h.valueToAngle(200, 50, 90), 405); });
-t("angle to value round trip (50..90)", () => {
-  for (let v = 50; v <= 90; v += 1) {
-    const a = h.valueToAngle(v, 50, 90);
-    const [x, y] = h.polar(0, 0, 100, a);
-    near(h.angleToValue(x, y, 50, 90), v, 0.05);
-  }
-});
-t("bottom gap snaps to the nearer end", () => {
-  near(h.angleToValue(-20, 100, 50, 90), 50, 0.01); // just left of straight down -> low end
-  near(h.angleToValue(20, 100, 50, 90), 90, 0.01);  // just right of straight down -> high end
-});
+t("slider window is 60 to 84 for normal setpoints", () => { eq(h.sliderDomain(50, 90, [69, 75, null, 69]), [60, 84]); });
+t("slider window widens for a setpoint outside it", () => { eq(h.sliderDomain(50, 90, [55, 88, null, 69]), [53, 90]); });
+t("slider window never leaves the thermostat's own range", () => { eq(h.sliderDomain(62, 80, [69, 75]), [62, 80]); });
+t("value and percent round trip", () => { for (let v = 60; v <= 84; v++) near(h.pctToValue(h.valueToPct(v, 60, 84), 60, 84), v); near(h.valueToPct(60, 60, 84), 0); near(h.valueToPct(84, 60, 84), 1); near(h.valueToPct(100, 60, 84), 1); });
+t("five degrees is a visible distance (over 15% of the slider)", () => { assert.ok(h.valueToPct(76, 60, 84) - h.valueToPct(71, 60, 84) > 0.15); });
 t("moveHandle keeps a gap of 2", () => {
   eq(h.moveHandle("low", 80, 69, 75, 50, 90, 1), { low: 73, high: 75 });
   eq(h.moveHandle("high", 60, 69, 75, 50, 90, 1), { low: 69, high: 71 });
@@ -34,16 +26,14 @@ t("moveHandle keeps a gap of 2", () => {
 });
 t("moveHandle rounds to the step", () => { eq(h.moveHandle("low", 70.4, 69, 80, 50, 90, 1), { low: 70, high: 80 }); assert.strictEqual(h.moveHandle("low", 70.4, 69, 80, 50, 90, 0.5).low, 70.5); });
 t("nearestHandle", () => { assert.strictEqual(h.nearestHandle(70, 69, 75), "low"); assert.strictEqual(h.nearestHandle(74, 69, 75), "high"); });
-t("arcPath uses the large-arc flag past 180 degrees", () => { assert.ok(h.arcPath(0, 0, 10, 135, 405).includes(" 1 1 ")); assert.ok(h.arcPath(0, 0, 10, 200, 300).includes(" 0 1 ")); });
 t("ember palette: level 0 is night blue, level 1 is orange", () => { eq(h.emberPalette(0)[0], "#263d68"); eq(h.emberPalette(1)[0], "#df8b3d"); assert.strictEqual(h.emberPalette(0.5)[0], "#a54942"); });
 t("ambientLevel counts lights and climate like HomeDeck", () => {
   const s = { "light.a": { state: "on", attributes: {} }, "light.b": { state: "off", attributes: {} }, "climate.x": { state: "heat_cool", attributes: {} }, "climate.y": { state: "off", attributes: {} }, "sensor.z": { state: "5", attributes: {} } };
   near(h.ambientLevel(s), 0.5);
   assert.strictEqual(h.ambientLevel({}), 0);
 });
-t("range text and state", () => {
-  assert.strictEqual(h.rangeText("heat_cool", 69, 75), "Keep between 69° and 75°");
-  assert.strictEqual(h.rangeText("heat", 0, 0, 70), "Heat to 70°");
+t("sub line matches HomeDeck's '69° · Heat/Cool'", () => { assert.strictEqual(h.subLine(69, "heat_cool"), "69° · Heat/Cool"); assert.strictEqual(h.subLine(68.6, "off"), "69° · Off"); assert.strictEqual(h.subLine(null, "heat"), "-- · Heat"); });
+t("range state", () => {
   assert.strictEqual(h.rangeState(69, "heat_cool", 69, 75), "ok");
   assert.strictEqual(h.rangeState(68, "heat_cool", 69, 75), "below");
   assert.strictEqual(h.rangeState(76, "heat_cool", 69, 75), "above");

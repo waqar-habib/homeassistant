@@ -1,45 +1,36 @@
-// climate-deck.js: full-page thermostat card in the HomeDeck look (D115, owner 2026-12-10).
+// climate-deck.js v2: full-page thermostat card in the HomeDeck look (D115, redesigned 2026-12-10 after the owner's screenshot).
 // Config:
 //   type: custom:climate-deck
-//   title: Climate                      (optional)
+//   title: Climate                      (optional, shown as the small uppercase section heading)
 //   household: sensor.climate_household (optional, shows Home / Away / Coming home)
 //   day_type: sensor.climate_day_type   (optional)
 //   entities:
 //     - entity: climate.downstairs
 //       name: Downstairs                (optional)
 //       hold: input_datetime.climate_hold_until_downstairs   (optional, "your change is held")
-// Works in heat_cool (two handles, low and high), heat or cool (one handle) and off.
+// Works in heat_cool (range slider with two handles), heat or cool (one handle) and off.
 // Writes only climate.set_temperature and climate.set_hvac_mode, and only when a person
 // drags a handle or taps a button. No timers, no background writes.
-// Look (read from HomeDeck's own bundle): "adaptive ember" ambient background, accent #f4edd9,
-// Outfit + Figtree, frosted glass, pill controls.
+// Look (read from HomeDeck's own bundle and the owner's screenshot): ember ambient background, cream
+// tile (#f4edd9) with an amber icon, Figtree type, uppercase section heading, pill controls.
 
-const VERSION = "1.0.0";
+const VERSION = "2.0.0";
 const GAP = 2; // smallest allowed distance between the low and high setpoint, in degrees
 
 // ---------------------------------------------------------------- pure helpers (tested in node)
-const ARC_START = 135; // degrees, clockwise from 3 o'clock; 135 = bottom left
-const ARC_SWEEP = 270;
-
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const roundStep = (v, step) => Math.round(v / step) * step;
-const valueToAngle = (v, min, max) => ARC_START + ((clamp(v, min, max) - min) / (max - min)) * ARC_SWEEP;
-const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
 
-function angleToValue(dx, dy, min, max) {
-  let a = (Math.atan2(dy, dx) * 180) / Math.PI;
-  a = (a + 360) % 360;
-  let rel = (a - ARC_START + 360) % 360;
-  if (rel > ARC_SWEEP) rel = rel < ARC_SWEEP + (360 - ARC_SWEEP) / 2 ? ARC_SWEEP : 0; // bottom gap: snap to the nearer end
-  return min + (rel / ARC_SWEEP) * (max - min);
+// The slider shows a comfortable window (default 60 to 84) so five degrees is a visible distance.
+// It widens only when a real setpoint or the room temperature lies outside it.
+function sliderDomain(min, max, actual) {
+  const vals = actual.filter((x) => typeof x === "number");
+  const lo = Math.min(60, ...vals) - (vals.some((x) => x < 60) ? 2 : 0);
+  const hi = Math.max(84, ...vals) + (vals.some((x) => x > 84) ? 2 : 0);
+  return [clamp(Math.floor(lo), min, max), clamp(Math.ceil(hi), min, max)];
 }
-
-function arcPath(cx, cy, r, a1, a2) {
-  const [x1, y1] = polar(cx, cy, r, a1);
-  const [x2, y2] = polar(cx, cy, r, a2);
-  const large = a2 - a1 > 180 ? 1 : 0;
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-}
+const valueToPct = (v, dmin, dmax) => clamp((v - dmin) / (dmax - dmin), 0, 1);
+const pctToValue = (p, dmin, dmax) => dmin + clamp(p, 0, 1) * (dmax - dmin);
 
 // Moves one handle and keeps GAP between the two. which = "low" | "high".
 function moveHandle(which, value, low, high, min, max, step) {
@@ -89,11 +80,11 @@ function ambientLevel(states) {
   return total ? clamp(active / total, 0, 1) : 0;
 }
 
-function rangeText(mode, low, high, temp) {
-  if (mode === "off") return "Off";
-  if (mode === "heat_cool") return `Keep between ${low}° and ${high}°`;
-  if (mode === "heat") return `Heat to ${temp}°`;
-  return `Cool to ${temp}°`;
+const MODE_NAME = { off: "Off", heat: "Heat", cool: "Cool", heat_cool: "Heat/Cool" };
+
+// "69° · Heat/Cool", the same line HomeDeck prints under a tile name.
+function subLine(cur, mode) {
+  return `${cur != null ? Math.round(cur) + "°" : "--"} · ${MODE_NAME[mode] || mode}`;
 }
 
 function rangeState(cur, mode, low, high, temp) {
@@ -102,88 +93,91 @@ function rangeState(cur, mode, low, high, temp) {
   if (mode === "heat") return cur < temp ? "below" : "ok";
   return cur > temp ? "above" : "ok";
 }
+const STATE_TEXT = { ok: "In range", below: "Below range", above: "Above range", off: "Off" };
 
 if (typeof module !== "undefined") {
-  module.exports = { clamp, roundStep, valueToAngle, angleToValue, polar, arcPath, moveHandle, nearestHandle, emberPalette, ambientLevel, rangeText, rangeState, GAP };
+  module.exports = { clamp, roundStep, sliderDomain, valueToPct, pctToValue, moveHandle, nearestHandle, emberPalette, ambientLevel, subLine, rangeState, STATE_TEXT, GAP };
 }
 
 // ---------------------------------------------------------------- the card
 if (typeof customElements !== "undefined") {
   const BASE = new URL(".", import.meta.url).href;
 
-  // @font-face does not work inside a shadow root, so the fonts go in the document head once.
+  // @font-face does not work inside a shadow root, so the font goes in the document head once.
   if (!document.getElementById("climate-deck-fonts")) {
     const f = document.createElement("style");
     f.id = "climate-deck-fonts";
-    f.textContent = `
-      @font-face{font-family:"CD Outfit";src:url("${BASE}outfit.woff2") format("woff2");font-weight:100 900;font-display:swap}
-      @font-face{font-family:"CD Figtree";src:url("${BASE}figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}`;
+    f.textContent = `@font-face{font-family:"CD Figtree";src:url("${BASE}figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}`;
     document.head.appendChild(f);
   }
 
   const MODES = [
-    ["off", "Off", "M12 3v9 M6.3 6.3a8 8 0 1 0 11.4 0"],
+    ["off", "Off", "M12 3v8 M6.3 6.3a8 8 0 1 0 11.4 0"],
     ["heat", "Heat", "M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"],
-    ["cool", "Cool", "M12 3v18 M4.2 7.5l15.6 9 M19.8 7.5l-15.6 9 M9.5 4.5 12 7l2.5-2.5 M9.5 19.5 12 17l2.5 2.5"],
+    ["cool", "Cool", "M12 3v18 M4.2 7.5l15.6 9 M19.8 7.5l-15.6 9"],
     ["heat_cool", "Auto", "M12 3v18 M3 12h18 M5.6 5.6l12.8 12.8 M18.4 5.6 5.6 18.4"],
   ];
-  const MODE_NAME = { off: "Off", heat: "Heat", cool: "Cool", heat_cool: "Auto" };
   const HOUSEHOLD = { home: "Home", away: "Away", coming_home: "Coming home" };
   const DAY = { warm: "Warm day", cold: "Cold day", mixed: "Mixed day" };
-  const SIZE = 280, CX = 140, CY = 140, R = 112;
+  const KNOB = 28; // px, knob diameter
 
   const CSS = `
-  :host{display:block;--accent:#f4edd9;--ink:#201d22;--glass:rgba(255,255,255,.10);--line:rgba(255,255,255,.18);
-    --f-display:"CD Outfit","Outfit","Segoe UI",system-ui,sans-serif;--f-body:"CD Figtree","Figtree","Segoe UI",system-ui,sans-serif;
-    --warm:#ffb36b;--cool:#7cc4ff;--ok:#8fe0b2}
+  :host{display:block;--cream:#f4edd9;--ink:#2a2118;--ink2:rgba(42,33,24,.58);--amber:#f4c95d;--line:rgba(255,255,255,.18);
+    --f:"CD Figtree","Figtree","Segoe UI",system-ui,sans-serif;--warm:#f0a15a;--cool:#6bb6ea;--ok:#3fae72}
   *{box-sizing:border-box}
   .page{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - var(--header-height,56px));
-    background:var(--a4);color:#fff;font-family:var(--f-body);transition:background 1200ms ease;padding:28px 20px 56px}
+    background:var(--a4);color:#fff;font-family:var(--f);transition:background 1200ms ease;padding:26px 18px 56px}
   .bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 14% 12%,var(--a1) 0,transparent 58%),
     radial-gradient(circle at 88% 86%,var(--a2) 0,transparent 56%),radial-gradient(circle at 62% 48%,var(--a3) 0,transparent 45%),var(--a4);
     transition:background 1200ms ease}
-  .wrap{max-width:1040px;margin:0 auto}
-  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 4px 22px}
-  h1{margin:0;font:200 44px/1 var(--f-display);letter-spacing:-.03em}
-  .sub{display:flex;gap:8px;flex-wrap:wrap}
-  .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;background:var(--glass);
-    border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:14px;font-weight:600;letter-spacing:.01em}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
-  .tile{position:relative;padding:22px 22px 20px;border-radius:34px;background:var(--glass);border:1px solid var(--line);
-    backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);
-    box-shadow:0 18px 50px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;gap:14px}
-  .tile.off .arcs{opacity:.25}
-  .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .name{font:600 22px/1.1 var(--f-display);letter-spacing:-.01em}
-  .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px;font-weight:700}
-  .chip i{width:8px;height:8px;border-radius:50%;background:#bbb;display:block}
+  .wrap{max-width:1000px;margin:0 auto}
+  .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 2px 16px}
+  .head h1{margin:0;font:720 12px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;color:#cbd2ce}
+  .head .rule{flex:1;min-width:20px;height:1px;background:rgba(255,255,255,.18)}
+  .pill{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.10);
+    border:1px solid var(--line);font:600 12px/1 var(--f);color:#e9ecea}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+  .tile{padding:20px 20px 18px;border-radius:30px;color:var(--ink);display:flex;flex-direction:column;gap:18px;
+    background:linear-gradient(135deg,#f7f1e1,#efe6d2);box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 rgba(0,0,0,.08);
+    transition:opacity .2s,background .3s}
+  .tile.off{background:linear-gradient(135deg,rgba(247,241,225,.82),rgba(239,230,210,.78))}
+  .top{display:flex;align-items:center;gap:14px}
+  .ico{flex:none;width:48px;height:48px;border-radius:50%;background:var(--amber);display:grid;place-items:center}
+  .tile.off .ico{background:rgba(42,33,24,.12)}
+  .ico svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .who{flex:1;min-width:0}
+  .name{font:700 19px/1.15 var(--f);letter-spacing:-.005em}
+  .sub{font:500 14px/1.3 var(--f);color:var(--ink2);margin-top:3px}
+  .chip{flex:none;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(42,33,24,.07);font:650 12px/1 var(--f)}
+  .chip i{width:8px;height:8px;border-radius:50%;background:rgba(42,33,24,.3);display:block}
   .chip.ok i{background:var(--ok)} .chip.below i{background:var(--warm)} .chip.above i{background:var(--cool)}
-  svg{width:min(100%,300px);height:auto;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
-  .track{fill:none;stroke:rgba(255,255,255,.16);stroke-width:16;stroke-linecap:round}
-  .range{fill:none;stroke-width:16;stroke-linecap:round}
-  .hit{fill:none;stroke:transparent;stroke-width:46;cursor:pointer}
-  .knob{fill:var(--accent);stroke:rgba(0,0,0,.18);stroke-width:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));cursor:grab}
-  .knob:focus{outline:none;stroke:#fff;stroke-width:3}
-  .now{fill:#fff;opacity:.9}
-  .big{font:200 76px var(--f-display);letter-spacing:-.05em;fill:#fff;text-anchor:middle}
-  .lbl{font:600 13px var(--f-body);fill:rgba(255,255,255,.7);text-anchor:middle;letter-spacing:.08em;text-transform:uppercase}
-  .sum{font:600 15px var(--f-body);fill:rgba(255,255,255,.92);text-anchor:middle}
-  .steppers{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}
-  .step{display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
-  .step span.k{padding:0 8px 0 12px;font-size:13px;font-weight:700;opacity:.8}
-  .step b{min-width:44px;text-align:center;font:600 20px var(--f-display)}
-  button{font:inherit;color:inherit;cursor:pointer;border:0}
-  .round{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);font:500 22px/1 var(--f-display);display:grid;place-items:center}
-  .round:active{background:var(--accent);color:var(--ink)}
-  .round[disabled]{opacity:.35;cursor:default}
-  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;padding:5px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
-  .mode{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 6px;border-radius:999px;background:transparent;font-size:14px;font-weight:700;opacity:.85;transition:background .2s,color .2s}
-  .mode svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;touch-action:auto}
-  .mode.on{background:var(--accent);color:var(--ink);opacity:1}
-  .note{font-size:13px;opacity:.8;min-height:18px;text-align:center}
-  .note.err{color:#ffd0c8;opacity:1;font-weight:700}
-  .missing{padding:24px;border-radius:24px;background:rgba(0,0,0,.25)}
-  @media (max-width:520px){h1{font-size:36px}.page{padding:20px 12px 48px}.mode span{display:none}}
+  .body{display:flex;flex-direction:column;gap:16px}
+  .tile.off .body .ctl{display:none}
+  .blocks{display:flex;gap:12px;justify-content:space-between}
+  .blk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 10px;border-radius:22px;background:rgba(42,33,24,.06)}
+  .blk .k{font:720 11px/1 var(--f);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+  .blk .row{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+  .blk b{flex:1;text-align:center;font:700 26px/1 var(--f);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .round{flex:none;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;background:rgba(42,33,24,.10);color:var(--ink);font:500 22px/1 var(--f);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+  .round:active{background:var(--ink);color:var(--cream)}
+  .slider{position:relative;height:${KNOB + 8}px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .rail{position:absolute;left:${KNOB / 2}px;right:${KNOB / 2}px;top:${(KNOB + 8) / 2 - 7}px;height:14px;border-radius:7px;background:rgba(42,33,24,.12)}
+  .fill{position:absolute;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--warm),var(--cool))}
+  .knob{position:absolute;top:50%;width:${KNOB}px;height:${KNOB}px;margin:-${KNOB / 2}px 0 0 -${KNOB / 2}px;border-radius:50%;background:#fff;
+    border:2px solid var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.28);cursor:grab;outline:none}
+  .knob:focus-visible{box-shadow:0 0 0 4px rgba(42,33,24,.25),0 3px 8px rgba(0,0,0,.28)}
+  .now{position:absolute;top:100%;margin-top:2px;width:0;height:0}
+  .now i{position:absolute;left:-3px;top:2px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+  .ends{display:flex;justify-content:space-between;padding:0 ${KNOB / 2}px;margin-top:-6px;font:600 11px/1 var(--f);color:var(--ink2);font-variant-numeric:tabular-nums}
+  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:999px;background:rgba(42,33,24,.08)}
+  .mode{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 4px;border:0;border-radius:999px;background:transparent;color:var(--ink2);
+    font:650 13px/1 var(--f);cursor:pointer;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+  .mode svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .mode.on{background:var(--ink);color:var(--cream)}
+  .note{font:500 12.5px/1.35 var(--f);color:var(--ink2);min-height:0;text-align:center}
+  .note:empty{display:none}
+  .note.err{color:#a3301f;font-weight:700}
+  @media (max-width:380px){.mode span{display:none}.blk b{font-size:23px}}
   `;
 
   class ClimateDeck extends HTMLElement {
@@ -192,10 +186,11 @@ if (typeof customElements !== "undefined") {
       this._config = { title: "Climate", ...config, entities: config.entities.map((e) => (typeof e === "string" ? { entity: e } : e)) };
       this._tiles = new Map();
       this._pending = new Map();
+      this._debounce = {};
       this._built = false;
       if (this.shadowRoot) this.shadowRoot.innerHTML = "";
     }
-    getCardSize() { return 12; }
+    getCardSize() { return 10; }
     static getStubConfig() { return { entities: [{ entity: "climate.downstairs" }] }; }
 
     set hass(hass) {
@@ -208,11 +203,10 @@ if (typeof customElements !== "undefined") {
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: "open" });
       root.innerHTML = `<style>${CSS}</style><div class="page"><div class="bg"></div><div class="wrap">
-        <header><h1></h1><div class="sub"></div></header><div class="grid"></div></div></div>`;
+        <div class="head"><h1></h1><div class="rule"></div><div class="chips" style="display:flex;gap:8px"></div></div><div class="grid"></div></div></div>`;
       this._page = root.querySelector(".page");
-      this._bg = root.querySelector(".bg");
       root.querySelector("h1").textContent = this._config.title;
-      this._sub = root.querySelector(".sub");
+      this._chips = root.querySelector(".chips");
       const grid = root.querySelector(".grid");
       for (const cfg of this._config.entities) grid.appendChild(this._buildTile(cfg));
       this._built = true;
@@ -221,30 +215,26 @@ if (typeof customElements !== "undefined") {
     _buildTile(cfg) {
       const el = document.createElement("div");
       el.className = "tile";
-      const gid = "g" + Math.random().toString(36).slice(2, 7);
       el.innerHTML = `
-        <div class="top"><div class="name"></div><div class="chip"><i></i><span></span></div></div>
-        <svg viewBox="0 0 ${SIZE} ${SIZE}" role="group">
-          <defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="250" y2="0">
-            <stop offset="0" stop-color="#ffb36b"/><stop offset=".5" stop-color="#f4edd9"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient></defs>
-          <g class="arcs"><path class="track" d="${arcPath(CX, CY, R, ARC_START, ARC_START + ARC_SWEEP)}"/>
-            <path class="range" stroke="url(#${gid})" d=""/>
-            <circle class="now" r="4"/>
-            <path class="hit" d="${arcPath(CX, CY, R, ARC_START, ARC_START + ARC_SWEEP)}"/>
-            <circle class="knob k-low" r="15" tabindex="0" role="slider" aria-label="Low setpoint"/>
-            <circle class="knob k-high" r="15" tabindex="0" role="slider" aria-label="High setpoint"/></g>
-          <text class="lbl" x="${CX}" y="${CY - 38}">Inside now</text>
-          <text class="big" x="${CX}" y="${CY + 30}"></text>
-          <text class="sum" x="${CX}" y="${CY + 62}"></text>
-        </svg>
-        <div class="steppers"></div>
-        <div class="modes">${MODES.map(([m, label, d]) => `<button class="mode" data-mode="${m}" aria-label="${label}">
-          <svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${label}</span></button>`).join("")}</div>
-        <div class="note"></div>`;
-      const t = { cfg, el, svg: el.querySelector("svg"), range: el.querySelector(".range"), now: el.querySelector(".now"),
-        low: el.querySelector(".k-low"), high: el.querySelector(".k-high"), big: el.querySelector(".big"), sum: el.querySelector(".sum"),
-        chip: el.querySelector(".chip"), steppers: el.querySelector(".steppers"), note: el.querySelector(".note"), drag: null };
-      el.querySelector(".name").textContent = cfg.name || "";
+        <div class="top">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M10 4.5a2 2 0 0 1 4 0v8.6a4.2 4.2 0 1 1-4 0z"/><path d="M12 9v8.5"/></svg></div>
+          <div class="who"><div class="name"></div><div class="sub"></div></div>
+          <div class="chip"><i></i><span></span></div>
+        </div>
+        <div class="body">
+          <div class="blocks ctl"></div>
+          <div class="ctl"><div class="slider"><div class="rail"><div class="fill"></div></div>
+            <div class="knob k-low" tabindex="0" role="slider" aria-label="Heat setpoint"></div>
+            <div class="knob k-high" tabindex="0" role="slider" aria-label="Cool setpoint"></div>
+            <div class="now"><i></i></div></div>
+            <div class="ends"><span class="e-lo"></span><span class="e-hi"></span></div></div>
+          <div class="modes">${MODES.map(([m, label, d]) => `<button class="mode" data-mode="${m}" aria-label="${label}">
+            <svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${label}</span></button>`).join("")}</div>
+          <div class="note"></div>
+        </div>`;
+      const t = { cfg, el, slider: el.querySelector(".slider"), rail: el.querySelector(".rail"), fill: el.querySelector(".fill"),
+        low: el.querySelector(".k-low"), high: el.querySelector(".k-high"), now: el.querySelector(".now"), blocks: el.querySelector(".blocks"),
+        sub: el.querySelector(".sub"), chip: el.querySelector(".chip"), note: el.querySelector(".note"), eLo: el.querySelector(".e-lo"), eHi: el.querySelector(".e-hi"), drag: null, dom: [60, 84] };
       this._tiles.set(cfg.entity, t);
       el.querySelectorAll(".mode").forEach((b) => b.addEventListener("click", () => this._setMode(cfg.entity, b.dataset.mode)));
       this._wireDrag(t);
@@ -259,7 +249,8 @@ if (typeof customElements !== "undefined") {
       const a = st.attributes, mode = st.state;
       const min = a.min_temp ?? 50, max = a.max_temp ?? 90;
       const step = a.target_temp_step || (a.temperature_unit === "°C" ? 0.5 : 1);
-      let v = { mode, min, max, step, cur: a.current_temperature, low: a.target_temp_low, high: a.target_temp_high, temp: a.temperature, name: a.friendly_name, unit: a.temperature_unit || "°F" };
+      let v = { mode, min, max, step, cur: a.current_temperature, low: a.target_temp_low, high: a.target_temp_high, temp: a.temperature, name: a.friendly_name };
+      v.dom = sliderDomain(min, max, [a.target_temp_low, a.target_temp_high, a.temperature, a.current_temperature]);
       const p = this._pending.get(entity);
       if (p) {
         const same = (x, y) => x == null || y == null || Math.abs(x - y) < 0.01;
@@ -277,19 +268,18 @@ if (typeof customElements !== "undefined") {
       const now = Date.now();
       if (!this._lvlAt || now - this._lvlAt > 30000) {
         this._lvlAt = now;
-        const p = emberPalette(ambientLevel(hass.states));
-        p.forEach((c, i) => this._page.style.setProperty(`--a${i + 1}`, c));
+        emberPalette(ambientLevel(hass.states)).forEach((c, i) => this._page.style.setProperty(`--a${i + 1}`, c));
       }
       const hh = this._config.household && hass.states[this._config.household];
       const dt = this._config.day_type && hass.states[this._config.day_type];
       const chips = [];
-      if (hh) chips.push(`${HOUSEHOLD[hh.state] || hh.state}`);
+      if (hh) chips.push(HOUSEHOLD[hh.state] || hh.state);
       if (dt) chips.push(DAY[dt.state] || dt.state);
       const key = chips.join("|");
-      if (key !== this._subKey) {
-        this._subKey = key;
-        this._sub.innerHTML = "";
-        chips.forEach((c) => { const s = document.createElement("span"); s.className = "pill"; s.textContent = c; this._sub.appendChild(s); });
+      if (key !== this._chipKey) {
+        this._chipKey = key;
+        this._chips.innerHTML = "";
+        chips.forEach((c) => { const s = document.createElement("span"); s.className = "pill"; s.textContent = c; this._chips.appendChild(s); });
       }
       for (const [entity, t] of this._tiles) this._renderTile(entity, t);
     }
@@ -297,68 +287,71 @@ if (typeof customElements !== "undefined") {
     _renderTile(entity, t) {
       const v = this._vals(entity);
       if (!v) {
-        t.el.style.opacity = ".5";
+        t.el.style.opacity = ".55";
         t.note.className = "note err";
         t.note.textContent = `${entity} is not available`;
         return;
       }
       t.el.style.opacity = "";
-      if (t.drag) return; // do not fight the finger
-      const { mode, min, max } = v;
+      const { mode } = v;
       t.el.querySelector(".name").textContent = t.cfg.name || v.name || entity;
       t.el.classList.toggle("off", mode === "off");
       t.el.querySelectorAll(".mode").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
       const rs = rangeState(v.cur, mode, v.low, v.high, v.temp);
       t.chip.className = "chip " + rs;
-      t.chip.querySelector("span").textContent = rs === "off" ? "Off" : `${MODE_NAME[mode] || mode} · ${rs === "ok" ? "In range" : rs === "below" ? "Below range" : "Above range"}`;
-      t.big.textContent = v.cur != null ? `${Math.round(v.cur)}°` : "--";
-      t.sum.textContent = rangeText(mode, v.low, v.high, v.temp);
-      const nowA = valueToAngle(v.cur ?? min, min, max);
-      const [nx, ny] = polar(CX, CY, R - 24, nowA);
-      t.now.setAttribute("cx", nx); t.now.setAttribute("cy", ny);
-      t.now.style.display = v.cur == null || mode === "off" ? "none" : "";
-      this._placeArc(t, v);
-      this._renderSteppers(entity, t, v);
+      t.chip.querySelector("span").textContent = STATE_TEXT[rs];
+      t.sub.textContent = subLine(v.cur, mode);
+      t.dom = v.dom;
+      this._placeSlider(t, v);
+      if (!t.drag) this._renderBlocks(entity, t, v);
       const hold = t.cfg.hold && this._hass.states[t.cfg.hold];
       if (!t.noteErr) {
-        const until = hold && Date.parse(hold.state.replace(" ", "T"));
+        const until = hold && Date.parse(String(hold.state).replace(" ", "T"));
         t.note.className = "note";
         t.note.textContent = until && until > Date.now()
           ? `Your setting is held until ${new Date(until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Away rules wait until then.` : "";
       }
     }
 
-    _placeArc(t, v) {
-      const { mode, min, max } = v;
-      const show = (el, on) => (el.style.display = on ? "" : "none");
-      const place = (k, val) => { const [x, y] = polar(CX, CY, R, valueToAngle(val, min, max)); k.setAttribute("cx", x); k.setAttribute("cy", y); k.setAttribute("aria-valuenow", val); k.setAttribute("aria-valuemin", min); k.setAttribute("aria-valuemax", max); };
-      show(t.low, mode === "heat_cool" || mode === "heat" || mode === "cool");
-      show(t.high, mode === "heat_cool");
-      if (mode === "heat_cool") {
-        place(t.low, v.low); place(t.high, v.high);
-        t.range.setAttribute("d", arcPath(CX, CY, R, valueToAngle(v.low, min, max), valueToAngle(v.high, min, max)));
-      } else if (mode === "heat" || mode === "cool") {
-        place(t.low, v.temp);
-        t.low.setAttribute("aria-label", mode === "heat" ? "Heat setpoint" : "Cool setpoint");
-        const a = valueToAngle(v.temp, min, max);
-        t.range.setAttribute("d", mode === "heat" ? arcPath(CX, CY, R, ARC_START, Math.max(a, ARC_START + 0.5)) : arcPath(CX, CY, R, Math.min(a, ARC_START + ARC_SWEEP - 0.5), ARC_START + ARC_SWEEP));
-      } else t.range.setAttribute("d", "");
+    _placeSlider(t, v) {
+      const [dmin, dmax] = v.dom;
+      const left = (val) => `calc(${KNOB / 2}px + (100% - ${KNOB}px) * ${valueToPct(val, dmin, dmax)})`;
+      const railPct = (val) => `${valueToPct(val, dmin, dmax) * 100}%`;
+      const two = v.mode === "heat_cool", one = v.mode === "heat" || v.mode === "cool";
+      t.low.style.display = two || one ? "" : "none";
+      t.high.style.display = two ? "" : "none";
+      t.eLo.textContent = `${dmin}°`;
+      t.eHi.textContent = `${dmax}°`;
+      const setAria = (k, val, label) => { k.setAttribute("aria-valuenow", val); k.setAttribute("aria-valuemin", v.min); k.setAttribute("aria-valuemax", v.max); k.setAttribute("aria-label", label); };
+      if (two) {
+        t.low.style.left = left(v.low);
+        t.high.style.left = left(v.high);
+        t.fill.style.left = railPct(v.low); t.fill.style.right = `${100 - valueToPct(v.high, dmin, dmax) * 100}%`;
+        setAria(t.low, v.low, "Heat setpoint"); setAria(t.high, v.high, "Cool setpoint");
+      } else if (one) {
+        t.low.style.left = left(v.temp);
+        if (v.mode === "heat") { t.fill.style.left = "0%"; t.fill.style.right = `${100 - valueToPct(v.temp, dmin, dmax) * 100}%`; }
+        else { t.fill.style.left = railPct(v.temp); t.fill.style.right = "0%"; }
+        setAria(t.low, v.temp, v.mode === "heat" ? "Heat setpoint" : "Cool setpoint");
+      } else { t.fill.style.left = "0%"; t.fill.style.right = "100%"; }
+      t.now.style.left = `calc(${KNOB / 2}px + (100% - ${KNOB}px) * ${valueToPct(v.cur ?? dmin, dmin, dmax)})`;
+      t.now.style.display = v.cur == null || v.mode === "off" ? "none" : "";
     }
 
-    _renderSteppers(entity, t, v) {
-      const spec = v.mode === "heat_cool" ? [["Heat to", "low", v.low], ["Cool to", "high", v.high]] : v.mode === "heat" ? [["Heat to", "temp", v.temp]] : v.mode === "cool" ? [["Cool to", "temp", v.temp]] : [];
+    _renderBlocks(entity, t, v) {
+      const spec = v.mode === "heat_cool" ? [["Heat", "low", v.low], ["Cool", "high", v.high]] : v.mode === "heat" ? [["Heat to", "temp", v.temp]] : v.mode === "cool" ? [["Cool to", "temp", v.temp]] : [];
       const sig = spec.map((s) => s[1] + s[2]).join("|") + v.mode;
       if (t.sig === sig) return;
       t.sig = sig;
-      t.steppers.innerHTML = "";
+      t.blocks.innerHTML = "";
       for (const [label, which, val] of spec) {
         const d = document.createElement("div");
-        d.className = "step";
-        d.innerHTML = `<span class="k">${label}</span><button class="round" aria-label="${label} lower">−</button><b>${val}°</b><button class="round" aria-label="${label} higher">+</button>`;
+        d.className = "blk";
+        d.innerHTML = `<span class="k">${label}</span><div class="row"><button class="round" aria-label="${label} lower">−</button><b>${val}°</b><button class="round" aria-label="${label} higher">+</button></div>`;
         const [dn, up] = d.querySelectorAll("button");
         dn.addEventListener("click", () => this._nudge(entity, which, -v.step));
         up.addEventListener("click", () => this._nudge(entity, which, v.step));
-        t.steppers.appendChild(d);
+        t.blocks.appendChild(d);
       }
     }
 
@@ -369,14 +362,28 @@ if (typeof customElements !== "undefined") {
       if (which === "temp") next = { temp: clamp(v.temp + delta, v.min, v.max) };
       else next = moveHandle(which, (which === "low" ? v.low : v.high) + delta, v.low, v.high, v.min, v.max, v.step);
       this._setPending(entity, next);
-      this._renderTile(entity, this._tiles.get(entity));
-      clearTimeout(this._debounce?.[entity]);
-      (this._debounce = this._debounce || {})[entity] = setTimeout(() => this._commit(entity), 700);
+      const t = this._tiles.get(entity);
+      t.sig = null;
+      this._renderTile(entity, t);
+      clearTimeout(this._debounce[entity]);
+      this._debounce[entity] = setTimeout(() => this._commit(entity), 700);
     }
 
     _setPending(entity, vals) {
       const cur = this._pending.get(entity) || {};
       this._pending.set(entity, { ...cur, ...vals, until: Date.now() + 8000 });
+    }
+
+    _fail(entity, t, text) {
+      this._pending.delete(entity);
+      t.noteErr = true;
+      t.note.className = "note err";
+      t.note.textContent = text;
+      setTimeout(() => { t.noteErr = false; this._renderTile(entity, t); }, 6000);
+      t.sig = null;
+      this._renderTile(entity, t);
+      t.note.className = "note err";
+      t.note.textContent = text;
     }
 
     async _commit(entity) {
@@ -391,13 +398,7 @@ if (typeof customElements !== "undefined") {
         t.noteErr = false;
         await this._hass.callService("climate", "set_temperature", data);
       } catch (e) {
-        this._pending.delete(entity);
-        t.noteErr = true;
-        t.note.className = "note err";
-        t.note.textContent = "That change was not accepted. The thermostat kept its old setting.";
-        setTimeout(() => { t.noteErr = false; this._renderTile(entity, t); }, 6000);
-        t.sig = null;
-        this._renderTile(entity, t);
+        this._fail(entity, t, "That change was not accepted. The thermostat kept its old setting.");
       }
     }
 
@@ -410,49 +411,41 @@ if (typeof customElements !== "undefined") {
         t.noteErr = false;
         await this._hass.callService("climate", "set_hvac_mode", { entity_id: entity, hvac_mode: mode });
       } catch (e) {
-        this._pending.delete(entity);
-        t.noteErr = true;
-        t.note.className = "note err";
-        t.note.textContent = "That mode was not accepted. The thermostat kept its old mode.";
-        setTimeout(() => { t.noteErr = false; this._renderTile(entity, t); }, 6000);
-        t.sig = null;
-        this._renderTile(entity, t);
+        this._fail(entity, t, "That mode was not accepted. The thermostat kept its old mode.");
       }
     }
 
     _wireDrag(t) {
       const entity = t.cfg.entity;
-      const toValue = (ev, v) => {
-        const r = t.svg.getBoundingClientRect();
-        const k = SIZE / r.width;
-        return angleToValue((ev.clientX - r.left) * k - CX, (ev.clientY - r.top) * k - CY, v.min, v.max);
+      const toValue = (ev) => {
+        const r = t.rail.getBoundingClientRect();
+        return pctToValue((ev.clientX - r.left) / (r.width || 1), t.dom[0], t.dom[1]);
       };
       const apply = (ev) => {
         const v = this._vals(entity);
         if (!v || !t.drag) return;
-        const raw = toValue(ev, v);
+        const raw = toValue(ev);
         if (v.mode === "heat_cool") this._setPending(entity, moveHandle(t.drag.which, raw, v.low, v.high, v.min, v.max, v.step));
         else this._setPending(entity, { temp: clamp(roundStep(raw, v.step), v.min, v.max) });
-        const saved = t.drag; t.drag = null;
         this._renderTile(entity, t);
-        t.drag = saved;
-        t.sig = null;
+        // the numbers follow the finger while it is down
         const nv = this._vals(entity);
-        t.sum.textContent = rangeText(nv.mode, nv.low, nv.high, nv.temp);
+        t.sig = null;
+        this._renderBlocks(entity, t, nv);
+        t.sig = null;
       };
-      t.svg.addEventListener("pointerdown", (ev) => {
+      t.slider.addEventListener("pointerdown", (ev) => {
         const v = this._vals(entity);
         if (!v || v.mode === "off") return;
-        if (!ev.target.closest(".hit,.knob")) return;
         ev.preventDefault();
-        const raw = toValue(ev, v);
+        const raw = toValue(ev);
         let which = "temp";
         if (v.mode === "heat_cool") which = ev.target.classList.contains("k-high") ? "high" : ev.target.classList.contains("k-low") ? "low" : nearestHandle(raw, v.low, v.high);
         t.drag = { which };
-        t.svg.setPointerCapture(ev.pointerId);
+        t.slider.setPointerCapture(ev.pointerId);
         apply(ev);
       });
-      t.svg.addEventListener("pointermove", (ev) => { if (t.drag) apply(ev); });
+      t.slider.addEventListener("pointermove", (ev) => { if (t.drag) apply(ev); });
       const end = () => {
         if (!t.drag) return;
         t.drag = null;
@@ -460,8 +453,8 @@ if (typeof customElements !== "undefined") {
         this._renderTile(entity, t);
         this._commit(entity);
       };
-      t.svg.addEventListener("pointerup", end);
-      t.svg.addEventListener("pointercancel", end);
+      t.slider.addEventListener("pointerup", end);
+      t.slider.addEventListener("pointercancel", end);
     }
 
     _wireKeys(t) {

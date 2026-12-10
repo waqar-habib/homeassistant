@@ -1,0 +1,11 @@
+# Noor's bedtime = every Nursery light off (owner 2026-12-10, D118). Read only: the script is not run here.
+# Live check on 2026-12-10 11:12 CST: script ran with all Nursery lights already off, ended without error,
+# Siri switch followed it on then off.
+# Run: python3 tests/ha/run.py nursery_bedtime
+title: Noor's bedtime
+cases:
+  - {name: "script exists and is idle", type: state, entity_id: script.nursery_bedtime, expect: "^off$"}
+  - {name: "Siri / HomeDeck switch exists", type: state, entity_id: switch.noor_s_bedtime, expect: "^(on|off)$"}
+  - {name: "Nursery has lights for the script to switch off (at least 3, none from the Hatch)", type: template, template: "{{ area_entities('Nursery') | select('match','light\\.') | reject('in', integration_entities('ha_hatch')) | list | count >= 3 }}", expect: '^True$'}
+  - {name: "Story time scene still sets the three lamps (unchanged)", type: template, template: "{{ state_attr('scene.story_time','entity_id') | sort | join(',') }}", expect: '^light\.nursery_bookshelf,light\.nursery_changing_table,light\.nursery_floor_lamp$'}
+  - {name: "No Hatch media player in the Nursery light list", type: template, template: "{{ area_entities('Nursery') | select('match','light\\.') | select('in', integration_entities('ha_hatch')) | list | count }}", expect: '^0$'}

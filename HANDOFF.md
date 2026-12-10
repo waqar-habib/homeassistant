@@ -1,3 +1,9 @@
+## Household scenes live (2026-12-09 ~23:45 CST, Pi 5)
+1. **Done (D113):** five scenes (Turn on lights, Turn off lights, I'm Leaving, I'm Home, Story time). Suite 8/8, merge `e6aedef`, backup `pre-household-scenes`. Noor's bedtime scene held (existing script and Siri switch).
+2. **Owner next:** choose the thermostat control option; install the kiosk charger plug and say "kiosk added" (morning); decide Noor's bedtime.
+3. **Then (separate session):** kiosk sleep, wake and charging; thermostat restore after away; Hatch Siri switch; kiosk-as-home fix; voice; kiosk dashboard.
+4. **Undo:** `git revert -m 1 e6aedef`, reload scenes.
+
 ## 804 arrival rebuilt, live (2026-12-09 ~19:10 CST, Pi 5)
 1. **Done (D112, I124):** 804 unlock mirrors the garage rule: new passive 100 m `zone.arrival_804`, Automotive check, stale-phone guard, watchdog (notify only). Suite 17/17, merge `2cd33a1`, backup `pre-804-guards`. Live switch ON.
 2. **Owner next:** test at the next visit to 804; tell Claude the result (Waqar's phone often reads Unknown, so a blocked arrival is possible).

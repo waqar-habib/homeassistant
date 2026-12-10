@@ -8,3 +8,6 @@
 6. Not built: auto-close (Tier 3). Not verified: a real notice end to end (the door is closed now; the rule is tested by macros and a live template render).
 
 Resume point: owner answers the questions in I128 (Maham: pressed once or twice, did the door move) and says whether to change the numbers or want an auto-close proposal. Then the queue in `HANDOFF.md`.
+
+## Follow-up (owner asked whether the trace shows a close or a failed close)
+The cover and activation traces cannot say. The opener's work light can show movement: on 12:54 to 13:02 (restarted by the 12:57 remote press), on 15:04 to 15:10 (no HA-visible cause, source unchanged so a radio press, not the wall button or the app), on 16:26 to 16:32 (the close). Best fit: the door closed about 12:57 and a radio press reopened it about 15:03, HA missing both. Not proven. A local door sensor (M10: ratgdo or Meross) would remove the guesswork; the new watch trusts HA's door state.

@@ -27,30 +27,32 @@ const tiles = q(".tile");
 (async () => {
   assert.strictEqual(tiles.length, 4);
   assert.strictEqual(q("h1")[0].textContent, "Climate");
-  eq(q(".sub .pill").map((p) => p.textContent), ["Home", "Mixed day"]);
-  assert.ok(tiles[0].querySelector(".range").getAttribute("d").startsWith("M "), "auto range arc drawn");
+  eq(q(".chips .pill").map((p) => p.textContent), ["Home", "Mixed day"]);
+  assert.ok(tiles[0].querySelector(".fill").style.left.endsWith("%"), "range fill placed");
   assert.strictEqual(tiles[0].querySelector(".k-high").style.display, "");
   assert.strictEqual(tiles[1].querySelector(".k-high").style.display, "none", "heat mode has one handle");
-  assert.strictEqual(tiles[2].querySelector(".range").getAttribute("d"), "", "off mode has no range");
+  assert.ok(tiles[2].classList.contains("off"), "off tile is styled off");
   assert.ok(tiles[0].querySelector(".note").textContent.includes("held until"), "hold note shown");
-  assert.strictEqual(tiles[0].querySelectorAll(".step").length, 2, "auto has heat and cool steppers");
-  assert.strictEqual(tiles[1].querySelectorAll(".step").length, 1);
-  assert.strictEqual(tiles[2].querySelectorAll(".step").length, 0);
+  assert.strictEqual(tiles[0].querySelectorAll(".blk").length, 2, "auto has heat and cool steppers");
+  assert.strictEqual(tiles[1].querySelectorAll(".blk").length, 1);
+  assert.strictEqual(tiles[2].querySelectorAll(".blk").length, 0);
   assert.ok(tiles[3].querySelector(".note").textContent.includes("not available"));
-  assert.strictEqual(tiles[0].querySelector(".big").textContent, "69°");
-  assert.strictEqual(tiles[0].querySelector(".sum").textContent, "Keep between 69° and 75°");
+  assert.strictEqual(tiles[0].querySelector(".sub").textContent, "69° · Heat/Cool");
+  assert.strictEqual(tiles[0].querySelector(".name").textContent, "Downstairs");
+  assert.strictEqual(tiles[0].querySelectorAll(".blk b")[0].textContent, "69°");
+  assert.strictEqual(tiles[0].querySelectorAll(".blk b")[1].textContent, "75°");
   assert.ok(el.shadowRoot.querySelector(".page").style.getPropertyValue("--a1").startsWith("#"));
   // nothing is written just by rendering
   assert.strictEqual(calls.length, 0);
   // + on the cool stepper -> debounced set_temperature with both values
-  tiles[0].querySelectorAll(".step")[1].querySelectorAll("button")[1].click();
-  assert.strictEqual(tiles[0].querySelector(".sum").textContent, "Keep between 69° and 76°");
+  tiles[0].querySelectorAll(".blk")[1].querySelectorAll("button")[1].click();
+  assert.strictEqual(tiles[0].querySelectorAll(".blk b")[1].textContent, "76°");
   assert.strictEqual(calls.length, 0, "debounced, not sent yet");
   await new Promise((r) => setTimeout(r, 900));
   eq(calls, [["climate", "set_temperature", { entity_id: "climate.downstairs", target_temp_low: 69, target_temp_high: 76 }]]);
   // minus on heat stepper cannot cross the cool setpoint (gap 2) and heat in 'heat' mode sends temperature
   calls.length = 0;
-  tiles[1].querySelectorAll(".step")[0].querySelectorAll("button")[0].click();
+  tiles[1].querySelectorAll(".blk")[0].querySelectorAll("button")[0].click();
   await new Promise((r) => setTimeout(r, 900));
   eq(calls, [["climate", "set_temperature", { entity_id: "climate.upstairs", temperature: 69 }]]);
   // mode button
@@ -59,7 +61,7 @@ const tiles = q(".tile");
   eq(calls, [["climate", "set_hvac_mode", { entity_id: "climate.off", hvac_mode: "cool" }]]);
   // failed write shows an error and reverts
   hass.callService = async () => { throw new Error("no"); };
-  tiles[0].querySelectorAll(".step")[0].querySelectorAll("button")[1].click();
+  tiles[0].querySelectorAll(".blk")[0].querySelectorAll("button")[1].click();
   await new Promise((r) => setTimeout(r, 900));
   assert.ok(tiles[0].querySelector(".note").textContent.includes("not accepted"));
   console.log("smoke ok");

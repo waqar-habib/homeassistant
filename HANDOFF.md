@@ -1,8 +1,7 @@
-## Garage arrival lights live (2026-12-09 ~18:20 CST, Pi 5)
-1. **Done (D110, I122):** `automation.garage_arrival_downstairs_lights_on_after_dark`: garage opens after dark and no downstairs light is on, then Kitchen, Living Room and Master Bedroom lights turn on (never Nursery). Suite `garage_arrival_lights` 9/9, merge `03ef94a`, backup `pre-garage-arrival-lights`. Reload only.
-2. **Owner next:** nothing needed. First real arrival after dark confirms it (quiet notice on Waqar's phone).
-3. **Open:** I120 garage unavailable looks recovered (door read `closed`), confirm; rest as below.
-4. **Undo:** `git revert -m 1 03ef94a` then reload automations.
+## Garage arrival lights ROLLED BACK (2026-12-09 ~18:30 CST, Pi 5)
+1. **Done:** D110 automation reverted (`d4a3e28`), package and suite removed, automations reloaded. Reason (I123): owner turned lights off to leave for dinner, pressed the garage button, and all lights came back on. A garage opening is not an arrival.
+2. **Open:** I122 (no lights on a late return) needs a new design with the owner: trigger on a real arrival, not the door alone. Nothing is built.
+3. **Note:** the registry still lists `automation.garage_arrival_downstairs_lights_on_after_dark` as `unavailable` (orphan, cannot fire). Removing it is a deletion; owner's call.
 
 ## HomeDeck full design live (2026-12-08 ~18:00 CST, Pi 5)
 1. **Done (GREEN LIGHT, D109):** Pro active. `tools/homedeck_design.py` applied; suite `homedeck` 9/9; backup `pre-homedeck-design`. No restart, no HA area or group changed.

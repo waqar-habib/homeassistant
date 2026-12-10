@@ -1,0 +1,35 @@
+{#- Garage left open notice (owner request 2026-12-10, I128). Notify only: nothing here ever moves the door.
+    Rules (all tunable here in one place):
+      Nobody home, or night (22:00 to 05:00): first notice after 15 minutes open, then every 30 minutes.
+      Someone home, daytime:                  first notice after 60 minutes open, then every 120 minutes.
+    garage_notice_limit(anyone_home, hour)  -> minutes before the first notice
+    garage_notice_repeat(anyone_home, hour) -> minutes between repeat notices
+    garage_notice_due(open_min, since_last_min, anyone_home, hour) -> 'yes' when a notice is due, else ''
+    garage_duration_text(minutes) -> '25 minutes', '1 hour 5 minutes', '3 hours 30 minutes' -#}
+
+{%- macro garage_is_quiet_hours(hour) -%}
+{{ 'yes' if (hour | int(12)) >= 22 or (hour | int(12)) < 5 else '' }}
+{%- endmacro -%}
+
+{%- macro garage_notice_limit(anyone_home, hour) -%}
+{{ 15 if (not anyone_home) or (garage_is_quiet_hours(hour) | trim) else 60 }}
+{%- endmacro -%}
+
+{%- macro garage_notice_repeat(anyone_home, hour) -%}
+{{ 30 if (not anyone_home) or (garage_is_quiet_hours(hour) | trim) else 120 }}
+{%- endmacro -%}
+
+{%- macro garage_notice_due(open_min, since_last_min, anyone_home, hour) -%}
+{%- set limit = garage_notice_limit(anyone_home, hour) | trim | int -%}
+{%- set repeat = garage_notice_repeat(anyone_home, hour) | trim | int -%}
+{%- if (open_min | float(0)) >= limit and (since_last_min | float(0)) >= repeat -%}yes{%- endif -%}
+{%- endmacro -%}
+
+{%- macro garage_duration_text(minutes) -%}
+{%- set m = (minutes | float(0)) | round(0) | int -%}
+{%- set h = m // 60 -%}
+{%- set r = m % 60 -%}
+{%- if h == 0 -%}{{ m }} minute{{ 's' if m != 1 else '' }}
+{%- else -%}{{ h }} hour{{ 's' if h != 1 else '' }}{{ ' ' ~ r ~ ' minute' ~ ('s' if r != 1 else '') if r else '' }}
+{%- endif -%}
+{%- endmacro -%}

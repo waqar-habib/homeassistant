@@ -11,3 +11,6 @@ Resume point: owner answers the questions in I128 (Maham: pressed once or twice,
 
 ## Follow-up (owner asked whether the trace shows a close or a failed close)
 The cover and activation traces cannot say. The opener's work light can show movement: on 12:54 to 13:02 (restarted by the 12:57 remote press), on 15:04 to 15:10 (no HA-visible cause, source unchanged so a radio press, not the wall button or the app), on 16:26 to 16:32 (the close). Best fit: the door closed about 12:57 and a radio press reopened it about 15:03, HA missing both. Not proven. A local door sensor (M10: ratgdo or Meross) would remove the guesswork; the new watch trusts HA's door state.
+
+## Owner answers
+Waqar inside at 15:03, not near the controls. Maham drove away and may have pressed the remote out of range. Nobody used a control until Waqar left and closed the door (his recollection 16:32; HA: close 16:26:18, light off 16:32). Reading: the 12:58 press was logged as accepted, so out of range does not fully fit; the 15:03 light event is unexplained and may be light-only (no door movement). Next: owner checks the myQ app activity history for 12:50 to 16:30; Maham tests one remote close from her usual departing spot while someone watches HA.

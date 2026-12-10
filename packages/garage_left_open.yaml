@@ -1,0 +1,130 @@
+# Garage left open notice (owner request 2026-12-10, I128, Tier 2, notify only).
+# Why: on 2026-12-10 the door was opened from the wall button at 12:53 and sat open until 16:26 with no notice.
+# The older 15 minute check in arrival_garage.yaml only covers doors the arrival rule opened.
+# This watches the door itself, whoever opened it. It NEVER moves the door.
+#
+# Rules (numbers live in custom_templates/garage_left_open.jinja):
+#   Nobody home, or night 22:00 to 05:00: first notice at 15 min open, then every 30 min.
+#   Someone home, daytime:                first notice at 60 min open, then every 120 min.
+#   "Home" means person.waqar_habib or person.maham_habib is in zone home (the kiosk tablet is not counted, I104).
+#   When the door closes after a notice, a quiet "closed now" notice goes out.
+# Recipients: both phones, normal level, group "garage" (D85).
+
+input_datetime:
+  garage_left_open_last_notice:
+    name: "Garage left open: last notice"
+    has_date: true
+    has_time: true
+    initial: "2000-01-01 00:00:00"
+
+input_boolean:
+  garage_left_open_notified:
+    name: "Garage left open: notice sent for this opening"
+    icon: mdi:garage-alert-variant
+
+automation:
+  - id: garage_left_open_check
+    alias: "Garage left open: notice"
+    description: "Every 5 minutes: if the garage door has been open past the limit (15 min nobody home or at night, 60 min otherwise), tell both phones, then repeat every 30 or 120 min."
+    mode: single
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+    conditions:
+      - condition: state
+        entity_id: cover.general_garage_door_garage_door
+        state: "open"
+    actions:
+      - variables:
+          open_since: "{{ states.cover.general_garage_door_garage_door.last_changed }}"
+          open_min: "{{ ((now() - open_since).total_seconds() / 60) | round(1) }}"
+          last_ts: "{{ state_attr('input_datetime.garage_left_open_last_notice', 'timestamp') | float(0) }}"
+          since_last_min: >-
+            {{ 99999 if last_ts < open_since.timestamp()
+               else ((now().timestamp() - last_ts) / 60) | round(1) }}
+          anyone_home: >-
+            {{ is_state('person.waqar_habib', 'home') or is_state('person.maham_habib', 'home') }}
+          hour: "{{ now().hour }}"
+          due: >-
+            {%- from 'garage_left_open.jinja' import garage_notice_due -%}
+            {{ garage_notice_due(open_min, since_last_min, anyone_home, hour) | trim }}
+      - if:
+          - condition: template
+            value_template: "{{ due == 'yes' }}"
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.garage_left_open_last_notice
+            data:
+              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.garage_left_open_notified
+          - action: script.notify_household
+            data:
+              title: "Garage door open"
+              message: >-
+                {%- from 'garage_left_open.jinja' import garage_duration_text -%}
+                The garage door has been open for {{ garage_duration_text(open_min) | trim }}.
+                {{ 'Nobody is home.' if not anyone_home else 'Someone is home.' }}
+                Close it from the Garage button or the wall button.
+              to: both
+              level: normal
+              group: garage
+
+  - id: garage_left_open_closed
+    alias: "Garage left open: closed notice"
+    description: "After a left-open notice, tells both phones quietly when the door is closed."
+    mode: single
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: cover.general_garage_door_garage_door
+        from: "open"
+        to: "closed"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.garage_left_open_notified
+        state: "on"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.garage_left_open_notified
+      - action: script.notify_household
+        data:
+          title: "Garage door closed"
+          message: "The garage door is closed now."
+          to: both
+          level: quiet
+          group: garage
+
+  # Daily self-test (owner rule 2026-12-04): speaks only on failure.
+  - id: garage_left_open_self_test
+    alias: "Garage left open: daily self-test"
+    description: "09:35 daily. Notifies Waqar (urgent) only if the notice rules are off or the door reads unavailable."
+    mode: single
+    triggers:
+      - trigger: time
+        at: "09:35:00"
+    actions:
+      - variables:
+          problems: >-
+            {%- set p = [] -%}
+            {%- if not is_state('automation.garage_left_open_notice', 'on') -%}{%- set p = p + ['the left-open notice rule is off'] -%}{%- endif -%}
+            {%- if not is_state('automation.garage_left_open_closed_notice', 'on') -%}{%- set p = p + ['the closed notice rule is off'] -%}{%- endif -%}
+            {%- if states('cover.general_garage_door_garage_door') in ['unavailable', 'unknown'] -%}{%- set p = p + ['the garage door reads ' ~ states('cover.general_garage_door_garage_door')] -%}{%- endif -%}
+            {{ p | join(', ') }}
+      - if:
+          - condition: template
+            value_template: "{{ problems != '' }}"
+        then:
+          - action: script.notify_household
+            data:
+              title: "Garage watch problem"
+              message: "The garage left-open watch has a problem: {{ problems }}."
+              to: waqar
+              level: urgent
+              group: garage

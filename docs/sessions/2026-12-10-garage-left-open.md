@@ -1,0 +1,10 @@
+# 2026-12-10 Garage left open 3.5 hours: investigation and notice (Pi 5)
+
+1. Owner report: Maham opened the garage from the wall button, drove out, may have used the car remote to close it; hours later the door was found open and HA sent no notice.
+2. Evidence (history, traces, reads only): door `open` 12:53:13 CST, `closed` 16:26:18 (3 h 33 min). Maham left home 12:57 (Neighborhood, not_home 12:57:52, Automotive). One `OOK Command Accepted Event` (radio remote) at 12:58:21. No `closing` or `closed` state between, `binary_sensor.general_garage_door_door_open` stayed on, cycle count rose only at 16:26. Waqar left 16:27, a minute after the close (so the 16:26 close was most likely his remote). No automation touched the door in that window: no `arrival_garage_open` run (last ones 12-09 and 12-10 03:31 UTC), `garage_arrival_lights` is rolled back (D110), auto-close timer is 0 (off), no vacation mode.
+3. What it means: nothing in HA reopened the door. Either the 12:58 remote press was accepted but the door never completed a close (reversed or blocked), or it closed and a second radio press reopened it and the cloud state never showed it. The sensor cannot tell which. The activation source usually lags the action by 1 to 2 minutes, and a repeat press of the same type does not show as a change.
+4. Gap: no alert exists for a manually opened door. The 15 minute check in `arrival_garage.yaml` only covers arrival opens.
+5. Built (Tier 2, notify only, D120, I128): `packages/garage_left_open.yaml` (check every 5 min, closed notice, daily self-test), `custom_templates/garage_left_open.jinja`, suite `tests/ha/suites/garage_left_open.yaml` 25/25, backup `pre-garage-left-open`, reload only, door never commanded. Today's case would have alerted both phones at about 13:53.
+6. Not built: auto-close (Tier 3). Not verified: a real notice end to end (the door is closed now; the rule is tested by macros and a live template render).
+
+Resume point: owner answers the questions in I128 (Maham: pressed once or twice, did the door move) and says whether to change the numbers or want an auto-close proposal. Then the queue in `HANDOFF.md`.

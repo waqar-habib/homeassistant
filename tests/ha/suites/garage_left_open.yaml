@@ -1,0 +1,54 @@
+# Tests for the garage left-open notice (I128). Read only: nothing is opened or closed, no notice is sent by the cases.
+# Run: python3 tests/ha/run.py garage_left_open
+title: Garage left open
+cases:
+  # --- Limits (custom_templates/garage_left_open.jinja) ---
+  - {name: "nobody home: first notice limit is 15 min", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_limit %}{{ garage_notice_limit(false, 14) | trim }}", expect: '^15$'}
+  - {name: "someone home by day: limit is 60 min", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_limit %}{{ garage_notice_limit(true, 14) | trim }}", expect: '^60$'}
+  - {name: "someone home at 22:00: night limit 15 min", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_limit %}{{ garage_notice_limit(true, 22) | trim }}", expect: '^15$'}
+  - {name: "someone home at 04:00: night limit 15 min", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_limit %}{{ garage_notice_limit(true, 4) | trim }}", expect: '^15$'}
+  - {name: "someone home at 05:00: day limit 60 min", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_limit %}{{ garage_notice_limit(true, 5) | trim }}", expect: '^60$'}
+  - {name: "repeat is 30 min when nobody home", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_repeat %}{{ garage_notice_repeat(false, 14) | trim }}", expect: '^30$'}
+  - {name: "repeat is 120 min when someone home by day", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_repeat %}{{ garage_notice_repeat(true, 14) | trim }}", expect: '^120$'}
+
+  # --- Due logic ---
+  - {name: "2026-12-10 case: open 61 min, someone home, 13:55, first notice is due", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_due %}[{{ garage_notice_due(61, 99999, true, 13) | trim }}]", expect: '^\[yes\]$'}
+  - {name: "open 59 min, someone home, day: not yet", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_due %}[{{ garage_notice_due(59, 99999, true, 13) | trim }}]", expect: '^\[\]$'}
+  - {name: "open 16 min, nobody home: due", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_due %}[{{ garage_notice_due(16, 99999, false, 13) | trim }}]", expect: '^\[yes\]$'}
+  - {name: "open 10 min, nobody home: not yet", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_due %}[{{ garage_notice_due(10, 99999, false, 13) | trim }}]", expect: '^\[\]$'}
+  - {name: "nobody home, last notice 20 min ago: no repeat yet", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_due %}[{{ garage_notice_due(40, 20, false, 13) | trim }}]", expect: '^\[\]$'}
+  - {name: "nobody home, last notice 30 min ago: repeat due", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_due %}[{{ garage_notice_due(70, 30, false, 13) | trim }}]", expect: '^\[yes\]$'}
+  - {name: "someone home by day, last notice 100 min ago: no repeat yet", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_notice_due %}[{{ garage_notice_due(160, 100, true, 15) | trim }}]", expect: '^\[\]$'}
+
+  # --- Wording ---
+  - {name: "text 25 minutes", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_duration_text %}{{ garage_duration_text(25) | trim }}", expect: '^25 minutes$'}
+  - {name: "text 1 hour", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_duration_text %}{{ garage_duration_text(60) | trim }}", expect: '^1 hour$'}
+  - {name: "text 3 hours 33 minutes (2026-12-10 case)", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_duration_text %}{{ garage_duration_text(213) | trim }}", expect: '^3 hours 33 minutes$'}
+  - {name: "text 1 hour 1 minute", type: template,
+     template: "{% from 'garage_left_open.jinja' import garage_duration_text %}{{ garage_duration_text(61) | trim }}", expect: '^1 hour 1 minute$'}
+
+  # --- Live pieces ---
+  - {name: "left-open notice rule is on", type: state, entity_id: automation.garage_left_open_notice, expect: "^on$"}
+  - {name: "closed notice rule is on", type: state, entity_id: automation.garage_left_open_closed_notice, expect: "^on$"}
+  - {name: "daily self-test is on", type: state, entity_id: automation.garage_left_open_daily_self_test, expect: "^on$"}
+  - {name: "last-notice helper exists", type: state, entity_id: input_datetime.garage_left_open_last_notice, expect: "^\\d{4}-"}
+  - {name: "notified flag exists and is off", type: state, entity_id: input_boolean.garage_left_open_notified, expect: "^off$"}
+  - {name: "garage door reachable", type: state, entity_id: cover.general_garage_door_garage_door, expect: "^(open|closed|opening|closing)$"}
+  - {name: "household notice script available", type: service_exists, service: script.notify_household}

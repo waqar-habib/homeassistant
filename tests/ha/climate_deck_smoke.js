@@ -41,7 +41,8 @@ const tiles = q(".tile");
   assert.strictEqual(tiles[0].querySelector(".name").textContent, "Downstairs");
   assert.strictEqual(tiles[0].querySelectorAll(".blk b")[0].textContent, "69°");
   assert.strictEqual(tiles[0].querySelectorAll(".blk b")[1].textContent, "75°");
-  assert.ok(el.shadowRoot.querySelector(".page").style.getPropertyValue("--a1").startsWith("#"));
+  // top bar sync: set while the card is on screen, removed when it leaves
+  assert.strictEqual(w.document.documentElement.style.getPropertyValue("--app-header-background-color"), "#d9dff3");
   // nothing is written just by rendering
   assert.strictEqual(calls.length, 0);
   // + on the cool stepper -> debounced set_temperature with both values
@@ -64,6 +65,8 @@ const tiles = q(".tile");
   tiles[0].querySelectorAll(".blk")[0].querySelectorAll("button")[1].click();
   await new Promise((r) => setTimeout(r, 900));
   assert.ok(tiles[0].querySelector(".note").textContent.includes("not accepted"));
+  el.remove();
+  assert.strictEqual(w.document.documentElement.style.getPropertyValue("--app-header-background-color"), "", "top bar colour restored");
   console.log("smoke ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

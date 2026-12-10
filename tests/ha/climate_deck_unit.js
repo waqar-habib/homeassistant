@@ -26,12 +26,6 @@ t("moveHandle keeps a gap of 2", () => {
 });
 t("moveHandle rounds to the step", () => { eq(h.moveHandle("low", 70.4, 69, 80, 50, 90, 1), { low: 70, high: 80 }); assert.strictEqual(h.moveHandle("low", 70.4, 69, 80, 50, 90, 0.5).low, 70.5); });
 t("nearestHandle", () => { assert.strictEqual(h.nearestHandle(70, 69, 75), "low"); assert.strictEqual(h.nearestHandle(74, 69, 75), "high"); });
-t("ember palette: level 0 is night blue, level 1 is orange", () => { eq(h.emberPalette(0)[0], "#263d68"); eq(h.emberPalette(1)[0], "#df8b3d"); assert.strictEqual(h.emberPalette(0.5)[0], "#a54942"); });
-t("ambientLevel counts lights and climate like HomeDeck", () => {
-  const s = { "light.a": { state: "on", attributes: {} }, "light.b": { state: "off", attributes: {} }, "climate.x": { state: "heat_cool", attributes: {} }, "climate.y": { state: "off", attributes: {} }, "sensor.z": { state: "5", attributes: {} } };
-  near(h.ambientLevel(s), 0.5);
-  assert.strictEqual(h.ambientLevel({}), 0);
-});
 t("sub line matches HomeDeck's '69° · Heat/Cool'", () => { assert.strictEqual(h.subLine(69, "heat_cool"), "69° · Heat/Cool"); assert.strictEqual(h.subLine(68.6, "off"), "69° · Off"); assert.strictEqual(h.subLine(null, "heat"), "-- · Heat"); });
 t("range state", () => {
   assert.strictEqual(h.rangeState(69, "heat_cool", 69, 75), "ok");

@@ -1,5 +1,5 @@
 ## Climate deck dashboard (2026-12-10, Pi 5)
-1. **Done (D115, redesigned D116):** `/dashboard-climate` is one custom card, `climate-deck` v2.0.0: cream HomeDeck-style tiles, Figtree type, range slider with heat and cool handles, mode pills. HomeDeck's own thermostat controls stay. Open to all users. Tests: suite 9/9, unit 11/11, jsdom smoke. Backup `pre-climate-deck-card`.
+1. **Done (D115, redesigned D116):** `/dashboard-climate` is one custom card, `climate-deck` v2.1.0 (D117, pastel page, top bar colour synced): cream HomeDeck-style tiles, Figtree type, range slider with heat and cool handles, mode pills. HomeDeck's own thermostat controls stay. Open to all users. Tests: suite 9/9, unit 11/11, jsdom smoke. Backup `pre-climate-deck-card`.
 2. **Owner next:** open it on phone and tablet and say what looks off (not seen on a real screen); answer whether to hide HomeDeck's own thermostat controls.
 3. **Still open:** Noor's bedtime scene, kiosk charger plug ("kiosk added"), then the separate-session queue.
 4. **Undo:** point the dashboard back at two plain thermostat cards; delete the resource `/local/climate_deck/climate-deck.js?v=1.0.0`.

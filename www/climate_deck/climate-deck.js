@@ -11,10 +11,12 @@
 // Works in heat_cool (range slider with two handles), heat or cool (one handle) and off.
 // Writes only climate.set_temperature and climate.set_hvac_mode, and only when a person
 // drags a handle or taps a button. No timers, no background writes.
-// Look (read from HomeDeck's own bundle and the owner's screenshot): ember ambient background, cream
+// Look (read from HomeDeck's own bundle and the owner's screenshot): pastel page (owner 2026-12-10), cream
 // tile (#f4edd9) with an amber icon, Figtree type, uppercase section heading, pill controls.
 
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
+// Pastel page: the top colour is also pushed to the HA top bar so the bar and the page read as one surface.
+const PASTEL = { top: "#d9dff3", base: "#dde1f2", pink: "#f1d9e7", peach: "#f7e1d0", mint: "#d4ebe0", ink: "#463f60" };
 const GAP = 2; // smallest allowed distance between the low and high setpoint, in degrees
 
 // ---------------------------------------------------------------- pure helpers (tested in node)
@@ -45,41 +47,6 @@ function nearestHandle(value, low, high) {
   return Math.abs(value - low) <= Math.abs(value - high) ? "low" : "high";
 }
 
-const EMBER = [
-  [0, ["#263d68", "#111b38", "#536b9b", "#090f20"]],
-  [0.2, ["#4b3b70", "#251b48", "#846393", "#130d27"]],
-  [0.5, ["#a54942", "#5c282d", "#d28155", "#2a1519"]],
-  [1, ["#df8b3d", "#963f22", "#f3c66f", "#3b1c0f"]],
-];
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const mix = (a, b, t) => {
-  const x = hex(a), y = hex(b);
-  return "#" + x.map((c, i) => Math.round(c * (1 - t) + y[i] * t).toString(16).padStart(2, "0")).join("");
-};
-function emberPalette(level) {
-  let s = 0;
-  while (s < EMBER.length - 2 && level > EMBER[s + 1][0]) s += 1;
-  const [o, c] = EMBER[s], [d, p] = EMBER[s + 1];
-  const m = clamp((level - o) / Math.max(0.001, d - o), 0, 1);
-  return c.map((col, i) => mix(col, p[i], m));
-}
-
-// Share of lights (brightness weighted) and climate devices that are active, as HomeDeck does.
-function ambientLevel(states) {
-  let total = 0, active = 0;
-  for (const id in states) {
-    const dom = id.slice(0, id.indexOf("."));
-    if (dom !== "light" && dom !== "climate") continue;
-    const st = states[id];
-    if (!st || st.state === "unavailable" || st.state === "unknown") continue;
-    total += 1;
-    if (dom === "light") {
-      if (st.state === "on") active += typeof st.attributes.brightness === "number" ? Math.max(0.12, st.attributes.brightness / 255) : 1;
-    } else if (!["off", "idle"].includes(st.state)) active += 1;
-  }
-  return total ? clamp(active / total, 0, 1) : 0;
-}
-
 const MODE_NAME = { off: "Off", heat: "Heat", cool: "Cool", heat_cool: "Heat/Cool" };
 
 // "69° · Heat/Cool", the same line HomeDeck prints under a tile name.
@@ -96,7 +63,7 @@ function rangeState(cur, mode, low, high, temp) {
 const STATE_TEXT = { ok: "In range", below: "Below range", above: "Above range", off: "Off" };
 
 if (typeof module !== "undefined") {
-  module.exports = { clamp, roundStep, sliderDomain, valueToPct, pctToValue, moveHandle, nearestHandle, emberPalette, ambientLevel, subLine, rangeState, STATE_TEXT, GAP };
+  module.exports = { clamp, roundStep, sliderDomain, valueToPct, pctToValue, moveHandle, nearestHandle, subLine, rangeState, STATE_TEXT, GAP };
 }
 
 // ---------------------------------------------------------------- the card
@@ -126,19 +93,19 @@ if (typeof customElements !== "undefined") {
     --f:"CD Figtree","Figtree","Segoe UI",system-ui,sans-serif;--warm:#f0a15a;--cool:#6bb6ea;--ok:#3fae72}
   *{box-sizing:border-box}
   .page{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - var(--header-height,56px));
-    background:var(--a4);color:#fff;font-family:var(--f);transition:background 1200ms ease;padding:26px 18px 56px}
-  .bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 14% 12%,var(--a1) 0,transparent 58%),
-    radial-gradient(circle at 88% 86%,var(--a2) 0,transparent 56%),radial-gradient(circle at 62% 48%,var(--a3) 0,transparent 45%),var(--a4);
-    transition:background 1200ms ease}
+    background:${PASTEL.base};color:${PASTEL.ink};font-family:var(--f);padding:26px 18px 56px}
+  .bg{position:absolute;inset:0;z-index:-1;background:
+    radial-gradient(circle at 88% 22%,${PASTEL.pink} 0,transparent 52%),radial-gradient(circle at 10% 58%,${PASTEL.peach} 0,transparent 50%),
+    radial-gradient(circle at 82% 94%,${PASTEL.mint} 0,transparent 55%),linear-gradient(180deg,${PASTEL.top} 0,${PASTEL.base} 220px)}
   .wrap{max-width:1000px;margin:0 auto}
   .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 2px 16px}
-  .head h1{margin:0;font:720 12px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;color:#cbd2ce}
-  .head .rule{flex:1;min-width:20px;height:1px;background:rgba(255,255,255,.18)}
-  .pill{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.10);
-    border:1px solid var(--line);font:600 12px/1 var(--f);color:#e9ecea}
+  .head h1{margin:0;font:720 12px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;color:rgba(70,63,96,.75)}
+  .head .rule{flex:1;min-width:20px;height:1px;background:rgba(70,63,96,.22)}
+  .pill{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.55);
+    border:1px solid rgba(70,63,96,.14);font:600 12px/1 var(--f);color:${PASTEL.ink}}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
   .tile{padding:20px 20px 18px;border-radius:30px;color:var(--ink);display:flex;flex-direction:column;gap:18px;
-    background:linear-gradient(135deg,#f7f1e1,#efe6d2);box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 rgba(0,0,0,.08);
+    background:linear-gradient(135deg,#f7f1e1,#efe6d2);box-shadow:0 12px 30px rgba(70,63,96,.16),inset 0 1px 0 rgba(255,255,255,.8),0 1px 0 rgba(70,63,96,.08);
     transition:opacity .2s,background .3s}
   .tile.off{background:linear-gradient(135deg,rgba(247,241,225,.82),rgba(239,230,210,.78))}
   .top{display:flex;align-items:center;gap:14px}
@@ -191,6 +158,21 @@ if (typeof customElements !== "undefined") {
       if (this.shadowRoot) this.shadowRoot.innerHTML = "";
     }
     getCardSize() { return 10; }
+
+    // The HA top bar and the area behind the page take the page's top colour while this card is on screen.
+    connectedCallback() {
+      const st = document.documentElement.style;
+      this._prevBar = ["--app-header-background-color", "--app-header-text-color", "--primary-background-color", "--app-header-backdrop-filter"].map((k) => [k, st.getPropertyValue(k)]);
+      st.setProperty("--app-header-background-color", PASTEL.top);
+      st.setProperty("--app-header-text-color", PASTEL.ink);
+      st.setProperty("--primary-background-color", PASTEL.top);
+      st.setProperty("--app-header-backdrop-filter", "none");
+    }
+    disconnectedCallback() {
+      const st = document.documentElement.style;
+      (this._prevBar || []).forEach(([k, v]) => (v ? st.setProperty(k, v) : st.removeProperty(k)));
+      this._prevBar = null;
+    }
     static getStubConfig() { return { entities: [{ entity: "climate.downstairs" }] }; }
 
     set hass(hass) {
@@ -204,7 +186,6 @@ if (typeof customElements !== "undefined") {
       const root = this.shadowRoot || this.attachShadow({ mode: "open" });
       root.innerHTML = `<style>${CSS}</style><div class="page"><div class="bg"></div><div class="wrap">
         <div class="head"><h1></h1><div class="rule"></div><div class="chips" style="display:flex;gap:8px"></div></div><div class="grid"></div></div></div>`;
-      this._page = root.querySelector(".page");
       root.querySelector("h1").textContent = this._config.title;
       this._chips = root.querySelector(".chips");
       const grid = root.querySelector(".grid");
@@ -264,12 +245,6 @@ if (typeof customElements !== "undefined") {
 
     _update() {
       const hass = this._hass;
-      // background follows how much of the house is active, like HomeDeck
-      const now = Date.now();
-      if (!this._lvlAt || now - this._lvlAt > 30000) {
-        this._lvlAt = now;
-        emberPalette(ambientLevel(hass.states)).forEach((c, i) => this._page.style.setProperty(`--a${i + 1}`, c));
-      }
       const hh = this._config.household && hass.states[this._config.household];
       const dt = this._config.day_type && hass.states[this._config.day_type];
       const chips = [];

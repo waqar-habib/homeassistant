@@ -1,0 +1,14 @@
+# Test report: Household scenes (`scenes_household`)
+
+Run 2026-12-09 23:40 CST. 8 of 8 passed. Build: Household scenes: Turn on lights, Turn off lights, I'm Leaving, I'm Home, Story time.
+
+| # | Case | Result | Got |
+|---|---|---|---|
+| 1 | Turn on lights: exact light list (8) | pass | light.game_room_lamp,light.living_room_buffet,light.living_room_console_lamp,light.living_room_floor_lamp,light.living_room_side_table,light.master_bedroom_dres |
+| 2 | Turn off lights: exact light list (16) | pass | light.game_room_lamp,light.guest_room_lamp,light.guest_room_nightstand,light.kitchen_ceiling,light.living_room_buffet,light.living_room_console_lamp,light.livin |
+| 3 | I'm Leaving: exact light list (16) | pass | light.game_room_lamp,light.guest_room_lamp,light.guest_room_nightstand,light.kitchen_ceiling,light.living_room_buffet,light.living_room_console_lamp,light.livin |
+| 4 | I'm Home: exact light list (7) | pass | light.living_room_buffet,light.living_room_console_lamp,light.living_room_floor_lamp,light.living_room_side_table,light.master_bedroom_dresser,light.master_bedr |
+| 5 | Story time: exact light list (3) | pass | light.nursery_bookshelf,light.nursery_changing_table,light.nursery_floor_lamp |
+| 6 | Turn on lights and I'm Home never include the Nursery or the kitchen ceiling | pass | 0 |
+| 7 | No household scene touches the outdoor lights or the Hatch | pass | 0 |
+| 8 | Turn off lights covers every individual indoor light (none missed) | pass |  |

@@ -1,3 +1,29 @@
+# RESUME POINT (end of session, 2026-12-10 ~11:30 CST)
+
+**Where we are:** everything from this session is merged to `main` and pushed. Nothing is half-built. HA, Pi 5 and networkpi are untouched except as listed below.
+
+**Finished this session (newest first):**
+1. Noor's bedtime turns all Nursery lights off (D118). Story time unchanged.
+2. Climate page `/dashboard-climate` (D114 to D117): custom card `climate-deck` v2.1.0, HomeDeck look, pastel page, HA top bar matched, heat/cool range slider, open to all users. Owner approved on his phone. HomeDeck's own climate tile is left as is.
+3. Household scenes (D113), 804 arrival rebuilt with guards and watchdog (D112), garage arrival lights rolled back (D110, I123).
+
+**Pick up next session, in this order:**
+1. **Kiosk** (blocked on you): when the charger plug is installed, say "kiosk added". Then: sleep and wake (5 min dim clock, screen off 23:00 to 05:00), charging rule (plug on at 30% or less, off at 80%), front-camera wake-on-motion test, entity cleanup (I100).
+2. **Voice** (after the kiosk): I125 HomeDeck mic icon does nothing (start read-only); I126 Kiosk Satellite voice satellite so the tablet can be asked questions (needs a wake word choice, leaning "Hey Luna", and a Tier 3 decision on the AI assistant login key).
+3. **804 unlock test** (you, likely 12-11): tell me what happened at the door; I check the traces and notices. Your phone often reads Unknown, which blocks the unlock by design.
+4. **Thermostats after away** (Tier 3, needs GREEN LIGHT): the away setting never restores because nothing saves it. Proposed: save before away, restore on coming home. You pick the fallback band (suggested 69 to 75 downstairs, 68 to 75 upstairs) and timing.
+5. **Kiosk counted as home** (Tier 2, awaiting your go-ahead): use only Waqar and Maham for presence so "I'm Leaving" lamps get their 2 hour timer.
+6. **Hatch Siri on/off switch** (Tier 2): a switch that runs the brown-noise scene on, stops on off. Check first whether `switch.hatch` is already in Apple Home.
+7. **Kiosk dashboard redesign:** when you share your ideas.
+8. **I122 late-return lights:** new design based on a real arrival (not the garage door), with the arrival guards and a lockout after "all off". Notice-only first.
+9. Optional: HomeDeck scene strip on and retire the empty `scene.away`; expose scenes to Apple Home.
+
+**Not in git (left alone on purpose):** `.shopping_list.json` (HA runtime), `image/` folders, `themes/visionos/` (your Liquid Glass themes, now unused by the climate page).
+
+**Read first next time:** this section, then `docs/issues.md` (I122, I125, I126 open), `docs/decisions.md` (D110 to D118) and `docs/sessions/2026-12-10-climate-deck.md`.
+
+---
+
 ## Bedtime all off, queue updated (2026-12-10 ~11:15 CST, Pi 5)
 1. **Done (D118):** Noor's bedtime (script, HomeDeck button, Siri switch) now turns every Nursery light off, Changing Table included. Hatch untouched. Story time unchanged. Suite 5/5, live run clean (lights were already off), backup `pre-bedtime-all-off`.
 2. **Owner:** kiosk charger plug WIP; 804 test pending, likely 12-11.

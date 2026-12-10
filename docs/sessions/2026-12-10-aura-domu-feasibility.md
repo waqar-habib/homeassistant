@@ -7,3 +7,6 @@
 5. Not changed: HA, HomeDeck, any dashboard, any entity. No decision logged (owner has not chosen). Not verified: renders of either product, Aura's heat/cool "Auto" button mapping, device-level areas for the lock and garage, Kiosk Satellite header hiding.
 
 Resume point: owner reads the report and picks A, B or C (section 6), says whether to post the HomeDeck issue, and tries HomeDeck's Minimal and Dark themes on the tablet if wanted. Then the queue in `HANDOFF.md` continues (kiosk charger plug, "kiosk added").
+
+## Closed
+Owner agreed with the recommendation and closed the evaluation as cancelled (D119): continue with HomeDeck as planned, no Aura pilot, no refund request for now. Issue text drafted in `docs/homedeck-climate-issue-draft.md`, awaiting the owner's review before posting. Resume point: post the issue on the owner's OK, then the queue in `HANDOFF.md`.

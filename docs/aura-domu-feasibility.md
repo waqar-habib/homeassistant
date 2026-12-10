@@ -1,6 +1,6 @@
 # Aura Domu vs HomeDeck Pro: feasibility check (2026-12-10, v1.0 draft)
 
-Status: **read-only analysis. Nothing was installed or changed on the live system.**
+Status: **CLOSED, CANCELLED 2026-12-10 (owner, D119): we continue with HomeDeck as planned.** Read-only analysis. Nothing was installed or changed on the live system.
 Sources: `github.com/krystianokris/aura-domu` v0.19.21 (commit `95e5cd0`, cloned to a scratch directory, code read, nothing executed), GitHub API metadata, our installed HomeDeck 0.19.3 bundle, live read-only checks through ha-mcp.
 
 ## 1. Verdict

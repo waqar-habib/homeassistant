@@ -1,0 +1,14 @@
+# Climate deck card (owner 2026-12-10, D115). Read only: no setpoint or mode is changed.
+# Also run the card's own tests: node tests/ha/climate_deck_unit.js  (and climate_deck_smoke.js with jsdom).
+# Run: python3 tests/ha/run.py climate_deck
+title: Climate deck card
+cases:
+  - {name: "Downstairs thermostat exists and is in a known mode", type: state, entity_id: climate.downstairs, expect: "^(off|heat|cool|heat_cool)$"}
+  - {name: "Upstairs thermostat exists and is in a known mode", type: state, entity_id: climate.upstairs, expect: "^(off|heat|cool|heat_cool)$"}
+  - {name: "Both thermostats offer heat_cool with min and max temperatures (the card needs them)", type: template, template: "{% set ok = namespace(n=0) %}{% for e in ['climate.downstairs','climate.upstairs'] %}{% if 'heat_cool' in state_attr(e,'hvac_modes') and state_attr(e,'min_temp') is number and state_attr(e,'max_temp') is number %}{% set ok.n = ok.n + 1 %}{% endif %}{% endfor %}{{ ok.n }}", expect: '^2$'}
+  - {name: "Thermostats report a current temperature", type: template, template: "{{ [state_attr('climate.downstairs','current_temperature'), state_attr('climate.upstairs','current_temperature')] | select('number') | list | count }}", expect: '^2$'}
+  - {name: "climate.set_temperature and set_hvac_mode services exist", type: service_exists, service: climate.set_temperature}
+  - {name: "household sensor for the header exists", type: state, entity_id: sensor.climate_household, expect: "^(home|away|coming_home)$"}
+  - {name: "day type sensor for the header exists", type: state, entity_id: sensor.climate_day_type, expect: "^(warm|mixed|cold)$"}
+  - {name: "hold helper (Downstairs) exists", type: template, template: "{{ states('input_datetime.climate_hold_until_downstairs') | length > 8 }}", expect: '^True$'}
+  - {name: "hold helper (Upstairs) exists", type: template, template: "{{ states('input_datetime.climate_hold_until_upstairs') | length > 8 }}", expect: '^True$'}

@@ -1,3 +1,9 @@
+## Bedtime all off, queue updated (2026-12-10 ~11:15 CST, Pi 5)
+1. **Done (D118):** Noor's bedtime (script, HomeDeck button, Siri switch) now turns every Nursery light off, Changing Table included. Hatch untouched. Story time unchanged. Suite 5/5, live run clean (lights were already off), backup `pre-bedtime-all-off`.
+2. **Owner:** kiosk charger plug WIP; 804 test pending, likely 12-11.
+3. **Queue for the separate session:** I125 HomeDeck mic icon does nothing; I126 Kiosk Satellite voice satellite and asking the tablet questions; kiosk sleep, wake and charging; thermostat restore after away; Hatch Siri switch; kiosk-as-home fix; kiosk dashboard redesign; I122 late-return lights.
+4. **Undo:** `git revert -m 1 <merge>` and reload scripts.
+
 ## Climate deck dashboard (2026-12-10, Pi 5)
 1. **Done (D115, redesigned D116):** `/dashboard-climate` is one custom card, `climate-deck` v2.1.0 (D117, pastel page, top bar colour synced): cream HomeDeck-style tiles, Figtree type, range slider with heat and cool handles, mode pills. HomeDeck's own thermostat controls stay. Open to all users. Tests: suite 9/9, unit 11/11, jsdom smoke. Backup `pre-climate-deck-card`.
 2. **Owner next:** open it on phone and tablet and say what looks off (not seen on a real screen); answer whether to hide HomeDeck's own thermostat controls.

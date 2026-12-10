@@ -11,3 +11,7 @@
 - The dashboard is open to all users. HomeDeck's own climate controls were left as they are (owner's choice).
 - Known cosmetic: the iPhone status bar clock and icons stay light on the pastel top (the app controls that); readable but faint. Fix only if the owner asks.
 - Resume: nothing pending for the climate page. Open items: Noor's bedtime scene, kiosk charger plug ("kiosk added"), then the separate-session queue (kiosk sleep and charging, thermostat restore after away, Hatch Siri switch, kiosk-as-home fix, voice, kiosk dashboard, I122 return lights).
+
+## Later the same morning (11:15 CST)
+- Owner decision: Noor's bedtime turns all Nursery lights off (D118, done, suite `nursery_bedtime` 5/5). Kiosk plug WIP. 804 test pending (maybe 12-11).
+- New queue items logged: I125 (HomeDeck mic icon dead), I126 (Kiosk Satellite voice satellite / ask the tablet).

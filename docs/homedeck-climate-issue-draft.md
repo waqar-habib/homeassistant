@@ -1,6 +1,6 @@
 # HomeDeck climate issue: draft for owner review (2026-12-10)
 
-Status: **draft, not posted.** Target: https://github.com/rodrigo-wa/homedeck/issues/new (no issue template exists there). Contains no personal data. Post only after the owner's OK.
+Status: **POSTED 2026-12-10 by the owner: https://github.com/rodrigo-wa/homedeck/issues/16.** Target: https://github.com/rodrigo-wa/homedeck/issues/new (no issue template exists there). Contains no personal data. Post only after the owner's OK.
 
 ## Title
 Climate tile cannot edit a heat/cool range (target_temp_low / target_temp_high)

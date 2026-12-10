@@ -9,4 +9,4 @@
 Resume point: owner reads the report and picks A, B or C (section 6), says whether to post the HomeDeck issue, and tries HomeDeck's Minimal and Dark themes on the tablet if wanted. Then the queue in `HANDOFF.md` continues (kiosk charger plug, "kiosk added").
 
 ## Closed
-Owner agreed with the recommendation and closed the evaluation as cancelled (D119): continue with HomeDeck as planned, no Aura pilot, no refund request for now. Issue text drafted in `docs/homedeck-climate-issue-draft.md`, awaiting the owner's review before posting. Resume point: post the issue on the owner's OK, then the queue in `HANDOFF.md`.
+Owner agreed with the recommendation and closed the evaluation as cancelled (D119): continue with HomeDeck as planned, no Aura pilot, no refund request for now. Issue text in `docs/homedeck-climate-issue-draft.md` was reviewed and posted by the owner (the Pi's gh token cannot create issues on other repos): https://github.com/rodrigo-wa/homedeck/issues/16. Resume point: watch the issue for a maintainer reply, then the queue in `HANDOFF.md`.

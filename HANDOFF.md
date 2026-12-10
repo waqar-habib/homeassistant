@@ -1,3 +1,9 @@
+## Climate dashboard redesigned (2026-12-10, Pi 5)
+1. **Done (D114):** `/dashboard-climate` now uses the Liquid Glass theme on its view, with native dual-handle thermostat cards per floor, mode buttons and a House status section. No setpoint or automation changed. Not visually verified by screenshot (screenshot beta is off).
+2. **Owner next:** open it on the phone and tell Claude what looks off; say whether Maham should see it (dashboard is admin-only); optionally hide the HomeDeck thermostat controls.
+3. **Still open:** Noor's bedtime scene decision, kiosk charger plug ("kiosk added"), then the separate-session queue.
+4. **Undo:** edit the dashboard back to two bare thermostat cards.
+
 ## Household scenes live (2026-12-09 ~23:45 CST, Pi 5)
 1. **Done (D113):** five scenes (Turn on lights, Turn off lights, I'm Leaving, I'm Home, Story time). Suite 8/8, merge `e6aedef`, backup `pre-household-scenes`. Noor's bedtime scene held (existing script and Siri switch).
 2. **Owner next:** choose the thermostat control option; install the kiosk charger plug and say "kiosk added" (morning); decide Noor's bedtime.

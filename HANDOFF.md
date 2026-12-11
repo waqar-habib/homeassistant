@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-10 ~22:00 CST, Pi 5)
+
+**Arrival fixes (I129 to I131, D121):** garage rule now turns on the Kitchen Ceiling Lights at night when no indoor light is on (merged `a137455`). Thermostat cause found (I130): away band 68 to 78 is never restored; waits for GREEN LIGHT and your fallback band. 804 zone is already 100 m (I131), your call on 150 m. Note `docs/sessions/2026-12-10-arrival-fixes.md`.
+
 # RESUME POINT (end of session, 2026-12-10 ~15:30 CST, Pi 5, read only)
 
 **2026-12-10 evening, garage left open (I128, D120):** door sat open 12:53 to 16:26 with no alert. Built a notify-only left-open watch (15 min nobody home or night, 60 min otherwise, both phones), suite 25/25, live by reload. Cause of the stay-open not proven (one radio-remote press at 12:58). **Owner next:** ask Maham if she pressed the remote once or twice and whether the door moved; say if the thresholds are right or you want an auto-close proposal (Tier 3). Also 804 unlock test passed (I124 closed). Note `docs/sessions/2026-12-10-garage-left-open.md`.

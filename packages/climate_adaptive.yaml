@@ -21,6 +21,15 @@ input_text:
     name: "Climate rule target: Downstairs"
     max: 255
 
+  # Restore after away (owner GREEN LIGHT 2026-12-10, I130, D122): the owner's own setpoints,
+  # saved just before the away band is written, put back when someone comes home.
+  climate_saved_upstairs:
+    name: "Climate saved setpoints: Upstairs"
+    max: 255
+  climate_saved_downstairs:
+    name: "Climate saved setpoints: Downstairs"
+    max: 255
+
 input_datetime:
   climate_last_write_upstairs:
     name: "Climate rule last change: Upstairs"
@@ -148,6 +157,29 @@ script:
              and climate_matches(entity, target) | trim != 'true' }}
       - variables:
           t: "{{ target | from_json if target is string else target }}"
+          saved_empty: "{{ states('input_text.climate_saved_' ~ thermostat) in ['', '{}', 'unknown', 'unavailable'] }}"
+          # A value the rule itself writes (away band, warm-day cool 74 or 78) is never saved as "yours".
+          is_rule_value: >-
+            {{ (states(entity) == 'heat_cool' and state_attr(entity, 'target_temp_low') | float(0) == 68 and state_attr(entity, 'target_temp_high') | float(0) == 78)
+               or (states(entity) == 'cool' and state_attr(entity, 'temperature') | float(0) in [74, 78]) }}
+          cur: >-
+            {%- if states(entity) == 'heat_cool' -%}
+              {{ {'mode': 'heat_cool', 'low': state_attr(entity, 'target_temp_low'), 'high': state_attr(entity, 'target_temp_high')} | to_json }}
+            {%- else -%}
+              {{ {'mode': states(entity), 'temp': state_attr(entity, 'temperature')} | to_json }}
+            {%- endif -%}
+      - if:
+          - condition: state
+            entity_id: sensor.climate_household
+            state: away
+          - condition: template
+            value_template: "{{ saved_empty and not is_rule_value }}"
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: "input_text.climate_saved_{{ thermostat }}"
+            data:
+              value: "{{ cur }}"
       - action: input_text.set_value
         target:
           entity_id: "input_text.climate_intent_{{ thermostat }}"
@@ -197,6 +229,114 @@ script:
               level: urgent
               group: climate
 
+  climate_adaptive_restore:
+    alias: "Climate: put one thermostat back to your own setpoints"
+    description: "Restores the setpoints saved before the away band (or the fallback band: downstairs 70 to 76, upstairs 69 to 76, only when the thermostat still shows a rule value). Off or held thermostats are left alone. Checks it took after 2 minutes."
+    mode: parallel
+    max: 4
+    fields:
+      thermostat:
+        description: "upstairs or downstairs"
+        example: downstairs
+    sequence:
+      - variables:
+          entity: "climate.{{ thermostat }}"
+          name: "{{ thermostat | capitalize }}"
+          held: "{{ now().timestamp() < (state_attr('input_datetime.climate_hold_until_' ~ thermostat, 'timestamp') | float(0)) }}"
+          saved: "{{ states('input_text.climate_saved_' ~ thermostat) }}"
+          is_rule_value: >-
+            {{ (states(entity) == 'heat_cool' and state_attr(entity, 'target_temp_low') | float(0) == 68 and state_attr(entity, 'target_temp_high') | float(0) == 78)
+               or (states(entity) == 'cool' and state_attr(entity, 'temperature') | float(0) in [74, 78]) }}
+          fallback: >-
+            {{ {'mode': 'heat_cool', 'low': 70 if thermostat == 'downstairs' else 69, 'high': 76} | to_json }}
+          target: >-
+            {%- if saved not in ['', '{}', 'unknown', 'unavailable'] -%}{{ saved }}
+            {%- elif is_rule_value -%}{{ fallback }}
+            {%- else -%}{}{%- endif -%}
+      - condition: template
+        value_template: "{{ states(entity) not in ['off', 'unavailable', 'unknown'] }}"
+      # Your change wins: drop the saved values and leave the thermostat as you set it.
+      - if:
+          - condition: template
+            value_template: "{{ held }}"
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: "input_text.climate_saved_{{ thermostat }}"
+            data:
+              value: "{}"
+          - stop: "Held by your change"
+      - variables:
+          t: "{{ target | from_json if target is string else target }}"
+      - condition: template
+        value_template: >-
+          {% from 'climate_adaptive.jinja' import climate_matches %}
+          {{ target | string not in ['{}', ''] and climate_matches(entity, target) | trim != 'true' }}
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.climate_intent_{{ thermostat }}"
+        data:
+          value: "{{ t | to_json }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: "input_datetime.climate_last_write_{{ thermostat }}"
+        data:
+          timestamp: "{{ now().timestamp() }}"
+      - if:
+          - condition: template
+            value_template: "{{ t.mode == 'heat_cool' }}"
+        then:
+          - action: climate.set_temperature
+            continue_on_error: true
+            target:
+              entity_id: "{{ entity }}"
+            data:
+              hvac_mode: heat_cool
+              target_temp_low: "{{ t.low }}"
+              target_temp_high: "{{ t.high }}"
+        else:
+          - action: climate.set_temperature
+            continue_on_error: true
+            target:
+              entity_id: "{{ entity }}"
+            data:
+              hvac_mode: "{{ t.mode }}"
+              temperature: "{{ t.temp }}"
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.climate_saved_{{ thermostat }}"
+        data:
+          value: "{}"
+      - delay: "00:02:00"
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: >-
+                  {% from 'climate_adaptive.jinja' import climate_matches %}
+                  {{ climate_matches(entity, t) | trim != 'true'
+                     and now().timestamp() >= (state_attr('input_datetime.climate_hold_until_' ~ thermostat, 'timestamp') | float(0)) }}
+            sequence:
+              - action: script.notify_household
+                data:
+                  title: "Thermostats"
+                  message: >-
+                    {% from 'climate_adaptive.jinja' import climate_summary %}
+                    {{ name }} did not go back to your setting, {{ climate_summary(t) }}. It reads {{ states(entity) }},
+                    {{ state_attr(entity, 'temperature') or (state_attr(entity, 'target_temp_low') ~ ' to ' ~ state_attr(entity, 'target_temp_high')) }}.
+                  to: waqar
+                  level: urgent
+                  group: climate
+        default:
+          - action: script.notify_household
+            data:
+              title: "Thermostats"
+              message: >-
+                {% from 'climate_adaptive.jinja' import climate_summary %}
+                Welcome home. {{ name }} is back to {{ climate_summary(t) }}.
+              to: waqar
+              level: quiet
+              group: climate
+
 automation:
   - id: climate_adaptive_run
     alias: "Climate: adaptive targets when away or coming home"
@@ -222,23 +362,31 @@ automation:
       - trigger: time
         at: "05:05:00"
         id: daily
-    conditions:
-      - condition: state
+      # Restore after away (I130, D122): the first minute someone is home again.
+      - trigger: state
         entity_id: sensor.climate_household
-        state: [away, coming_home]
+        from: [away, coming_home]
+        to: home
+        id: home
+    conditions:
+      - condition: template
+        value_template: "{{ states('sensor.climate_household') in ['away', 'coming_home'] or trigger.id == 'home' }}"
     actions:
-      - action: script.turn_on
-        target:
-          entity_id: script.climate_adaptive_apply
-        data:
-          variables:
-            thermostat: upstairs
-      - action: script.turn_on
-        target:
-          entity_id: script.climate_adaptive_apply
-        data:
-          variables:
-            thermostat: downstairs
+      # Away, or coming home on a warm day (pre-cool): the settings table. Coming home on a
+      # cold or mixed day, or home: put your own setpoints back (heats the house before you arrive).
+      - repeat:
+          for_each: [upstairs, downstairs]
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: >-
+                  {{ 'script.climate_adaptive_apply'
+                     if states('sensor.climate_household') == 'away'
+                        or (states('sensor.climate_household') == 'coming_home' and states('sensor.climate_day_type') == 'warm')
+                     else 'script.climate_adaptive_restore' }}
+              data:
+                variables:
+                  thermostat: "{{ repeat.item }}"
       - if:
           - condition: template
             value_template: "{{ trigger.id == 'away' and trigger.from_state.state == 'home' }}"

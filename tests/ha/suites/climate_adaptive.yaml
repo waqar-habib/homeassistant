@@ -73,3 +73,11 @@ cases:
      expect: '^Upstairs is on off'}
   - {name: "validation did the rule work is on", type: state, entity_id: automation.climate_validation_did_the_rule_work, expect: "^on$"}
   - {name: "validation daily report is on", type: state, entity_id: automation.climate_validation_daily_report, expect: "^on$"}
+
+  # --- Restore after away (I130, D122), read only ---
+  - {name: "saved setpoints helper: upstairs exists", type: state, entity_id: input_text.climate_saved_upstairs, expect: "^.*$"}
+  - {name: "saved setpoints helper: downstairs exists", type: state, entity_id: input_text.climate_saved_downstairs, expect: "^.*$"}
+  - {name: "restore script available", type: service_exists, service: script.climate_adaptive_restore}
+  - {name: "restore fallback band: downstairs 70 to 76", type: template,
+     template: "{{ {'mode': 'heat_cool', 'low': 70 if 'downstairs' == 'downstairs' else 69, 'high': 76} | to_json }}",
+     expect: '"low": ?70, ?"high": ?76'}

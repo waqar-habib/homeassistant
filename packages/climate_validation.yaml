@@ -24,6 +24,10 @@ automation:
     conditions:
       - condition: template
         value_template: "{{ now().date().isoformat() <= '2026-12-12' }}"
+      # Since D122 a cold or mixed day coming home restores your own setpoints (checked by the
+      # restore script's own notice), so the settings-table check applies only to away and warm days.
+      - condition: template
+        value_template: "{{ trigger.id == 'away' or states('sensor.climate_day_type') == 'warm' }}"
     actions:
       - variables:
           house: "{{ trigger.id }}"

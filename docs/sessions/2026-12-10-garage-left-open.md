@@ -14,3 +14,6 @@ The cover and activation traces cannot say. The opener's work light can show mov
 
 ## Owner answers
 Waqar inside at 15:03, not near the controls. Maham drove away and may have pressed the remote out of range. Nobody used a control until Waqar left and closed the door (his recollection 16:32; HA: close 16:26:18, light off 16:32). Reading: the 12:58 press was logged as accepted, so out of range does not fully fit; the 15:03 light event is unexplained and may be light-only (no door movement). Next: owner checks the myQ app activity history for 12:50 to 16:30; Maham tests one remote close from her usual departing spot while someone watches HA.
+
+## Closed (owner, evening)
+Owner's myQ history: Opened 12:53, Opened 12:56, Closed 16:26, nothing at 15:03. So the 12:57 press began a close that reversed (or a double press) and the door re-opened; 15:03 was a light-only event. Owner treats it as a one-time door malfunction; I128 closed. Kept: the left-open watch (D120). Owner will check the myQ app's own notifications. Suggested live test of the watch when convenient: open the door after 22:00 with someone home, expect both phones within about 20 minutes, close it, expect the quiet "closed now" notice. Auto-close not built.

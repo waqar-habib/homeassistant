@@ -1,6 +1,6 @@
 # Test report: Arrival garage (`arrival_garage`)
 
-Run 2026-12-06 01:47 CST. 10 of 10 passed.
+Run 2026-12-10 23:12 CST. 14 of 14 passed. Build: dark-house kitchen light.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -14,3 +14,7 @@ Run 2026-12-06 01:47 CST. 10 of 10 passed.
 | 8 | garage door reachable | pass | state=closed |
 | 9 | Waqar tracked by his iPhone only (I104) | pass | state=home |
 | 10 | garage notice script available | pass | registered |
+| 11 | indoor light group exists (dark-house check reads it) | pass | state=on |
+| 12 | kitchen ceiling light exists | pass | state=off |
+| 13 | sun entity exists (night check) | pass | state=below_horizon |
+| 14 | open rule has the dark-house step | pass | arrival_garage_open |

@@ -1,6 +1,10 @@
+# RESUME POINT (2026-12-10 ~23:15 CST, Pi 5)
+
+**Arrival fixes DEPLOYED (I129 live, I130 closed, D121, D122):** merged, `ha core check` clean, reloaded (no restart), suites arrival_garage 14/14 and climate_adaptive 35/35, backup `pre-arrival-fixes`. Nothing moved. **Next:** watch the next away trip (saved helpers fill, restore notice on coming home) and the first dark-house garage arrival; validation report to 12-12. Rollback: `git revert -m 1` of the merges + reload. Note `docs/sessions/2026-12-10-arrival-fixes-deploy.md`.
+
 # RESUME POINT (2026-12-10 ~22:00 CST, Pi 5)
 
-**Arrival fixes (I129 to I131, D121, D122): NOT LIVE except the 804 zone (now 150 m, live). Garage kitchen light (merged) and thermostat restore (branch `feat/climate-restore-after-away`) were edited in the Claude Remote clone, which is not /config. Pi 5 Terminal must run `git pull` then `docs/prompts/pi5/2026-12-10-arrival-fixes-deploy.md`.** Note `docs/sessions/2026-12-10-arrival-fixes.md`.
+**(Superseded, now deployed) Arrival fixes: was NOT LIVE except the 804 zone (now 150 m, live). Garage kitchen light (merged) and thermostat restore (branch `feat/climate-restore-after-away`) were edited in the Claude Remote clone, which is not /config. Pi 5 Terminal must run `git pull` then `docs/prompts/pi5/2026-12-10-arrival-fixes-deploy.md`.** Note `docs/sessions/2026-12-10-arrival-fixes.md`.
 
 # RESUME POINT (end of session, 2026-12-10 ~15:30 CST, Pi 5, read only)
 

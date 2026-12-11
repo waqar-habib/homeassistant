@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-07 20:27 CST. 31 of 31 passed. Build: Heat/cool on cold days.
+Run 2026-12-10 23:12 CST. 35 of 35 passed. Build: restore after away.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -35,3 +35,7 @@ Run 2026-12-07 20:27 CST. 31 of 31 passed. Build: Heat/cool on cold days.
 | 29 | off: flagged | pass | Upstairs is on off, not heat/cool. |
 | 30 | validation did the rule work is on | pass | state=on |
 | 31 | validation daily report is on | pass | state=on |
+| 32 | saved setpoints helper: upstairs exists | pass | state=unknown |
+| 33 | saved setpoints helper: downstairs exists | pass | state=unknown |
+| 34 | restore script available | pass | registered |
+| 35 | restore fallback band: downstairs 70 to 76 | pass | {"mode":"heat_cool","low":70,"high":76} |

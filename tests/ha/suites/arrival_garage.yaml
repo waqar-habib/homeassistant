@@ -26,3 +26,11 @@ cases:
   - {name: "Waqar tracked by his iPhone only (I104)", type: state, entity_id: person.waqar_habib,
      attributes: {device_trackers: "^\\['device_tracker.waqars_iphone'\\]$"}}
   - {name: "garage notice script available", type: service_exists, service: script.arrival_garage_notify}
+
+  # --- Dark-house kitchen light (I129, 2026-12-10), read only ---
+  - {name: "indoor light group exists (dark-house check reads it)", type: state, entity_id: light.indoor_lights, expect: "^(on|off)$"}
+  - {name: "kitchen ceiling light exists", type: state, entity_id: light.kitchen_ceiling, expect: "^(on|off)$"}
+  - {name: "sun entity exists (night check)", type: state, entity_id: sun.sun, expect: "^(above_horizon|below_horizon)$"}
+  - {name: "open rule has the dark-house step", type: template,
+     template: "{{ state_attr('automation.arrival_garage_open_on_arrival_dry_run_unless_live', 'id') }}",
+     expect: "^arrival_garage_open$"}

@@ -14,6 +14,8 @@
 #      wakes up after hours without location must not open the door. Logic: custom_templates/arrival_garage.jinja.
 #   4. Garage cover is closed, no active fault, vacation mode off.
 #   5. At least 30 minutes since the last run (any person).
+# Lights (I129): after its own open, at night (sun below horizon) with every indoor light off
+#   (light.indoor_lights off), it turns on light.kitchen_ceiling. Failure notice if it stays off.
 # Never auto-closes. If the door is still open 15 minutes after an open, both phones are told.
 # Door B (`cover.general_garage_door_garage_door_2`, shared home) is disabled (D66) and never used.
 
@@ -170,6 +172,35 @@ automation:
                         continue_on_error: true
                         target:
                           entity_id: cover.general_garage_door_garage_door
+                      # Dark house (owner 2026-12-10, I129): at night, when no indoor light is on, the
+                      # Kitchen Ceiling Lights come on so the family walks into a lit kitchen. Only here,
+                      # after this rule's own open (a manual garage press never reaches this step, I123).
+                      # Any indoor lamp already on, or daylight: nothing is touched.
+                      - if:
+                          - condition: state
+                            entity_id: sun.sun
+                            state: below_horizon
+                          - condition: state
+                            entity_id: light.indoor_lights
+                            state: "off"
+                        then:
+                          - action: light.turn_on
+                            continue_on_error: true
+                            target:
+                              entity_id: light.kitchen_ceiling
+                          - delay: "00:00:20"
+                          - if:
+                              - condition: not
+                                conditions:
+                                  - condition: state
+                                    entity_id: light.kitchen_ceiling
+                                    state: "on"
+                            then:
+                              - action: script.arrival_garage_notify
+                                data:
+                                  title: "Garage: {{ who }} arriving"
+                                  message: "The Kitchen Ceiling Lights did not turn on for the dark house."
+                                  level: urgent
                       - wait_template: "{{ not is_state('cover.general_garage_door_garage_door', 'closed') }}"
                         timeout: "00:02:00"
                         continue_on_timeout: true

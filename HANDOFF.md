@@ -1,6 +1,6 @@
 # RESUME POINT (2026-12-10 ~22:00 CST, Pi 5)
 
-**Arrival fixes (I129 to I131, D121):** garage rule now turns on the Kitchen Ceiling Lights at night when no indoor light is on (merged `a137455`). Thermostat cause found (I130): away band 68 to 78 is never restored; waits for GREEN LIGHT and your fallback band. 804 zone is already 100 m (I131), your call on 150 m. Note `docs/sessions/2026-12-10-arrival-fixes.md`.
+**Arrival fixes (I129 to I131, D121, D122): NOT LIVE except the 804 zone (now 150 m, live). Garage kitchen light (merged) and thermostat restore (branch `feat/climate-restore-after-away`) were edited in the Claude Remote clone, which is not /config. Pi 5 Terminal must run `git pull` then `docs/prompts/pi5/2026-12-10-arrival-fixes-deploy.md`.** Note `docs/sessions/2026-12-10-arrival-fixes.md`.
 
 # RESUME POINT (end of session, 2026-12-10 ~15:30 CST, Pi 5, read only)
 

@@ -6,7 +6,7 @@
 3. **Cold house (I130):** household went away 16:58 (rule set 68 to 78 on both, replacing the owner's 69 to 75 up and 71 to 76 down), coming_home 21:00 (cold day, same 68 to 78 band, no change), home 21:07 (rule does nothing at home). Indoor 69 to 71 F is above the low of 68, so no heat ran. Owner raised lows to 70 and 72 at 21:27. Zones are accurate: Leander 3000 m, Home 100 m, `arrival_home` 100 m; both phones listed in all four zones at home. The rule does not use the Leander zone; it uses the proximity sensor (within 5 km, towards) and fired 7 min before arrival.
 
 ## Done
-1. Garage rule: at night with all indoor lights off, turns on `light.kitchen_ceiling` right after its own open; failure notice after 20 s. Branch `feat/garage-arrival-kitchen-light`, merge `a137455`, `ha core check` valid (API), automations reloaded, 4 suite cases checked by hand.
+1. (NOT LIVE, clone is not /config; see the deploy prompt) Garage rule: at night with all indoor lights off, turns on `light.kitchen_ceiling` right after its own open; failure notice after 20 s. Branch `feat/garage-arrival-kitchen-light`, merge `a137455`, `ha core check` valid (API), automations reloaded, 4 suite cases checked by hand.
 
 ## Proposal for GREEN LIGHT (I130, Tier 3, nothing changed)
 1. Save each thermostat's setpoints (mode, low, high) into helpers just before the rule applies the away band, only if the thermostat is not already on a rule-set value.

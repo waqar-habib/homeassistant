@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-10 23:12 CST. 35 of 35 passed. Build: restore after away.
+Run 2026-12-12 00:53 CST. 36 of 36 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -15,27 +15,28 @@ Run 2026-12-10 23:12 CST. 35 of 35 passed. Build: restore after away.
 | 9 | someone home: no change | pass | {} |
 | 10 | summary text for the notice | pass | heat/cool 68 to 78 \| cool to 78 |
 | 11 | empty target counts as matching (no write) | pass | true |
-| 12 | day type is set | pass | state=cold |
-| 13 | household is known | pass | state=home |
-| 14 | proximity: Waqar distance | pass | state=0.0 |
-| 15 | proximity: Maham distance | pass | state=0.0 |
-| 16 | Waqar tracked by his iPhone only (I104) | pass | state=home |
-| 17 | thermostat Upstairs online | pass | state=heat_cool |
-| 18 | thermostat Downstairs online | pass | state=heat_cool |
-| 19 | adaptive rule is on | pass | state=on |
-| 20 | your-change-wins rule is on | pass | state=on |
-| 21 | away checks are on | pass | state=on |
-| 22 | daily self-test is on | pass | state=on |
-| 23 | apply script registered | pass | registered |
-| 24 | notify script available | pass | registered |
-| 25 | old either-person-away rule is gone | pass | unknown |
-| 26 | both heat/cool: no problem | pass |  |
-| 27 | home with cool: flagged | pass | Upstairs is on cool, not heat/cool. |
-| 28 | away, warm day cool: not flagged | pass |  |
-| 29 | off: flagged | pass | Upstairs is on off, not heat/cool. |
-| 30 | validation did the rule work is on | pass | state=on |
-| 31 | validation daily report is on | pass | state=on |
-| 32 | saved setpoints helper: upstairs exists | pass | state=unknown |
-| 33 | saved setpoints helper: downstairs exists | pass | state=unknown |
-| 34 | restore script available | pass | registered |
-| 35 | restore fallback band: downstairs 70 to 76 | pass | {"mode":"heat_cool","low":70,"high":76} |
+| 12 | day type is set | pass | state=warm |
+| 13 | silent phone does not read as home (I132) | pass | ok |
+| 14 | household is known | pass | state=home |
+| 15 | proximity: Waqar distance | pass | state=0.0 |
+| 16 | proximity: Maham distance | pass | state=40177.1653543307 |
+| 17 | Waqar tracked by his iPhone only (I104) | pass | state=home |
+| 18 | thermostat Upstairs online | pass | state=heat_cool |
+| 19 | thermostat Downstairs online | pass | state=heat_cool |
+| 20 | adaptive rule is on | pass | state=on |
+| 21 | your-change-wins rule is on | pass | state=on |
+| 22 | away checks are on | pass | state=on |
+| 23 | daily self-test is on | pass | state=on |
+| 24 | apply script registered | pass | registered |
+| 25 | notify script available | pass | registered |
+| 26 | old either-person-away rule is gone | pass | unknown |
+| 27 | both heat/cool: no problem | pass |  |
+| 28 | home with cool: flagged | pass | Upstairs is on cool, not heat/cool. |
+| 29 | away, warm day cool: not flagged | pass |  |
+| 30 | off: flagged | pass | Upstairs is on off, not heat/cool. |
+| 31 | validation did the rule work is on | pass | state=on |
+| 32 | validation daily report is on | pass | state=on |
+| 33 | saved setpoints helper: upstairs exists | pass | state={} |
+| 34 | saved setpoints helper: downstairs exists | pass | state={} |
+| 35 | restore script available | pass | registered |
+| 36 | restore fallback band: downstairs 70 to 76 | pass | {"mode":"heat_cool","low":70,"high":76} |

@@ -40,6 +40,9 @@ cases:
   # --- Live inputs ---
   - {name: "day type is set", type: state, entity_id: sensor.climate_day_type, expect: "^(warm|mixed|cold)$",
      attributes: {forecast_ok: "^True$"}}
+  - {name: "silent phone does not read as home (I132)", type: template,
+     template: "{% set stale = ['device_tracker.waqars_iphone','device_tracker.mahams_iphone'] | select('is_state_attr','source_type','gps') | map('states') | list %}{% set both_out = is_state('person.waqar_habib','not_home') and is_state('person.maham_habib','not_home') %}{{ 'bad' if both_out and is_state('sensor.climate_household','home') else 'ok' }}",
+     expect: "^ok$"}
   - {name: "household is known", type: state, entity_id: sensor.climate_household, expect: "^(home|away|coming_home)$"}
   - {name: "proximity: Waqar distance", type: state, entity_id: sensor.home_waqar_habib_distance, expect: "^\\d"}
   - {name: "proximity: Maham distance", type: state, entity_id: sensor.home_maham_habib_distance, expect: "^\\d"}

@@ -128,7 +128,7 @@
  ],
  "global_actions": {
   "lights_off": true,
-  "lights_on": true
+  "lights_on": false
  },
  "ha_icons": false,
  "ha_room_icons": false,
@@ -233,7 +233,7 @@
    "hidden": [
     "entity:scene.nursery_hatch_brahms_lullaby",
     "entity:scene.nursery_hatch_brown_noise",
-    "entity:scene.turn_off_lights"
+    "entity:scene.away"
    ],
    "order": [],
    "small": [],

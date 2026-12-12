@@ -1,3 +1,7 @@
+# RESUME POINT (end of session, 2026-12-12 ~01:15 CST, Pi 5)
+
+**State:** all merged to `main`, live, nothing half-built. Done today: I132 thermostat stale-phone fix (D-less, GREEN LIGHT, suite 36/36, merge `623764a`); I133 HomeDeck front door tile diagnosed (accurate, confusing design) and lock icon set to HA's own (merge `643e8d3`). **Resume:** read `docs/sessions/2026-12-12-thermostat-notices-front-door.md`. Owner tests the unlocked tile tomorrow and decides the garage `cover_no_highlight`; fallback is an upstream HomeDeck request. Then the 2026-12-10 backlog.
+
 # RESUME POINT (end of session, 2026-12-10 ~23:45 CST, Pi 5 via Claude Remote)
 
 **State:** everything is merged to `main` and live; nothing half-built. Today: arrival fixes deployed (dark-house kitchen light, thermostat restore after away, 804 zone 150 m; I129 to I131, D121, D122), garage left-open watch, 804 unlock test, climate page, scenes. **Resume:** read `docs/sessions/2026-12-10-session-end.md` (full ordered backlog). First the watch list (next night garage arrival, next away trip, I128 owner answer, validation to 12-12), then owner picks kiosk or voice. **Lesson:** Claude Remote edits a clone, not `/config`; deploy through the Pi 5 Terminal prompt.

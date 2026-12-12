@@ -14,3 +14,13 @@ HA state was correct and shows a 1 h gap between unlock (10:30) and lock (11:34)
 
 ## Resume point
 Owner: say the time you locked the door and saw "unlocked", and pick the I132 fix (or none).
+
+## Update (same session, after owner replies)
+1. I132 FIXED, owner GREEN LIGHT: silent-phone rule removed in `packages/climate_adaptive.yaml`, suite 36/36 (new regression case), backup `pre-climate-stale-phone`, merge `623764a`. Rollback `git revert -m 1 623764a` and reload templates.
+2. I133: owner screenshots proved HA state and tile correct (unlock 00:59:50, relock 01:00:10). The problem is design: labels hardcoded, colour conventions opposite for lock and garage. HomeDeck lock icon set to `ha` (merge `643e8d3`, rollback file `dashboards/homedeck/config-before-lock-icon.json`). Locked state looks right (01:07).
+
+## Resume point
+1. Owner unlocks the front door once tomorrow and sends a screenshot: open padlock expected.
+2. Owner decides garage `cover_no_highlight`.
+3. If labels and colours stay confusing: draft the upstream request for HomeDeck (#16 or new). Owner approved that fallback.
+4. Watch the next long stay away: the household sensor must stay `away` with a silent phone (I132).

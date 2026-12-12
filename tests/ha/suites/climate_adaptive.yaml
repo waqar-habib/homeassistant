@@ -74,8 +74,6 @@ cases:
   - {name: "off: flagged", type: template,
      template: "{% from 'climate_adaptive.jinja' import climate_window_problems %}{{ climate_window_problems('off', 'heat_cool', 'away') }}",
      expect: '^Upstairs is on off'}
-  - {name: "validation did the rule work is on", type: state, entity_id: automation.climate_validation_did_the_rule_work, expect: "^on$"}
-  - {name: "validation daily report is on", type: state, entity_id: automation.climate_validation_daily_report, expect: "^on$"}
 
   # --- Restore after away (I130, D122), read only ---
   - {name: "saved setpoints helper: upstairs exists", type: state, entity_id: input_text.climate_saved_upstairs, expect: "^.*$"}

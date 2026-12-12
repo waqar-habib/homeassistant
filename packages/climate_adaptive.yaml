@@ -4,7 +4,7 @@
 # 1. Day type at 05:00 from the daily forecast (weather.forecast_home): warm (high >= 75), cold (high <= 60), else mixed. Cold and mixed share targets (D106).
 #    Noon re-check: if the outdoor temperature is 8 F or more off today's forecast high, it decides instead (cold fronts).
 #    No forecast: mixed (heat/cool 68 to 78) and a notice.
-# 2. Household: home (someone home, or a phone silent for 2 h, or a person unknown: play safe), away (both out),
+# 2. Household: home (someone home, or a person unknown: play safe; a silent phone no longer counts, I132), away (both out),
 #    coming_home (both out and one within 5 km heading home; proximity integration "Home").
 # 3. Acts only when away (10 min) or coming home. Home: no change. Thermostats that are off are left off.
 # 4. Your changes win: any setpoint or mode change not made by this rule (thermostat, Nest app, Apple Home, HA app)
@@ -114,8 +114,7 @@ template:
           {%- for p, phone in people.items() -%}
             {%- set s = states('person.' ~ p) -%}
             {%- if s == 'home' -%}{%- set ns.home = true -%}
-            {%- elif s in ['unknown', 'unavailable'] or states[phone] is none
-                 or now() - states[phone].last_updated > timedelta(hours=2) -%}{%- set ns.unsure = true -%}
+            {%- elif s in ['unknown', 'unavailable'] or states[phone] is none -%}{%- set ns.unsure = true -%}
             {%- else -%}
               {%- set d = distance('person.' ~ p, 'zone.home') -%}
               {%- if d is number and d <= 5 and is_state('sensor.home_' ~ p ~ '_direction_of_travel', 'towards') -%}{%- set ns.coming = true -%}{%- endif -%}

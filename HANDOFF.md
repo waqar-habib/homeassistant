@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-12 ~07:45 CST, Pi 5 Claude Remote, read only)
+
+**State:** nothing changed. Scenes and morning notices checked: `docs/sessions/2026-12-12-homedeck-scenes-notices.md`, issues I134 to I136. **Resume:** owner GREEN LIGHT for the HomeDeck settings fix (I135, needs a Pi 5 Terminal prompt) and the deletions (I136).
+
 # RESUME POINT (end of session, 2026-12-12 ~01:15 CST, Pi 5)
 
 **State:** all merged to `main`, live, nothing half-built. Done today: I132 thermostat stale-phone fix (D-less, GREEN LIGHT, suite 36/36, merge `623764a`); I133 HomeDeck front door tile diagnosed (accurate, confusing design) and lock icon set to HA's own (merge `643e8d3`). **Resume:** read `docs/sessions/2026-12-12-thermostat-notices-front-door.md`. Owner tests the unlocked tile tomorrow and decides the garage `cover_no_highlight`; fallback is an upstream HomeDeck request. Then the 2026-12-10 backlog.

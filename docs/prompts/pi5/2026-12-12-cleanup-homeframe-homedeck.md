@@ -3,7 +3,7 @@
 - Target: pi5 (Terminal, in /config)
 - Date: 2026-12-12
 - Tier: 3 (deletions, add-on removal, HomeDeck settings)
-- GREEN LIGHT: **NOT YET GIVEN.** Owner asked for all three together (2026-12-12) but has not said GREEN LIGHT. Do not run until it is recorded here.
+- GREEN LIGHT: **GIVEN by the owner 2026-12-12** for all of parts A, B and C as one deploy, including Homeframe add-on removal. Owner reports the Cloudflare steps (route, DNS record, Access app) are done.
 
 ```
 git pull. Read HANDOFF.md, docs/issues.md (I134 to I136), docs/sessions/2026-12-12-homedeck-scenes-notices.md.

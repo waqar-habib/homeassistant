@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-12 00:53 CST. 36 of 36 passed.
+Run 2026-12-12 07:50 CST. 34 of 34 passed. Build: cleanup.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Run 2026-12-12 00:53 CST. 36 of 36 passed.
 | 13 | silent phone does not read as home (I132) | pass | ok |
 | 14 | household is known | pass | state=home |
 | 15 | proximity: Waqar distance | pass | state=0.0 |
-| 16 | proximity: Maham distance | pass | state=40177.1653543307 |
+| 16 | proximity: Maham distance | pass | state=0.0 |
 | 17 | Waqar tracked by his iPhone only (I104) | pass | state=home |
 | 18 | thermostat Upstairs online | pass | state=heat_cool |
 | 19 | thermostat Downstairs online | pass | state=heat_cool |
@@ -34,9 +34,7 @@ Run 2026-12-12 00:53 CST. 36 of 36 passed.
 | 28 | home with cool: flagged | pass | Upstairs is on cool, not heat/cool. |
 | 29 | away, warm day cool: not flagged | pass |  |
 | 30 | off: flagged | pass | Upstairs is on off, not heat/cool. |
-| 31 | validation did the rule work is on | pass | state=on |
-| 32 | validation daily report is on | pass | state=on |
-| 33 | saved setpoints helper: upstairs exists | pass | state={} |
-| 34 | saved setpoints helper: downstairs exists | pass | state={} |
-| 35 | restore script available | pass | registered |
-| 36 | restore fallback band: downstairs 70 to 76 | pass | {"mode":"heat_cool","low":70,"high":76} |
+| 31 | saved setpoints helper: upstairs exists | pass | state={} |
+| 32 | saved setpoints helper: downstairs exists | pass | state={} |
+| 33 | restore script available | pass | registered |
+| 34 | restore fallback band: downstairs 70 to 76 | pass | {"mode":"heat_cool","low":70,"high":76} |

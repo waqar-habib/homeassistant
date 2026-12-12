@@ -8,6 +8,7 @@ Facts only. Unknowns are tracked in `docs/decisions.md` under Open and in `docs/
 - Address: 192.168.1.36
 - Role: Home Assistant, Claude Terminal add-on, ha-mcp add-on, `/config` linked to GitHub
 - Planned: cloudflared add-on for remote access (D6)
+- Dashboard: HomeDeck. Homeframe retired 2026-12-12 (D124): add-on, `home.thehabibfam.cc` route, DNS and Access app removed
 - Break-glass: HA OS cannot run Raspberry Pi Connect. Route is iPhone, Raspberry Pi Connect to networkpi, then SSH to the Pi 5's SSH add-on over the LAN. Second route: HA web terminal through the Cloudflare URL
 
 ## networkpi (always-on backend)

@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-12 ~08:15 CST, Pi 5 Terminal)
+
+**State:** clean-up merged and live: Homeframe retired (D124, M24 cancelled), thermostat validation package deleted (I136), HomeDeck settings fixed and 0.19.4 reviewed (I135). Note `docs/sessions/2026-12-12-cleanup-homeframe-homedeck.md`. **Open for owner:** remove Home Screen icons and the TV app; guest room lamp offline (I134). **Resume:** backlog in `docs/sessions/2026-12-10-session-end.md`. Rollback: revert the merge, restore HomeDeck export or backup `pre-cleanup-homeframe-homedeck`.
+
 # RESUME POINT (2026-12-12 ~07:45 CST, Pi 5 Claude Remote, read only)
 
 **State:** nothing changed. Scenes and morning notices checked: `docs/sessions/2026-12-12-homedeck-scenes-notices.md`, issues I134 to I136. **Resume:** owner GREEN LIGHT for the HomeDeck settings fix (I135, needs a Pi 5 Terminal prompt) and the deletions (I136).

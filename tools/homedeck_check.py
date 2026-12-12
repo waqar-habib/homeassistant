@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GARAGE = "cover.general_garage_door_garage_door"
-REVIEWED = "0.19.3"
+REVIEWED = "0.19.4"
 
 
 def stored(name):

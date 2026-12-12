@@ -10,7 +10,7 @@ cases:
   - {name: "unlock automation queues (second arrival is not dropped)", type: template, template: "{{ state_attr('automation.arrival_804_unlock_on_arrival_dry_run_unless_live','mode') }}", expect: "^queued$"}
   - {name: "the 804 door is locked (nothing was unlocked)", type: state, entity_id: lock.804_front_door, expect: "^locked$"}
   # --- D112 (2026-12-09): mirror of the garage rule, 100 m zone, watchdog. Read only. ---
-  - {name: "zone Arrival 804 is 100 m", type: template, template: "{{ state_attr('zone.arrival_804','radius') | int }}", expect: "^100$"}
+  - {name: "zone Arrival 804 is 150 m (I131)", type: template, template: "{{ state_attr('zone.arrival_804','radius') | int }}", expect: "^150$"}
   - {name: "zone Arrival 804 is passive (person states do not change)", type: template, template: "{{ state_attr('zone.arrival_804','passive') }}", expect: "^True$"}
   - {name: "zone Arrival 804 sits on the pin (within 5 m of the owner's coordinates)", type: template,
      template: "{{ (distance(30.511402640663746, -97.78019557119269, state_attr('zone.arrival_804','latitude'), state_attr('zone.arrival_804','longitude')) * 1000) < 5 }}",

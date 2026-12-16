@@ -1,0 +1,162 @@
+# Kiosk charging rule (owner GREEN LIGHT 2026-12-16, D126, Tier 3 approved).
+# Why: the kiosk tablet sits on its charger 24/7; holding the battery between 30% and 80% protects it.
+# Rule: plug ON when the tablet battery is 30% or less, plug OFF when it is 80% or more, nothing in between.
+# Checked on every battery change and every 5 minutes (so an HA restart or a missed update self-corrects).
+# Safety: if the battery reading is unavailable, the rule does nothing (the plug keeps its state).
+# Master switch: input_boolean.kiosk_charging_rule (off = rule does nothing, plug stays as it is).
+# Failures: urgent notice to Waqar through script.notify_household (D85), at most one per 6 hours.
+# Entities: switch.kiosk_charger (meross_lan, D125), sensor.kiosk_battery_level, sensor.kiosk_battery_state.
+
+input_boolean:
+  kiosk_charging_rule:
+    name: "Kiosk charging rule"
+    icon: mdi:battery-charging-60
+
+input_datetime:
+  kiosk_charging_last_alert:
+    name: "Kiosk charging: last failure notice"
+    has_date: true
+    has_time: true
+    initial: "2000-01-01 00:00:00"
+
+automation:
+  - id: kiosk_charging_rule
+    alias: "Kiosk charging: keep battery 30 to 80"
+    description: "Plug on at 30% or less, off at 80% or more. Verifies the plug followed and sends an urgent notice to Waqar if not."
+    mode: single
+    trace:
+      stored_traces: 30
+    triggers:
+      - trigger: state
+        entity_id: sensor.kiosk_battery_level
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.kiosk_charging_rule
+        state: "on"
+      - condition: template
+        value_template: "{{ states('sensor.kiosk_battery_level') | is_number }}"
+    actions:
+      - variables:
+          level: "{{ states('sensor.kiosk_battery_level') | float }}"
+          plug: "{{ states('switch.kiosk_charger') }}"
+          want: >-
+            {{ 'on' if level <= 30 else ('off' if level >= 80 else 'none') }}
+      - if:
+          - condition: template
+            value_template: "{{ want != 'none' and plug in ['on', 'off'] and plug != want }}"
+        then:
+          - action: "switch.turn_{{ want }}"
+            target:
+              entity_id: switch.kiosk_charger
+            continue_on_error: true
+          - wait_template: "{{ is_state('switch.kiosk_charger', want) }}"
+            timeout: "00:01:00"
+            continue_on_timeout: true
+          - if:
+              - condition: template
+                value_template: "{{ not is_state('switch.kiosk_charger', want) }}"
+            then:
+              - action: script.turn_on
+                target:
+                  entity_id: script.kiosk_charging_alert
+                data:
+                  variables:
+                    problem: "the charger plug did not switch {{ want }} when the tablet battery was {{ level | int }}%"
+
+  - id: kiosk_charging_watch
+    alias: "Kiosk charging: watch for problems"
+    description: "Every 15 minutes. Urgent notice (max one per 6 hours) if the plug or battery reading is missing, the battery is 20% or less with the plug off, or 90% or more with the plug on."
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.kiosk_charging_rule
+        state: "on"
+    actions:
+      - variables:
+          level_ok: "{{ states('sensor.kiosk_battery_level') | is_number }}"
+          level: "{{ states('sensor.kiosk_battery_level') | float(50) }}"
+          stale_min: "{{ ((now() - states.sensor.kiosk_battery_level.last_updated).total_seconds() / 60) | round(0) }}"
+          problems: >-
+            {%- set p = [] -%}
+            {%- if states('switch.kiosk_charger') in ['unavailable', 'unknown'] -%}{%- set p = p + ['the charger plug reads ' ~ states('switch.kiosk_charger')] -%}{%- endif -%}
+            {%- if not level_ok -%}{%- set p = p + ['the tablet battery reading is ' ~ states('sensor.kiosk_battery_level')] -%}
+            {%- elif level <= 20 and is_state('switch.kiosk_charger', 'off') -%}{%- set p = p + ['the battery is ' ~ (level | int) ~ '% and the plug is off'] -%}
+            {%- elif level >= 90 and is_state('switch.kiosk_charger', 'on') -%}{%- set p = p + ['the battery is ' ~ (level | int) ~ '% and the plug is still on'] -%}{%- endif -%}
+            {{ p | join(', ') }}
+      - if:
+          - condition: template
+            value_template: "{{ problems != '' }}"
+        then:
+          - action: script.turn_on
+            target:
+              entity_id: script.kiosk_charging_alert
+            data:
+              variables:
+                problem: "{{ problems }}"
+
+  # Daily self-test (owner rule 2026-12-04): speaks only on failure.
+  - id: kiosk_charging_self_test
+    alias: "Kiosk charging: daily self-test"
+    description: "09:45 daily. Notifies Waqar (urgent) only if the rule is off or an entity it needs is missing."
+    mode: single
+    triggers:
+      - trigger: time
+        at: "09:45:00"
+    actions:
+      - variables:
+          problems: >-
+            {%- set p = [] -%}
+            {%- if not is_state('input_boolean.kiosk_charging_rule', 'on') -%}{%- set p = p + ['the charging rule switch is off'] -%}{%- endif -%}
+            {%- if not is_state('automation.kiosk_charging_keep_battery_30_to_80', 'on') -%}{%- set p = p + ['the charging automation is off'] -%}{%- endif -%}
+            {%- if not is_state('automation.kiosk_charging_watch_for_problems', 'on') -%}{%- set p = p + ['the problem watch is off'] -%}{%- endif -%}
+            {%- if states('switch.kiosk_charger') in ['unavailable', 'unknown'] -%}{%- set p = p + ['the charger plug reads ' ~ states('switch.kiosk_charger')] -%}{%- endif -%}
+            {%- if not (states('sensor.kiosk_battery_level') | is_number) -%}{%- set p = p + ['the tablet battery reading is ' ~ states('sensor.kiosk_battery_level')] -%}{%- endif -%}
+            {{ p | join(', ') }}
+      - if:
+          - condition: template
+            value_template: "{{ problems != '' }}"
+        then:
+          - action: script.turn_on
+            target:
+              entity_id: script.kiosk_charging_alert
+            data:
+              variables:
+                problem: "{{ problems }}"
+                force: true
+
+script:
+  kiosk_charging_alert:
+    alias: "Kiosk charging: failure notice"
+    description: "Urgent notice to Waqar, at most one per 6 hours (the daily self-test always sends)."
+    mode: queued
+    fields:
+      problem:
+        description: "What went wrong, in plain English"
+      force:
+        description: "Send even inside the 6 hour quiet period"
+    sequence:
+      - if:
+          - condition: template
+            value_template: >-
+              {{ (force | default(false)) or
+                 (now().timestamp() - (state_attr('input_datetime.kiosk_charging_last_alert', 'timestamp') | float(0))) > 21600 }}
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.kiosk_charging_last_alert
+            data:
+              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+          - action: script.notify_household
+            data:
+              title: "Kiosk charging problem"
+              message: "The kitchen tablet charging rule has a problem: {{ problem }}. The plug stays as it is; check the tablet."
+              to: waqar
+              level: urgent
+              group: kiosk

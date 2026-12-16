@@ -9,3 +9,6 @@
 
 ## Resume point
 Charging rule (plug on at 30% or less, off at 80%, failure notice through `script.notify_household`, daily self-test), kiosk sleep and wake, I100 entity cleanup. Owner enables the wake sensors listed in the reply (see HANDOFF).
+
+## Part 2: charging rule (D126)
+Built on `feat/kiosk-charging-rule`, backup `pre-kiosk-charging`, `ha core check` clean, reload, suite 12/12, merged to main. Rule switch turned on after the reload; manual triggers of the rule and the watch ran clean with no action (battery 75%). The plug was off since 12:19 (cause not Claude; likely a manual or Meross app switch). Open: first live on at 30% and off at 80% not yet observed.

@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-16 ~10:30 CST, Pi 5 Terminal)
+
+**State:** kiosk charger plug live: `switch.kiosk_charger` (meross_lan v6.0.4, HTTP only, System, hidden from Assist and Siri), tested on/off, suite `kiosk_charger` 7/7, D125, backup `pre-meross-lan`. Note `docs/sessions/2026-12-16-meross-kiosk-plug.md`. **Resume:** owner enables the wake sensors on the tablet; then charging rule design, sleep and wake, I100. Rollback: remove the Meross LAN integration, uninstall in HACS, restart, or restore the backup.
+
 # RESUME POINT (2026-12-15 ~18:00 CST, Pi 5 Claude Remote)
 
 **State:** adhan pause and skip switch cleared, both removed from the HomeKit bridge (I137 closed). All adhan and evening automations on. Note `docs/sessions/2026-12-15-adhan-skip-switches.md`. **Resume:** owner checks Isha played, deletes the leftover tiles and any Apple Home scene that set them, then the 12-12 backlog below.

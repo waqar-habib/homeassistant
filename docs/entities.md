@@ -303,3 +303,10 @@ Findings:
 | `switch.outdoor_lights` | switch.outdoor_porch, switch.outdoor_driveway | on/off |
 
 Note: `light.study_floor_lamp` and `light.guest_room_nightstand` (switch_as_x) are disabled by the owner; use the `switch.*` entities.
+
+## Kiosk charger plug (2026-12-16, D125)
+| Entity | Name | Domain | Integration | Area | Notes |
+|---|---|---|---|---|---|
+| `switch.kiosk_charger` | Kiosk Charger | switch | meross_lan (HTTP only, 192.168.1.168) | System | Powers the kiosk tablet. Not exposed to Assist, not in the HomeKit bridge. Was `switch.kiosk`. |
+| `sensor.kiosk_battery_level` | 820kiosk Kiosk Battery level | sensor | mobile_app | | Tablet battery %, for the charging rule |
+| `sensor.kiosk_battery_state` | 820kiosk Kiosk Battery state | sensor | mobile_app | | charging, discharging, full, not_charging |

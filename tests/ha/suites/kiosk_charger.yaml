@@ -1,0 +1,11 @@
+# Kiosk charger plug via meross_lan (owner 2026-12-16). Read only: the plug is never switched here.
+# Run: python3 tests/ha/run.py kiosk_charger
+title: Kiosk charger plug
+cases:
+  - {name: "Plug entity exists and is available (on or off)", type: state, entity_id: switch.kiosk_charger, expect: '^(on|off)$'}
+  - {name: "Plug is in the System area", type: template, template: "{{ area_id('switch.kiosk_charger') }}", expect: '^system$'}
+  - {name: "Meross LAN integration is loaded", type: template, template: "{{ integration_entities('meross_lan') | select('search','^switch\\.kiosk_charger$') | list | count }}", expect: '^1$'}
+  - {name: "Tablet battery level is readable", type: state, entity_id: sensor.kiosk_battery_level, expect: '^[0-9]+(\.[0-9]+)?$'}
+  - {name: "Tablet battery state is readable", type: state, entity_id: sensor.kiosk_battery_state, expect: '^(charging|discharging|full|not_charging)$'}
+  - {name: "Reserved IP 192.168.1.168 answers", type: command, argv: [sh, -c, "ping -c1 -W2 192.168.1.168 >/dev/null 2>&1 && echo up || echo down"], expect: '^up'}
+  - {name: "Plug is not in the HomeKit bridge YAML or packages", type: command, argv: [sh, -c, "grep -rl 'switch.kiosk_charger' configuration.yaml packages | wc -l"], expect: '^0$'}

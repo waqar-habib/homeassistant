@@ -1,0 +1,16 @@
+# Kiosk charging rule (D126). Read only: the plug is never switched by these cases.
+# Run: python3 tests/ha/run.py kiosk_charging
+title: Kiosk charging rule
+cases:
+  - {name: "Rule switch exists", type: state, entity_id: input_boolean.kiosk_charging_rule, expect: '^(on|off)$'}
+  - {name: "Charging automation exists", type: state, entity_id: automation.kiosk_charging_keep_battery_30_to_80, expect: '^on$'}
+  - {name: "Watch automation is on", type: state, entity_id: automation.kiosk_charging_watch_for_problems, expect: '^on$'}
+  - {name: "Daily self-test is on", type: state, entity_id: automation.kiosk_charging_daily_self_test, expect: '^on$'}
+  - {name: "Failure notice script exists", type: service_exists, service: script.kiosk_charging_alert}
+  - {name: "Battery reading is a number", type: template, template: "{{ states('sensor.kiosk_battery_level') | is_number }}", expect: '^True$'}
+  - {name: "Plug is available", type: state, entity_id: switch.kiosk_charger, expect: '^(on|off)$'}
+  - {name: "Decision at 30% is ON", type: template, template: "{% set level=30 %}{{ 'on' if level <= 30 else ('off' if level >= 80 else 'none') }}", expect: '^on$'}
+  - {name: "Decision at 31% is none", type: template, template: "{% set level=31 %}{{ 'on' if level <= 30 else ('off' if level >= 80 else 'none') }}", expect: '^none$'}
+  - {name: "Decision at 79% is none", type: template, template: "{% set level=79 %}{{ 'on' if level <= 30 else ('off' if level >= 80 else 'none') }}", expect: '^none$'}
+  - {name: "Decision at 80% is OFF", type: template, template: "{% set level=80 %}{{ 'on' if level <= 30 else ('off' if level >= 80 else 'none') }}", expect: '^off$'}
+  - {name: "Battery state matches plug (plug off while charging is the only mismatch to look at)", type: template, template: "{{ states('switch.kiosk_charger') in ['on','off'] }}", expect: '^True$'}

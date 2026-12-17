@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-16 late, Pi 5 Terminal)
+
+**State:** charging rule live (D126). Tablet plugged into the Meross plug, plug switched on by the owner at 72% so the OFF path is under test: expect `switch.kiosk_charger` off at 80% (trace `automation.kiosk_charging_keep_battery_30_to_80`). ON path at 30% not yet seen. Wake sensors seen: `binary_sensor.kiosk_interactive`, `sensor.kiosk_screen_brightness` (72). `sensor.kiosk_light_sensor` still unknown, no proximity, no motion entity. **Resume:** owner checks Kiosk Satellite options in the morning (front-camera motion detection, screen control) and says when done; Claude verifies the motion entity flips, then builds sleep and wake (5 min dim clock, screen off 23:00 to 05:00, wake on motion). Check the 80% off trace first.
+
 # RESUME POINT (2026-12-16 ~15:40 CST, Pi 5 Terminal)
 
 **State:** kiosk charging rule LIVE (D126): plug on at 30% or less, off at 80% or more, urgent notice on failure, daily self-test 09:45. Suite `kiosk_charging` 12/12, backup `pre-kiosk-charging`. At deploy the battery was 75% and the plug off (since 12:19, not by Claude), so no action yet. **Resume:** watch the first real on at 30% (trace `automation.kiosk_charging_keep_battery_30_to_80`) and off at 80%; owner enables wake sensors after that, then kiosk sleep and wake and I100. Rollback: `input_boolean.kiosk_charging_rule` off, or revert the merge and reload.

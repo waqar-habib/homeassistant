@@ -12,3 +12,6 @@ Charging rule (plug on at 30% or less, off at 80%, failure notice through `scrip
 
 ## Part 2: charging rule (D126)
 Built on `feat/kiosk-charging-rule`, backup `pre-kiosk-charging`, `ha core check` clean, reload, suite 12/12, merged to main. Rule switch turned on after the reload; manual triggers of the rule and the watch ran clean with no action (battery 75%). The plug was off since 12:19 (cause not Claude; likely a manual or Meross app switch). Open: first live on at 30% and off at 80% not yet observed.
+
+## Part 3: wake sensors check
+Tablet had been unplugged (owner switched the plug off at 12:19 and unplugged it), then plugged into the Meross plug again and the plug switched on by the owner at 72%. New wake entities: `binary_sensor.kiosk_interactive` (on), `sensor.kiosk_screen_brightness` (72). Still missing: light sensor reading, proximity, any motion entity. Owner checks Kiosk Satellite options the next morning. Resume: verify the 80% off trace, then motion wake and the sleep/wake build.

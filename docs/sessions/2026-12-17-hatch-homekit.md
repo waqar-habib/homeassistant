@@ -7,3 +7,8 @@
 5. Entities: no other switch changed. Earlier entries (`switch.hatch` HACS, update and auto-update switches, toddler lock) are config or diagnostic category or disabled, so HomeKit should skip them. Not checked against Apple Home.
 
 Resume: owner confirms the Siri on/off and the HomeDeck tile in Master Bedroom. Rollback: move the switch out of Master Bedroom, or remove it from the bridge via its options, or restore backup `pre-hatch-homekit`.
+
+## Follow-up (owner, 2026-12-17)
+6. Apple Home did not show Hatch after the reload. Cause: the HASS Bridge is in include mode with an explicit entity list. Domains only pre-select the entities on the next screen, so a new entity must be ticked there.
+7. Fix (owner, via HomeKit Bridge options): Hatch (`switch.nursery_hatch_brown_noise`) ticked and saved. Owner confirmed in Apple Home and Siri on/off works.
+8. Verified by owner: Apple Home tile and Siri "turn on/off Hatch" work.

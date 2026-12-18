@@ -1,6 +1,6 @@
 # RESUME POINT (2026-12-17 ~22:00 CST, Pi 5 Terminal)
 
-**State:** Hatch device now in Master Bedroom (verified). Switch `switch.nursery_hatch_brown_noise` is named "Hatch", area Master Bedroom, and exposed to HomeKit (HASS Bridge reloaded; backup `pre-hatch-homekit`). Main at `64c7a74`. **Resume:** owner checks the Hatch tile in Master Bedroom on HomeDeck and "Hey Siri, turn on/off Hatch" in Apple Home. Also still open: the Nursery request from earlier (not done, owner's question about where the switch should sit).
+**State:** Hatch in Master Bedroom. Switch `switch.nursery_hatch_brown_noise` (named "Hatch") is in Apple Home and Siri on/off works (owner-verified 2026-12-17). The HASS Bridge is include mode with an explicit entity list, so new entities need ticking there. **Resume:** the Nursery placement request from earlier is still open (not done). Check the HomeDeck tile in Master Bedroom.
 
 # RESUME POINT (2026-12-17 ~19:20 CST, Pi 5 Terminal)
 

@@ -5,11 +5,6 @@
     "complete": true
   },
   {
-    "name": "Check bed sheets",
-    "id": "9d7522badd824d5c94136dea74f3e65d",
-    "complete": false
-  },
-  {
     "name": "Reg milk",
     "id": "1c359840ad134941a684cfbafae3a1e0",
     "complete": true
@@ -205,7 +200,7 @@
     "complete": false
   },
   {
-    "name": "Sharpener",
+    "name": "Pencil Sharpener",
     "id": "2d9e413c00b946ed869bd16f475d92c6",
     "complete": false
   },
@@ -270,33 +265,38 @@
     "complete": false
   },
   {
-    "name": "Tortillas",
-    "id": "7d0233e286994e91b0cdb4cfffbaea04",
-    "complete": false
-  },
-  {
-    "name": "Butter",
-    "id": "1e9e89a4470c4a76bc41ad644bf604e4",
+    "name": "Butter tortillas 20ct (2 packs)",
+    "id": "797687b2dc444fdab5c9e6f8a54abf9d",
     "complete": false
   },
   {
     "name": "Cottage cheese",
-    "id": "df95f58443af4fc1bdc50b28ce13c7f7",
+    "id": "1878ef71978e4057b802ee5a4cdc2889",
     "complete": false
   },
   {
-    "name": "Sweetened milk",
-    "id": "5cf1bc4770dd45a18b36a35c8a2195c6",
+    "name": "Noor yogurt",
+    "id": "97e6af66a26344fc928b7bbba3b895cc",
     "complete": false
   },
   {
-    "name": "Baby yogurt",
-    "id": "50942bc30c934cedbb62115f6f6f4f65",
+    "name": "Raviolini",
+    "id": "71532ba03fec43be9690dd5e51608824",
     "complete": false
   },
   {
-    "name": "Eyelashes",
-    "id": "97e6ee5a2cd4470384fbbc485a2cd83b",
+    "name": "Waqar eggs",
+    "id": "4187c343ae8a4389804e29f750e5fe81",
+    "complete": false
+  },
+  {
+    "name": "Reg milk 1/2 gal",
+    "id": "ca993d9707a54c20926c08e636567943",
+    "complete": false
+  },
+  {
+    "name": "Heavy cream tall",
+    "id": "b6dec372d126479e994c7e1faaf2c1c8",
     "complete": false
   }
 ]

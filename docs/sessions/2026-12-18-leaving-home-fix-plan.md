@@ -1,0 +1,10 @@
+# 2026-12-18 Fix plan v0.1: I'm Leaving / I'm Home, Welcome-home notices, kiosk presence, night arrival (draft, no GREEN LIGHT yet)
+
+Findings: `docs/sessions/2026-12-18-leaving-home-scenes-welcome-notices.md`. Nothing is built.
+
+F1 Scenes to scripts. `script.i_m_leaving` and `script.i_m_home` replace the two scenes (same names for HomeDeck and Siri). Daylight (`sun.sun` above horizon): no lights. Night: today's light sets. I'm Leaving also sets the thermostats (option A: away band now, own setpoints saved; or B: nothing). Needs owner choice.
+F2 `sensor.climate_household`: real 5 km (miles converted), not inside any away place (Sasural, Cedar Park), "coming_home" must hold 2 min, one "Welcome home" per trip and only if a thermostat changed.
+F3 Kiosk presence. `person.820_purmela` tracks `device_tracker.kiosk`, so `zone.home` is never 0. Consumers: evening lights off when everyone leaves (never fires), evening away lamps (never runs), sunset lights (always runs). Fix: (a) remove the tracker from that person (People settings or person API), (b) new template sensor counting only Waqar and Maham at home, three consumers use it, (c) location reporting off in the tablet's Companion app. New behaviour to expect: lights go off 5 min after both leave, Evening Away runs when nobody is home.
+F4 Night arrival (`arrival_garage_open`, after its own live open, all existing guards kept): sun below horizon and nobody else home before the arrival. Then (1) thermostats restore (`climate_adaptive_restore` both), (2) `evening` label lamps on (13 lamps, includes kitchen ceiling, so it replaces the I129 step), (3) running Evening Away is stopped so it cannot switch lamps off later, (4) one notice. Dry run: notice only.
+
+Process: backup `pre-leaving-home-fixes`, branch, `ha core check`, reload only (scripts, scenes, templates, automations; no restart), suites `climate_adaptive`, `arrival_garage`, `scenes_household` plus new `presence_kiosk`, notify, merge, trace checks. Rollback: revert the merge and reload, restore the scenes, re-add the tracker to the person.

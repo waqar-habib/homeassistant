@@ -1,0 +1,64 @@
+# Hatch brown noise switch (owner GREEN LIGHT 2026-12-17). The Hatch sound list shows brown noise as "2".
+# Entity: media_player.nursery_hatch_media_player (integration ha_hatch), sound mode "BrownNoise".
+# On: select BrownNoise and play. Off: stop. The switch reads on only while the Hatch is playing BrownNoise.
+# Failures: urgent notice to Waqar through script.notify_household (D85).
+# Other Hatch sounds are untouched. nursery_bedtime still never touches the Hatch.
+# Rollback: remove this file and reload, or restore backup pre-hatch-brown-noise.
+
+template:
+  - switch:
+      - unique_id: nursery_hatch_brown_noise_switch
+        name: "Nursery Hatch brown noise"
+        icon: mdi:waveform
+        state: >-
+          {{ is_state('media_player.nursery_hatch_media_player', 'playing')
+             and state_attr('media_player.nursery_hatch_media_player', 'sound_mode') == 'BrownNoise' }}
+        turn_on:
+          - action: media_player.select_sound_mode
+            target:
+              entity_id: media_player.nursery_hatch_media_player
+            data:
+              sound_mode: BrownNoise
+          - action: media_player.media_play
+            target:
+              entity_id: media_player.nursery_hatch_media_player
+          - wait_template: >-
+              {{ is_state('media_player.nursery_hatch_media_player', 'playing')
+                 and state_attr('media_player.nursery_hatch_media_player', 'sound_mode') == 'BrownNoise' }}
+            timeout: "00:00:20"
+            continue_on_timeout: true
+          - if:
+              - condition: not
+                conditions:
+                  - condition: template
+                    value_template: >-
+                      {{ is_state('media_player.nursery_hatch_media_player', 'playing')
+                         and state_attr('media_player.nursery_hatch_media_player', 'sound_mode') == 'BrownNoise' }}
+            then:
+              - action: script.notify_household
+                data:
+                  title: "Hatch brown noise problem"
+                  message: "The Hatch did not start brown noise in the nursery. Check the Hatch."
+                  to: waqar
+                  level: urgent
+                  group: hatch
+        turn_off:
+          - action: media_player.media_stop
+            target:
+              entity_id: media_player.nursery_hatch_media_player
+          - wait_template: >-
+              {{ not is_state('media_player.nursery_hatch_media_player', 'playing') }}
+            timeout: "00:00:20"
+            continue_on_timeout: true
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ is_state('media_player.nursery_hatch_media_player', 'playing') }}
+            then:
+              - action: script.notify_household
+                data:
+                  title: "Hatch brown noise problem"
+                  message: "The Hatch did not stop in the nursery. Check the Hatch."
+                  to: waqar
+                  level: urgent
+                  group: hatch

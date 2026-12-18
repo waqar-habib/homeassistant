@@ -124,6 +124,8 @@ Integration `ha_hatch`, one device (`Hatch`, model RestIot, sw 7.1.645). Device 
 | `scene.nursery_hatch_white_noise` | White Noise | scene | ha_hatch | Nursery (inherited) | not checked |
 | `scene.nursery_hatch_brahms_lullaby_2` | Brahms Lullaby | scene | ha_hatch | Nursery (inherited) | not checked; name duplicates the first Brahms scene |
 
+- `switch.nursery_hatch_brown_noise` (template, `packages/nursery_hatch.yaml`, 2026-12-17): on plays BrownNoise (the Hatch's "2"), off stops it. Reads on only while the Hatch plays BrownNoise.
+
 Not part of the Hatch device, listed so nobody confuses them:
 - `switch.hatch` ("Hatch Rest Mini Sound Machine", platform `hacs`, state on, no area) and `update.hatch_rest_mini_sound_machine_update`. These come from a HACS custom integration, not `ha_hatch`. Their area is unassigned.
 

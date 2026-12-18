@@ -1,6 +1,6 @@
 # RESUME POINT (2026-12-17 18:26 CST, Pi 5 Terminal)
 
-**State:** Tonight's Isha adhan (12-17, due 18:44) is skipped by running `script.adhan_pause` for 5.5 h. `timer.adhan_pause` is active and ends 23:55 CST on 12-17, so Friday's prayers play as normal. No config changed. Note `docs/sessions/2026-12-17-isha-skip-tonight.md`. **Resume:** check the `automation.adhan_isha` trace after 18:44 CST on 12-17 for the skip. Kiosk charging and wake work from 12-16 still pending as listed below.
+**State:** Tonight's Isha adhan (12-17, due 18:44) is skipped by running `script.adhan_pause` for 5.5 h. `timer.adhan_pause` is active and ends 23:55 CST on 12-17, so Friday's prayers play as normal. No config changed. Note `docs/sessions/2026-12-17-isha-skip-tonight.md`. **Resume:** skip verified (owner heard no adhan at 18:44; trace `failed_conditions` at condition 1). Kiosk charging and wake work from 12-16 still pending as listed below.
 
 # RESUME POINT (2026-12-16 late, Pi 5 Terminal)
 

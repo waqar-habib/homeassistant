@@ -1,6 +1,6 @@
 # RESUME POINT (2026-12-17 ~22:00 CST, Pi 5 Terminal)
 
-**State:** Hatch in Master Bedroom. Switch `switch.nursery_hatch_brown_noise` (named "Hatch") is in Apple Home and Siri on/off works (owner-verified 2026-12-17). The HASS Bridge is include mode with an explicit entity list, so new entities need ticking there. **Resume:** the Nursery placement request from earlier is still open (not done). Check the HomeDeck tile in Master Bedroom.
+**State:** Hatch in Master Bedroom. Switch `switch.nursery_hatch_brown_noise` (named "Hatch") is in Apple Home and Siri on/off works (owner-verified 2026-12-17). The HASS Bridge is include mode with an explicit entity list, so new entities need ticking there. **Resume:** nothing open for Hatch. The Nursery placement request was closed by the owner (no change, stays in Master Bedroom).
 
 # RESUME POINT (2026-12-17 ~19:20 CST, Pi 5 Terminal)
 

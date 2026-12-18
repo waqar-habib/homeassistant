@@ -8,7 +8,7 @@
 template:
   - switch:
       - unique_id: nursery_hatch_brown_noise_switch
-        name: "Nursery Hatch brown noise"
+        name: "Hatch"
         icon: mdi:waveform
         state: >-
           {{ is_state('media_player.nursery_hatch_media_player', 'playing')

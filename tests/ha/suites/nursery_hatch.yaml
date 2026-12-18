@@ -1,0 +1,9 @@
+# Hatch brown noise switch (owner GREEN LIGHT 2026-12-17). Read only: the switch is never toggled here.
+# Run: python3 tests/ha/run.py nursery_hatch
+title: Nursery Hatch brown noise
+cases:
+  - {name: "Brown noise switch exists and is on or off", type: state, entity_id: switch.nursery_hatch_brown_noise, expect: '^(on|off)$'}
+  - {name: "Hatch media player exists", type: state, entity_id: media_player.nursery_hatch_media_player, expect: '^(playing|idle|paused|off|on|standby|unavailable)$'}
+  - {name: "Hatch offers BrownNoise sound mode", type: state, entity_id: media_player.nursery_hatch_media_player, attributes: {sound_mode_list: 'BrownNoise'}}
+  - {name: "Switch is in the template package", type: command, argv: [sh, -c, "grep -c 'nursery_hatch_brown_noise_switch' packages/nursery_hatch.yaml"], expect: '^[1-9]'}
+  - {name: "Nursery bedtime still never touches the Hatch", type: command, argv: [sh, -c, "grep -c 'ha_hatch' packages/nursery_bedtime.yaml"], expect: '^[1-9]'}

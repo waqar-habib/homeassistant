@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-17 ~22:00 CST, Pi 5 Terminal)
+
+**State:** Hatch device now in Master Bedroom (verified). Switch `switch.nursery_hatch_brown_noise` is named "Hatch", area Master Bedroom, and exposed to HomeKit (HASS Bridge reloaded; backup `pre-hatch-homekit`). Main at `64c7a74`. **Resume:** owner checks the Hatch tile in Master Bedroom on HomeDeck and "Hey Siri, turn on/off Hatch" in Apple Home. Also still open: the Nursery request from earlier (not done, owner's question about where the switch should sit).
+
 # RESUME POINT (2026-12-17 ~19:20 CST, Pi 5 Terminal)
 
 **State:** Hatch brown noise switch live: `switch.nursery_hatch_brown_noise` (owner GREEN LIGHT). Merged to main as `7179f84`, suite `nursery_hatch` 5/5, backup `pre-hatch-brown-noise`. Tested on and off with the baby out of the room. **Resume:** none. Note `docs/sessions/2026-12-17-hatch-brown-noise.md`. Pending from earlier: the kiosk wake and sleep work from 12-16.

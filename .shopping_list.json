@@ -1,47 +1,302 @@
 [
   {
-    "name": "Tea bags",
+    "name": "Tea bags (out of stock)",
     "id": "7634e734407d40cf93b34dda549a886a",
-    "complete": false
+    "complete": true
   },
   {
-    "name": "Shredded cheese",
+    "name": "Check bed sheets",
     "id": "9d7522badd824d5c94136dea74f3e65d",
     "complete": false
   },
   {
     "name": "Reg milk",
     "id": "1c359840ad134941a684cfbafae3a1e0",
-    "complete": false
+    "complete": true
   },
   {
     "name": "Reg eggs",
     "id": "dce3f6916be64be0bfa3a68b7aac9a84",
-    "complete": false
+    "complete": true
   },
   {
     "name": "Yogurt reg",
     "id": "620c151f68dd4764ad7982418ac0a131",
-    "complete": false
+    "complete": true
   },
   {
     "name": "Pomegranate",
     "id": "9a0f4e05e00d41488207dc9f6873c3d1",
-    "complete": false
+    "complete": true
   },
   {
     "name": "Noor’s milk",
     "id": "cbe12f7bdbd541918988b8035e3a80ef",
-    "complete": false
+    "complete": true
   },
   {
-    "name": "Nescafé espresso gold (soon, await coupon)",
+    "name": "Nescafé espresso gold (check big size)",
     "id": "d739c394a9a543d185dbc1821aa1a63d",
-    "complete": false
+    "complete": true
   },
   {
     "name": "Bananas",
     "id": "3d91ddb08a3542eca540f35544e33dbf",
+    "complete": true
+  },
+  {
+    "name": "Avocado",
+    "id": "37afd867049a408487a9a31518454627",
+    "complete": true
+  },
+  {
+    "name": "Snapware",
+    "id": "69f361fe2666451f9b2666b3aa3b7c26",
+    "complete": true
+  },
+  {
+    "name": "Graham crackers",
+    "id": "5c073b874ebd4a76949f68d4c1f2bb63",
+    "complete": true
+  },
+  {
+    "name": "Cake mix",
+    "id": "a6608dff27314b65bb03c0dee37069ee",
+    "complete": true
+  },
+  {
+    "name": "Condensed milk",
+    "id": "11718803ecb14f8e9586812f8712735d",
+    "complete": true
+  },
+  {
+    "name": "Noor egg",
+    "id": "af8d858d56de4e4c8398c08ddd420166",
+    "complete": true
+  },
+  {
+    "name": "Evaporated milk",
+    "id": "5075f2938b2d46c5a7ee1b0a954e8feb",
+    "complete": true
+  },
+  {
+    "name": "Prunes",
+    "id": "fd5dbe7ae92e4558b1bb3b06b0f87d77",
+    "complete": true
+  },
+  {
+    "name": "Country white",
+    "id": "725df1c2ed184767bed2fce6ce32b910",
+    "complete": true
+  },
+  {
+    "name": "Butter",
+    "id": "67f2f989d0dc48e7a78f33cb6eab8578",
+    "complete": true
+  },
+  {
+    "name": "Tilapia",
+    "id": "658ae0abd6454b69804c8f657998476e",
+    "complete": true
+  },
+  {
+    "name": "Vanilla extract",
+    "id": "c5bdc7c8dee0446ebc17c7ca857b0516",
+    "complete": true
+  },
+  {
+    "name": "Noor yogurt cups",
+    "id": "887b59d9e5354eb38fdee65424305baa",
+    "complete": true
+  },
+  {
+    "name": "Cool whip (2)",
+    "id": "148653570b63402ca2143723744f6dca",
+    "complete": true
+  },
+  {
+    "name": "Pudding mix family pack and one regular",
+    "id": "e24bbf7a010141c0b97ae4bf951f7acb",
+    "complete": true
+  },
+  {
+    "name": "Butter tortillas",
+    "id": "73e7ab65d08941caacf98d0fb2ce821c",
+    "complete": true
+  },
+  {
+    "name": "Lemon",
+    "id": "2517c98dc5e842878a1108c2a0ddc8f0",
+    "complete": true
+  },
+  {
+    "name": "Sponges",
+    "id": "26d95019c040452fb5e31c3d598c44c4",
+    "complete": true
+  },
+  {
+    "name": "Tillamook block cheese",
+    "id": "67f5460146964cbf972eff8581665328",
+    "complete": true
+  },
+  {
+    "name": "Cottage cheese",
+    "id": "dd2c8aa9e04a4dbc97305b21a0b5cd71",
+    "complete": true
+  },
+  {
+    "name": "Noor cheese",
+    "id": "05e0babc112c4538935ffd6407b6665b",
+    "complete": true
+  },
+  {
+    "name": "Jam",
+    "id": "67af2bc6db604e73a444ee46865542cd",
+    "complete": true
+  },
+  {
+    "name": "Challah",
+    "id": "03dac86a893d41258a314ed6b4e78a19",
+    "complete": true
+  },
+  {
+    "name": "Eggs",
+    "id": "d4f5d4077f524edd9c56948e8f82ffaf",
+    "complete": true
+  },
+  {
+    "name": "Cucumber",
+    "id": "ca27446127c5496da0080ce02218f7f6",
+    "complete": true
+  },
+  {
+    "name": "Half and half",
+    "id": "5f33bd084f1f49b3a6b53d7edd334145",
+    "complete": true
+  },
+  {
+    "name": "❌Toilet wands ❌",
+    "id": "5294bd6f1e6b4964bcd1ee99a7b6fcc8",
+    "complete": true
+  },
+  {
+    "name": "Freezer bags gallon",
+    "id": "60f5c05199104ad09ee9a20a5b2d606d",
+    "complete": true
+  },
+  {
+    "name": "Lighter",
+    "id": "4e7a0585cce547f0a0539fcd9222de16",
+    "complete": true
+  },
+  {
+    "name": "Annie Mac n cheese",
+    "id": "d679d1ba2cb44dcb9b6961405d7692f2",
+    "complete": true
+  },
+  {
+    "name": "Kerry gold unsalted butter",
+    "id": "6fe08da376374a93881ee5b5ce0762f6",
+    "complete": true
+  },
+  {
+    "name": "Mint ice cream",
+    "id": "425374201c1c4f718069bd73572d71ae",
+    "complete": false
+  },
+  {
+    "name": "Sharpener",
+    "id": "2d9e413c00b946ed869bd16f475d92c6",
+    "complete": false
+  },
+  {
+    "name": "Halal chicken",
+    "id": "8bf76d389a8440d6959e24aab6c3dd20",
+    "complete": true
+  },
+  {
+    "name": "Banana",
+    "id": "ccf590e9161f4235a38f325b5d635b84",
+    "complete": true
+  },
+  {
+    "name": "2 lemons",
+    "id": "070189b4d84b4fa6a48a7390bea767db",
+    "complete": true
+  },
+  {
+    "name": "Propane",
+    "id": "876b6d04b4674e22aedacd2932795688",
+    "complete": true
+  },
+  {
+    "name": "1 organic broccoli (regular is ok too)",
+    "id": "1e4da0b9374f48d49247b11f4bf7e77a",
+    "complete": true
+  },
+  {
+    "name": "Milk",
+    "id": "48a3f8abb25b433b9d7d60d161402f1c",
+    "complete": true
+  },
+  {
+    "name": "Noors milk*",
+    "id": "6622ef57e753415bb7de43df2cdec951",
+    "complete": true
+  },
+  {
+    "name": "Coconut creamer (coffee mate)*",
+    "id": "327480ccf7d344d58cec37a3615303f0",
+    "complete": true
+  },
+  {
+    "name": "Chocolate chip cookie dough (nestle roll house near Canned biscuits )",
+    "id": "1372544dede7424088c8209ae42a0a7e",
+    "complete": true
+  },
+  {
+    "name": "Reg eggs*",
+    "id": "c20dc92f67384efc9b94cb276e408243",
+    "complete": true
+  },
+  {
+    "name": "Lash glue",
+    "id": "2a9efce1fc42444ca0611a89c937ead3",
+    "complete": false
+  },
+  {
+    "name": "Lashes",
+    "id": "a7a802b9beaf41ddbbc6f1ee46d6fb29",
+    "complete": false
+  },
+  {
+    "name": "Tortillas",
+    "id": "7d0233e286994e91b0cdb4cfffbaea04",
+    "complete": false
+  },
+  {
+    "name": "Butter",
+    "id": "1e9e89a4470c4a76bc41ad644bf604e4",
+    "complete": false
+  },
+  {
+    "name": "Cottage cheese",
+    "id": "df95f58443af4fc1bdc50b28ce13c7f7",
+    "complete": false
+  },
+  {
+    "name": "Sweetened milk",
+    "id": "5cf1bc4770dd45a18b36a35c8a2195c6",
+    "complete": false
+  },
+  {
+    "name": "Baby yogurt",
+    "id": "50942bc30c934cedbb62115f6f6f4f65",
+    "complete": false
+  },
+  {
+    "name": "Eyelashes",
+    "id": "97e6ee5a2cd4470384fbbc485a2cd83b",
     "complete": false
   }
 ]

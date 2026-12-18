@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-17 ~23:15 CST, Pi 5 Terminal)
+
+**State:** Kiosk Satellite setup walkthrough paused at step 1 (owner pausing for the night). Nothing changed in HA or on the tablet. Owner decisions recorded: token `820kiosk`, night motion wake shows the dim clock, analytics off, motion snapshots off. Charging rule fine (30% ON path seen 16:13; 80% OFF not yet). Tablet currently on another charger; return it to the Meross plug when setup is done. **Finding:** Service shows a `microphone` foreground type (voice should be off) and daytime drain is 4 to 8 times idle (screen brightness). **Resume:** read `docs/sessions/2026-12-17-kiosk-satellite-setup.md` "Resume point": owner reports Voice Satellite toggles, in-app Permissions Manager rows (Camera, Modify system settings, Device admin, System UI guard), HyperOS autostart/Recents lock and app version; then step 2.
+
 # RESUME POINT (2026-12-17 ~22:00 CST, Pi 5 Terminal)
 
 **State:** Hatch in Master Bedroom. Switch `switch.nursery_hatch_brown_noise` (named "Hatch") is in Apple Home and Siri on/off works (owner-verified 2026-12-17). The HASS Bridge is include mode with an explicit entity list, so new entities need ticking there. **Resume:** nothing open for Hatch. The Nursery placement request was closed by the owner (no change, stays in Master Bedroom).

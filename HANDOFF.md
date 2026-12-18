@@ -1,3 +1,7 @@
+# RESUME POINT (2026-12-17 ~19:20 CST, Pi 5 Terminal)
+
+**State:** Hatch brown noise switch live: `switch.nursery_hatch_brown_noise` (D-none, owner GREEN LIGHT). Merged to main as `7179f84`, suite `nursery_hatch` 5/5, backup `pre-hatch-brown-noise`. Tested on and off with the baby out of the room. **Resume:** none. Note `docs/sessions/2026-12-17-hatch-brown-noise.md`. Pending from earlier: the kiosk wake and sleep work from 12-16.
+
 # RESUME POINT (2026-12-17 18:26 CST, Pi 5 Terminal)
 
 **State:** Tonight's Isha adhan (12-17, due 18:44) is skipped by running `script.adhan_pause` for 5.5 h. `timer.adhan_pause` is active and ends 23:55 CST on 12-17, so Friday's prayers play as normal. No config changed. Note `docs/sessions/2026-12-17-isha-skip-tonight.md`. **Resume:** skip verified (owner heard no adhan at 18:44; trace `failed_conditions` at condition 1). Kiosk charging and wake work from 12-16 still pending as listed below.

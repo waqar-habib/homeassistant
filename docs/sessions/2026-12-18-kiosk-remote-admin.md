@@ -1,0 +1,19 @@
+# 2026-12-18 Kiosk Satellite remote admin gateway (Pi 5 Terminal)
+
+Owner GREEN LIGHT (token and package), then GREEN LIGHT restart. Decision D127.
+
+## Done
+1. Probe (Tier 0): `http://192.168.1.250:2324/api/health` answers 200 from the Pi. App 2026.12.2 build 383, Android 16. The Mac session's earlier no-answer was most likely remote admin being off then.
+2. Built `packages/kiosk_admin.yaml` (3 rest_commands, urgent failure notice script, daily self-test 09:50), `tools/kiosk_admin_token.sh`, suite `tests/ha/suites/kiosk_admin.yaml`, secret name in `secrets.yaml.example`.
+3. Token: `!` commands have no terminal, so the hidden prompt failed (`stty: Not a tty`). Script now takes `KS_PW`. Owner set a throwaway admin password on the tablet; token minted and stored as `kiosk_admin_bearer` (90 days, not printed).
+4. A new YAML integration (`rest_command`) cannot load by reload: restart needed. Backup `pre-kiosk-admin-restart`, restart 22:55 CST, HA back in under 2 minutes, adhan automations all on.
+5. Verified: `rest_command.kiosk_api_get path=info` returned 200 with the tablet state (battery 48% charging, screen on, brightness 0.016, current URL `http://127.0.0.1:2325/homedeck`). Suite 8/8 with notice. Self-test run, trace stopped at the status condition (no alert).
+
+## Open
+1. **Owner: set a new permanent admin password on the tablet.** The temporary one was typed in chat and is in the transcript. The saved token keeps working for 90 days.
+2. Settings export (`/api/settings/export`) not pulled yet: it may contain secrets such as the HA token and the response would enter the transcript. Owner to decide how (see resume point).
+3. Tablet IP is DHCP: a router reservation is a separate network change (Tier 3).
+4. Token expires about 2027-03-18; self-test will say so with a 401.
+
+## Resume point
+Pick the export method, then: export as rollback (kept out of git), read `/api/settings`, diff against `docs/kiosk-satellite-setup-plan.md` walkthrough steps 1 to 10, bring the proposed PATCH list to the owner, apply in batches (Kiosk Mode and Home Launcher last). On-device items stay with the owner: Android permission grants, HyperOS autostart and Recents lock, HA token typed on the tablet, tap-through on app updates. Also still open from 12-17: Voice Satellite toggles (microphone foreground type), battery drain, move the tablet back onto the Meross plug when done.

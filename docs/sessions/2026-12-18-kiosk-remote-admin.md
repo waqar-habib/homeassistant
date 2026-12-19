@@ -35,3 +35,14 @@ Owner GREEN LIGHT to add the ESPHome integration for `ks-820kiosk` (Claude then:
 
 ## Resume point
 Owner waves at the tablet, Claude checks the motion history; then Batch 1 (analytics off, voice off or keep), Batch 3 (screensaver clock, night Black schedule, brightness) on approval.
+
+## Update 2026-12-19 ~23:35 CST (applied: area, Batch 1, Batch 3a; motion verified)
+1. Owner: Apple Home clean; keep voice on; daytime brightness = Claude's pick (0.5); move to Kitchen.
+2. ESPHome device `c88b89da9e5041a0172065406cf2aade` moved Living Room to Kitchen (entities inherit; light, motion and satellite read Kitchen).
+3. Tablet PATCH (old to new): `analytics.basic/usage/diagnostics` true to false; `screensaver.enabled` false to true; `screensaver.mode` black to clock; `screensaver.brightness_enabled` false to true; `screensaver.brightness_level` 0.2 to 0.1; `screen.default_brightness` 0.8 to 0.5; `screen.set_brightness_on_launch` false to true. `screensaver.timeout_seconds` stays 300. Voice left ON. Read-back diff matches.
+4. **Motion verified:** `binary_sensor.820kiosk_motion` went on at 23:31:56 CST when the owner waved at the tablet. Side effect: the new default brightness applied at once (panel 50%, owner had dimmed it for the night); the dim clock takes over after 5 min idle.
+5. Deliberately NOT done: `screensaver.dismiss_on_motion` stays false. Turning it on before the night schedule exists would pop the dashboard at day brightness when someone passes at night.
+
+## Resume point
+1. Night schedule (23:00 to 05:00, Black, motion wakes to the dim clock): the `screensaver.schedule` JSON format is not documented. Ask the owner to add one entry in the app (Settings > Screensaver > Schedule > Times; Black at 23:00) so Claude can read the stored format, then add the day entry, set `dismiss_on_motion` true, `screen_off_black` true and `screen_off_wake_to_screensaver` motion, and switch the schedule on.
+2. Then: Kiosk Mode and Home Launcher last (exit gesture, PIN), I100 clean-up of remaining entities, brightness sensor/automation if wanted, move the tablet back onto the Meross plug if still off it, owner decides on `expose_new_entities`.

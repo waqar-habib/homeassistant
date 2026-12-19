@@ -1,0 +1,106 @@
+# Kiosk Satellite remote administration gateway (owner GREEN LIGHT 2026-12-18, Tier 3).
+# Why: lets Claude read and set the in-app settings of the kitchen tablet (Kiosk Satellite REST API, port 2324, LAN only)
+#      without ever seeing the admin token. Claude calls these services through ha-mcp (return_response) and gets the JSON back.
+# Token: secrets.yaml `kiosk_admin_bearer` holds the full header value ("Bearer <token>"), created by the owner with
+#        tools/kiosk_admin_token.sh. 90 day lifetime; a 401 in the daily self-test means "renew it".
+# Services (all take `path` below /api/, for example "info", "settings", "commands/screenOn"):
+#   rest_command.kiosk_api_get     GET    (read only)
+#   rest_command.kiosk_api_post    POST   (`body` = JSON string)
+#   rest_command.kiosk_api_patch   PATCH  (`body` = JSON string, used for /api/settings)
+# Rollback: delete this file and the suite, reload. The tablet keeps whatever settings were applied; re-import the export taken first.
+# Failures: urgent notice through script.notify_household (D85), at most one per 6 hours. Daily self-test 09:50, notifies only on failure.
+# The tablet address is DHCP (192.168.1.250). If it changes, edit the three urls here.
+
+rest_command:
+  kiosk_api_get:
+    url: "http://192.168.1.250:2324/api/{{ path }}"
+    method: get
+    headers:
+      authorization: !secret kiosk_admin_bearer
+    timeout: 15
+  kiosk_api_post:
+    url: "http://192.168.1.250:2324/api/{{ path }}"
+    method: post
+    headers:
+      authorization: !secret kiosk_admin_bearer
+    content_type: "application/json"
+    payload: "{{ body | default('{}') }}"
+    timeout: 20
+  kiosk_api_patch:
+    url: "http://192.168.1.250:2324/api/{{ path }}"
+    method: patch
+    headers:
+      authorization: !secret kiosk_admin_bearer
+    content_type: "application/json"
+    payload: "{{ body | default('{}') }}"
+    timeout: 20
+
+input_datetime:
+  kiosk_admin_last_alert:
+    name: "Kiosk admin: last failure notice"
+    has_date: true
+    has_time: true
+    initial: "2000-01-01 00:00:00"
+
+automation:
+  - id: kiosk_admin_self_test
+    alias: "Kiosk admin: daily self-test"
+    description: "09:50 daily. Reads /api/info with the stored token. Notifies Waqar (urgent) only if the tablet does not answer or the token is rejected."
+    mode: single
+    trace:
+      stored_traces: 10
+    triggers:
+      - trigger: time
+        at: "09:50:00"
+    actions:
+      - action: rest_command.kiosk_api_get
+        data:
+          path: info
+        response_variable: result
+        continue_on_error: true
+      - variables:
+          status: "{{ result.status if result is defined and result is mapping and 'status' in result else 0 }}"
+      - if:
+          - condition: template
+            value_template: "{{ status != 200 }}"
+        then:
+          - action: script.turn_on
+            target:
+              entity_id: script.kiosk_admin_alert
+            data:
+              variables:
+                force: true
+                problem: >-
+                  {%- if status == 401 -%}the tablet rejected the stored admin token (it probably expired after 90 days; run tools/kiosk_admin_token.sh again)
+                  {%- elif status == 0 -%}the tablet did not answer on port 2324 (asleep, off the network, or the address changed)
+                  {%- else -%}the tablet answered with error {{ status }}{%- endif -%}
+
+script:
+  kiosk_admin_alert:
+    alias: "Kiosk admin: failure notice"
+    description: "Urgent notice to Waqar, at most one per 6 hours (the daily self-test always sends)."
+    mode: queued
+    fields:
+      problem:
+        description: "What went wrong, in plain English"
+      force:
+        description: "Send even inside the 6 hour quiet period"
+    sequence:
+      - if:
+          - condition: template
+            value_template: >-
+              {{ (force | default(false)) or
+                 (now().timestamp() - (state_attr('input_datetime.kiosk_admin_last_alert', 'timestamp') | float(0))) > 21600 }}
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.kiosk_admin_last_alert
+            data:
+              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+          - action: script.notify_household
+            data:
+              title: "Kiosk remote admin problem"
+              message: "Claude cannot reach the kitchen tablet's settings: {{ problem }}. The tablet itself keeps working."
+              to: waqar
+              level: urgent
+              group: kiosk

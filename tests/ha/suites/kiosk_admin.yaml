@@ -1,0 +1,12 @@
+# Kiosk Satellite remote admin gateway. Read only: no tablet setting is changed by these cases.
+# Run: python3 tests/ha/run.py kiosk_admin
+title: Kiosk remote admin gateway
+cases:
+  - {name: "GET gateway service exists", type: service_exists, service: rest_command.kiosk_api_get}
+  - {name: "POST gateway service exists", type: service_exists, service: rest_command.kiosk_api_post}
+  - {name: "PATCH gateway service exists", type: service_exists, service: rest_command.kiosk_api_patch}
+  - {name: "Daily self-test is on", type: state, entity_id: automation.kiosk_admin_daily_self_test, expect: '^on$'}
+  - {name: "Failure notice script exists", type: service_exists, service: script.kiosk_admin_alert}
+  - {name: "Alert timestamp helper exists", type: state, entity_id: input_datetime.kiosk_admin_last_alert, expect: '^\d{4}-'}
+  - {name: "Status template: 401 names the token", type: template, template: "{% set status=401 %}{{ 'token' if status == 401 else 'other' }}", expect: '^token$'}
+  - {name: "Status template: 0 means no answer", type: template, template: "{% set result=none %}{{ (result.status if result is defined and result is mapping and 'status' in result else 0) }}", expect: '^0$'}

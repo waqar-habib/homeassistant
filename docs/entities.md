@@ -312,3 +312,19 @@ Note: `light.study_floor_lamp` and `light.guest_room_nightstand` (switch_as_x) a
 | `switch.kiosk_charger` | Kiosk Charger | switch | meross_lan (HTTP only, 192.168.1.168) | System | Powers the kiosk tablet. Not exposed to Assist, not in the HomeKit bridge. Was `switch.kiosk`. |
 | `sensor.kiosk_battery_level` | 820kiosk Kiosk Battery level | sensor | mobile_app | | Tablet battery %, for the charging rule |
 | `sensor.kiosk_battery_state` | 820kiosk Kiosk Battery state | sensor | mobile_app | | charging, discharging, full, not_charging |
+
+## Kiosk Satellite ESPHome device `820kiosk` (2026-12-19, D127)
+Integration `esphome` (entry `01MA6C0GEPMJEZAJE0P09BNPC0`, node `ks-820kiosk`, 192.168.1.250), 108 entities, device in the Kitchen. These are separate from the Companion app (`mobile_app`) `kiosk_*` entities above. Settings are changed through the gateway (`rest_command.kiosk_api_get/post/patch`, `packages/kiosk_admin.yaml`), not through these entities.
+
+| Entity | Domain | Notes |
+|---|---|---|
+| `binary_sensor.820kiosk_motion` | binary_sensor | Front camera motion, verified 2026-12-19. Not exposed to Assist |
+| `camera.820kiosk_camera`, `camera.820kiosk_screenshot` | camera | Snapshot and screenshot |
+| `light.820kiosk_screen` | light | Tablet screen. **Never expose** (I100). Not exposed to Assist |
+| `switch.820kiosk_screensaver`, `switch.820kiosk_screensaver_active`, `switch.820kiosk_screensaver_schedule` | switch | Screensaver on, showing now, schedule on. `_active` not exposed to Assist |
+| `select.820kiosk_screensaver_mode`, `number.820kiosk_screensaver_timeout`, `number.820kiosk_screensaver_brightness_level` | select, number | Mode follows the schedule |
+| `sensor.820kiosk_panel_brightness`, `sensor.820kiosk_next_screensaver`, `sensor.820kiosk_battery`, `sensor.820kiosk_last_seen`, `sensor.820kiosk_remote_admin` | sensor | Status. The charging rule still uses `sensor.kiosk_battery_level` (mobile_app) |
+| `assist_satellite.820kiosk_assist_satellite`, `select.820kiosk_assistant`, `select.820kiosk_wake_word` | assist_satellite, select | Voice satellite, pipeline "Home (local)", wake word "Hey Luna" (owner's first guess, I126) |
+| `update.820kiosk_update` | update | App updates |
+| `button.820kiosk_restart_app`, `button.820kiosk_reload_page`, `button.820kiosk_bring_to_front` | button | Handy recovery actions |
+

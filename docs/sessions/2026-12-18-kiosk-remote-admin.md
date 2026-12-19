@@ -56,3 +56,13 @@ Owner waves at the tablet, Claude checks the motion history; then Batch 1 (analy
 
 ## Resume point
 Observe tonight's 23:40 Black start and tomorrow 05:00 clock start (`switch.820kiosk_screensaver`, `select.820kiosk_screensaver_mode`, `sensor.820kiosk_panel_brightness`). Then decide stage 2, then Kiosk Mode and Home Launcher (exit gesture, PIN), I100 clean-up, tablet back on the Meross plug (battery 68%, plug on, rule holds 30 to 80).
+
+## Session close 2026-12-19 ~23:45 CST
+Owner closed the kiosk session for the night. Audit (D1 to D13) moves to a fresh separate session. Docs updated: `docs/entities.md` (820kiosk section), `docs/issues.md` (I100, I126, new I143, I144), `docs/milestones.md` (M17), `HANDOFF.md`. All pushed to `main`.
+
+Morning checklist (kiosk), in order:
+1. Confirm the 23:00 Black start and the 05:00 clock start happened (`switch.820kiosk_screensaver_active`, `select.820kiosk_screensaver_mode`, `sensor.820kiosk_panel_brightness`, trace-free: read states and history).
+2. Battery drain with voice on and screensaver on (`sensor.820kiosk_battery` history against the 30 to 80% rule, plug `switch.kiosk_charger`). Daily self-test `automation.kiosk_admin_daily_self_test` ran at 09:50: no notice means pass.
+3. Owner decisions: `expose_new_entities` off or on; build a daily kiosk health watch (motion, satellite, schedule) with tests (not started).
+4. Kiosk Mode and Home Launcher last (exit gesture, PIN); I143 night stage 2; voice test and tuning (I126).
+Rollback for everything on the tablet: PATCH the old values listed in the updates above, or `screensaver.schedule_enabled` false.

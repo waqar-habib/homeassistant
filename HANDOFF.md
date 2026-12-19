@@ -1,3 +1,7 @@
+# UPDATE (2026-12-19 ~16:00 CST, Pi 5 Terminal)
+
+Kiosk day screen is now a big flip clock at 80% brightness (D129, merge `4e84c78`). Day (05:00 to 23:00): motion does not clear the clock; 10 s of continuous motion wakes the dashboard (`binary_sensor.kiosk_sustained_motion`, master switch `input_boolean.kiosk_sustained_wake`); a tap always does. Night: app wake on any motion, no delay. Clock scale was set to 250 by mistake and reset to 100: owner to photograph the result. **Resume:** owner reports look, walk-by and standing tests; chooses the night look (weather mood dim recommended, I143); decide on a screenshot save helper (needs token access, owner OK). Asr 15:15 adhan is the first at 0.39: check trace. Notes `docs/sessions/2026-12-19-kiosk-clock-motion.md`. Rollback in D129.
+
 # UPDATE (2026-12-19, Pi 5 Terminal)
 
 Adhan volume is 0.39 for all five prayers (D128, merge `c4e27a8`; Fajr already 0.39, Dhuhr, Asr, Maghrib, Isha lowered from 0.55). Suite `adhan` 10/10. No live playback test yet: the next prayer is the first run at 0.39, check the restore notice. Rollback: revert the merge and reload automations. Kiosk resume point below is unchanged. Note `docs/sessions/2026-12-19-adhan-volume-039.md`.

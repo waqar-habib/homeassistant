@@ -58,6 +58,7 @@ homeassistant:
 9. **Entity IDs come from `docs/entities.md` or ha-mcp** — never guess an entity ID.
 10. **Every build ships with tests** (owner, 2026-12-04). Add or extend `tests/ha/suites/<feature>.yaml` (read-only cases), run `python3 tests/ha/run.py <feature> --notify --build "..."` before merging, and commit the report. A failure means: log it in `docs/issues.md`, fix it on the branch, rerun. See `tests/ha/README.md`.
 11. **Every feature notifies Waqar in plain English** (owner, 2026-12-04): a success or failure notice when it is built (the test runner), and a failure notice when it fails in use (through `script.notify_household`; failures are urgent, D85). Add a daily self-test that notifies only on failure where it makes sense.
+12. **Kiosk and dashboard UI changes are checked visually** (owner, 2026-12-19). After any change to the kiosk screensaver, dashboard or other UI, take a screenshot of the tablet (`rest_command.kiosk_api_post` path `commands/screenshot`, params `quality`, `width`) and review it before reporting done. The reply is a base64 JPEG; small ones arrive inline and cannot be decoded, so until a save-to-file helper exists (proposed, needs owner approval because it must read the admin token) ask the owner for a photo instead and say so. Do not guess sizes from numbers: the flip clock at 250% filled the screen with one digit (2026-12-19).
 
 ## Cross-device prompts
 

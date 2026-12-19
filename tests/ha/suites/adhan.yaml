@@ -1,0 +1,17 @@
+# Adhan volume change (owner GREEN LIGHT 2026-12-19: Dhuhr, Asr, Maghrib, Isha 0.55 to 0.39; Fajr stays 0.39).
+# Read only: nothing is played. The volume value is a script field inside the automation actions, which HA does not
+# expose to templates, so it is checked in the file (see the session note). These cases prove the reload left the
+# whole Adhan set loaded, with the owner switch and the playback script intact.
+# Run: python3 tests/ha/run.py adhan
+title: Adhan
+cases:
+  - {name: "Fajr automation loaded", type: template, template: "{{ states('automation.adhan_fajr') }}", expect: '^(on|off)$'}
+  - {name: "Dhuhr automation loaded", type: template, template: "{{ states('automation.adhan_dhuhr') }}", expect: '^(on|off)$'}
+  - {name: "Asr automation loaded", type: template, template: "{{ states('automation.adhan_asr') }}", expect: '^(on|off)$'}
+  - {name: "Maghrib automation loaded", type: template, template: "{{ states('automation.adhan_maghrib') }}", expect: '^(on|off)$'}
+  - {name: "Isha automation loaded", type: template, template: "{{ states('automation.adhan_isha') }}", expect: '^(on|off)$'}
+  - {name: "Startup restore automation loaded", type: template, template: "{{ states('automation.adhan_restore_stuck_volume_on_start') }}", expect: '^(on|off)$'}
+  - {name: "Error notifier automation loaded and on", type: state, entity_id: automation.adhan_notify_on_uncaught_error, expect: '^on$'}
+  - {name: "Playback script exists", type: template, template: "{{ states('script.adhan_play') }}", expect: '^(on|off)$'}
+  - {name: "Owner switch exists", type: state, entity_id: input_boolean.adhan_enabled, expect: '^(on|off)$'}
+  - {name: "No speaker left at an Adhan-level volume (saved-volume helper cleared)", type: template, template: "{{ states('input_number.adhan_saved_volume_living_room') | float(0) == 0 and states('input_number.adhan_saved_volume_bedroom') | float(0) == 0 }}", expect: '^True$'}

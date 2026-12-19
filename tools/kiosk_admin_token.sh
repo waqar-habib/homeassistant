@@ -5,8 +5,12 @@
 set -eu
 HOST="${KIOSK_HOST:-192.168.1.250}"
 SECRETS=/config/secrets.yaml
-printf "Kiosk admin password (hidden): "
-stty -echo; read -r KS_PW; stty echo; echo
+# Password comes from KS_PW if set (use a throwaway password, see below); otherwise a hidden prompt, which needs a real terminal.
+if [ -z "${KS_PW:-}" ]; then
+  [ -t 0 ] || { echo "No terminal for a hidden prompt. Run with KS_PW='<password>' sh $0 (use a throwaway password)."; exit 1; }
+  printf "Kiosk admin password (hidden): "
+  stty -echo; read -r KS_PW; stty echo; echo
+fi
 export KS_PW
 TOKEN=$(python3 - "$HOST" <<'PY'
 import json, os, sys, urllib.request

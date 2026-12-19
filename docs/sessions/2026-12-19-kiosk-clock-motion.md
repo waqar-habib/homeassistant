@@ -23,3 +23,8 @@ Owner reports: flip clock look at scale 100, walk-by and standing tests, night l
 
 ## Rollback
 Delete `packages/kiosk_motion_wake.yaml` and its suite, reload input_boolean, template, automation. PATCH the old values listed in D129.
+
+## Update 2026-12-19 ~15:55 CST
+1. Owner: night look = weather mood with recommended settings; Asr adhan at 0.39 sounded right (closed); walk-by tests wait until the tablet is back in the kitchen. Tablet PATCH (accepted, no rejections): `screensaver.weather_entity` to `weather.forecast_home`; night schedule entry to `{"at":"23:00","mode":"weather_mood","brightness":0.05,"motion":true}` (was black). Rollback: set the night entry mode back to `black`.
+2. **Living Room lights came on at 15:21:03 (no automation).** Logbook: `homeassistant.toggle` on `light.living_room_lights` (cascading to the downstairs and indoor groups) by user `bd4e1118...`, which is `person.820_purmela`, the kiosk tablet's HA user. `sensor.820kiosk_last_interaction` read 15:21:02, one second earlier, so a touch on the tablet dashboard tile caused it. The tablet's entities had gone unavailable at 15:20:37 (owner was moving it). Owner turned them off at 15:43 from another device. Not caused by the clock or motion changes (motion wake only calls stopScreensaver). Likely a touch while handling the tablet; owner to confirm.
+3. Night look not yet seen on the tablet (rule 12); owner to check after tonight's 23:00.

@@ -1,5 +1,5 @@
 # Adhan automation. Built with the toggle OFF (D34, D49, D50).
-# Spec: docs/adhan-spec.md. Volume is a script field: Fajr 0.39 (owner 2026-12-12; was 0.45), Dhuhr/Asr/Maghrib/Isha 0.55 (2026-11-25), default 0.35. Each speaker is restored
+# Spec: docs/adhan-spec.md. Volume is a script field: Fajr 0.39 (owner 2026-12-12; was 0.45), Dhuhr/Asr/Maghrib/Isha 0.39 (owner 2026-12-19; was 0.55), default 0.35. Each speaker is restored
 # to the volume read at trigger time (V0). Failure: stop, restore, notify.
 # Finish: the script waits for the track length (media_duration, or the table
 # below), not for the HomePod to report idle. A HomePod can stay "playing"
@@ -78,7 +78,7 @@ script:
               - Fajr.mp3
       volume:
         name: Volume
-        description: "Playback volume 0 to 1 (owner 2026-11-25: Fajr 0.39, others 0.55). Defaults to 0.35 if omitted."
+        description: "Playback volume 0 to 1 (owner 2026-12-19: all prayers 0.39). Defaults to 0.35 if omitted."
         required: false
         default: 0.35
         selector:
@@ -387,7 +387,7 @@ automation:
         data:
           prayer: Dhuhr
           media_file: Adhan.mp3
-          volume: 0.55
+          volume: 0.39
           speakers:
             - media_player.living_room_living_room_homepod
             - media_player.master_bedroom_homepod
@@ -412,7 +412,7 @@ automation:
         data:
           prayer: Asr
           media_file: Adhan.mp3
-          volume: 0.55
+          volume: 0.39
           speakers:
             - media_player.living_room_living_room_homepod
             - media_player.master_bedroom_homepod
@@ -437,7 +437,7 @@ automation:
         data:
           prayer: Maghrib
           media_file: Adhan.mp3
-          volume: 0.55
+          volume: 0.39
           speakers:
             - media_player.living_room_living_room_homepod
             - media_player.master_bedroom_homepod
@@ -462,7 +462,7 @@ automation:
         data:
           prayer: Isha
           media_file: Adhan.mp3
-          volume: 0.55
+          volume: 0.39
           speakers:
             - media_player.living_room_living_room_homepod
             - media_player.master_bedroom_homepod

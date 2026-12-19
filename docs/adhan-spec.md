@@ -48,3 +48,5 @@ Milestone: M12. Issue: I17. Decisions: D29 (volume and schedule, updated by D49)
 - Owner GREEN LIGHT to enable (D34).
 - Quiet-hours rules, if the owner wants any (spec 6).
 - The repo copy of the test script (`docs/prompts/pi5/2026-11-12-adhan-e2e-test.md`) still has the old 0.2 and old notify path. Update it to match the passed run 2 version, or retire it.
+
+**Update 2026-12-19 (D128):** the 0.35 in the table above is the script default only. Live per-prayer call volumes are 0.39 for all five prayers (Fajr D123, Dhuhr, Asr, Maghrib, Isha D128). Source of truth: `packages/adhan.yaml`.

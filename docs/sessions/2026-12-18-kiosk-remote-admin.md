@@ -46,3 +46,13 @@ Owner waves at the tablet, Claude checks the motion history; then Batch 1 (analy
 ## Resume point
 1. Night schedule (23:00 to 05:00, Black, motion wakes to the dim clock): the `screensaver.schedule` JSON format is not documented. Ask the owner to add one entry in the app (Settings > Screensaver > Schedule > Times; Black at 23:00) so Claude can read the stored format, then add the day entry, set `dismiss_on_motion` true, `screen_off_black` true and `screen_off_wake_to_screensaver` motion, and switch the schedule on.
 2. Then: Kiosk Mode and Home Launcher last (exit gesture, PIN), I100 clean-up of remaining entities, brightness sensor/automation if wanted, move the tablet back onto the Meross plug if still off it, owner decides on `expose_new_entities`.
+
+## Update 2026-12-19 ~23:40 CST (night schedule written)
+1. Owner added one entry in the app (`[{"at":"23:00","mode":"black"}]`, schedule switch already on). Format learned from the app's own tests: entry keys are `at`, `mode`, `brightness`, `screen_off`, `motion`, `face`, `proximity`, `person`, `widgets`, `glance`; only non-default keys are stored.
+2. Claude PATCHed `screensaver.schedule` (old value: the single 23:00 black entry) to `[{"at":"05:00","mode":"clock","motion":true},{"at":"23:00","mode":"black","motion":false}]`. Accepted, no rejections. Day: dim clock after 5 min, motion wakes the dashboard (D93). Night: Black, motion ignored so no bright dashboard; touch wakes.
+3. **Gap against owner decision 2 (night motion shows the dim clock):** not delivered. Black mode plus a motion wake would show the dashboard at day brightness, so motion is off at night instead. Possible stage 2 (untested): night entry `clock` with low `brightness`, `screen_off` 1 minute, global `screensaver.screen_off_black` true and `screensaver.screen_off_wake_to_screensaver` ["motion"]; the black cover then lifts to the dim clock on motion. Needs someone walking by at night to test.
+4. Expected: first scheduled Black start 23:40:17 CST (idle timeout). Not yet observed.
+5. Rollback: PATCH `screensaver.schedule` back to `[{"at":"23:00","mode":"black"}]`, or set `screensaver.schedule_enabled` false.
+
+## Resume point
+Observe tonight's 23:40 Black start and tomorrow 05:00 clock start (`switch.820kiosk_screensaver`, `select.820kiosk_screensaver_mode`, `sensor.820kiosk_panel_brightness`). Then decide stage 2, then Kiosk Mode and Home Launcher (exit gesture, PIN), I100 clean-up, tablet back on the Meross plug (battery 68%, plug on, rule holds 30 to 80).

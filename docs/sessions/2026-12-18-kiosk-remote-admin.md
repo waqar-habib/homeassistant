@@ -26,3 +26,12 @@ Pick the export method, then: export as rollback (kept out of git), read `/api/s
 
 ## Resume point
 Owner GREEN LIGHT to add the ESPHome integration for `ks-820kiosk` (Claude then: check Assist exposure of the new entities and hide screen and LED lights, I100; verify `binary_sensor` Motion flips). Pending approvals: Batch 1 (analytics off, voice off), Batch 3 (5 min dim clock, night Black schedule, brightness 0.5).
+
+## Update 2026-12-19 ~23:35 CST (ESPHome added by owner, validated)
+1. Owner added the ESPHome integration for `ks-820kiosk` with the encryption key (entry `01MA6C0GEPMJEZAJE0P09BNPC0`, loaded, 108 entities, all `*.820kiosk_*`, device area Living Room). Includes `binary_sensor.820kiosk_motion` (off, no true event yet), `camera.820kiosk_camera`, `light.820kiosk_screen`, `assist_satellite.820kiosk_assist_satellite` (idle), `update.820kiosk_update`, screensaver switches and numbers.
+2. HA wizard wrote voice settings on the tablet: pipeline "Home (local)", wake word "Hey Luna", second slot none (owner's best guess, to revisit with I126). `voice.enabled` and `wake_word.background` still true. No other setting changed (diff against the 12-18 snapshot).
+3. **Tier 2 fix (I100):** Assist exposed 3 new kiosk entities (`expose_new_entities` is true). Unexposed `light.820kiosk_screen`, `binary_sensor.820kiosk_motion`, `switch.820kiosk_screensaver_active` (Assist list back to 45). Rollback: expose them again. Registry-wide `expose_new_entities` left true (owner's call).
+4. Open: motion not yet seen `on` (owner to wave at the tablet); HomeKit bridge list not readable via ha-mcp (include mode, so new entities should not appear; owner to glance in Apple Home); device area Living Room vs kitchen; `sensor.820kiosk_panel_brightness` reads 0.0 with the screen on.
+
+## Resume point
+Owner waves at the tablet, Claude checks the motion history; then Batch 1 (analytics off, voice off or keep), Batch 3 (screensaver clock, night Black schedule, brightness) on approval.

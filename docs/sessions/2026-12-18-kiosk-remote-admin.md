@@ -17,3 +17,12 @@ Owner GREEN LIGHT (token and package), then GREEN LIGHT restart. Decision D127.
 
 ## Resume point
 Pick the export method, then: export as rollback (kept out of git), read `/api/settings`, diff against `docs/kiosk-satellite-setup-plan.md` walkthrough steps 1 to 10, bring the proposed PATCH list to the owner, apply in batches (Kiosk Mode and Home Launcher last). On-device items stay with the owner: Android permission grants, HyperOS autostart and Recents lock, HA token typed on the tablet, tap-through on app updates. Also still open from 12-17: Voice Satellite toggles (microphone foreground type), battery drain, move the tablet back onto the Meross plug when done.
+
+## Update 2026-12-19 ~23:20 CST (settings read, Batch 2 applied)
+1. Owner set a new permanent admin password (done). Read all 846 settings via the gateway (secrets masked as `__set__` or empty). Masked snapshot before any change: `/data/home/kiosk-settings-before-2026-12-18.json` (outside git, mode 600). Note: `btproxy.key` is not flagged secret by the app and printed once in the transcript (BT proxy is off, LAN only).
+2. Findings: `voice.enabled` and `wake_word.background` ON (Hey Luna) against D98; screensaver off (screen at 0.8 all day); camera and motion off; analytics all three ON; kiosk mode off, start on boot on. Only 23 settings differ from defaults.
+3. Owner confirmed the in-app Camera permission is granted. Applied Batch 2 by PATCH: `camera.enabled` true, `motion.sensor` true, `camera.disable_detection_snapshots` true (was false, false, false). Read-back diff: exactly those 3 keys changed.
+4. **Finding (blocks the motion entity):** HA has NO ESPHome integration entry (0 entries, 0 esphome entities). All `*.kiosk_*` entities come from the Android Companion app (mobile_app). The Kiosk Satellite ESPHome node `ks-820kiosk` is up (`ks-820kiosk.local` resolves to 192.168.1.250, port 6053 open) but was never added to HA, so no Motion, Camera or screen entities exist yet. Adding it is a Tier 3 decision (I100: it brings screen and LED light entities; Assist may expose new entities by default).
+
+## Resume point
+Owner GREEN LIGHT to add the ESPHome integration for `ks-820kiosk` (Claude then: check Assist exposure of the new entities and hide screen and LED lights, I100; verify `binary_sensor` Motion flips). Pending approvals: Batch 1 (analytics off, voice off), Batch 3 (5 min dim clock, night Black schedule, brightness 0.5).

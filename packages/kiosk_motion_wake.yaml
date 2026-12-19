@@ -1,0 +1,73 @@
+# Kiosk daytime wake on sustained motion (owner request 2026-12-19, Tier 2).
+# Why: by day the tablet shows a big clock (Maham). The app's own wake-on-motion dismissed it every time someone walked past,
+#      so the app wake is OFF for the day schedule entry (05:00 to 23:00). This package wakes the dashboard only when
+#      motion is continuous for 10 seconds, by calling the app command stopScreensaver through the admin gateway (D127).
+# Night (23:00 to 05:00): the app's own wake-on-motion is ON for the night entry, no delay (owner: "as soon as I walk past").
+# Moving parts:
+#   tablet setting motion.sensor_off_delay = 2 s  (motion sensor clears 2 s after the last movement, so a gap of 2 s resets the 10 s)
+#   binary_sensor.kiosk_sustained_motion          (on only after binary_sensor.820kiosk_motion has been on 10 s without a gap)
+#   automation kiosk_sustained_motion_wake        (daytime only, screensaver active, master switch on)
+# Master switch: input_boolean.kiosk_sustained_wake (off = the clock never wakes by motion by day; touch still works).
+# Failures: urgent notice through script.kiosk_admin_alert (rate limited, D85) if the tablet command does not return 200.
+# Rollback: delete this file and the suite, reload template, input_boolean and automation; PATCH motion.sensor_off_delay back to 5
+#           and the night schedule entry back to motion false (see docs/sessions/2026-12-19-kiosk-clock-motion.md).
+
+input_boolean:
+  kiosk_sustained_wake:
+    name: "Kiosk: wake dashboard on sustained motion by day"
+    icon: mdi:motion-sensor
+    initial: true
+
+template:
+  - binary_sensor:
+      - unique_id: kiosk_sustained_motion
+        name: "Kiosk sustained motion"
+        icon: mdi:motion-sensor
+        device_class: motion
+        delay_on:
+          seconds: 10
+        state: "{{ is_state('binary_sensor.820kiosk_motion', 'on') }}"
+
+automation:
+  - id: kiosk_sustained_motion_wake
+    alias: "Kiosk: daytime wake on sustained motion"
+    description: "Daytime only (05:00 to 23:00). Motion continuous for 10 s while the big clock is showing: dismiss the screensaver so the dashboard appears. Night wake is handled by the app itself with no delay."
+    mode: single
+    max_exceeded: silent
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.kiosk_sustained_motion
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.kiosk_sustained_wake
+        state: "on"
+      - condition: time
+        after: "05:00:00"
+        before: "23:00:00"
+      - condition: state
+        entity_id: switch.820kiosk_screensaver_active
+        state: "on"
+    actions:
+      - action: rest_command.kiosk_api_post
+        data:
+          path: commands/stopScreensaver
+          body: "{}"
+        response_variable: result
+        continue_on_error: true
+      - variables:
+          status: "{{ result.status if result is defined and result is mapping and 'status' in result else 0 }}"
+      - if:
+          - condition: template
+            value_template: "{{ status != 200 }}"
+        then:
+          - action: script.turn_on
+            target:
+              entity_id: script.kiosk_admin_alert
+            data:
+              variables:
+                problem: >-
+                  {%- if status == 0 -%}the wake-the-dashboard-on-walk-up command got no answer from the tablet
+                  {%- else -%}the wake-the-dashboard-on-walk-up command failed with error {{ status }}{%- endif -%}

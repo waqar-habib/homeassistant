@@ -1,0 +1,13 @@
+# Kiosk daytime wake on sustained motion. Read only: nothing on the tablet is changed by these cases.
+# Run: python3 tests/ha/run.py kiosk_motion_wake --notify --build "..."
+title: Kiosk sustained motion wake
+cases:
+  - {name: "Master switch exists and is on", type: state, entity_id: input_boolean.kiosk_sustained_wake, expect: '^on$'}
+  - {name: "Sustained motion sensor exists", type: state, entity_id: binary_sensor.kiosk_sustained_motion, expect: '^(on|off)$'}
+  - {name: "Raw tablet motion sensor exists", type: state, entity_id: binary_sensor.820kiosk_motion, expect: '^(on|off)$'}
+  - {name: "Wake automation is on", type: state, entity_id: automation.kiosk_daytime_wake_on_sustained_motion, expect: '^on$'}
+  - {name: "Gateway POST service exists", type: service_exists, service: rest_command.kiosk_api_post}
+  - {name: "Failure notice script exists", type: service_exists, service: script.kiosk_admin_alert}
+  - {name: "Screensaver switch exists", type: state, entity_id: switch.820kiosk_screensaver_active, expect: '^(on|off)$'}
+  - {name: "Status template: 200 is success", type: template, template: "{% set result={'status':200} %}{{ (result.status if result is defined and result is mapping and 'status' in result else 0) }}", expect: '^200$'}
+  - {name: "Status template: no answer is 0", type: template, template: "{% set result=none %}{{ (result.status if result is defined and result is mapping and 'status' in result else 0) }}", expect: '^0$'}

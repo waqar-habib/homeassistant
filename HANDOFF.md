@@ -1,3 +1,7 @@
+# UPDATE (2026-12-20 ~15:40 CST, Pi 5 Terminal): kiosk Stage view made usable
+
+Owner away from tablet, GREEN LIGHT. Stage now uses the list look (5 rooms plus Climate on the first screen), Lights sections folded except Living, header clock on, duplicate scene chips removed, panel Lights row is an all-off button, "Doors and locks" row shows lock and garage state (confirm prompts on both). D131, note `docs/sessions/2026-12-20-kiosk-stage-usability.md`, backup `pre-kiosk-stage`. Suite `homedeck` 9/11, the 2 failures pre-date this (I147). **Resume:** owner reports what still annoys them; fallback is another HomeDeck view or a Habib Glass kiosk dashboard. Rollback in D131.
+
 # UPDATE (2026-12-19 ~23:45 CST, Pi 5 Terminal): auditor spec v1.2 built
 
 System-mapping refresh of the external auditor's spec: v1.2 PDF and DOCX in `/data/home/audit/` (private, not in git). No HA change. Note `docs/sessions/2026-12-19-spec-v12-system-mapping.md`. **Resume:** owner reviews and sends it; auditor to define E17. The garage items above (I145, I146, Maham's armed flag) are still open.

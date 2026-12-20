@@ -1,7 +1,7 @@
 # UPDATE (2026-12-19 23:10 CST, Pi 5 Terminal): garage review, read only
 
 1. Garage automations checked end to end (session note `docs/sessions/2026-12-19-garage-review.md`). No config, switch or door changed.
-2. **Needs owner decision tonight:** `input_boolean.arrival_garage_live` is ON and `input_boolean.arrival_garage_armed_maham` is ON (stale since 12-18 13:53). Maham was Automotive, about 17 km away, at 23:08. Her next drive into `zone.arrival_home` opens Door A. Switch OFF or clear her flag if that is not wanted (Tier 3, GREEN LIGHT).
+2. **Needs owner decision tonight:** `input_boolean.arrival_garage_live` is ON and `input_boolean.arrival_garage_armed_maham` is ON (stale since 12-18 13:53). Maham was Automotive, about 17 km away, at 23:08. Maham's next drive into `zone.arrival_home` opens Door A. Switch OFF or clear the flag if that is not wanted (Tier 3, GREEN LIGHT).
 3. **I145:** the open rule (`mode: single`, `silent`) dropped Maham's 22:08 arrival during Waqar's run on 12-18. Fix needs GREEN LIGHT.
 4. **I146:** an Apple Watch tracker was added to Waqar's person. Test `arrival_garage` 13/14 (case 9). Owner to say who added it.
 5. Tests: `garage_left_open` 25/25.

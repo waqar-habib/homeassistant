@@ -1,3 +1,12 @@
+# UPDATE (2026-12-19 23:10 CST, Pi 5 Terminal): garage review, read only
+
+1. Garage automations checked end to end (session note `docs/sessions/2026-12-19-garage-review.md`). No config, switch or door changed.
+2. **Needs owner decision tonight:** `input_boolean.arrival_garage_live` is ON and `input_boolean.arrival_garage_armed_maham` is ON (stale since 12-18 13:53). Maham was Automotive, about 17 km away, at 23:08. Her next drive into `zone.arrival_home` opens Door A. Switch OFF or clear her flag if that is not wanted (Tier 3, GREEN LIGHT).
+3. **I145:** the open rule (`mode: single`, `silent`) dropped Maham's 22:08 arrival during Waqar's run on 12-18. Fix needs GREEN LIGHT.
+4. **I146:** an Apple Watch tracker was added to Waqar's person. Test `arrival_garage` 13/14 (case 9). Owner to say who added it.
+5. Tests: `garage_left_open` 25/25.
+6. **Resume:** owner answers 2 and 4, then GREEN LIGHT for I145.
+
 # UPDATE (2026-12-19 16:52 CST, Pi 5 Terminal)
 
 Owner request for today only: skip Maghrib adhan and evening lights; back to normal at 23:59 CST. Runtime only, no config edited. `script.adhan_pause` (hours 1) gives `timer.adhan_pause` finishing 17:51 CST, after Maghrib 17:33 and before Isha 18:45. `input_boolean.skip_evening_lights` ON. Other adhans stay on (`input_boolean.adhan_enabled` on). **Caveat:** the skip switch only clears itself at 03:00 CST on 12-20 (`skip_evening_lights_reset`), not at 23:59. No sunset lights run before then, so nothing else is affected. **Resume:** after 17:33 check the `automation.adhan_maghrib` trace (failed at the timer condition) and that `automation.evening_all_lights_on_at_sunset` sent its skipped notice. Note `docs/sessions/2026-12-19-maghrib-evening-skip.md`.

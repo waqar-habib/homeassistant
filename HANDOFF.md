@@ -1,3 +1,7 @@
+# UPDATE (2026-12-19 ~23:45 CST, Pi 5 Terminal): auditor spec v1.2 built
+
+System-mapping refresh of the external auditor's spec: v1.2 PDF and DOCX in `/data/home/audit/` (private, not in git). No HA change. Note `docs/sessions/2026-12-19-spec-v12-system-mapping.md`. **Resume:** owner reviews and sends it; auditor to define E17. The garage items above (I145, I146, Maham's armed flag) are still open.
+
 # UPDATE (2026-12-19 23:10 CST, Pi 5 Terminal): garage review, read only
 
 1. Garage automations checked end to end (session note `docs/sessions/2026-12-19-garage-review.md`). No config, switch or door changed.

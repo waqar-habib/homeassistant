@@ -1,3 +1,7 @@
+# UPDATE (2026-12-21 15:12 CST, Pi 5 Terminal): Asr adhan skipped for today
+
+Owner asked to skip Asr for 12-21. `automation.adhan_asr` turned OFF via ha-mcp (no YAML change). Other prayers unchanged. Note `docs/sessions/2026-12-21-skip-asr-today.md`. **Resume:** turn `automation.adhan_asr` back ON on 12-22, or Asr stays silent. Rollback: turn it on.
+
 # UPDATE (2026-12-20 ~15:40 CST, Pi 5 Terminal): kiosk Stage view made usable
 
 Owner away from tablet, GREEN LIGHT. Stage now uses the list look (5 rooms plus Climate on the first screen), Lights sections folded except Living, header clock on, duplicate scene chips removed, panel Lights row is an all-off button, "Doors and locks" row shows lock and garage state (confirm prompts on both). D131, note `docs/sessions/2026-12-20-kiosk-stage-usability.md`, backup `pre-kiosk-stage`. Suite `homedeck` 9/11, the 2 failures pre-date this (I147). **Resume:** owner reports what still annoys them; fallback is another HomeDeck view or a Habib Glass kiosk dashboard. Rollback in D131.

@@ -227,6 +227,40 @@ class Config(unittest.TestCase):
         hits = [s["id"] for s in scenes if "nursery" in str(s.get("entities", {}))]
         self.assertEqual(hits, ["story_time"])
 
+    def test_no_long_delay(self):
+        bad = []
+        for name, text in packages().items():
+            for m in re.finditer(r"delay:\s*\n((?:\s+\w+:.*\n)+)|delay:\s*\"?(\d+):(\d+):(\d+)", text):
+                if m.group(2) is not None:
+                    if int(m.group(2)) >= 1:
+                        bad.append(name)
+                elif re.search(r"hours:\s*[1-9]", m.group(1)):
+                    bad.append(name)
+        self.assertEqual(bad, [])
+
+    def test_zone_home_not_a_trigger_or_condition(self):
+        hits = [n for n, t in packages().items() if re.search(r"entity_id:\s*zone\.home\b", code_lines(t))]
+        self.assertEqual(hits, [])
+
+    def _automation(self, file, aid):
+        doc = yaml.load((REPO / "packages" / file).read_text(), Loader=AnyTagLoader)
+        return next(a for a in doc["automation"] if a.get("id") == aid)
+
+    def test_evening_away_finish_has_start_trigger(self):
+        a = self._automation("evening_away_lights.yaml", "evening_away_finish")
+        self.assertTrue(any(t.get("trigger") == "homeassistant" and t.get("event") == "start" for t in a["triggers"]))
+
+    def test_departure_rule_from_state_guard(self):
+        a = self._automation("evening_lights.yaml", "evening_lights_off_when_everyone_leaves")
+        self.assertIn("trigger.from_state is not none and trigger.from_state.state | int(0) >= 1",
+                      str(a["conditions"]))
+
+    def test_household_count_has_availability(self):
+        doc = yaml.load((REPO / "packages" / "presence.yaml").read_text(), Loader=AnyTagLoader)
+        sensors = [s for block in doc["template"] for s in block.get("sensor", [])]
+        hh = next(s for s in sensors if s.get("unique_id") == "household_adults_home")
+        self.assertIn("availability", hh)
+
     def test_no_automation_lost_since_baseline(self):
         """Every automation id in packages at tag v2-baseline still exists, unless removed on purpose."""
         removed_on_purpose: set[str] = set()

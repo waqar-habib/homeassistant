@@ -1,0 +1,54 @@
+# I'm Leaving and I'm Home follow daylight (v2.0 plan, Task 7; I140, D2). Daylight logic only: the
+# thermostats stay with the climate rule, which sets the away band 10 minutes after both adults leave (D102).
+# The two scenes keep their names and icons in scenes.yaml but hold no lights (entities: {}), so HomeDeck and
+# the tablet still show them. Tapping one changes its state (a timestamp); this rule then applies
+# scene_plan() from custom_templates/household_scenes.jinja:
+#   I'm Leaving, dark: the 4 "away" lamps on, the other 9 off.   By day: all 13 off, nothing on.
+#   I'm Home,    dark: today's 7 lamps on.                         By day: nothing.
+# Never the Nursery, the Hatch or the outdoor lights.
+# The 10-second check stops a restart or reload from replaying the last tap (the scene state is restored).
+# Tests: tests/ha/suites/presence.yaml (plans), tests/ha/suites/scenes_household.yaml.
+
+automation:
+  - id: household_scene_plans
+    alias: "Scenes: I'm Leaving and I'm Home follow daylight"
+    description: "When I'm Leaving or I'm Home is tapped, switch lamps by daylight (no Nursery, Hatch or outdoor). Ignores restored scene states."
+    mode: queued
+    max: 4
+    triggers:
+      - trigger: state
+        entity_id:
+          - scene.i_m_leaving
+          - scene.i_m_home
+        not_to:
+          - unavailable
+          - unknown
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none
+             and trigger.from_state.state not in ['unavailable', 'unknown']
+             and as_datetime(trigger.to_state.state, none) is not none
+             and (now() - as_datetime(trigger.to_state.state)).total_seconds() <= 10 }}
+    actions:
+      - variables:
+          plan: >-
+            {% from 'household_scenes.jinja' import scene_plan %}
+            {{ scene_plan({'scene.i_m_leaving': 'im_leaving', 'scene.i_m_home': 'im_home'}[trigger.entity_id],
+                          is_state('sun.sun', 'above_horizon')) | from_json }}
+      - if:
+          - condition: template
+            value_template: "{{ plan.on | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ plan.on }}"
+      - if:
+          - condition: template
+            value_template: "{{ plan.off | count > 0 }}"
+        then:
+          - action: light.turn_off
+            continue_on_error: true
+            target:
+              entity_id: "{{ plan.off }}"

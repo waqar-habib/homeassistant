@@ -1,0 +1,77 @@
+# Presence (v2.0 plan, Task 7; owner GREEN LIGHT 2026-12-22). Replaces zone.home in the evening rules (I139).
+#
+# sensor.presence_waqar / sensor.presence_maham: the person's state with bad readings filtered out
+#   (custom_templates/presence.jinja). A reading is bad when it is unknown or unavailable, or its GPS accuracy
+#   is worse than 50 m. A bad reading keeps the last good state for up to 15 minutes, then the raw state wins
+#   (unknown when there is none). Attribute bad_since: "ok", or the time the reading went bad.
+# sensor.household_adults_home: 0, 1 or 2 adults home. A presence of "unknown" counts as home, so lamps are
+#   never switched off on a guess. Unavailable until both presence sensors have a bad_since value: without
+#   that, the count could start at 2 and drop to 0 while they load, which looks like everyone leaving.
+# The kitchen tablet's person is not counted (I139).
+# Writes only when a value changes (the minute trigger re-renders the same value), to spare the SD card.
+# Tests: tests/ha/suites/presence.yaml.
+
+template:
+  - triggers:
+      - trigger: state
+        entity_id: person.waqar_habib
+      - trigger: time_pattern
+        minutes: "/1"
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    sensor:
+      - name: "Presence Waqar"
+        unique_id: presence_waqar
+        icon: mdi:account-check
+        state: >-
+          {%- from 'presence.jinja' import presence_next -%}
+          {%- set since = this.attributes.get('bad_since', 'ok') if this.attributes is defined else 'ok' -%}
+          {%- set t = as_datetime(since, none) if since not in [none, 'ok', ''] else none -%}
+          {%- set mins = ((now() - t).total_seconds() / 60) if t else 0 -%}
+          {{ presence_next(this.state | default('unknown'), states('person.waqar_habib'), state_attr('person.waqar_habib', 'gps_accuracy'), mins) | trim }}
+        attributes:
+          bad_since: >-
+            {%- from 'presence.jinja' import reading_is_bad -%}
+            {%- set since = this.attributes.get('bad_since', 'ok') if this.attributes is defined else 'ok' -%}
+            {%- if reading_is_bad(states('person.waqar_habib'), state_attr('person.waqar_habib', 'gps_accuracy')) | trim -%}
+              {{ since if since not in [none, 'ok', ''] else now().replace(microsecond=0).isoformat() }}
+            {%- else -%}ok{%- endif -%}
+
+  - triggers:
+      - trigger: state
+        entity_id: person.maham_habib
+      - trigger: time_pattern
+        minutes: "/1"
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    sensor:
+      - name: "Presence Maham"
+        unique_id: presence_maham
+        icon: mdi:account-check
+        state: >-
+          {%- from 'presence.jinja' import presence_next -%}
+          {%- set since = this.attributes.get('bad_since', 'ok') if this.attributes is defined else 'ok' -%}
+          {%- set t = as_datetime(since, none) if since not in [none, 'ok', ''] else none -%}
+          {%- set mins = ((now() - t).total_seconds() / 60) if t else 0 -%}
+          {{ presence_next(this.state | default('unknown'), states('person.maham_habib'), state_attr('person.maham_habib', 'gps_accuracy'), mins) | trim }}
+        attributes:
+          bad_since: >-
+            {%- from 'presence.jinja' import reading_is_bad -%}
+            {%- set since = this.attributes.get('bad_since', 'ok') if this.attributes is defined else 'ok' -%}
+            {%- if reading_is_bad(states('person.maham_habib'), state_attr('person.maham_habib', 'gps_accuracy')) | trim -%}
+              {{ since if since not in [none, 'ok', ''] else now().replace(microsecond=0).isoformat() }}
+            {%- else -%}ok{%- endif -%}
+
+  - sensor:
+      - name: "Household adults home"
+        unique_id: household_adults_home
+        icon: mdi:home-account
+        state: >-
+          {{ ['sensor.presence_waqar', 'sensor.presence_maham'] | map('states') | select('in', ['home', 'unknown']) | list | count }}
+        availability: >-
+          {{ state_attr('sensor.presence_waqar', 'bad_since') is not none
+             and state_attr('sensor.presence_maham', 'bad_since') is not none }}

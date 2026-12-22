@@ -1,0 +1,18 @@
+{#- Light lists for the I'm Leaving and I'm Home scenes (v2.0 Task 7; I140, D2). Daylight logic only:
+    thermostats stay with the climate rule (D102). No Nursery, Hatch or outdoor light, ever.
+    scene_plan(name, sun_up) returns JSON {"on": [...], "off": [...]}. -#}
+{%- macro scene_plan(name, sun_up) -%}
+{%- set all13 = ['light.game_room_lamp', 'light.guest_room_lamp', 'light.guest_room_nightstand', 'light.kitchen_ceiling',
+    'light.living_room_buffet', 'light.living_room_console_lamp', 'light.living_room_floor_lamp',
+    'light.living_room_side_table', 'light.master_bedroom_dresser', 'light.master_bedroom_mahams_lamp',
+    'light.master_bedroom_waqars_lamp', 'light.study_floor_lamp', 'light.study_nightstand'] -%}
+{%- set away = ['light.game_room_lamp', 'light.living_room_console_lamp', 'light.living_room_side_table',
+    'light.master_bedroom_dresser'] -%}
+{%- set home7 = ['light.living_room_buffet', 'light.living_room_console_lamp', 'light.living_room_floor_lamp',
+    'light.living_room_side_table', 'light.master_bedroom_dresser', 'light.master_bedroom_mahams_lamp',
+    'light.master_bedroom_waqars_lamp'] -%}
+{%- if name == 'im_leaving' and sun_up -%}{{ {'on': [], 'off': all13} | to_json }}
+{%- elif name == 'im_leaving' -%}{{ {'on': away, 'off': all13 | reject('in', away) | list} | to_json }}
+{%- elif name == 'im_home' and not sun_up -%}{{ {'on': home7, 'off': []} | to_json }}
+{%- else -%}{{ {'on': [], 'off': []} | to_json }}{%- endif -%}
+{%- endmacro -%}

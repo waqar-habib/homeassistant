@@ -16,7 +16,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 
-from night import gate_reasons, physical_diff  # noqa: E402
+from night import cause, cause_from_context, gate_reasons, physical_diff  # noqa: E402
 
 TZ = dt_mod.timezone(dt_mod.timedelta(hours=-6))
 
@@ -117,6 +117,23 @@ class Diff(unittest.TestCase):
     def test_diff_kiosk_screen_ignored(self):
         self.assertEqual(physical_diff({"light.820kiosk_screen": {"s": "on"}},
                                        {"light.820kiosk_screen": {"s": "off"}}, "home"), [])
+
+
+class Cause(unittest.TestCase):
+    def test_logbook_automation_is_ha(self):
+        self.assertEqual(cause({"context_event_type": "automation_triggered", "context_domain": "automation",
+                                "context_name": "x"})[0], "ha")
+
+    def test_logbook_person_and_homekit(self):
+        self.assertEqual(cause({"context_user_id": "u"})[0], "person")
+        self.assertEqual(cause({"context_domain": "homekit"})[0], "person")
+        self.assertEqual(cause({})[0], "device")
+
+    def test_live_context(self):
+        self.assertEqual(cause_from_context({"id": "a1"}, {"a1"})[0], "ha")
+        self.assertEqual(cause_from_context({"id": "z", "parent_id": "a1"}, {"a1"})[0], "ha")
+        self.assertEqual(cause_from_context({"id": "z", "user_id": "u"}, {"a1"})[0], "person")
+        self.assertEqual(cause_from_context({"id": "z"}, {"a1"})[0], "device")
 
 
 class Config(unittest.TestCase):

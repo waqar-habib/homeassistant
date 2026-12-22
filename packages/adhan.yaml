@@ -103,7 +103,7 @@ script:
       target_volume: "{{ volume | default(0.35) | float(0.35) }}"
       prayer_name: "{{ prayer | default('Fajr' if media_file == 'Fajr.mp3' else 'Prayer') }}"
       rooms_text: >-
-        {% set names = {'media_player.living_room_living_room_homepod': 'Living Room', 'media_player.master_bedroom_homepod': 'Bedroom'} %}
+        {% set names = {'media_player.living_room_homepod': 'Living Room', 'media_player.master_bedroom_homepod': 'Bedroom'} %}
         {% set ns = namespace(r=[]) %}{% for sp in speakers %}{% if sp in names %}{% set ns.r = ns.r + [names[sp]] %}{% endif %}{% endfor %}
         {{ 'the ' ~ (ns.r | join(' and ')) if ns.r else 'the HomePods' }}
       fail_reason: ""
@@ -365,7 +365,7 @@ automation:
           media_file: Fajr.mp3
           volume: 0.39
           speakers:
-            - media_player.living_room_living_room_homepod
+            - media_player.living_room_homepod
 
   - id: adhan_dhuhr
     alias: "Adhan: Dhuhr"
@@ -389,7 +389,7 @@ automation:
           media_file: Adhan.mp3
           volume: 0.39
           speakers:
-            - media_player.living_room_living_room_homepod
+            - media_player.living_room_homepod
             - media_player.master_bedroom_homepod
 
   - id: adhan_asr
@@ -414,7 +414,7 @@ automation:
           media_file: Adhan.mp3
           volume: 0.39
           speakers:
-            - media_player.living_room_living_room_homepod
+            - media_player.living_room_homepod
             - media_player.master_bedroom_homepod
 
   - id: adhan_maghrib
@@ -439,7 +439,7 @@ automation:
           media_file: Adhan.mp3
           volume: 0.39
           speakers:
-            - media_player.living_room_living_room_homepod
+            - media_player.living_room_homepod
             - media_player.master_bedroom_homepod
 
   - id: adhan_isha
@@ -464,7 +464,7 @@ automation:
           media_file: Adhan.mp3
           volume: 0.39
           speakers:
-            - media_player.living_room_living_room_homepod
+            - media_player.living_room_homepod
             - media_player.master_bedroom_homepod
 
   # Startup check: restore a volume left at the Adhan level by a restart.
@@ -481,7 +481,7 @@ automation:
     actions:
       - repeat:
           for_each:
-            - media_player.living_room_living_room_homepod
+            - media_player.living_room_homepod
             - media_player.master_bedroom_homepod
           sequence:
             - if:
@@ -494,12 +494,12 @@ automation:
                   data:
                     volume_level: "{{ states('input_number.adhan_saved_volume') | float }}"
       - wait_template: >-
-          {% set ns = namespace(ok=true) %}{% for s in ['media_player.living_room_living_room_homepod', 'media_player.master_bedroom_homepod'] %}{% if not is_state(s, 'playing') and (state_attr(s, 'volume_level') | float(-1) - states('input_number.adhan_saved_volume') | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
+          {% set ns = namespace(ok=true) %}{% for s in ['media_player.living_room_homepod', 'media_player.master_bedroom_homepod'] %}{% if not is_state(s, 'playing') and (state_attr(s, 'volume_level') | float(-1) - states('input_number.adhan_saved_volume') | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}
         timeout: "00:00:15"
       - if:
           - condition: template
             value_template: >-
-              {% set ns = namespace(ok=true) %}{% for s in ['media_player.living_room_living_room_homepod', 'media_player.master_bedroom_homepod'] %}{% if not is_state(s, 'playing') and (state_attr(s, 'volume_level') | float(-1) - states('input_number.adhan_saved_volume') | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
+              {% set ns = namespace(ok=true) %}{% for s in ['media_player.living_room_homepod', 'media_player.master_bedroom_homepod'] %}{% if not is_state(s, 'playing') and (state_attr(s, 'volume_level') | float(-1) - states('input_number.adhan_saved_volume') | float(0)) | abs > 0.02 %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ not ns.ok }}
         then:
           - action: script.notify_household
             continue_on_error: true

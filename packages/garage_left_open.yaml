@@ -34,13 +34,13 @@ automation:
         minutes: "/5"
     conditions:
       - condition: state
-        entity_id: cover.general_garage_door_garage_door
+        entity_id: cover.garage_door
         state: "open"
     actions:
       - variables:
           # Script variables come back as text, so open_since is parsed again before any arithmetic
           # (2026-12-22 fix, I151: subtracting the text from now() raised TypeError and no notice was sent).
-          open_since: "{{ states.cover.general_garage_door_garage_door.last_changed }}"
+          open_since: "{{ states.cover.garage_door.last_changed }}"
           open_min: "{{ ((now() - as_datetime(open_since)).total_seconds() / 60) | round(1) }}"
           last_ts: "{{ state_attr('input_datetime.garage_left_open_last_notice', 'timestamp') | float(0) }}"
           since_last_min: >-
@@ -84,7 +84,7 @@ automation:
       stored_traces: 20
     triggers:
       - trigger: state
-        entity_id: cover.general_garage_door_garage_door
+        entity_id: cover.garage_door
         from: "open"
         to: "closed"
     conditions:
@@ -117,7 +117,7 @@ automation:
             {%- set p = [] -%}
             {%- if not is_state('automation.garage_left_open_notice', 'on') -%}{%- set p = p + ['the left-open notice rule is off'] -%}{%- endif -%}
             {%- if not is_state('automation.garage_left_open_closed_notice', 'on') -%}{%- set p = p + ['the closed notice rule is off'] -%}{%- endif -%}
-            {%- if states('cover.general_garage_door_garage_door') in ['unavailable', 'unknown'] -%}{%- set p = p + ['the garage door reads ' ~ states('cover.general_garage_door_garage_door')] -%}{%- endif -%}
+            {%- if states('cover.garage_door') in ['unavailable', 'unknown'] -%}{%- set p = p + ['the garage door reads ' ~ states('cover.garage_door')] -%}{%- endif -%}
             {{ p | join(', ') }}
       - if:
           - condition: template

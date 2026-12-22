@@ -8,7 +8,7 @@ Changes to this list go through the voice safety rules in `docs/voice-plan.md`. 
 | Plug lamps (2) | `light.study_floor_lamp`, `light.guest_room_nightstand` (light wrappers enabled in P1; the plug switches are no longer exposed) |
 | Climate (4) | `climate.upstairs`, `climate.downstairs`, `sensor.upstairs_thermostat_temperature`, `sensor.downstairs_thermostat_temperature` |
 | Routines (3) | `switch.noor_s_bedtime`, `switch.skip_evening_lights_tonight`, `switch.adhan_pause` |
-| Read-only status (3) | `binary_sensor.living_room_front_door_current_status_of_the_door`, `binary_sensor.general_garage_door_door_open`, `binary_sensor.kitchen_refrigerator_door` |
+| Read-only status (3) | `binary_sensor.living_room_front_door_current_status_of_the_door`, `binary_sensor.garage_door_door_open`, `binary_sensor.kitchen_refrigerator_door` |
 | Prayer (6) | `sensor.next_prayer`, `sensor.living_room_adhan_{fajr,dhuhr,asr,maghrib,isha}_prayer` |
 | Lists (1) | `todo.shopping_list` |
 

@@ -30,5 +30,5 @@ automation:
           title: "HomeDeck"
           message: "HomeDeck check failed: {{ problems | join('; ') }}. Close HomeDeck on both phones and the tablet, then ask Claude to fix the HomeDeck settings."
           to: waqar
-          level: urgent
+          level: quiet  # self-tests are always quiet (D158)
           group: homedeck

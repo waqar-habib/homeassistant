@@ -130,6 +130,7 @@ automation:
               variables:
                 problem: "{{ problems }}"
                 force: true
+                level: quiet  # self-tests are always quiet (D158)
 
 script:
   kiosk_charging_alert:
@@ -141,6 +142,8 @@ script:
         description: "What went wrong, in plain English"
       force:
         description: "Send even inside the 6 hour quiet period"
+      level:
+        description: "Notice level; urgent unless a self-test sends it (quiet, D158)"
     sequence:
       - if:
           - condition: template
@@ -158,5 +161,5 @@ script:
               title: "Kiosk charging problem"
               message: "The kitchen tablet charging rule has a problem: {{ problem }}. The plug stays as it is; check the tablet."
               to: waqar
-              level: urgent
+              level: "{{ level | default('urgent') }}"
               group: kiosk

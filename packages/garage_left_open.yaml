@@ -128,5 +128,5 @@ automation:
               title: "Garage watch problem"
               message: "The garage left-open watch has a problem: {{ problems }}. Check the garage door in the myQ app, and ask Claude to run the garage_left_open tests."
               to: waqar
-              level: urgent
+              level: quiet  # self-tests are always quiet (D158)
               group: garage

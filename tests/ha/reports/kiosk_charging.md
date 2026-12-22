@@ -1,6 +1,6 @@
 # Test report: Kiosk charging rule (`kiosk_charging`)
 
-Run 2026-12-22 11:24 CST. 12 of 12 passed.
+Run 2026-12-22 11:53 CST. 12 of 12 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

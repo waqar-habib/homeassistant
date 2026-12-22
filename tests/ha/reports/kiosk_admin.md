@@ -1,6 +1,6 @@
 # Test report: Kiosk remote admin gateway (`kiosk_admin`)
 
-Run 2026-12-22 11:24 CST. 8 of 8 passed.
+Run 2026-12-22 11:53 CST. 8 of 8 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

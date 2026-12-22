@@ -227,6 +227,25 @@ class Config(unittest.TestCase):
         hits = [s["id"] for s in scenes if "nursery" in str(s.get("entities", {}))]
         self.assertEqual(hits, ["story_time"])
 
+    def test_no_automation_lost_since_baseline(self):
+        """Every automation id in packages at tag v2-baseline still exists, unless removed on purpose."""
+        removed_on_purpose: set[str] = set()
+        try:
+            names = subprocess.run(["git", "ls-tree", "--name-only", "v2-baseline", "packages/"], cwd=REPO,
+                                   capture_output=True, text=True, check=True).stdout.split()
+        except Exception:  # noqa: BLE001 - no tag in a shallow clone (CI): nothing to compare
+            self.skipTest("tag v2-baseline not available")
+        old = set()
+        for n in names:
+            text = subprocess.run(["git", "show", f"v2-baseline:{n}"], cwd=REPO, capture_output=True, text=True).stdout
+            doc = yaml.load(text, Loader=AnyTagLoader) or {}
+            old |= {a.get("id") for a in (doc.get("automation") or []) if isinstance(a, dict)}
+        now = set()
+        for text in packages().values():
+            doc = yaml.load(text, Loader=AnyTagLoader) or {}
+            now |= {a.get("id") for a in (doc.get("automation") or []) if isinstance(a, dict)}
+        self.assertEqual(sorted(old - now - removed_on_purpose), [])
+
     def test_adhan_gate_no_initial(self):
         doc = yaml.load((REPO / "packages" / "adhan.yaml").read_text(), Loader=AnyTagLoader)
         gate = doc["input_boolean"]["adhan_enabled"]

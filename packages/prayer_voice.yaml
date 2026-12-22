@@ -121,11 +121,11 @@ automation:
 
   - id: prayer_voice_daily_self_test
     alias: "Prayer voice: daily self-test"
-    description: "Asks Assist one prayer question at 03:15 and checks the reply. Notifies Waqar only when the check fails."
+    description: "Asks Assist one prayer question at 09:55 (moved from 03:15 on 2026-12-22 for quiet nights) and checks the reply. Notifies Waqar only when the check fails."
     mode: single
     triggers:
       - trigger: time
-        at: "03:15:00"
+        at: "09:55:00"  # v2.0 Task 2: daytime, so nights stay quiet
     actions:
       - action: conversation.process
         continue_on_error: true

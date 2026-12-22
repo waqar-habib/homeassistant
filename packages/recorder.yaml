@@ -1,0 +1,21 @@
+# Recorder storage settings (v2.0 plan, Task 3; owner GREEN LIGHT 2026-12-22).
+# Fewer, larger writes to spare the SD card: commit every 5 minutes (history and logbook can lag that much),
+# keep 3 days (the default was 10; older history is purged at the next nightly purge).
+# Excluded: chatty diagnostics that nothing reads back. Tablet battery history stays through sensor.kiosk_battery_*.
+# Needs a Home Assistant restart to apply. Tests: tests/ha/suites/recorder.yaml.
+recorder:
+  commit_interval: 300
+  purge_keep_days: 3
+  auto_purge: true
+  exclude:
+    domains: [media_player, update, weather]
+    entity_globs:
+      - sensor.*_uptime*
+      - sensor.*_reboot_count*
+      - sensor.*_rssi*
+      - sensor.*_signal_strength*
+      - sensor.*_signal_level*
+      - sensor.*_linkquality*
+      - sensor.820kiosk*
+      - sensor.load_*
+    entities: [sun.sun]

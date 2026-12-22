@@ -1,6 +1,6 @@
 # Test report: Kiosk sustained motion wake (`kiosk_motion_wake`)
 
-Run 2026-12-19 15:45 CST. 9 of 9 passed. Build: Kiosk daytime wake on sustained motion (10 s), night wake immediate.
+Run 2026-12-22 09:59 CST. 9 of 9 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

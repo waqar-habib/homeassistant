@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-12 07:50 CST. 34 of 34 passed. Build: cleanup.
+Run 2026-12-22 10:21 CST. 33 of 34 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -15,12 +15,12 @@ Run 2026-12-12 07:50 CST. 34 of 34 passed. Build: cleanup.
 | 9 | someone home: no change | pass | {} |
 | 10 | summary text for the notice | pass | heat/cool 68 to 78 \| cool to 78 |
 | 11 | empty target counts as matching (no write) | pass | true |
-| 12 | day type is set | pass | state=warm |
+| 12 | day type is set | pass | state=mixed |
 | 13 | silent phone does not read as home (I132) | pass | ok |
 | 14 | household is known | pass | state=home |
 | 15 | proximity: Waqar distance | pass | state=0.0 |
 | 16 | proximity: Maham distance | pass | state=0.0 |
-| 17 | Waqar tracked by his iPhone only (I104) | pass | state=home |
+| 17 | Waqar tracked by his iPhone only (I104) | **FAIL** | state=home; device_trackers=['device_tracker.waqars_iphone', 'device_tracker.waqars_iphone_apple_watch'] did not match |
 | 18 | thermostat Upstairs online | pass | state=heat_cool |
 | 19 | thermostat Downstairs online | pass | state=heat_cool |
 | 20 | adaptive rule is on | pass | state=on |

@@ -1,6 +1,6 @@
 # Test report: Adhan (`adhan`)
 
-Run 2026-12-19 12:33 CST. 10 of 10 passed. Build: Adhan volume 0.39 for Dhuhr, Asr, Maghrib, Isha (Fajr unchanged).
+Run 2026-12-22 10:21 CST. 10 of 10 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

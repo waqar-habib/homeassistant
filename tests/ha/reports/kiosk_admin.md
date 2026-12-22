@@ -1,6 +1,6 @@
 # Test report: Kiosk remote admin gateway (`kiosk_admin`)
 
-Run 2026-12-18 23:00 CST. 8 of 8 passed. Build: Kiosk remote admin gateway (Claude can read and set the kitchen tablet's app settings over the LAN).
+Run 2026-12-22 09:59 CST. 8 of 8 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

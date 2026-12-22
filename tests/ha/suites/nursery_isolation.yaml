@@ -1,0 +1,10 @@
+# Nursery isolation (v2.0 Task 4). Read only. The Nursery lamps and the Hatch are in no all-off scene and no
+# floor or house light group. Exceptions: scene.story_time, script.nursery_bedtime.
+title: Nursery isolation
+cases:
+  - {name: "light.downstairs_lights has no Nursery member (two levels deep)", type: template, template: "{% set ns = namespace(m=[]) %}{% for e in state_attr('light.downstairs_lights','entity_id') or [] %}{% set ns.m = ns.m + [e] + (state_attr(e,'entity_id') or []) %}{% endfor %}{{ ns.m | select('search','nursery|hatch') | list | count }}", expect: '^0$'}
+  - {name: "light.upstairs_lights has no Nursery member (two levels deep)", type: template, template: "{% set ns = namespace(m=[]) %}{% for e in state_attr('light.upstairs_lights','entity_id') or [] %}{% set ns.m = ns.m + [e] + (state_attr(e,'entity_id') or []) %}{% endfor %}{{ ns.m | select('search','nursery|hatch') | list | count }}", expect: '^0$'}
+  - {name: "light.indoor_lights has no Nursery member (two levels deep)", type: template, template: "{% set ns = namespace(m=[]) %}{% for e in state_attr('light.indoor_lights','entity_id') or [] %}{% set ns.m = ns.m + [e] + (state_attr(e,'entity_id') or []) %}{% endfor %}{{ ns.m | select('search','nursery|hatch') | list | count }}", expect: '^0$'}
+  - {name: "light.outdoor_lights has no Nursery member (two levels deep)", type: template, template: "{% set ns = namespace(m=[]) %}{% for e in state_attr('light.outdoor_lights','entity_id') or [] %}{% set ns.m = ns.m + [e] + (state_attr(e,'entity_id') or []) %}{% endfor %}{{ ns.m | select('search','nursery|hatch') | list | count }}", expect: '^0$'}
+  - {name: "Nursery room group still exists for the Nursery's own controls", type: state, entity_id: light.nursery_lights, expect: "^(on|off)$"}
+  - {name: "Story time still holds the three Nursery lamps", type: template, template: "{{ state_attr('scene.story_time','entity_id') | count }}", expect: '^3$'}

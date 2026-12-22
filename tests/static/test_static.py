@@ -16,7 +16,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 
-from night import gate_reasons, physical_diff  # noqa: E402
+from night import cause, cause_from_context, gate_reasons, physical_diff  # noqa: E402
 from rename_map import new_id, rewrite_text  # noqa: E402
 
 TZ = dt_mod.timezone(dt_mod.timedelta(hours=-6))
@@ -144,6 +144,23 @@ class Renames(unittest.TestCase):
         self.assertEqual(rewrite_text("switch.a_lockout switch.c_lockout", pairs)[0], "switch.b_lockout switch.a_lockout")
 
 
+class Cause(unittest.TestCase):
+    def test_logbook_automation_is_ha(self):
+        self.assertEqual(cause({"context_event_type": "automation_triggered", "context_domain": "automation",
+                                "context_name": "x"})[0], "ha")
+
+    def test_logbook_person_and_homekit(self):
+        self.assertEqual(cause({"context_user_id": "u"})[0], "person")
+        self.assertEqual(cause({"context_domain": "homekit"})[0], "person")
+        self.assertEqual(cause({})[0], "device")
+
+    def test_live_context(self):
+        self.assertEqual(cause_from_context({"id": "a1"}, {"a1"})[0], "ha")
+        self.assertEqual(cause_from_context({"id": "z", "parent_id": "a1"}, {"a1"})[0], "ha")
+        self.assertEqual(cause_from_context({"id": "z", "user_id": "u"}, {"a1"})[0], "person")
+        self.assertEqual(cause_from_context({"id": "z"}, {"a1"})[0], "device")
+
+
 class Config(unittest.TestCase):
     def test_all_yaml_parses(self):
         bad = []
@@ -183,6 +200,11 @@ class Config(unittest.TestCase):
     def test_open_cover_one_place(self):
         hits = [n for n, t in packages().items() if "cover.open_cover" in code_lines(t)]
         self.assertTrue(set(hits) <= {"arrival_garage.yaml"}, hits)
+
+    def test_nursery_only_in_story_time(self):
+        scenes = yaml.load((REPO / "scenes.yaml").read_text(), Loader=AnyTagLoader)
+        hits = [s["id"] for s in scenes if "nursery" in str(s.get("entities", {}))]
+        self.assertEqual(hits, ["story_time"])
 
     def test_adhan_gate_no_initial(self):
         doc = yaml.load((REPO / "packages" / "adhan.yaml").read_text(), Loader=AnyTagLoader)

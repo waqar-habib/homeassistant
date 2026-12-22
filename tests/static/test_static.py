@@ -201,6 +201,27 @@ class Config(unittest.TestCase):
         hits = [n for n, t in packages().items() if "cover.open_cover" in code_lines(t)]
         self.assertTrue(set(hits) <= {"arrival_garage.yaml"}, hits)
 
+    def test_notify_only_in_two_packages(self):
+        hits = [n for n, t in packages().items() if re.search(r"action:\s*notify\.", code_lines(t))]
+        self.assertTrue(set(hits) <= {"notifications.yaml", "location_refresh.yaml"}, hits)
+
+    def test_no_literal_entity_id_in_messages(self):
+        dom = (r"(?:automation|binary_sensor|button|camera|climate|cover|device_tracker|fan|input_boolean|"
+               r"input_datetime|input_number|input_select|input_text|light|lock|media_player|number|person|"
+               r"scene|script|select|sensor|switch|timer|update|vacuum|weather|zone)")
+        bad = []
+        for name, text in packages().items():
+            lines = text.splitlines()
+            for i, line in enumerate(lines):
+                if not re.match(r"\s*message:", line):
+                    continue
+                ind = len(line) - len(line.lstrip())
+                block = [line] + [x for x in lines[i + 1:i + 10] if x.startswith(" " * (ind + 2))]
+                literal = re.sub(r"\{\{.*?\}\}|\{%.*?%\}", "", " ".join(block))
+                if re.search(rf"(?<![A-Za-z0-9_.'\"]){dom}\.[a-z0-9_]+", literal):
+                    bad.append(f"{name}:{i + 1}")
+        self.assertEqual(bad, [])
+
     def test_nursery_only_in_story_time(self):
         scenes = yaml.load((REPO / "scenes.yaml").read_text(), Loader=AnyTagLoader)
         hits = [s["id"] for s in scenes if "nursery" in str(s.get("entities", {}))]

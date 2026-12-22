@@ -28,7 +28,7 @@ automation:
         continue_on_error: true
         data:
           title: "HomeDeck"
-          message: "HomeDeck check failed: {{ problems | join('; ') }}."
+          message: "HomeDeck check failed: {{ problems | join('; ') }}. Close HomeDeck on both phones and the tablet, then ask Claude to fix the HomeDeck settings."
           to: waqar
           level: urgent
           group: homedeck

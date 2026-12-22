@@ -1,0 +1,19 @@
+{#- Plain-English notices (v2.0 plan, Task 6). plain(text) replaces every entity ID in text with its
+    friendly name, or with the ID's words when it has none. Only real Home Assistant domains count,
+    so "7:30 p.m." and "Garage Door is opening now." stay as they are. Longest IDs first, so
+    sensor.a never cuts into sensor.a_b. Used by script.notify_household for title and message. -#}
+{%- macro plain(text) -%}
+{%- set domains = ['alarm_control_panel', 'assist_satellite', 'automation', 'binary_sensor', 'button', 'calendar',
+    'camera', 'climate', 'conversation', 'counter', 'cover', 'date', 'datetime', 'device_tracker', 'event', 'fan',
+    'humidifier', 'image', 'input_boolean', 'input_button', 'input_datetime', 'input_number', 'input_select',
+    'input_text', 'lawn_mower', 'light', 'lock', 'media_player', 'notify', 'number', 'person', 'remote', 'scene',
+    'schedule', 'script', 'select', 'sensor', 'shell_command', 'siren', 'stt', 'sun', 'switch', 'text', 'time',
+    'timer', 'todo', 'tts', 'update', 'vacuum', 'valve', 'wake_word', 'water_heater', 'weather', 'zone'] -%}
+{%- set pattern = '(?<![A-Za-z0-9_.])((?:' ~ (domains | join('|')) ~ ')\\.[a-z0-9_]+)(?![a-z0-9_])' -%}
+{%- set ns = namespace(out=(text | string)) -%}
+{%- for eid in (text | string | regex_findall(pattern) | unique | sort(attribute='__len__', reverse=true)) -%}
+{%- set name = state_attr(eid, 'friendly_name') or (eid.split('.', 1)[1] | replace('_', ' ')) -%}
+{%- set ns.out = ns.out | regex_replace('(?<![A-Za-z0-9_.])' ~ (eid | replace('.', '\\.')) ~ '(?![a-z0-9_])', name) -%}
+{%- endfor -%}
+{{ ns.out }}
+{%- endmacro -%}

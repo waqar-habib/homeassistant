@@ -32,7 +32,7 @@ automation:
             data:
               title: "Backups"
               message: >-
-                The daily backup clean-up failed. Old manual backups were not deleted.
+                The daily backup clean-up failed. Old manual backups were not deleted. Check free space in Settings, System, Backups.
                 {{ (report.errors | default([]) | join('; ')) or (result.stderr | default('No details.') if result is defined else 'The command did not run.') }}
               to: waqar
               level: urgent

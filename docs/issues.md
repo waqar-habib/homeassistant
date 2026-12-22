@@ -155,3 +155,17 @@
 | I149 | 2026-12-22 | HomeDeck `global_actions.lights_on` is true again at 09:59 (third drift, I135, I147): "Turn all on" would switch on the Nursery. The v2.0 GREEN LIGHT allows only entity-ID edits in HomeDeck, so it was not changed. HomeDeck 0.21.0 reviewed 2026-12-22 (the setting still gates the button) | The daily HomeDeck check (now 09:40) keeps failing until it is set false | Open. Owner: close HomeDeck on both phones and the tablet, then turn "Turn all on" off (or ask Claude to) |
 | I150 | 2026-12-22 | v2.0 Task 6: the plain-English edit of the climate self-test matched the watch rule's `problems` block first and deleted `automation.climate_daily_self_test` (unavailable 10:55 to 10:56 CST); the watch rule's problem list was overwritten in that window | Self-test missing for about 1 minute; no device touched | Fixed 10:56 (merge `08f4b7c`): file rebuilt from the pre-Task 6 version, edit aimed at the self-test. New static test: no automation id present at tag `v2-baseline` may disappear |
 | I151 | 2026-12-22 | Garage left-open notice never sent: `open_since` comes back from a script variable as text, so `now() - open_since` raised TypeError (log 12-21 22:00 and 22:05). Suite `garage_left_open` passed because it tests the macro only | No left-open notice when the garage stayed open (D120) | Fix built on `fix/garage-left-open` (as_datetime before arithmetic, 2 new cases); deployed after Task 6 if the gate allows |
+
+### v2.0 status update (2026-12-22, plan Task 11)
+
+| Issue | Status after the v2.0 run |
+|---|---|
+| I119 | **Live (closed):** the false front door status sensor is disabled and no longer exposed to Assist |
+| I138 | **Built, not deployed** (`am/climate`, garage arming on `am/garage`): real kilometres through `to_km()` |
+| I139 | **Live (closed):** evening rules use `sensor.household_adults_home`; the tablet person tracks nothing |
+| I140 | **Live (closed):** I'm Leaving and I'm Home follow daylight (no lights on by day); thermostat part dropped on purpose (D149, section 3 row 4) |
+| I141 | **Built, not deployed** (`am/garage`): night arrival turns on the evening lamps and ends Evening Away |
+| I142 | **Live (closed):** Evening Away runs on a restorable timer with a finish rule that also runs at start |
+| I145 | **Built, not deployed** (`am/garage`): queued arrivals, 600 s cooldown, stale flag clear-up |
+| I146 | **Live (closed):** Waqar's Apple Watch tracker removed from the person; "iPhone only" case passes |
+| I147 | **Live (closed):** HomeDeck 0.21.0 reviewed, pages case updated, check moved to 09:40. The "Turn all on" drift is I149 |

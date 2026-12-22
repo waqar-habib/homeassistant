@@ -1,8 +1,8 @@
 # UPDATE (2026-12-22 13:48 CST, Pi 5 Terminal): v2.3.0 deployed
 
-**Live:** all of v2.0 including queued garage arrivals, climate presence and 24 h saved setpoints, front door unlocked notice, and renames R1-R3. `input_boolean.arrival_garage_live` is **OFF** until the owner says on. Entity IDs in `docs/design/backend-contract-v2.md` are now frozen. No door, lock or thermostat was touched. Note `docs/sessions/2026-12-22-am1-deploy.md`.
+**Live:** all of v2.0 including queued garage arrivals, climate presence and 24 h saved setpoints, front door unlocked notice, and renames R1-R3. `input_boolean.arrival_garage_live` is **ON** (14:00, D164). Live light, scene, Nursery isolation and garage door tests passed. Entity IDs in `docs/design/backend-contract-v2.md` are now frozen. No lock or thermostat was touched. Note `docs/sessions/2026-12-22-am1-deploy.md`.
 **networkpi:** not touched.
-**Resume:** owner says "garage on"; confirms Asr 15:17 played (else `tools/rename_map.py rollback R3`); checks the HomeDeck garage tile asks first. Then soak 2-3 days, tag `v2.4.0`.
+**Resume:** owner confirms the HomePod test tone was heard and that Asr 15:17 plays (else `tools/rename_map.py rollback R3`); checks the HomeDeck garage tile asks first. Then soak 2-3 days, tag `v2.4.0`.
 **Blockers:** none. Pending: `gh auth refresh -s workflow`; I149 "Turn all on" still on.
 
 # UPDATE (2026-12-22 11:40 CST, Pi 5 Terminal): v2.0 run done (daytime), v2.3.0-rc.1

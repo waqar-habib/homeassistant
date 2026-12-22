@@ -1,7 +1,7 @@
 # Backend contract v2 (for the UI/UX team)
 
-Status: v2.0 run, 2026-12-22. IDs below are the ones to build on. **They freeze when v2.3.0 is tagged** (after the
-morning deploy and R3). After that, renames need a new contract version.
+Status: v2.0 run, 2026-12-22. IDs below are the ones to build on. **Frozen with v2.3.0** (2026-12-22). Renames now need a new contract
+version.
 
 ## 1. Stable entity IDs
 
@@ -13,7 +13,7 @@ morning deploy and R3). After that, renames need a new contract version.
 | Thermostats | `climate.downstairs`, `climate.upstairs` | heat_cool with a low and high setpoint |
 | Thermostat temperatures | `sensor.downstairs_thermostat_temperature`, `sensor.upstairs_thermostat_temperature` | Renamed in R2 (were `sensor.nest_thermostat_temperature_2` and `..._temperature`) |
 | Front door | `lock.living_room_front_door` | Any UI must ask before locking or unlocking |
-| Garage door | `cover.garage_door` after R3 (today `cover.general_garage_door_garage_door`) | Any UI must ask before moving it. It never closes by itself |
+| Garage door | `cover.garage_door` | Any UI must ask before moving it. It never closes by itself |
 | Presence | `sensor.presence_waqar`, `sensor.presence_maham` | home, not_home, a zone name, or unknown. Filtered (bad GPS readings held 15 min) |
 | Adults home | `sensor.household_adults_home` | 0, 1 or 2; unavailable while starting |
 | Climate household | `sensor.climate_household` | home, away, coming_home |
@@ -34,5 +34,4 @@ The owner skipped these (2026-12-22). Do not design for them: `guest_mode`, `vac
 
 ## 4. Renames already done
 
-`docs/design/renames-v2-r1.csv` (91) and `renames-v2-r2.csv` (102). R3 (25: garage, HomePods, TV) is planned for the
-morning deploy and is listed in the plan (Task 5 table).
+`docs/design/renames-v2-r1.csv` (91) and `renames-v2-r2.csv` (102). `renames-v2-r3.csv` (25: garage, HomePods, TV).

@@ -1,6 +1,6 @@
 # Test report: Arrival 804 notices are per person and never unlock in tests (`arrival_804_notices`)
 
-Run 2026-12-22 11:24 CST. 17 of 17 passed.
+Run 2026-12-22 13:46 CST. 17 of 17 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Run 2026-12-22 11:24 CST. 17 of 17 passed.
 | 10 | zone Arrival 804 sits on the pin (within 5 m of the owner's coordinates) | pass | True |
 | 11 | watchdog automation is on | pass | state=on |
 | 12 | watchdog stamp helper exists | pass | state=2000-01-01 00:00:00 |
-| 13 | Waqar's activity sensor exists | pass | state=Stationary |
+| 13 | Waqar's activity sensor exists | pass | state=Unknown |
 | 14 | Maham's activity sensor exists | pass | state=Stationary |
 | 15 | stale guard: 31 minute old fix blocked | pass | the phone had not sent a location for 31 minutes before this |
 | 16 | stale guard: 1 minute old fix passes | pass | [] |

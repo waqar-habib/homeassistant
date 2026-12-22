@@ -1,6 +1,6 @@
 # Test report: HomeDeck setup (`homedeck`)
 
-Run 2026-12-22 11:53 CST. 9 of 11 passed.
+Run 2026-12-22 13:47 CST. 9 of 11 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

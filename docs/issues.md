@@ -161,11 +161,11 @@
 | Issue | Status after the v2.0 run |
 |---|---|
 | I119 | **Live (closed):** the false front door status sensor is disabled and no longer exposed to Assist |
-| I138 | **Built, not deployed** (`am/climate`, garage arming on `am/garage`): real kilometres through `to_km()` |
+| I138 | **Live (closed):** real kilometres through `to_km()` in climate and garage arming (v2.3.0) |
 | I139 | **Live (closed):** evening rules use `sensor.household_adults_home`; the tablet person tracks nothing |
 | I140 | **Live (closed):** I'm Leaving and I'm Home follow daylight (no lights on by day); thermostat part dropped on purpose (D149, section 3 row 4) |
 | I141 | **Built, not deployed** (`am/garage`): night arrival turns on the evening lamps and ends Evening Away |
 | I142 | **Live (closed):** Evening Away runs on a restorable timer with a finish rule that also runs at start |
-| I145 | **Built, not deployed** (`am/garage`): queued arrivals, 600 s cooldown, stale flag clear-up |
+| I145 | **Live:** queued arrivals, 600 s cooldown, stale flag clear-up (v2.3.0). Needs one real drive home with the live switch on |
 | I146 | **Live (closed):** Waqar's Apple Watch tracker removed from the person; "iPhone only" case passes |
 | I147 | **Live (closed):** HomeDeck 0.21.0 reviewed, pages case updated, check moved to 09:40. The "Turn all on" drift is I149 |

@@ -1,6 +1,6 @@
 # Test report: Kiosk sustained motion wake (`kiosk_motion_wake`)
 
-Run 2026-12-22 11:24 CST. 9 of 9 passed.
+Run 2026-12-22 13:47 CST. 9 of 9 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

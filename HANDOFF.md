@@ -1,3 +1,10 @@
+# UPDATE (2026-12-22 13:55 CST, Pi 5 Terminal): v2.3.0 deployed
+
+**Live:** all of v2.0 including queued garage arrivals, climate presence and 24 h saved setpoints, front door unlocked notice, and renames R1-R3. `input_boolean.arrival_garage_live` is **OFF** until the owner says on. Entity IDs in `docs/design/backend-contract-v2.md` are now frozen. No door, lock or thermostat was touched. Note `docs/sessions/2026-12-22-am1-deploy.md`.
+**networkpi:** not touched.
+**Resume:** owner says "garage on"; confirms Asr 15:17 played (else `tools/rename_map.py rollback R3`); checks the HomeDeck garage tile asks first. Then soak 2-3 days, tag `v2.4.0`.
+**Blockers:** none. Pending: `gh auth refresh -s workflow`; I149 "Turn all on" still on.
+
 # UPDATE (2026-12-22 11:40 CST, Pi 5 Terminal): v2.0 run done (daytime), v2.3.0-rc.1
 
 **Live:** tooling, clean-up, recorder (one restart 10:14), Nursery isolation, renames R1 (91) and R2 (102), plain-English notices, presence + Evening Away timer + daylight scenes, garage left-open notice fix (I151). **Built, not deployed:** `am/garage`, `am/climate`, `am/front-door`. No device was switched or moved by Home Assistant (every diff clean). Note `docs/sessions/2026-12-22-v2-overnight.md`, status and morning list `docs/superpowers/plans/2026-12-22-status.md`. Backup `v2-baseline` `1c8635ea`.

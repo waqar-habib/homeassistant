@@ -1,6 +1,6 @@
 # Test report: Kiosk charging rule (`kiosk_charging`)
 
-Run 2026-12-22 11:53 CST. 12 of 12 passed.
+Run 2026-12-22 13:47 CST. 12 of 12 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Run 2026-12-22 11:53 CST. 12 of 12 passed.
 | 4 | Daily self-test is on | pass | state=on |
 | 5 | Failure notice script exists | pass | registered |
 | 6 | Battery reading is a number | pass | True |
-| 7 | Plug is available | pass | state=off |
+| 7 | Plug is available | pass | state=on |
 | 8 | Decision at 30% is ON | pass | on |
 | 9 | Decision at 31% is none | pass | none |
 | 10 | Decision at 79% is none | pass | none |

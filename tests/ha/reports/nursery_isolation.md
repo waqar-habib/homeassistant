@@ -1,6 +1,6 @@
 # Test report: Nursery isolation (`nursery_isolation`)
 
-Run 2026-12-22 11:24 CST. 6 of 6 passed.
+Run 2026-12-22 13:47 CST. 6 of 6 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

@@ -1,0 +1,12 @@
+# Recorder settings (v2.0 Task 3). Read only. Run 15 minutes after the restart that applies them.
+title: Recorder storage settings
+cases:
+  - {name: "tablet battery level is a number (its history is kept)", type: state, entity_id: sensor.kiosk_battery_level, expect: '^\d+(\.\d+)?$'}
+  - name: "sun.sun is not recorded (no rows in the last 10 minutes; before the change it had about 3)"
+    type: command
+    argv: [python3, -c, "import sys,datetime as d; sys.path.insert(0,'tests/ha'); import run; s=(d.datetime.now(d.timezone.utc)-d.timedelta(minutes=10)).isoformat(); r=run.ws_call({'type':'history/history_during_period','start_time':s,'entity_ids':['sun.sun'],'include_start_time_state':False,'significant_changes_only':False,'no_attributes':False,'minimal_response':False}); print(len(r.get('sun.sun',[])))"]
+    expect: '^0$'
+  - name: "a recorded light still has history (recorder is running)"
+    type: command
+    argv: [python3, -c, "import sys,json,datetime as d; sys.path.insert(0,'tests/ha'); import run; s=(d.datetime.now(d.timezone.utc)-d.timedelta(days=1)).isoformat(); c,r=run.call('GET','/history/period/'+s+'?filter_entity_id=light.kitchen_ceiling&minimal_response&no_attributes'); print(c, sum(len(x) for x in json.loads(r)) if c==200 else r[:80])"]
+    expect: '^200 [1-9]\d*$'

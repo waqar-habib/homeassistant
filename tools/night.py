@@ -123,6 +123,19 @@ def cause(entry: dict) -> tuple[str, str]:
     return "device", "the device itself (switch, remote or its own app)"
 
 
+def cause_from_context(ctx: dict, ha_ids: set[str]) -> tuple[str, str]:
+    """Fallback for entities the recorder does not keep (media players): the live state's own context.
+
+    ha_ids: context ids of the latest automation and script runs (their entities carry that context).
+    """
+    ctx = ctx or {}
+    if ctx.get("id") in ha_ids or ctx.get("parent_id") in ha_ids:
+        return "ha", "an automation or script (live context)"
+    if ctx.get("user_id"):
+        return "person", "a person in the Home Assistant app (live context)"
+    return "device", "the device itself or Apple Home (live context)"
+
+
 # ---------------------------------------------------------------- live helpers
 
 def _states() -> list[dict]:
@@ -230,6 +243,13 @@ def cmd_diff(name: str) -> int:
                 kinds = [cause(x) for x in entries]
                 verdicts[ent] = next((k for k in kinds if k[0] == "ha"), kinds[-1])
         missing = {ln.split(":", 1)[0] for ln in lines} - set(verdicts)
+        if missing:  # the recorder keeps no history for some domains (media_player): use the live context
+            live = {s["entity_id"]: s for s in _states()}
+            ha_ids = {s["context"]["id"] for e, s in live.items() if e.split(".")[0] in {"automation", "script"}}
+            for ent in list(missing):
+                if ent.split(".")[0] == "media_player" and ent in live:
+                    verdicts[ent] = cause_from_context(live[ent].get("context"), ha_ids)
+            missing = {ln.split(":", 1)[0] for ln in lines} - set(verdicts)
         if not missing or time.time() > deadline:
             break
         time.sleep(30)

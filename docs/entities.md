@@ -48,9 +48,9 @@ Notes:
 | `select.living_room_front_door_current_lock_mode` | Current lock mode | select | zwave_js | Secured |
 | `sensor.living_room_front_door_node_status` | Node status | sensor | zwave_js | alive |
 | `sensor.living_room_front_door_battery_level` | Battery level | sensor | zwave_js | 98.0 |
-| `sensor.800_series_long_range_usb_controller_status` | Zooz Stick Status | sensor | zwave_js | ready |
+| `sensor.system_zwave_controller_status` | Zooz Stick Status | sensor | zwave_js | ready |
 | `update.living_room_front_door_firmware` | Front Door Firmware | update | zwave_js | off |
-| `update.800_series_long_range_usb_controller_firmware` | Zooz Stick Firmware | update | zwave_js | off |
+| `update.system_zwave_controller_firmware` | Zooz Stick Firmware | update | zwave_js | off |
 | `update.hacs_update` | HACS Update | update | hacs | off |
 
 ## Master (26 live)
@@ -59,51 +59,51 @@ Notes:
 |---|---|---|---|---|
 | `media_player.master_bedroom_homepod` | Bedroom HomePod | media_player | apple_tv | idle |
 | `remote.master_bedroom_homepod` | Bedroom HomePod | remote | apple_tv | on |
-| `binary_sensor.dresser_cloud_connection` | Dresser Cloud connection | binary_sensor | tplink | on |
-| `binary_sensor.dresser_overheated` | Dresser Overheated | binary_sensor | tplink | off |
-| `binary_sensor.mahams_lamp_cloud_connection` | Maham's Lamp Cloud connection | binary_sensor | tplink | on |
-| `binary_sensor.mahams_lamp_overheated` | Maham's Lamp Overheated | binary_sensor | tplink | off |
-| `binary_sensor.waqars_lamp_cloud_connection` | Waqar's Lamp Cloud connection | binary_sensor | tplink | on |
-| `binary_sensor.waqars_lamp_overheated` | Waqar's Lamp Overheated | binary_sensor | tplink | off |
+| `binary_sensor.master_bedroom_dresser_cloud_connection` | Dresser Cloud connection | binary_sensor | tplink | on |
+| `binary_sensor.master_bedroom_dresser_overheated` | Dresser Overheated | binary_sensor | tplink | off |
+| `binary_sensor.master_bedroom_mahams_lamp_cloud_connection` | Maham's Lamp Cloud connection | binary_sensor | tplink | on |
+| `binary_sensor.master_bedroom_mahams_lamp_overheated` | Maham's Lamp Overheated | binary_sensor | tplink | off |
+| `binary_sensor.master_bedroom_waqars_lamp_cloud_connection` | Waqar's Lamp Cloud connection | binary_sensor | tplink | on |
+| `binary_sensor.master_bedroom_waqars_lamp_overheated` | Waqar's Lamp Overheated | binary_sensor | tplink | off |
 | `light.master_bedroom_dresser` | Dresser | light | tplink | off |
 | `light.master_bedroom_mahams_lamp` | Maham's Lamp | light | tplink | off |
 | `light.master_bedroom_waqars_lamp` | Waqar's Lamp | light | tplink | off |
-| `number.dresser_smooth_on` | Dresser Smooth on | number | tplink | 1 |
-| `number.dresser_smooth_off` | Dresser Smooth off | number | tplink | 1 |
-| `number.mahams_lamp_smooth_on` | Maham's Lamp Smooth on | number | tplink | 2 |
-| `number.mahams_lamp_smooth_off` | Maham's Lamp Smooth off | number | tplink | 2 |
-| `number.waqars_lamp_smooth_on` | Waqar's Lamp Smooth on | number | tplink | 2 |
-| `number.waqars_lamp_smooth_off` | Waqar's Lamp Smooth off | number | tplink | 2 |
-| `select.dresser_light_preset` | Dresser Light preset | select | tplink | Not set |
-| `select.mahams_lamp_light_preset` | Maham's Lamp Light preset | select | tplink | Not set |
-| `select.waqars_lamp_light_preset` | Waqar's Lamp Light preset | select | tplink | Not set |
-| `sensor.dresser_signal_level` | Dresser Signal level | sensor | tplink | 3 |
-| `sensor.mahams_lamp_signal_level` | Maham's Lamp Signal level | sensor | tplink | 3 |
-| `sensor.waqars_lamp_signal_level` | Waqar's Lamp Signal level | sensor | tplink | 3 |
-| `switch.dresser_auto_update_enabled` | Dresser Auto-update enabled | switch | tplink | on |
-| `switch.mahams_lamp_auto_update_enabled` | Maham's Lamp Auto-update enabled | switch | tplink | on |
-| `switch.waqars_lamp_auto_update_enabled` | Waqar's Lamp Auto-update enabled | switch | tplink | on |
+| `number.master_bedroom_dresser_smooth_on` | Dresser Smooth on | number | tplink | 1 |
+| `number.master_bedroom_dresser_smooth_off` | Dresser Smooth off | number | tplink | 1 |
+| `number.master_bedroom_mahams_lamp_smooth_on` | Maham's Lamp Smooth on | number | tplink | 2 |
+| `number.master_bedroom_mahams_lamp_smooth_off` | Maham's Lamp Smooth off | number | tplink | 2 |
+| `number.master_bedroom_waqars_lamp_smooth_on` | Waqar's Lamp Smooth on | number | tplink | 2 |
+| `number.master_bedroom_waqars_lamp_smooth_off` | Waqar's Lamp Smooth off | number | tplink | 2 |
+| `select.master_bedroom_dresser_light_preset` | Dresser Light preset | select | tplink | Not set |
+| `select.master_bedroom_mahams_lamp_light_preset` | Maham's Lamp Light preset | select | tplink | Not set |
+| `select.master_bedroom_waqars_lamp_light_preset` | Waqar's Lamp Light preset | select | tplink | Not set |
+| `sensor.master_bedroom_dresser_signal_level` | Dresser Signal level | sensor | tplink | 3 |
+| `sensor.master_bedroom_mahams_lamp_signal_level` | Maham's Lamp Signal level | sensor | tplink | 3 |
+| `sensor.master_bedroom_waqars_lamp_signal_level` | Waqar's Lamp Signal level | sensor | tplink | 3 |
+| `switch.master_bedroom_dresser_auto_update_enabled` | Dresser Auto-update enabled | switch | tplink | on |
+| `switch.master_bedroom_mahams_lamp_auto_update_enabled` | Maham's Lamp Auto-update enabled | switch | tplink | on |
+| `switch.master_bedroom_waqars_lamp_auto_update_enabled` | Waqar's Lamp Auto-update enabled | switch | tplink | on |
 
 ## Nursery (17 live)
 
 | Entity | Friendly name | Domain | Integration | State |
 |---|---|---|---|---|
-| `binary_sensor.changing_table_cloud_connection` | Changing Table Cloud connection | binary_sensor | tplink | on |
-| `binary_sensor.changing_table_overheated` | Changing Table Overheated | binary_sensor | tplink | off |
+| `binary_sensor.nursery_changing_table_cloud_connection` | Changing Table Cloud connection | binary_sensor | tplink | on |
+| `binary_sensor.nursery_changing_table_overheated` | Changing Table Overheated | binary_sensor | tplink | off |
 | `binary_sensor.nursery_floor_lamp_cloud_connection` | Nursery Floor Lamp Cloud connection | binary_sensor | tplink | on |
 | `binary_sensor.nursery_floor_lamp_overheated` | Nursery Floor Lamp Overheated | binary_sensor | tplink | off |
 | `light.nursery_bookshelf` | Bookshelf | light | aidot | off |
 | `light.nursery_changing_table` | Changing Table | light | tplink | off |
 | `light.nursery_floor_lamp` | Nursery Floor Lamp | light | tplink | off |
-| `number.changing_table_smooth_on` | Changing Table Smooth on | number | tplink | 1 |
-| `number.changing_table_smooth_off` | Changing Table Smooth off | number | tplink | 1 |
+| `number.nursery_changing_table_smooth_on` | Changing Table Smooth on | number | tplink | 1 |
+| `number.nursery_changing_table_smooth_off` | Changing Table Smooth off | number | tplink | 1 |
 | `number.nursery_floor_lamp_smooth_on` | Nursery Floor Lamp Smooth on | number | tplink | 2 |
 | `number.nursery_floor_lamp_smooth_off` | Nursery Floor Lamp Smooth off | number | tplink | 2 |
-| `select.changing_table_light_preset` | Changing Table Light preset | select | tplink | Not set |
+| `select.nursery_changing_table_light_preset` | Changing Table Light preset | select | tplink | Not set |
 | `select.nursery_floor_lamp_light_preset` | Nursery Floor Lamp Light preset | select | tplink | Not set |
-| `sensor.changing_table_signal_level` | Changing Table Signal level | sensor | tplink | 3 |
+| `sensor.nursery_changing_table_signal_level` | Changing Table Signal level | sensor | tplink | 3 |
 | `sensor.nursery_floor_lamp_signal_level` | Nursery Floor Lamp Signal level | sensor | tplink | 3 |
-| `switch.changing_table_auto_update_enabled` | Changing Table Auto-update enabled | switch | tplink | on |
+| `switch.nursery_changing_table_auto_update_enabled` | Changing Table Auto-update enabled | switch | tplink | on |
 | `switch.nursery_floor_lamp_auto_update_enabled` | Nursery Floor Lamp Auto-update enabled | switch | tplink | on |
 
 ## Hatch (Baby Noor's Rest, added 2026-10-30)
@@ -155,9 +155,9 @@ No entities are assigned to this area.
 | `light.guest_room_lamp` | Upstairs Guest | light | aidot | off |
 | `light.guest_room_nightstand` | Guest Nightstand | light | switch_as_x | off |
 | `switch.upstairs_guest_guest_nightstand` | Guest Nightstand | switch | matter | off |
-| `button.smart_plug_identify_2` | Guest Nightstand Identify | button | matter | unknown |
-| `select.smart_plug_power_on_behavior_2` | Guest Nightstand Power-on behavior | select | matter | previous |
-| `update.smart_plug_firmware_2` | Guest Nightstand Firmware | update | matter | off |
+| `button.guest_room_nightstand_identify` | Guest Nightstand Identify | button | matter | unknown |
+| `select.guest_room_nightstand_power_on_behavior` | Guest Nightstand Power-on behavior | select | matter | previous |
+| `update.guest_room_nightstand_firmware` | Guest Nightstand Firmware | update | matter | off |
 
 ## Study (6 live)
 
@@ -166,9 +166,9 @@ No entities are assigned to this area.
 | `light.study_nightstand` | Nightstand | light | aidot | off |
 | `light.study_floor_lamp` | Study Floor Lamp | light | switch_as_x | off |
 | `switch.study_study_floor_lamp` | Study Floor Lamp | switch | matter | off |
-| `button.smart_plug_identify` | Study Floor Lamp Identify | button | matter | last pressed 2026-10-22 |
-| `select.smart_plug_power_on_behavior` | Study Floor Lamp Power-on behavior | select | matter | previous |
-| `update.smart_plug_firmware` | Study Floor Lamp Firmware | update | matter | off |
+| `button.study_floor_lamp_identify` | Study Floor Lamp Identify | button | matter | last pressed 2026-10-22 |
+| `select.study_floor_lamp_power_on_behavior` | Study Floor Lamp Power-on behavior | select | matter | previous |
+| `update.study_floor_lamp_firmware` | Study Floor Lamp Firmware | update | matter | off |
 
 ## Laundry (16 live, not in the owner's list)
 
@@ -284,7 +284,7 @@ Findings:
 - **Not part of this household, kept separate:** `switch.804_front_door_1_touch_locking` and `switch.804_front_door_keypress_beep`. Owner: "804 lock is NOT a part of this household, keep separate." Do not include in household scenes, automations or the household inventory.
 
 ## Added since 2026-11-14 (checked 2026-11-25, addendum; full regeneration still due)
-- **TP-Link KS205 wall switches (area Outdoor unless noted):** `switch.outdoor_porch` (main porch control, D82), `switch.outdoor_driveway`, `switch.kitchen_kitchen` (Kitchen). Each also has `*_led`, `*_auto_off_enabled` (all off) and `*_auto_update_enabled` switches and a `number.*_turn_off_in` (120, unused).
+- **TP-Link KS205 wall switches (area Outdoor unless noted):** `switch.outdoor_porch` (main porch control, D82), `switch.outdoor_driveway`, `switch.kitchen_ceiling` (Kitchen). Each also has `*_led`, `*_auto_off_enabled` (all off) and `*_auto_update_enabled` switches and a `number.*_turn_off_in` (120, unused).
 - **Rain Bird (integration 820-sprinkler):** `switch.rain_bird_sprinkler_1` to `_8`, all off, no area; `calendar.rain_sensor`; buttons `button.rain_sensor_run_pgm_a` to `_c`.
 - **GE Home (SmartHQ) and LG ThinQ appliances:** `switch.kitchen_oven_sngd094556q_control_lock`, `_hour_12_shutoff_enabled`, `_sabbath_mode`; `switch.kitchen_dishwasher_fd867033b_sabbath_mode`; `switch.kitchen_refrigerator_express_mode`; `switch.laundry_washer_power`; `switch.laundry_dryer_power`; microwave, dishwasher, washer and dryer sensors.
 - **Automation-owned helpers (2026-11-25):** `input_boolean.arrival_804_live` (owner only, OFF), `arrival_804_armed_waqar`, `arrival_804_armed_maham`, `input_datetime.arrival_804_last_action_waqar` and `_maham` (per person, I90), `script.arrival_804_notify`.

@@ -32,7 +32,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tests" / "ha"))
 
 SNAP_DIR = Path("/data/night")
-EXTRA_SWITCHES = {"switch.outdoor_porch_tp", "switch.outdoor_driveway_tp", "switch.kitchen_kitchen",
+EXTRA_SWITCHES = {"switch.outdoor_porch_tp", "switch.outdoor_driveway_tp", "switch.kitchen_ceiling",
                   "switch.nursery_hatch_brown_noise"}
 PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"]
 BAD = {"unavailable", "unknown", "none", ""}

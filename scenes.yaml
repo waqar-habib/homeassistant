@@ -21,12 +21,6 @@
 - id: turn_off_lights
   name: Turn off lights
   entities:
-    light.nursery_floor_lamp:
-      state: 'off'
-    light.nursery_changing_table:
-      state: 'off'
-    light.nursery_bookshelf:
-      state: 'off'
     light.kitchen_ceiling:
       state: 'off'
     light.living_room_buffet:
@@ -68,12 +62,6 @@
       state: 'on'
     light.game_room_lamp:
       state: 'on'
-    light.nursery_floor_lamp:
-      state: 'off'
-    light.nursery_changing_table:
-      state: 'off'
-    light.nursery_bookshelf:
-      state: 'off'
     light.kitchen_ceiling:
       state: 'off'
     light.living_room_buffet:

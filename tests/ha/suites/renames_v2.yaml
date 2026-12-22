@@ -7,3 +7,8 @@ cases:
   - {name: "R1: kitchen ceiling switch has its new ID", type: state, entity_id: switch.kitchen_ceiling, expect: '^(on|off)$'}
   - {name: "R1: Waqar's lamp signal sensor has its new ID", type: state, entity_id: sensor.master_bedroom_waqars_lamp_signal_level}
   - {name: "R1: kitchen ceiling light still follows its switch", type: state, entity_id: light.kitchen_ceiling, expect: '^(on|off)$'}
+  - {name: "R2: no old ID in the registry, files, HomeDeck or UI dashboards", type: command, argv: [python3, tools/rename_map.py, verify, R2], expect: '^R2 verified'}
+  - {name: "R2: downstairs temperature sensor is on the downstairs thermostat", type: template, template: "{{ device_id('sensor.downstairs_thermostat_temperature') == device_id('climate.downstairs') and device_id('sensor.downstairs_thermostat_temperature') is not none }}", expect: '^True$'}
+  - {name: "R2: upstairs temperature sensor is on the upstairs thermostat", type: template, template: "{{ device_id('sensor.upstairs_thermostat_temperature') == device_id('climate.upstairs') and device_id('sensor.upstairs_thermostat_temperature') is not none }}", expect: '^True$'}
+  - {name: "R2: tablet person has its new ID", type: state, entity_id: person.kiosk_tablet}
+  - {name: "R2: networkpi DNS watch sensors have their new IDs", type: template, template: "{{ states.binary_sensor | selectattr('entity_id','search','^binary_sensor.system_networkpi') | list | count > 0 and states.sensor | selectattr('entity_id','search','^sensor.system_networkpi_dns') | list | count > 0 }}", expect: '^True$'}

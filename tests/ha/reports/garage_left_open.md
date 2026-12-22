@@ -1,6 +1,6 @@
 # Test report: Garage left open (`garage_left_open`)
 
-Run 2026-12-22 09:58 CST. 25 of 25 passed.
+Run 2026-12-22 11:03 CST. 27 of 27 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -29,3 +29,5 @@ Run 2026-12-22 09:58 CST. 25 of 25 passed.
 | 23 | notified flag exists and is off | pass | state=off |
 | 24 | garage door reachable | pass | state=closed |
 | 25 | household notice script available | pass | registered |
+| 26 | open time stored as text still gives minutes open (I151) | pass | True |
+| 27 | no arithmetic on the open time as text (guards the I151 fix) | pass | False |

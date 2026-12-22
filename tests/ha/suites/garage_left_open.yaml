@@ -52,3 +52,6 @@ cases:
   - {name: "notified flag exists and is off", type: state, entity_id: input_boolean.garage_left_open_notified, expect: "^off$"}
   - {name: "garage door reachable", type: state, entity_id: cover.general_garage_door_garage_door, expect: "^(open|closed|opening|closing)$"}
   - {name: "household notice script available", type: service_exists, service: script.notify_household}
+  # I151 (2026-12-22): the open time passes through a script variable as text; the minutes must still compute.
+  - {name: "open time stored as text still gives minutes open (I151)", type: template, template: "{% set open_since = states.cover.general_garage_door_garage_door.last_changed | string %}{{ ((now() - as_datetime(open_since)).total_seconds() / 60) | round(1) is number and as_datetime(open_since).timestamp() is number }}", expect: '^True$'}
+  - {name: "no arithmetic on the open time as text (guards the I151 fix)", type: command, argv: [python3, -c, "t=open('packages/garage_left_open.yaml').read(); print('now() - open_since' in t or 'open_since.timestamp' in t)"], expect: '^False$'}

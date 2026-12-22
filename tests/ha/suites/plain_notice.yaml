@@ -1,0 +1,16 @@
+# Plain-English notices (v2.0 Task 6). Read only: no notice is sent.
+title: Plain-English notices
+cases:
+  - {name: "an entity ID becomes its name", type: template_file, file: custom_templates/plain_notice.jinja,
+     template: "[{{ plain('climate.upstairs is unavailable') }}]", expect: '^\[(?!.*climate\.).*is unavailable\]$'}
+  - {name: "an unknown ID becomes its words", type: template_file, file: custom_templates/plain_notice.jinja,
+     template: "[{{ plain('sensor.does_not_exist_x is off') }}]", expect: '^\[does not exist x is off\]$'}
+  - {name: "plain text is unchanged", type: template_file, file: custom_templates/plain_notice.jinja,
+     template: "[{{ plain('Garage Door is opening now.') }}]", expect: '^\[Garage Door is opening now\.\]$'}
+  - {name: "times like 7:30 p.m. are unchanged", type: template_file, file: custom_templates/plain_notice.jinja,
+     template: "[{{ plain('Open at 7:30 p.m. today') }}]", expect: '^\[Open at 7:30 p\.m\. today\]$'}
+  - {name: "a longer ID is not cut by a shorter one", type: template_file, file: custom_templates/plain_notice.jinja,
+     template: "[{{ plain('sensor.does_not_exist and sensor.does_not_exist_two') }}]", expect: '^\[does not exist and does not exist two\]$'}
+  - {name: "deployed macro is loaded (live import)", type: template,
+     template: "{% from 'plain_notice.jinja' import plain %}[{{ plain('sensor.does_not_exist_x') }}]", expect: '^\[does not exist x\]$'}
+  - {name: "notice script available", type: service_exists, service: script.notify_household}

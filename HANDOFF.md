@@ -1,4 +1,4 @@
-# UPDATE (2026-12-22 13:55 CST, Pi 5 Terminal): v2.3.0 deployed
+# UPDATE (2026-12-22 13:48 CST, Pi 5 Terminal): v2.3.0 deployed
 
 **Live:** all of v2.0 including queued garage arrivals, climate presence and 24 h saved setpoints, front door unlocked notice, and renames R1-R3. `input_boolean.arrival_garage_live` is **OFF** until the owner says on. Entity IDs in `docs/design/backend-contract-v2.md` are now frozen. No door, lock or thermostat was touched. Note `docs/sessions/2026-12-22-am1-deploy.md`.
 **networkpi:** not touched.

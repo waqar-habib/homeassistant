@@ -5,19 +5,22 @@
 # DRY RUN by default: while input_boolean.arrival_garage_live is OFF, the automation only
 # sends a notification saying what it would do. Only the owner turns the switch ON.
 #
-# Rules (all must hold to act):
-#   1. Armed: the person was outside zone.arrival_home for at least 10 minutes (anti-jitter,
-#      stops a re-open when leaving by car). Armed state is cleared on every arrival run.
-#   2. Driving: the phone's Activity sensor reads Automotive.
-#   3. GPS accuracy better than 50 m, person state not unknown or unavailable.
-#   3b. The previous location fix was 30 minutes old or less (I108, owner GREEN LIGHT 2026-12-05): a phone that
-#      wakes up after hours without location must not open the door. Logic: custom_templates/arrival_garage.jinja.
-#   4. Garage cover is closed, no active fault, vacation mode off.
-#   5. At least 30 minutes since the last run (any person).
-# Lights (I129): after its own open, at night (sun below horizon) with every indoor light off
-#   (light.indoor_lights off), it turns on light.kitchen_ceiling. Failure notice if it stays off.
-# Never auto-closes. If the door is still open 15 minutes after an open, both phones are told.
-# Door B (`cover.general_garage_door_garage_door_2`, shared home) is disabled (D66) and never used.
+# v2.0 Task 8 (2026-12-22, BUILT ON BRANCH am/garage, NOT DEPLOYED; owner deploys with AM1):
+#   - Queued arrivals (I145): a second arrival is processed, not dropped. Cooldown 600 s.
+#   - A run ends about 2.5 minutes after opening (2-minute "did it open" check). The 15-minute
+#     "still open" notice moved to arrival_garage_still_open.
+#   - An arrival older than 180 s when its run starts can never open the door ("late"), so a
+#     queued arrival cannot reopen a door that was closed in the meantime (plan section 3, row 1).
+#   - Decision logic: arrival_decision() in custom_templates/arrival_garage.jinja (tested).
+#   - Night arrival (I141, F4): after open or already_open, at night, with the other adult not home
+#     (or home for under 3 minutes), the "evening" lamps come on (no Nursery) and Evening Away ends.
+#     If the other adult was already home: the dark-house rule stays (kitchen ceiling only when no
+#     indoor light is on, I129).
+#   - Arming distance in real metres: to_km(distance) (template distance() returns miles, I138).
+#     The arming margin is the zone radius + 50 m.
+#   - arrival_garage_clear_stale_flag: a person home for 10 minutes with the armed flag still on
+#     gets it cleared (I145, Maham's flag stayed on).
+# Never auto-closes. Door B (`cover.general_garage_door_garage_door_2`, shared home) is disabled (D66).
 
 input_boolean:
   arrival_garage_live:
@@ -64,7 +67,7 @@ script:
 automation:
   - id: arrival_garage_arm
     alias: "Arrival garage: arm a person after 10 minutes outside the zone"
-    description: "Sets the person's armed switch once they have been outside zone.arrival_home for 10 minutes."
+    description: "Sets the person's armed switch once they have been more than the zone radius + 50 m from zone.arrival_home for 10 minutes."
     mode: parallel
     max: 4
     trace:
@@ -73,25 +76,51 @@ automation:
       - trigger: template
         id: waqar
         value_template: >-
+          {% from 'presence.jinja' import to_km %}
           {% set d = distance('person.waqar_habib', 'zone.arrival_home') %}
-          {{ d is number and d * 1000 > (state_attr('zone.arrival_home', 'radius') | float(0)) }}
+          {{ d is number and (to_km(d) | float) * 1000 > (state_attr('zone.arrival_home', 'radius') | float(0)) + 50 }}
         for: "00:10:00"
       - trigger: template
         id: maham
         value_template: >-
+          {% from 'presence.jinja' import to_km %}
           {% set d = distance('person.maham_habib', 'zone.arrival_home') %}
-          {{ d is number and d * 1000 > (state_attr('zone.arrival_home', 'radius') | float(0)) }}
+          {{ d is number and (to_km(d) | float) * 1000 > (state_attr('zone.arrival_home', 'radius') | float(0)) + 50 }}
         for: "00:10:00"
     actions:
       - action: input_boolean.turn_on
         target:
           entity_id: "input_boolean.arrival_garage_armed_{{ trigger.id }}"
 
+  - id: arrival_garage_clear_stale_flag
+    alias: "Arrival garage: clear an armed flag left on at home"
+    description: "A person home for 10 minutes whose armed flag is still on gets it turned off (I145)."
+    mode: parallel
+    max: 4
+    triggers:
+      - trigger: state
+        entity_id: person.waqar_habib
+        to: home
+        for: "00:10:00"
+        id: waqar
+      - trigger: state
+        entity_id: person.maham_habib
+        to: home
+        for: "00:10:00"
+        id: maham
+    conditions:
+      - condition: template
+        value_template: "{{ is_state('input_boolean.arrival_garage_armed_' ~ trigger.id, 'on') }}"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: "input_boolean.arrival_garage_armed_{{ trigger.id }}"
+
   - id: arrival_garage_open
     alias: "Arrival garage: open on arrival (dry run unless live)"
-    description: "Person enters zone.arrival_home while armed and driving: open Door A if live, otherwise notify only."
-    mode: single
-    max_exceeded: silent
+    description: "Person enters zone.arrival_home while armed and driving: open Door A if live, otherwise notify only. Queued, 600 s cooldown, arrivals older than 180 s never open."
+    mode: queued
+    max: 4
     trace:
       stored_traces: 20
     triggers:
@@ -115,134 +144,163 @@ automation:
       - variables:
           who: "{{ 'Waqar' if trigger.id == 'waqar' else 'Maham' }}"
           person_id: "person.{{ trigger.id }}_habib"
+          other_id: "person.{{ 'maham' if trigger.id == 'waqar' else 'waqar' }}_habib"
           activity: "sensor.{{ 'waqars' if trigger.id == 'waqar' else 'mahams' }}_iphone_activity"
           garage: cover.general_garage_door_garage_door
-          dist_m: >-
-            {% set d = distance(person_id, 'zone.home') %}
-            {{ (d * 1000) | round(0) | int if d is number else 'unknown' }}
+          # Measured when this run starts its checks, so a queued run that waited is measured late.
+          entry_age_s: "{{ (now() - trigger.to_state.last_updated).total_seconds() | round(0) }}"
           prev_fix_minutes: >-
-            {{ ((now() - trigger.from_state.last_updated).total_seconds() / 60) | round(1)
+            {{ ((trigger.to_state.last_updated - trigger.from_state.last_updated).total_seconds() / 60) | round(1)
                if trigger.from_state is not none else 99999 }}
-          problems: >-
-            {%- from 'arrival_garage.jinja' import stale_location_problem -%}
-            {%- set p = [] -%}
-            {%- set stale = stale_location_problem(prev_fix_minutes) | trim -%}
-            {%- if stale -%}
-              {%- set p = p + [stale] -%}
-            {%- endif -%}
-            {%- if (states(activity) | lower) != 'automotive' -%}
-              {%- set p = p + ['not driving'] -%}
-            {%- endif -%}
-            {%- if (state_attr(person_id, 'gps_accuracy') | float(9999)) >= 50 -%}
-              {%- set p = p + ['the phone location is not precise enough'] -%}
-            {%- endif -%}
-            {%- if states(person_id) in ['unknown', 'unavailable'] -%}
-              {%- set p = p + ['the phone location is unknown'] -%}
-            {%- endif -%}
-            {%- if states(garage) != 'closed' -%}
-              {%- set p = p + ['it is already ' ~ states(garage)] -%}
-            {%- endif -%}
-            {%- if not is_state('binary_sensor.general_garage_door_active_fault', 'off') -%}
-              {%- set p = p + ['the opener reports a fault'] -%}
-            {%- endif -%}
-            {%- if not is_state('binary_sensor.general_garage_door_vacation_mode', 'off') -%}
-              {%- set p = p + ['vacation mode is on'] -%}
-            {%- endif -%}
-            {%- if now().timestamp() - (state_attr('input_datetime.arrival_garage_last_action', 'timestamp') | float(0)) < 1800 -%}
-              {%- set p = p + ['it already opened in the last 30 minutes'] -%}
-            {%- endif -%}
-            {{ p | join(', ') }}
+          since_open_s: >-
+            {{ (now().timestamp() - (state_attr('input_datetime.arrival_garage_last_action', 'timestamp') | float(0))) | round(0) }}
+          decision: >-
+            {%- from 'arrival_garage.jinja' import arrival_decision -%}
+            {{ arrival_decision(states(garage), states(activity), state_attr(person_id, 'gps_accuracy'), states(person_id),
+                                states('binary_sensor.general_garage_door_active_fault'),
+                                states('binary_sensor.general_garage_door_vacation_mode'),
+                                prev_fix_minutes, entry_age_s, since_open_s) | trim }}
+          # Night arrival (F4): the other adult is not home, or arrived in the same car (home under 3 minutes).
+          night_arrival: >-
+            {{ is_state('sun.sun', 'below_horizon')
+               and (not is_state(other_id, 'home')
+                    or (now() - states[other_id].last_changed).total_seconds() < 180) }}
       - choose:
           - conditions:
               - condition: template
-                value_template: "{{ problems == '' }}"
+                value_template: "{{ decision.startswith('silent:') }}"
+            sequence:
+              - stop: "{{ decision }}"
+          - conditions:
+              - condition: template
+                value_template: "{{ decision.startswith('blocked:') }}"
+            sequence:
+              - action: script.arrival_garage_notify
+                data:
+                  title: "Garage: {{ who }} arriving"
+                  message: "Garage Door did not open: {{ decision[8:] }}."
+              - stop: "{{ decision }}"
+          - conditions:
+              - condition: template
+                value_template: "{{ decision == 'open' and not is_state('input_boolean.arrival_garage_live', 'on') }}"
+            sequence:
+              - action: script.arrival_garage_notify
+                data:
+                  title: "Garage: {{ who }} arriving"
+                  message: "Test: Garage Door would open now. Nothing was opened."
+              - stop: "Dry run"
+          - conditions:
+              - condition: template
+                value_template: "{{ decision == 'open' }}"
             sequence:
               - action: input_datetime.set_datetime
                 target:
                   entity_id: input_datetime.arrival_garage_last_action
                 data:
                   datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
-              - choose:
-                  - conditions:
+              - action: cover.open_cover
+                continue_on_error: true
+                target:
+                  entity_id: cover.general_garage_door_garage_door
+      # Lamps, for open (live) and already_open alike. Dry runs stopped above.
+      - if:
+          - condition: template
+            value_template: "{{ night_arrival and is_state('input_boolean.arrival_garage_live', 'on') }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              label_id: evening
+          - action: timer.cancel
+            continue_on_error: true
+            target:
+              entity_id: timer.evening_away
+          - action: input_boolean.turn_off
+            continue_on_error: true
+            target:
+              entity_id: input_boolean.evening_away_running
+        else:
+          # Dark house (owner 2026-12-10, I129): the other adult was already home. At night, when no
+          # indoor light is on, the Kitchen Ceiling Lights come on. Only after this rule's own run.
+          - if:
+              - condition: template
+                value_template: "{{ is_state('input_boolean.arrival_garage_live', 'on') }}"
+              - condition: state
+                entity_id: sun.sun
+                state: below_horizon
+              - condition: state
+                entity_id: light.indoor_lights
+                state: "off"
+            then:
+              - action: light.turn_on
+                continue_on_error: true
+                target:
+                  entity_id: light.kitchen_ceiling
+              - delay: "00:00:20"
+              - if:
+                  - condition: not
+                    conditions:
                       - condition: state
-                        entity_id: input_boolean.arrival_garage_live
+                        entity_id: light.kitchen_ceiling
                         state: "on"
-                    sequence:
-                      - action: cover.open_cover
-                        continue_on_error: true
-                        target:
-                          entity_id: cover.general_garage_door_garage_door
-                      # Dark house (owner 2026-12-10, I129): at night, when no indoor light is on, the
-                      # Kitchen Ceiling Lights come on so the family walks into a lit kitchen. Only here,
-                      # after this rule's own open (a manual garage press never reaches this step, I123).
-                      # Any indoor lamp already on, or daylight: nothing is touched.
-                      - if:
-                          - condition: state
-                            entity_id: sun.sun
-                            state: below_horizon
-                          - condition: state
-                            entity_id: light.indoor_lights
-                            state: "off"
-                        then:
-                          - action: light.turn_on
-                            continue_on_error: true
-                            target:
-                              entity_id: light.kitchen_ceiling
-                          - delay: "00:00:20"
-                          - if:
-                              - condition: not
-                                conditions:
-                                  - condition: state
-                                    entity_id: light.kitchen_ceiling
-                                    state: "on"
-                            then:
-                              - action: script.arrival_garage_notify
-                                data:
-                                  title: "Garage: {{ who }} arriving"
-                                  message: "The Kitchen Ceiling Lights did not turn on for the dark house."
-                                  level: urgent
-                      - wait_template: "{{ not is_state('cover.general_garage_door_garage_door', 'closed') }}"
-                        timeout: "00:02:00"
-                        continue_on_timeout: true
-                      - if:
-                          - condition: state
-                            entity_id: cover.general_garage_door_garage_door
-                            state: "closed"
-                        then:
-                          - action: script.arrival_garage_notify
-                            data:
-                              title: "Garage: {{ who }} arriving"
-                              message: "Garage Door failed to open, check logs."
-                              level: critical
-                          - stop: "Garage did not move"
-                            error: true
-                      - action: script.arrival_garage_notify
-                        data:
-                          title: "Garage: {{ who }} arriving"
-                          message: "Garage Door is opening now."
-                      - wait_template: "{{ is_state('cover.general_garage_door_garage_door', 'closed') }}"
-                        timeout: "00:15:00"
-                        continue_on_timeout: true
-                      - if:
-                          - condition: template
-                            value_template: "{{ not is_state('cover.general_garage_door_garage_door', 'closed') }}"
-                        then:
-                          - action: script.arrival_garage_notify
-                            data:
-                              message: "Garage Door is still open, 15 minutes after it opened for {{ who }}. It does not close by itself."
-                default:
+                then:
                   - action: script.arrival_garage_notify
                     data:
                       title: "Garage: {{ who }} arriving"
-                      message: "Test: Garage Door would open now. Nothing was opened."
-        default:
-          # Walking or otherwise not driving: silent, the trace keeps the reason (owner 2026-11-25).
-          - if:
-              - condition: template
-                value_template: "{{ 'not driving' in problems }}"
-            then:
-              - stop: "Not driving: no notice"
+                      message: "The Kitchen Ceiling Lights did not turn on for the dark house. Check that the kitchen ceiling switch is online in the Home app."
+                      level: urgent
+      - if:
+          - condition: template
+            value_template: "{{ decision == 'already_open' }}"
+        then:
+          - stop: "Garage already open"
+      # Did it open? A 2-minute check, then the run ends (the 15-minute watch is arrival_garage_still_open).
+      - wait_template: "{{ not is_state('cover.general_garage_door_garage_door', 'closed') }}"
+        timeout: "00:02:00"
+        continue_on_timeout: true
+      - if:
+          - condition: state
+            entity_id: cover.general_garage_door_garage_door
+            state: "closed"
+        then:
           - action: script.arrival_garage_notify
             data:
               title: "Garage: {{ who }} arriving"
-              message: "Garage Door did not open: {{ problems }}."
+              message: "The garage door did not open on arrival. Open it with the wall button or the myQ app, and check that the opener shows online in myQ."
+              level: critical
+          - stop: "Garage did not move"
+            error: true
+      - action: script.arrival_garage_notify
+        data:
+          title: "Garage: {{ who }} arriving"
+          message: "Garage Door is opening now."
+
+  - id: arrival_garage_still_open
+    alias: "Arrival garage: still open 15 minutes after an arrival"
+    description: "By day with someone home, the door still open 15 minutes after the arrival rule opened it: tell both phones. Never closes it."
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: cover.general_garage_door_garage_door
+        not_to: closed
+        for: "00:15:00"
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ states('cover.general_garage_door_garage_door') not in ['closed', 'unavailable', 'unknown']
+             and now().timestamp() - (state_attr('input_datetime.arrival_garage_last_action', 'timestamp') | float(0)) < 1200 }}
+      - condition: state
+        entity_id: sun.sun
+        state: above_horizon
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: person.waqar_habib
+            state: home
+          - condition: state
+            entity_id: person.maham_habib
+            state: home
+    actions:
+      - action: script.arrival_garage_notify
+        data:
+          message: "Garage Door is still open, 15 minutes after it opened on arrival. It does not close by itself. Close it with the wall button or the myQ app."

@@ -34,3 +34,75 @@ cases:
   - {name: "open rule has the dark-house step", type: template,
      template: "{{ state_attr('automation.arrival_garage_open_on_arrival_dry_run_unless_live', 'id') }}",
      expect: "^arrival_garage_open$"}
+
+  # --- arrival_decision (v2.0 Task 8, queued arrivals, 600 s cooldown, 180 s age limit) ---
+  - name: all good opens
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 5, 99999) | trim }}]'
+    expect: ^\[open\]$
+  - name: 599 s after an open is blocked
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 5, 599) | trim }}]'
+    expect: ^\[blocked:it\ already\ opened\ in\ the\ last\ 10\ minutes\]$
+  - name: 600 s after an open opens
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 5, 600) | trim }}]'
+    expect: ^\[open\]$
+  - name: entry 180 s old still opens
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 180, 99999) | trim }}]'
+    expect: ^\[open\]$
+  - name: entry 181 s old is late
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 181, 99999) | trim }}]'
+    expect: ^\[silent:late\]$
+  - name: door closed again before the second arrival ran (660 s) is late
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 660, 660) | trim }}]'
+    expect: ^\[silent:late\]$
+  - name: door open is already_open
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''open'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 5, 99999) | trim }}]'
+    expect: ^\[already_open\]$
+  - name: door opening is already_open
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''opening'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 5, 99999) | trim }}]'
+    expect: ^\[already_open\]$
+  - name: walking is silent
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Walking'', 10, ''home'', ''off'', ''off'', 1, 5, 99999) | trim }}]'
+    expect: ^\[silent:not\ driving\]$
+  - name: accuracy 50 is blocked
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 50, ''home'', ''off'', ''off'', 1, 5, 99999) | trim }}]'
+    expect: ^\[blocked:the\ phone\ location\ is\ not\ precise\ enough\]$
+  - name: previous fix 31 min is blocked
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''off'', 31, 5, 99999) | trim }}]'
+    expect: ^\[blocked:the\ phone\ had\ not\ sent\ a\ location\ for\ 31\ minutes\ before\ this\]$
+  - name: fault on is blocked
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''on'', ''off'', 1, 5, 99999) | trim }}]'
+    expect: ^\[blocked:the\ opener\ reports\ a\ fault\]$
+  - name: vacation on is blocked
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''closed'', ''Automotive'', 10, ''home'', ''off'', ''on'', 1, 5, 99999) | trim }}]'
+    expect: ^\[blocked:vacation\ mode\ is\ on\ in\ the\ opener\]$
+  - name: door unavailable is blocked
+    type: template_file
+    file: custom_templates/arrival_garage.jinja
+    template: '[{{ arrival_decision(''unavailable'', ''Automotive'', 10, ''home'', ''off'', ''off'', 1, 5, 99999) | trim }}]'
+    expect: ^\[blocked:the\ garage\ door\ is\ not\ reachable\ right\ now\]$

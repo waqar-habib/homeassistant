@@ -1,0 +1,45 @@
+# Front door unlocked notice (v2.0 plan, Task 10; BUILT ON BRANCH am/front-door, NOT DEPLOYED).
+# Every 5 minutes: if lock.living_room_front_door has been unlocked for 10 minutes or more, and it is night
+# (22:00 to 06:00) or no adult is home, both phones get one normal notice per unlocking.
+# Notice only: it never locks the door (no lock.lock anywhere, static test). The 804 door is not part of it.
+# Logic: custom_templates/front_door.jinja. Tests: tests/ha/suites/front_door_watch.yaml.
+
+input_datetime:
+  front_door_last_notice_for:
+    name: "Front door notice sent for the unlock at"
+    has_date: true
+    has_time: true
+
+automation:
+  - id: front_door_unlocked_notice
+    alias: "Front door: unlocked for 10 minutes notice"
+    description: "Unlocked 10 minutes at night, or with nobody home: one notice to both phones per unlocking. Never locks."
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+    conditions:
+      - condition: state
+        entity_id: lock.living_room_front_door
+        state: unlocked
+      - condition: template
+        value_template: >-
+          {%- from 'front_door.jinja' import door_notice_due -%}
+          {%- set since = states.lock.living_room_front_door.last_changed -%}
+          {{ door_notice_due(states('lock.living_room_front_door'), (now() - since).total_seconds() / 60,
+                             states('sensor.household_adults_home') | int(1), now().hour) | trim == 'yes'
+             and (state_attr('input_datetime.front_door_last_notice_for', 'timestamp') | float(0)) | round(0)
+                 != since.timestamp() | round(0) }}
+    actions:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.front_door_last_notice_for
+        data:
+          timestamp: "{{ states.lock.living_room_front_door.last_changed.timestamp() }}"
+      - action: script.notify_household
+        data:
+          title: "Front door"
+          message: "The front door has been unlocked for 10 minutes. Lock it from the door or the Home app."
+          to: both
+          level: normal
+          group: door

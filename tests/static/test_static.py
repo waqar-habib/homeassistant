@@ -17,6 +17,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 
 from night import cause, cause_from_context, gate_reasons, physical_diff  # noqa: E402
+from rename_map import new_id, rewrite_text  # noqa: E402
 
 TZ = dt_mod.timezone(dt_mod.timedelta(hours=-6))
 
@@ -117,6 +118,30 @@ class Diff(unittest.TestCase):
     def test_diff_kiosk_screen_ignored(self):
         self.assertEqual(physical_diff({"light.820kiosk_screen": {"s": "on"}},
                                        {"light.820kiosk_screen": {"s": "off"}}, "home"), [])
+
+
+class Renames(unittest.TestCase):
+    def test_new_id_examples(self):
+        self.assertEqual(new_id("sensor.nest_thermostat_temperature_2"), ("R2", "sensor.downstairs_thermostat_temperature"))
+        self.assertEqual(new_id("select.smart_plug_power_on_behavior_2"), ("R1", "select.guest_room_nightstand_power_on_behavior"))
+        self.assertEqual(new_id("cover.general_garage_door_garage_door"), ("R3", "cover.garage_door"))
+        self.assertEqual(new_id("person.820_purmela"), ("R2", "person.kiosk_tablet"))
+        for e in ["light.kitchen_ceiling", "climate.upstairs", "lock.804_front_door"]:
+            self.assertIsNone(new_id(e), e)
+
+    def test_skip_domains(self):
+        self.assertIsNone(new_id("automation.kitchen_kitchen"))
+        self.assertIsNone(new_id("input_boolean.smart_plug"))
+
+    def test_rewrite_whole_ids_only(self):
+        pairs = [("switch.kitchen_kitchen", "switch.kitchen_ceiling")]
+        self.assertEqual(rewrite_text("states.switch.kitchen_kitchen", pairs)[0], "states.switch.kitchen_ceiling")
+        self.assertEqual(rewrite_text("switch.kitchen_kitchen_led", pairs)[0], "switch.kitchen_kitchen_led")
+        self.assertEqual(rewrite_text("entity:switch.kitchen_kitchen", pairs)[0], "entity:switch.kitchen_ceiling")
+
+    def test_rewrite_chain_one_pass(self):
+        pairs = [("switch.a_lockout", "switch.b_lockout"), ("switch.c_lockout", "switch.a_lockout")]
+        self.assertEqual(rewrite_text("switch.a_lockout switch.c_lockout", pairs)[0], "switch.b_lockout switch.a_lockout")
 
 
 class Cause(unittest.TestCase):

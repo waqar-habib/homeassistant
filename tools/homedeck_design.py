@@ -16,10 +16,10 @@ LOCK = "lock.living_room_front_door"
 GARAGE = "cover.general_garage_door_garage_door"
 DOWN, UP = "climate.downstairs", "climate.upstairs"
 # Each sensor sits on its thermostat's device in HA (the IDs alone do not say which is which).
-DOWN_TEMP, UP_TEMP = "sensor.nest_thermostat_temperature_2", "sensor.nest_thermostat_temperature"
+DOWN_TEMP, UP_TEMP = "sensor.downstairs_thermostat_temperature", "sensor.upstairs_thermostat_temperature"
 BEDTIME, SKIP, PRAYER = "switch.noor_s_bedtime", "switch.skip_evening_lights_tonight", "switch.adhan_pause"
-LITTER = "vacuum.milos_poop_can_litter_box"
-DISHES = "binary_sensor.kitchen_dishwasher_fd867033b_dishwasher_is_clean"
+LITTER = "vacuum.laundry_milos_poop_can_litter_box"
+DISHES = "binary_sensor.kitchen_dishwasher_is_clean"
 FRIDGE_DOOR = "binary_sensor.kitchen_refrigerator_door"
 DOOR_BATTERY = "sensor.living_room_front_door_battery_level"
 
@@ -60,11 +60,11 @@ SECURITY_SECTIONS = [
 APPLIANCE_SECTIONS = [
     ("Laundry", ["sensor.laundry_washer_current_status", "sensor.laundry_washer_remaining_time",
                  "sensor.laundry_dryer_current_status", "sensor.laundry_dryer_remaining_time"]),
-    ("Kitchen", ["sensor.kitchen_dishwasher_fd867033b_dishwasher_operating_mode",
-                 "sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining", DISHES, FRIDGE_DOOR,
+    ("Kitchen", ["sensor.kitchen_dishwasher_operating_mode",
+                 "sensor.kitchen_dishwasher_time_remaining", DISHES, FRIDGE_DOOR,
                  "sensor.kitchen_refrigerator_water_filter", "sensor.kitchen_refrigerator_fresh_air_filter",
-                 "sensor.kitchen_oven_sngd094556q_cook_time_remaining"]),
-    ("Milo", [LITTER, "sensor.milos_poop_can_litter_level", "sensor.milos_poop_can_waste_drawer", "sensor.milos_poop_can_pet_weight"]),
+                 "sensor.kitchen_oven_cook_time_remaining"]),
+    ("Milo", [LITTER, "sensor.laundry_milos_poop_can_litter_level", "sensor.laundry_milos_poop_can_waste_drawer", "sensor.laundry_milos_poop_can_pet_weight"]),
 ]
 
 NAMES = {
@@ -74,14 +74,14 @@ NAMES = {
     "camera.outdoor_front_door_live_view": "Front Door", "camera.general_garage_door_camera": "Garage",
     "sensor.laundry_washer_current_status": "Washer", "sensor.laundry_washer_remaining_time": "Washer time left",
     "sensor.laundry_dryer_current_status": "Dryer", "sensor.laundry_dryer_remaining_time": "Dryer time left",
-    "sensor.kitchen_dishwasher_fd867033b_dishwasher_operating_mode": "Dishwasher",
-    "sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining": "Dishwasher time left",
+    "sensor.kitchen_dishwasher_operating_mode": "Dishwasher",
+    "sensor.kitchen_dishwasher_time_remaining": "Dishwasher time left",
     DISHES: "Dishes clean", FRIDGE_DOOR: "Fridge door",
     "sensor.kitchen_refrigerator_water_filter": "Water filter",
     "sensor.kitchen_refrigerator_fresh_air_filter": "Fridge air filter",
-    "sensor.kitchen_oven_sngd094556q_cook_time_remaining": "Oven time left",
-    LITTER: "Litter box", "sensor.milos_poop_can_litter_level": "Litter level",
-    "sensor.milos_poop_can_waste_drawer": "Waste drawer", "sensor.milos_poop_can_pet_weight": "Milo's weight",
+    "sensor.kitchen_oven_cook_time_remaining": "Oven time left",
+    LITTER: "Litter box", "sensor.laundry_milos_poop_can_litter_level": "Litter level",
+    "sensor.laundry_milos_poop_can_waste_drawer": "Waste drawer", "sensor.laundry_milos_poop_can_pet_weight": "Milo's weight",
 }
 HOME_NAMES = {"light.living_room_lights": "Living Room", "light.kitchen_ceiling": "Kitchen",
               "light.master_bedroom_lights": "Bedroom", "light.upstairs_lights": "Upstairs",
@@ -91,8 +91,8 @@ HOME_NAMES = {"light.living_room_lights": "Living Room", "light.kitchen_ceiling"
 SHOW_WHEN = {
     "sensor.laundry_washer_remaining_time": ("sensor.laundry_washer_current_status", "neq", "power_off"),
     "sensor.laundry_dryer_remaining_time": ("sensor.laundry_dryer_current_status", "neq", "power_off"),
-    "sensor.kitchen_dishwasher_fd867033b_dishwasher_time_remaining": ("sensor.kitchen_dishwasher_fd867033b_dishwasher_operating_mode", "neq", "Off"),
-    "sensor.kitchen_oven_sngd094556q_cook_time_remaining": ("sensor.kitchen_oven_sngd094556q_cook_time_remaining", "above", "0"),
+    "sensor.kitchen_dishwasher_time_remaining": ("sensor.kitchen_dishwasher_operating_mode", "neq", "Off"),
+    "sensor.kitchen_oven_cook_time_remaining": ("sensor.kitchen_oven_cook_time_remaining", "above", "0"),
 }
 
 # Header notices: each shows only while it needs attention. A tap opens details; none of them acts.

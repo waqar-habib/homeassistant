@@ -6,7 +6,7 @@ cases:
   - name: "every Glass Home entity exists"
     type: template
     template: >-
-      {% set ids = ['climate.downstairs', 'climate.upstairs', 'light.nursery_bookshelf', 'light.living_room_buffet', 'light.nursery_changing_table', 'light.living_room_console_lamp', 'light.master_bedroom_dresser', 'light.living_room_floor_lamp', 'light.game_room_lamp', 'light.master_bedroom_mahams_lamp', 'light.nursery_floor_lamp', 'light.living_room_side_table', 'light.study_nightstand', 'light.guest_room_lamp', 'light.master_bedroom_waqars_lamp', 'scene.turn_off_lights', 'scene.turn_on_lights', 'sensor.nest_thermostat_temperature_2', 'light.kitchen_ceiling', 'switch.outdoor_driveway_tp', 'switch.outdoor_porch_tp', 'light.study_floor_lamp', 'light.guest_room_nightstand', 'weather.forecast_home'] %}{{ ids | reject('in', states | map(attribute='entity_id') | list) | list }}
+      {% set ids = ['climate.downstairs', 'climate.upstairs', 'light.nursery_bookshelf', 'light.living_room_buffet', 'light.nursery_changing_table', 'light.living_room_console_lamp', 'light.master_bedroom_dresser', 'light.living_room_floor_lamp', 'light.game_room_lamp', 'light.master_bedroom_mahams_lamp', 'light.nursery_floor_lamp', 'light.living_room_side_table', 'light.study_nightstand', 'light.guest_room_lamp', 'light.master_bedroom_waqars_lamp', 'scene.turn_off_lights', 'scene.turn_on_lights', 'sensor.downstairs_thermostat_temperature', 'light.kitchen_ceiling', 'switch.outdoor_driveway_tp', 'switch.outdoor_porch_tp', 'light.study_floor_lamp', 'light.guest_room_nightstand', 'weather.forecast_home'] %}{{ ids | reject('in', states | map(attribute='entity_id') | list) | list }}
     expect: "^\\[\\]$"
   - name: "every Lights (basic) entity exists"
     type: template

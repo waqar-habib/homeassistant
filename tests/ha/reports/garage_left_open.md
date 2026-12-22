@@ -1,6 +1,6 @@
 # Test report: Garage left open (`garage_left_open`)
 
-Run 2026-12-22 09:58 CST. 25 of 25 passed.
+Run 2026-12-22 10:52 CST. 25 of 25 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

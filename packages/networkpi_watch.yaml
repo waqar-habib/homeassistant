@@ -1,6 +1,6 @@
 # networkpi DNS watch (I86/M6, HA side). Notice only; no device control.
-# Probes: sensor.example_com (dnsip, resolver 192.168.1.39, goes unavailable when DNS does not answer)
-#         binary_sensor.192_168_1_39 (ping, tells "host down" from "AdGuard down").
+# Probes: sensor.system_networkpi_dns (dnsip, resolver 192.168.1.39, goes unavailable when DNS does not answer)
+#         binary_sensor.system_networkpi (ping, tells "host down" from "AdGuard down").
 # Rollback: disable the two automations, or restore backup pre-networkpi-dns-watch (slug e9858e30).
 
 automation:
@@ -10,7 +10,7 @@ automation:
     mode: single
     triggers:
       - trigger: state
-        entity_id: sensor.example_com
+        entity_id: sensor.system_networkpi_dns
         to:
           - unavailable
           - unknown
@@ -28,7 +28,7 @@ automation:
           title: "Home"
           message: >-
             networkpi DNS is down. Ads may return; the internet still works via the secondary DNS.
-            {% if is_state('binary_sensor.192_168_1_39', 'on') %}networkpi still answers ping, so AdGuard is down.{% else %}networkpi does not answer ping, so the host is down.{% endif %}
+            {% if is_state('binary_sensor.system_networkpi', 'on') %}networkpi still answers ping, so AdGuard is down.{% else %}networkpi does not answer ping, so the host is down.{% endif %}
           to: waqar
           level: normal
           group: networkpi-dns
@@ -39,7 +39,7 @@ automation:
     mode: single
     triggers:
       - trigger: state
-        entity_id: sensor.example_com
+        entity_id: sensor.system_networkpi_dns
         not_to:
           - unavailable
           - unknown

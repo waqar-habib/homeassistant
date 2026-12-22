@@ -118,7 +118,7 @@ scenes:
 
 climate:
   thermostat: climate.downstairs
-  temperature: sensor.nest_thermostat_temperature_2
+  temperature: sensor.downstairs_thermostat_temperature
 
 layout: { fit: reflow }
 navigation: { home: home, settings: true }

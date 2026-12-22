@@ -174,22 +174,22 @@ No entities are assigned to this area.
 
 | Entity | Friendly name | Domain | Integration | State |
 |---|---|---|---|---|
-| `vacuum.milos_poop_can_litter_box` | Milo's Poop Can Litter box | vacuum | litterrobot | docked |
-| `switch.milos_poop_can_panel_lockout` | Milo's Poop Can Panel lockout | switch | litterrobot | off |
-| `update.milos_poop_can_firmware` | Milo's Poop Can Firmware | update | litterrobot | off |
-| `button.milos_poop_can_reset` | Milo's Poop Can Reset | button | litterrobot | unknown |
-| `select.milos_poop_can_clean_cycle_wait_time_minutes` | Milo's Poop Can Clean cycle wait time minutes | select | litterrobot | unknown |
-| `select.milos_poop_can_globe_brightness` | Milo's Poop Can Globe brightness | select | litterrobot | high |
-| `select.milos_poop_can_globe_light` | Milo's Poop Can Globe light | select | litterrobot | auto |
-| `select.milos_poop_can_panel_brightness` | Milo's Poop Can Panel brightness | select | litterrobot | low |
-| `sensor.milos_poop_can_waste_drawer` | Milo's Poop Can Waste drawer | sensor | litterrobot | 22 |
-| `sensor.milos_poop_can_sleep_mode_start_time` | Milo's Poop Can Sleep mode start time | sensor | litterrobot | unknown |
-| `sensor.milos_poop_can_sleep_mode_end_time` | Milo's Poop Can Sleep mode end time | sensor | litterrobot | unknown |
-| `sensor.milos_poop_can_last_seen` | Milo's Poop Can Last seen | sensor | litterrobot | 2026-10-21 13:19 |
-| `sensor.milos_poop_can_status_code` | Milo's Poop Can Status code | sensor | litterrobot | rdy |
-| `sensor.milos_poop_can_hopper_status` | Milo's Poop Can Hopper status | sensor | litterrobot | unknown |
-| `sensor.milos_poop_can_litter_level` | Milo's Poop Can Litter level | sensor | litterrobot | 90.0 |
-| `sensor.milos_poop_can_pet_weight` | Milo's Poop Can Pet weight | sensor | litterrobot | 13.43 |
+| `vacuum.laundry_milos_poop_can_litter_box` | Milo's Poop Can Litter box | vacuum | litterrobot | docked |
+| `switch.laundry_milos_poop_can_panel_lockout` | Milo's Poop Can Panel lockout | switch | litterrobot | off |
+| `update.laundry_milos_poop_can_firmware` | Milo's Poop Can Firmware | update | litterrobot | off |
+| `button.laundry_milos_poop_can_reset` | Milo's Poop Can Reset | button | litterrobot | unknown |
+| `select.laundry_milos_poop_can_clean_cycle_wait_time_minutes` | Milo's Poop Can Clean cycle wait time minutes | select | litterrobot | unknown |
+| `select.laundry_milos_poop_can_globe_brightness` | Milo's Poop Can Globe brightness | select | litterrobot | high |
+| `select.laundry_milos_poop_can_globe_light` | Milo's Poop Can Globe light | select | litterrobot | auto |
+| `select.laundry_milos_poop_can_panel_brightness` | Milo's Poop Can Panel brightness | select | litterrobot | low |
+| `sensor.laundry_milos_poop_can_waste_drawer` | Milo's Poop Can Waste drawer | sensor | litterrobot | 22 |
+| `sensor.laundry_milos_poop_can_sleep_mode_start_time` | Milo's Poop Can Sleep mode start time | sensor | litterrobot | unknown |
+| `sensor.laundry_milos_poop_can_sleep_mode_end_time` | Milo's Poop Can Sleep mode end time | sensor | litterrobot | unknown |
+| `sensor.laundry_milos_poop_can_last_seen` | Milo's Poop Can Last seen | sensor | litterrobot | 2026-10-21 13:19 |
+| `sensor.laundry_milos_poop_can_status_code` | Milo's Poop Can Status code | sensor | litterrobot | rdy |
+| `sensor.laundry_milos_poop_can_hopper_status` | Milo's Poop Can Hopper status | sensor | litterrobot | unknown |
+| `sensor.laundry_milos_poop_can_litter_level` | Milo's Poop Can Litter level | sensor | litterrobot | 90.0 |
+| `sensor.laundry_milos_poop_can_pet_weight` | Milo's Poop Can Pet weight | sensor | litterrobot | 13.43 |
 
 ## Areas assigned 2026-10-30 (parallel lane and resume run)
 
@@ -216,12 +216,12 @@ These entities had no area on 2026-10-23. Assign an area in the entity or device
 | `media_player.living_room_tv` | Living Room TV | media_player | cast | unavailable | **Unavailable and no area** |
 | `climate.upstairs` | Upstairs | climate | matter | cool | Nest thermostat, no area |
 | `climate.downstairs` | Downstairs | climate | matter | cool | Nest thermostat, no area |
-| `switch.nest_thermostat` | Nest Thermostat | switch | matter | on | |
-| `switch.nest_thermostat_2` | Nest Thermostat | switch | matter | on | |
-| `sensor.nest_thermostat_temperature` | Nest Thermostat Temperature | sensor | matter | 74.588 | |
-| `sensor.nest_thermostat_temperature_2` | Nest Thermostat Temperature | sensor | matter | 74.57 | |
-| `button.nest_thermostat_identify` | Nest Thermostat Identify | button | matter | unknown | |
-| `button.nest_thermostat_identify_2` | Nest Thermostat Identify | button | matter | unknown | |
+| `switch.upstairs_thermostat` | Nest Thermostat | switch | matter | on | |
+| `switch.downstairs_thermostat` | Nest Thermostat | switch | matter | on | |
+| `sensor.upstairs_thermostat_temperature` | Nest Thermostat Temperature | sensor | matter | 74.588 | |
+| `sensor.downstairs_thermostat_temperature` | Nest Thermostat Temperature | sensor | matter | 74.57 | |
+| `button.upstairs_thermostat_identify` | Nest Thermostat Identify | button | matter | unknown | |
+| `button.downstairs_thermostat_identify` | Nest Thermostat Identify | button | matter | unknown | |
 | `sun.sun` | Sun | sun | sun | below_horizon | |
 | `sensor.sun_next_dawn` | Sun Next dawn | sensor | sun | 2026-10-24 05:46 | |
 | `sensor.sun_next_dusk` | Sun Next dusk | sensor | sun | 2026-10-24 17:02 | |
@@ -280,13 +280,13 @@ Findings:
 ## Recorded 2026-11-14 (fresh lights and switches check)
 - **New with Porch (smart switch install):** `light.smart_wi_fi_light_switch` ("Porch", area Outdoor), on.
 - **Removed in the owner's cleanup (2026-11-14):** `light.study_floor_lamp`, `light.guest_room_nightstand`, `light.unk_1`, `light.unk_2`, `switch.nursery_hatch_toddler_lock`. Owner confirmed the cleanup.
-- **Nest thermostat switches:** `switch.nest_thermostat` (Game Room) and `switch.nest_thermostat_2` (Living Room) now have areas.
+- **Nest thermostat switches:** `switch.upstairs_thermostat` (Game Room) and `switch.downstairs_thermostat` (Living Room) now have areas.
 - **Not part of this household, kept separate:** `switch.804_front_door_1_touch_locking` and `switch.804_front_door_keypress_beep`. Owner: "804 lock is NOT a part of this household, keep separate." Do not include in household scenes, automations or the household inventory.
 
 ## Added since 2026-11-14 (checked 2026-11-25, addendum; full regeneration still due)
 - **TP-Link KS205 wall switches (area Outdoor unless noted):** `switch.outdoor_porch` (main porch control, D82), `switch.outdoor_driveway`, `switch.kitchen_ceiling` (Kitchen). Each also has `*_led`, `*_auto_off_enabled` (all off) and `*_auto_update_enabled` switches and a `number.*_turn_off_in` (120, unused).
 - **Rain Bird (integration 820-sprinkler):** `switch.rain_bird_sprinkler_1` to `_8`, all off, no area; `calendar.rain_sensor`; buttons `button.rain_sensor_run_pgm_a` to `_c`.
-- **GE Home (SmartHQ) and LG ThinQ appliances:** `switch.kitchen_oven_sngd094556q_control_lock`, `_hour_12_shutoff_enabled`, `_sabbath_mode`; `switch.kitchen_dishwasher_fd867033b_sabbath_mode`; `switch.kitchen_refrigerator_express_mode`; `switch.laundry_washer_power`; `switch.laundry_dryer_power`; microwave, dishwasher, washer and dryer sensors.
+- **GE Home (SmartHQ) and LG ThinQ appliances:** `switch.kitchen_oven_control_lock`, `_hour_12_shutoff_enabled`, `_sabbath_mode`; `switch.kitchen_dishwasher_sabbath_mode`; `switch.kitchen_refrigerator_express_mode`; `switch.laundry_washer_power`; `switch.laundry_dryer_power`; microwave, dishwasher, washer and dryer sensors.
 - **Automation-owned helpers (2026-11-25):** `input_boolean.arrival_804_live` (owner only, OFF), `arrival_804_armed_waqar`, `arrival_804_armed_maham`, `input_datetime.arrival_804_last_action_waqar` and `_maham` (per person, I90), `script.arrival_804_notify`.
 - **Removed 2026-11-25:** `automation.one_time_re_enable_*` (three entries).
 - Living Room TV entities stay `unavailable` (TV unplugged, I10).

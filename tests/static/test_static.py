@@ -201,6 +201,27 @@ class Config(unittest.TestCase):
         hits = [n for n, t in packages().items() if "cover.open_cover" in code_lines(t)]
         self.assertTrue(set(hits) <= {"arrival_garage.yaml"}, hits)
 
+    def test_notify_only_in_two_packages(self):
+        hits = [n for n, t in packages().items() if re.search(r"action:\s*notify\.", code_lines(t))]
+        self.assertTrue(set(hits) <= {"notifications.yaml", "location_refresh.yaml"}, hits)
+
+    def test_no_literal_entity_id_in_messages(self):
+        dom = (r"(?:automation|binary_sensor|button|camera|climate|cover|device_tracker|fan|input_boolean|"
+               r"input_datetime|input_number|input_select|input_text|light|lock|media_player|number|person|"
+               r"scene|script|select|sensor|switch|timer|update|vacuum|weather|zone)")
+        bad = []
+        for name, text in packages().items():
+            lines = text.splitlines()
+            for i, line in enumerate(lines):
+                if not re.match(r"\s*message:", line):
+                    continue
+                ind = len(line) - len(line.lstrip())
+                block = [line] + [x for x in lines[i + 1:i + 10] if x.startswith(" " * (ind + 2))]
+                literal = re.sub(r"\{\{.*?\}\}|\{%.*?%\}", "", " ".join(block))
+                if re.search(rf"(?<![A-Za-z0-9_.'\"]){dom}\.[a-z0-9_]+", literal):
+                    bad.append(f"{name}:{i + 1}")
+        self.assertEqual(bad, [])
+
     def test_nursery_only_in_story_time(self):
         scenes = yaml.load((REPO / "scenes.yaml").read_text(), Loader=AnyTagLoader)
         hits = [s["id"] for s in scenes if "nursery" in str(s.get("entities", {}))]
@@ -242,6 +263,25 @@ class Config(unittest.TestCase):
 
     def test_climate_manual_hold_still_3_hours(self):
         self.assertIn("timedelta(hours=3)", (REPO / "packages" / "climate_adaptive.yaml").read_text())
+
+    def test_no_automation_lost_since_baseline(self):
+        """Every automation id in packages at tag v2-baseline still exists, unless removed on purpose."""
+        removed_on_purpose: set[str] = set()
+        try:
+            names = subprocess.run(["git", "ls-tree", "--name-only", "v2-baseline", "packages/"], cwd=REPO,
+                                   capture_output=True, text=True, check=True).stdout.split()
+        except Exception:  # noqa: BLE001 - no tag in a shallow clone (CI): nothing to compare
+            self.skipTest("tag v2-baseline not available")
+        old = set()
+        for n in names:
+            text = subprocess.run(["git", "show", f"v2-baseline:{n}"], cwd=REPO, capture_output=True, text=True).stdout
+            doc = yaml.load(text, Loader=AnyTagLoader) or {}
+            old |= {a.get("id") for a in (doc.get("automation") or []) if isinstance(a, dict)}
+        now = set()
+        for text in packages().values():
+            doc = yaml.load(text, Loader=AnyTagLoader) or {}
+            now |= {a.get("id") for a in (doc.get("automation") or []) if isinstance(a, dict)}
+        self.assertEqual(sorted(old - now - removed_on_purpose), [])
 
     def test_adhan_gate_no_initial(self):
         doc = yaml.load((REPO / "packages" / "adhan.yaml").read_text(), Loader=AnyTagLoader)

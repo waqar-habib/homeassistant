@@ -241,6 +241,7 @@ script:
                 {% from 'climate_adaptive.jinja' import climate_summary %}
                 {{ name }} did not take the change to {{ climate_summary(t) }}. It reads {{ states(entity) }},
                 {{ state_attr(entity, 'temperature') or (state_attr(entity, 'target_temp_low') ~ ' to ' ~ state_attr(entity, 'target_temp_high')) }}.
+                Check the thermostat's screen and its Wi-Fi.
               to: waqar
               level: urgent
               group: climate
@@ -340,6 +341,7 @@ script:
                     {% from 'climate_adaptive.jinja' import climate_summary %}
                     {{ name }} did not go back to your setting, {{ climate_summary(t) }}. It reads {{ states(entity) }},
                     {{ state_attr(entity, 'temperature') or (state_attr(entity, 'target_temp_low') ~ ' to ' ~ state_attr(entity, 'target_temp_high')) }}.
+                    Check the thermostat's screen and its Wi-Fi.
                   to: waqar
                   level: urgent
                   group: climate
@@ -527,25 +529,33 @@ automation:
         at: "06:15:00"
     actions:
       - variables:
+          # Plain English, each line ends with what to check (v2.0 Task 6). No raw entity IDs.
           problems: >-
             {%- set p = namespace(l=[]) -%}
-            {%- if states('sensor.climate_day_type') not in ['warm', 'mixed', 'cold'] -%}{%- set p.l = p.l + ['day type is ' ~ states('sensor.climate_day_type')] -%}{%- endif -%}
+            {%- set weather_hint = 'Check the weather forecast integration in Settings, Devices and services.' -%}
+            {%- if states('sensor.climate_day_type') not in ['warm', 'mixed', 'cold'] -%}{%- set p.l = p.l + ['The day type (warm, mixed or cold) reads ' ~ states('sensor.climate_day_type') ~ '. ' ~ weather_hint] -%}{%- endif -%}
             {%- set upd = as_datetime(state_attr('sensor.climate_day_type', 'updated'), none) -%}
-            {%- if upd is none or now() - upd > timedelta(hours=26) -%}{%- set p.l = p.l + ['day type not updated since ' ~ (upd or 'never')] -%}{%- endif -%}
-            {%- if states('sensor.climate_household') not in ['home', 'away', 'coming_home'] -%}{%- set p.l = p.l + ['household is ' ~ states('sensor.climate_household')] -%}{%- endif -%}
-            {%- for e in ['climate.upstairs', 'climate.downstairs', 'weather.forecast_home', 'sensor.home_waqar_habib_distance', 'sensor.home_maham_habib_distance'] -%}
-              {%- if states(e) in ['unavailable', 'unknown'] -%}{%- set p.l = p.l + [e ~ ' is ' ~ states(e)] -%}{%- endif -%}
+            {%- if upd is none or now() - upd > timedelta(hours=26) -%}{%- set p.l = p.l + ['The day type has not been updated since ' ~ (upd.strftime('%b %-d %-I:%M %p') if upd else 'it was set up') ~ '. ' ~ weather_hint] -%}{%- endif -%}
+            {%- if states('sensor.climate_household') not in ['home', 'away', 'coming_home'] -%}{%- set p.l = p.l + ['Home or away status reads ' ~ states('sensor.climate_household') ~ '. Check that both iPhones still share their location with the Home Assistant app.'] -%}{%- endif -%}
+            {%- set checks = {
+                 'climate.upstairs': 'The upstairs thermostat is offline. Check that its screen is on and that Wi-Fi works.',
+                 'climate.downstairs': 'The downstairs thermostat is offline. Check that its screen is on and that Wi-Fi works.',
+                 'weather.forecast_home': 'The weather forecast is not loading. ' ~ weather_hint,
+                 'sensor.home_waqar_habib_distance': "Waqar's distance from home is unknown. Check that the Home Assistant app on Waqar's iPhone has location set to Always.",
+                 'sensor.home_maham_habib_distance': "Maham's distance from home is unknown. Check that the Home Assistant app on Maham's iPhone has location set to Always."} -%}
+            {%- for e, msg in checks.items() -%}
+              {%- if states(e) in ['unavailable', 'unknown'] -%}{%- set p.l = p.l + [msg] -%}{%- endif -%}
             {%- endfor -%}
             {%- for a in ['automation.climate_adaptive_targets_when_away_or_coming_home', 'automation.climate_your_change_wins_for_3_hours', 'automation.climate_checks_while_away'] -%}
-              {%- if not is_state(a, 'on') -%}{%- set p.l = p.l + [a ~ ' is ' ~ states(a)] -%}{%- endif -%}
+              {%- if not is_state(a, 'on') -%}{%- set p.l = p.l + ['The rule "' ~ (state_attr(a, 'friendly_name') or 'a thermostat rule') ~ '" is ' ~ ('missing' if states(a) in ['unknown', 'unavailable'] else 'turned off') ~ '. Turn it on in Settings, Automations.'] -%}{%- endif -%}
             {%- endfor -%}
-            {{ p.l | join('; ') }}
+            {{ p.l | join(' ') }}
       - condition: template
         value_template: "{{ problems | length > 0 }}"
       - action: script.notify_household
         data:
           title: "Thermostats self-test failed"
-          message: "The adaptive thermostat rule has a problem: {{ problems }}."
+          message: "The adaptive thermostat rule has a problem. {{ problems }}"
           to: waqar
           level: urgent
           group: climate

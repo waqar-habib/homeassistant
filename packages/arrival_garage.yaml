@@ -20,7 +20,7 @@
 #     The arming margin is the zone radius + 50 m.
 #   - arrival_garage_clear_stale_flag: a person home for 10 minutes with the armed flag still on
 #     gets it cleared (I145, Maham's flag stayed on).
-# Never auto-closes. Door B (`cover.general_garage_door_garage_door_2`, shared home) is disabled (D66).
+# Never auto-closes. Door B (`cover.shared_garage_door`, shared home) is disabled (D66).
 
 input_boolean:
   arrival_garage_live:
@@ -146,7 +146,7 @@ automation:
           person_id: "person.{{ trigger.id }}_habib"
           other_id: "person.{{ 'maham' if trigger.id == 'waqar' else 'waqar' }}_habib"
           activity: "sensor.{{ 'waqars' if trigger.id == 'waqar' else 'mahams' }}_iphone_activity"
-          garage: cover.general_garage_door_garage_door
+          garage: cover.garage_door
           # Measured when this run starts its checks, so a queued run that waited is measured late.
           entry_age_s: "{{ (now() - trigger.to_state.last_updated).total_seconds() | round(0) }}"
           prev_fix_minutes: >-
@@ -157,8 +157,8 @@ automation:
           decision: >-
             {%- from 'arrival_garage.jinja' import arrival_decision -%}
             {{ arrival_decision(states(garage), states(activity), state_attr(person_id, 'gps_accuracy'), states(person_id),
-                                states('binary_sensor.general_garage_door_active_fault'),
-                                states('binary_sensor.general_garage_door_vacation_mode'),
+                                states('binary_sensor.garage_door_active_fault'),
+                                states('binary_sensor.garage_door_vacation_mode'),
                                 prev_fix_minutes, entry_age_s, since_open_s) | trim }}
           # Night arrival (F4): the other adult is not home, or arrived in the same car (home under 3 minutes).
           night_arrival: >-
@@ -201,7 +201,7 @@ automation:
               - action: cover.open_cover
                 continue_on_error: true
                 target:
-                  entity_id: cover.general_garage_door_garage_door
+                  entity_id: cover.garage_door
       # Lamps, for open (live) and already_open alike. Dry runs stopped above.
       - if:
           - condition: template
@@ -255,12 +255,12 @@ automation:
         then:
           - stop: "Garage already open"
       # Did it open? A 2-minute check, then the run ends (the 15-minute watch is arrival_garage_still_open).
-      - wait_template: "{{ not is_state('cover.general_garage_door_garage_door', 'closed') }}"
+      - wait_template: "{{ not is_state('cover.garage_door', 'closed') }}"
         timeout: "00:02:00"
         continue_on_timeout: true
       - if:
           - condition: state
-            entity_id: cover.general_garage_door_garage_door
+            entity_id: cover.garage_door
             state: "closed"
         then:
           - action: script.arrival_garage_notify
@@ -281,13 +281,13 @@ automation:
     mode: single
     triggers:
       - trigger: state
-        entity_id: cover.general_garage_door_garage_door
+        entity_id: cover.garage_door
         not_to: closed
         for: "00:15:00"
     conditions:
       - condition: template
         value_template: >-
-          {{ states('cover.general_garage_door_garage_door') not in ['closed', 'unavailable', 'unknown']
+          {{ states('cover.garage_door') not in ['closed', 'unavailable', 'unknown']
              and now().timestamp() - (state_attr('input_datetime.arrival_garage_last_action', 'timestamp') | float(0)) < 1200 }}
       - condition: state
         entity_id: sun.sun

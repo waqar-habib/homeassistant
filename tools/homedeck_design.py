@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests" / "ha"))
 import run  # noqa: E402
 
 LOCK = "lock.living_room_front_door"
-GARAGE = "cover.general_garage_door_garage_door"
+GARAGE = "cover.garage_door"
 DOWN, UP = "climate.downstairs", "climate.upstairs"
 # Each sensor sits on its thermostat's device in HA (the IDs alone do not say which is which).
 DOWN_TEMP, UP_TEMP = "sensor.downstairs_thermostat_temperature", "sensor.upstairs_thermostat_temperature"
@@ -32,7 +32,7 @@ def lamps(*names):
 
 ROOM_SECTIONS = {
     "living_room": [("Lights", lamps("living_room_floor_lamp", "living_room_side_table", "living_room_console_lamp", "living_room_buffet")),
-                    ("Comfort & media", [DOWN, "media_player.living_room_living_room_tv", "media_player.living_room_living_room_homepod"])],
+                    ("Comfort & media", [DOWN, "media_player.living_room_tv_box", "media_player.living_room_homepod"])],
     "kitchen": [("Lights", lamps("kitchen_ceiling"))],
     "master": [("Lights", lamps("master_bedroom_waqars_lamp", "master_bedroom_mahams_lamp", "master_bedroom_dresser")),
                ("Media", ["media_player.master_bedroom_homepod"])],
@@ -71,7 +71,7 @@ NAMES = {
     LOCK: "Front Door", GARAGE: "Garage",
     "binary_sensor.living_room_front_door_intrusion": "Door tamper", DOOR_BATTERY: "Door battery",
     "sensor.outdoor_front_door_last_activity": "Last doorbell activity",
-    "camera.outdoor_front_door_live_view": "Front Door", "camera.general_garage_door_camera": "Garage",
+    "camera.outdoor_front_door_live_view": "Front Door", "camera.garage_door_camera": "Garage",
     "sensor.laundry_washer_current_status": "Washer", "sensor.laundry_washer_remaining_time": "Washer time left",
     "sensor.laundry_dryer_current_status": "Dryer", "sensor.laundry_dryer_remaining_time": "Dryer time left",
     "sensor.kitchen_dishwasher_operating_mode": "Dishwasher",

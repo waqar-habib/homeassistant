@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests" / "ha"))
 import run  # noqa: E402
 
 ROOMS = ["master", "living_room", "nursery", "kitchen", "game_room", "big_guest", "small_guest", "outdoor", "climate", "security"]
-GARAGE = "cover.general_garage_door_garage_door"
+GARAGE = "cover.garage_door"
 FREE_ROOMS = ["living_room", "kitchen", "climate", "security"]
 FREE_DEVICES = ["light.living_room_buffet", "light.living_room_console_lamp", "light.living_room_floor_lamp",
                 "light.living_room_side_table", "light.kitchen_ceiling", "lock.living_room_front_door", GARAGE,
@@ -27,8 +27,8 @@ EXTRA_HIDDEN = GROUPS | {
     "switch.outdoor_front_door_in_home_chime", "switch.outdoor_front_door_motion_detection",
     "sensor.outdoor_front_door_last_activity",
     "binary_sensor.living_room_front_door_current_status_of_the_door",  # reads "open" while locked
-    "binary_sensor.general_garage_door_door_open", "binary_sensor.general_garage_door_vacation_mode",
-    "binary_sensor.general_garage_door_work_light",
+    "binary_sensor.garage_door_door_open", "binary_sensor.garage_door_vacation_mode",
+    "binary_sensor.garage_door_work_light",
 }
 KEEP = {"sensor.living_room_front_door_battery_level"}
 

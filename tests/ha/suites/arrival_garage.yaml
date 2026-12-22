@@ -22,7 +22,7 @@ cases:
   # --- Live pieces ---
   - {name: "open-on-arrival rule is on", type: state, entity_id: automation.arrival_garage_open_on_arrival_dry_run_unless_live, expect: "^on$"}
   - {name: "arming rule is on", type: state, entity_id: automation.arrival_garage_arm_a_person_after_10_minutes_outside_the_zone, expect: "^on$"}
-  - {name: "garage door reachable", type: state, entity_id: cover.general_garage_door_garage_door, expect: "^(open|closed|opening|closing)$"}
+  - {name: "garage door reachable", type: state, entity_id: cover.garage_door, expect: "^(open|closed|opening|closing)$"}
   - {name: "Waqar tracked by his iPhone only (I104)", type: state, entity_id: person.waqar_habib,
      attributes: {device_trackers: "^\\['device_tracker.waqars_iphone'\\]$"}}
   - {name: "garage notice script available", type: service_exists, service: script.arrival_garage_notify}

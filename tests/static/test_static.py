@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 
 from night import cause, cause_from_context, gate_reasons, physical_diff  # noqa: E402
-from rename_map import new_id, rewrite_text  # noqa: E402
+from rename_map import new_id, retired_ids, rewrite_text  # noqa: E402
 
 TZ = dt_mod.timezone(dt_mod.timedelta(hours=-6))
 
@@ -121,6 +121,9 @@ class Diff(unittest.TestCase):
 
 
 class Renames(unittest.TestCase):
+    def test_reused_id_is_not_retired(self):
+        self.assertEqual(retired_ids([("switch.a", "switch.b"), ("switch.c", "switch.a")]), {"switch.c"})
+
     def test_new_id_examples(self):
         self.assertEqual(new_id("sensor.nest_thermostat_temperature_2"), ("R2", "sensor.downstairs_thermostat_temperature"))
         self.assertEqual(new_id("select.smart_plug_power_on_behavior_2"), ("R1", "select.guest_room_nightstand_power_on_behavior"))

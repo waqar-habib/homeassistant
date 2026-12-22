@@ -14,16 +14,16 @@ cases:
       light.downstairs_lights, light.upstairs_lights, light.indoor_lights,
       climate.upstairs, climate.downstairs, sensor.upstairs_thermostat_temperature, sensor.downstairs_thermostat_temperature,
       switch.noor_s_bedtime, switch.skip_evening_lights_tonight, switch.adhan_pause,
-      binary_sensor.general_garage_door_door_open,  # front door status sensor disabled 2026-12-22 (I119: read open while locked)
+      binary_sensor.garage_door_door_open,  # front door status sensor disabled 2026-12-22 (I119: read open while locked)
       binary_sensor.kitchen_refrigerator_door,
       sensor.next_prayer, sensor.living_room_adhan_fajr_prayer, sensor.living_room_adhan_dhuhr_prayer,
       sensor.living_room_adhan_asr_prayer, sensor.living_room_adhan_maghrib_prayer, sensor.living_room_adhan_isha_prayer]
   - name: "safety: no locks, garage, appliances, sprinklers or Hatch exposed"
     type: exposure
-    forbid: [lock.living_room_front_door, lock.804_front_door, cover.general_garage_door_garage_door,
+    forbid: [lock.living_room_front_door, lock.804_front_door, cover.garage_door,
       switch.kitchen_oven_sabbath_mode, water_heater.kitchen_oven_oven,
       switch.kitchen_dishwasher_sabbath_mode, switch.laundry_washer_power, switch.laundry_dryer_power,
-      switch.rain_bird_sprinkler_1, switch.outdoor_front_door_motion_detection, switch.outdoor_garage_door_remote_control_lockout,
+      switch.rain_bird_sprinkler_1, switch.outdoor_front_door_motion_detection, switch.garage_door_remote_control_lockout,
       switch.hatch, media_player.nursery_hatch_media_player, vacuum.laundry_milos_poop_can_litter_box]
   - {name: "lock is out of reach of Assist", type: conversation, text: "is the front door locked",
      expect: "(?i)(not aware|sorry|couldn't|no device|don't know)"}

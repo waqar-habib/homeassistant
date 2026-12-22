@@ -23,7 +23,7 @@ Notes:
 
 | Entity | Area | Integration | State | Notes |
 |---|---|---|---|---|
-| `media_player.living_room_living_room_homepod` | Living Room | apple_tv | playing | Remote counterpart: `remote.living_room_living_room_homepod` |
+| `media_player.living_room_homepod` | Living Room | apple_tv | playing | Remote counterpart: `remote.living_room_homepod` |
 | `media_player.master_bedroom_homepod` | Master | apple_tv | idle | Remote counterpart: `remote.master_bedroom_homepod` |
 
 ## Living Room (22 live)
@@ -43,8 +43,8 @@ Notes:
 | `light.living_room_floor_lamp` | Floor Lamp | light | aidot | off |
 | `light.living_room_side_table` | Side Table | light | aidot | off |
 | `lock.living_room_front_door` | Front Door | lock | zwave_js | locked |
-| `media_player.living_room_living_room_homepod` | Living Room HomePod | media_player | apple_tv | playing |
-| `remote.living_room_living_room_homepod` | Living Room HomePod | remote | apple_tv | on |
+| `media_player.living_room_homepod` | Living Room HomePod | media_player | apple_tv | playing |
+| `remote.living_room_homepod` | Living Room HomePod | remote | apple_tv | on |
 | `select.living_room_front_door_current_lock_mode` | Current lock mode | select | zwave_js | Secured |
 | `sensor.living_room_front_door_node_status` | Node status | sensor | zwave_js | alive |
 | `sensor.living_room_front_door_battery_level` | Battery level | sensor | zwave_js | 98.0 |

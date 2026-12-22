@@ -224,9 +224,14 @@ def apply_pairs(pairs: list[tuple[str, str]], batch: str, label: str) -> int:
     return 0
 
 
+def retired_ids(pairs: list[tuple[str, str]]) -> set[str]:
+    """Old IDs that must be gone. An ID that another rename takes over (R3: the garage lockouts) stays."""
+    return {o for o, _ in pairs} - {n for _, n in pairs}
+
+
 def cmd_verify(batch: str) -> int:
     pairs = load(batch)
-    olds = {o for o, _ in pairs}
+    olds = retired_ids(pairs)
     rx = id_regex(olds)
     bad = []
     left = sorted(olds & {e["entity_id"] for e in registry()})

@@ -3,7 +3,7 @@
 title: Entity renames v2
 cases:
   - {name: "R1: no old ID in the registry, files, HomeDeck or UI dashboards", type: command, argv: [python3, tools/rename_map.py, verify, R1], expect: '^R1 verified'}
-  - {name: "HomeDeck: the garage still asks before moving", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; c=run.ws_call({'type':'homedeck/config'}); print(bool(c.get('entity_options',{}).get('cover.general_garage_door_garage_door',{}).get('confirm')) or bool(c.get('entity_options',{}).get('cover.garage_door',{}).get('confirm')))"], expect: '^True$'}
+  - {name: "HomeDeck: the garage still asks before moving", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; c=run.ws_call({'type':'homedeck/config'}); print(bool(c.get('entity_options',{}).get('cover.garage_door',{}).get('confirm')) or bool(c.get('entity_options',{}).get('cover.garage_door',{}).get('confirm')))"], expect: '^True$'}
   - {name: "R1: kitchen ceiling switch has its new ID", type: state, entity_id: switch.kitchen_ceiling, expect: '^(on|off)$'}
   - {name: "R1: Waqar's lamp signal sensor has its new ID", type: state, entity_id: sensor.master_bedroom_waqars_lamp_signal_level}
   - {name: "R1: kitchen ceiling light still follows its switch", type: state, entity_id: light.kitchen_ceiling, expect: '^(on|off)$'}

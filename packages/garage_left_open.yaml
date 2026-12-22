@@ -38,11 +38,13 @@ automation:
         state: "open"
     actions:
       - variables:
+          # Script variables come back as text, so open_since is parsed again before any arithmetic
+          # (2026-12-22 fix, I151: subtracting the text from now() raised TypeError and no notice was sent).
           open_since: "{{ states.cover.general_garage_door_garage_door.last_changed }}"
-          open_min: "{{ ((now() - open_since).total_seconds() / 60) | round(1) }}"
+          open_min: "{{ ((now() - as_datetime(open_since)).total_seconds() / 60) | round(1) }}"
           last_ts: "{{ state_attr('input_datetime.garage_left_open_last_notice', 'timestamp') | float(0) }}"
           since_last_min: >-
-            {{ 99999 if last_ts < open_since.timestamp()
+            {{ 99999 if last_ts < as_datetime(open_since).timestamp()
                else ((now().timestamp() - last_ts) / 60) | round(1) }}
           anyone_home: >-
             {{ is_state('person.waqar_habib', 'home') or is_state('person.maham_habib', 'home') }}

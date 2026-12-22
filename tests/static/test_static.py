@@ -275,6 +275,9 @@ class Config(unittest.TestCase):
         text = code_lines((REPO / "packages" / "arrival_garage.yaml").read_text())
         self.assertEqual(text.count("cover.open_cover"), 1)
 
+    def test_climate_manual_hold_still_3_hours(self):
+        self.assertIn("timedelta(hours=3)", (REPO / "packages" / "climate_adaptive.yaml").read_text())
+
     def test_no_automation_lost_since_baseline(self):
         """Every automation id in packages at tag v2-baseline still exists, unless removed on purpose."""
         removed_on_purpose: set[str] = set()

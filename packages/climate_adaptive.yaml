@@ -31,6 +31,15 @@ input_text:
     max: 255
 
 input_datetime:
+  # v2.0 Task 9: saved setpoints expire 24 hours after they were saved (owner answer 8A).
+  climate_saved_until_upstairs:
+    name: "Climate saved setpoints valid until: Upstairs"
+    has_date: true
+    has_time: true
+  climate_saved_until_downstairs:
+    name: "Climate saved setpoints valid until: Downstairs"
+    has_date: true
+    has_time: true
   climate_last_write_upstairs:
     name: "Climate rule last change: Upstairs"
     has_date: true
@@ -108,16 +117,19 @@ template:
       - name: "Climate household"
         unique_id: climate_adaptive_household
         icon: mdi:home-account
+        # v2.0 Task 9: home and unknown come from the filtered presence sensors (packages/presence.yaml);
+        # "within 5 km" uses real kilometres (template distance() returns miles, I138).
         state: >-
-          {%- set people = {'waqar_habib': 'device_tracker.waqars_iphone', 'maham_habib': 'device_tracker.mahams_iphone'} -%}
+          {%- from 'presence.jinja' import to_km -%}
+          {%- set people = {'waqar_habib': 'sensor.presence_waqar', 'maham_habib': 'sensor.presence_maham'} -%}
           {%- set ns = namespace(home=false, unsure=false, coming=false) -%}
-          {%- for p, phone in people.items() -%}
-            {%- set s = states('person.' ~ p) -%}
+          {%- for p, pres in people.items() -%}
+            {%- set s = states(pres) -%}
             {%- if s == 'home' -%}{%- set ns.home = true -%}
-            {%- elif s in ['unknown', 'unavailable'] or states[phone] is none -%}{%- set ns.unsure = true -%}
+            {%- elif s in ['unknown', 'unavailable'] -%}{%- set ns.unsure = true -%}
             {%- else -%}
               {%- set d = distance('person.' ~ p, 'zone.home') -%}
-              {%- if d is number and d <= 5 and is_state('sensor.home_' ~ p ~ '_direction_of_travel', 'towards') -%}{%- set ns.coming = true -%}{%- endif -%}
+              {%- if d is number and (to_km(d) | float) <= 5 and is_state('sensor.home_' ~ p ~ '_direction_of_travel', 'towards') -%}{%- set ns.coming = true -%}{%- endif -%}
             {%- endif -%}
           {%- endfor -%}
           {{ 'home' if ns.home or ns.unsure else ('coming_home' if ns.coming else 'away') }}
@@ -179,6 +191,11 @@ script:
               entity_id: "input_text.climate_saved_{{ thermostat }}"
             data:
               value: "{{ cur }}"
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: "input_datetime.climate_saved_until_{{ thermostat }}"
+            data:
+              timestamp: "{{ (now() + timedelta(hours=24)).timestamp() }}"
       - action: input_text.set_value
         target:
           entity_id: "input_text.climate_intent_{{ thermostat }}"
@@ -247,11 +264,12 @@ script:
           is_rule_value: >-
             {{ (states(entity) == 'heat_cool' and state_attr(entity, 'target_temp_low') | float(0) == 68 and state_attr(entity, 'target_temp_high') | float(0) == 78)
                or (states(entity) == 'cool' and state_attr(entity, 'temperature') | float(0) in [74, 78]) }}
-          fallback: >-
-            {{ {'mode': 'heat_cool', 'low': 70 if thermostat == 'downstairs' else 69, 'high': 76} | to_json }}
+          # Saved setpoints count only while under 24 hours old (v2.0 Task 9); otherwise the fallback band,
+          # and the fallback only when the thermostat still shows a rule value.
           target: >-
-            {%- if saved not in ['', '{}', 'unknown', 'unavailable'] -%}{{ saved }}
-            {%- elif is_rule_value -%}{{ fallback }}
+            {%- from 'climate_adaptive.jinja' import saved_or_fallback -%}
+            {%- set pick = saved_or_fallback(saved, state_attr('input_datetime.climate_saved_until_' ~ thermostat, 'timestamp'), now().timestamp(), thermostat) -%}
+            {%- if pick == saved or is_rule_value -%}{{ pick }}
             {%- else -%}{}{%- endif -%}
       - condition: template
         value_template: "{{ states(entity) not in ['off', 'unavailable', 'unknown'] }}"
@@ -355,6 +373,7 @@ automation:
       - trigger: state
         entity_id: sensor.climate_household
         to: coming_home
+        for: "00:02:00"  # v2.0 Task 9: a 2-minute hold, so a flap does not restore and re-apply
         id: coming
       - trigger: state
         entity_id: sensor.climate_day_type

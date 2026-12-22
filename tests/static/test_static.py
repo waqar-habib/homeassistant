@@ -1,0 +1,169 @@
+"""Static checks that need no Home Assistant (v2.0 plan, Task 1). Also run on GitHub.
+
+Run: /usr/bin/python3 -m unittest discover -s tests/static -v   (from the repo root)
+"""
+from __future__ import annotations
+
+import datetime as dt_mod
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "tools"))
+
+from night import gate_reasons, physical_diff  # noqa: E402
+
+TZ = dt_mod.timezone(dt_mod.timedelta(hours=-6))
+
+
+def dt(h: int, m: int) -> dt_mod.datetime:
+    return dt_mod.datetime(2026, 12, 22, h, m, tzinfo=TZ)
+
+
+class AnyTagLoader(yaml.SafeLoader):
+    """Accepts !include, !secret, !input and every other HA tag."""
+
+
+def _any_tag(loader, suffix, node):
+    if isinstance(node, yaml.ScalarNode):
+        return loader.construct_scalar(node)
+    if isinstance(node, yaml.SequenceNode):
+        return loader.construct_sequence(node)
+    return loader.construct_mapping(node)
+
+
+AnyTagLoader.add_multi_constructor("!", _any_tag)
+
+
+def tracked_yaml() -> list[Path]:
+    try:
+        out = subprocess.run(["git", "ls-files", "*.yaml", "*.yml"], cwd=REPO,
+                             capture_output=True, text=True, check=True).stdout.split()
+        return [REPO / p for p in out if (REPO / p).exists()]
+    except Exception:  # noqa: BLE001 - no git: fall back to a walk
+        return [p for p in REPO.rglob("*.y*ml") if ".storage" not in p.parts]
+
+
+def packages() -> dict[str, str]:
+    return {p.name: p.read_text() for p in sorted((REPO / "packages").glob("*.yaml"))}
+
+
+def code_lines(text: str) -> str:
+    """Text without YAML comments, so a comment that names a forbidden action does not count."""
+    return "\n".join(re.sub(r"(^|\s)#.*$", "", line) for line in text.splitlines())
+
+
+P = [dt(6, 10)]  # one prayer time
+
+
+class Gate(unittest.TestCase):
+    def test_gate_ok(self):
+        self.assertEqual(gate_reasons(dt(2, 0), [], "closed", P), [])
+
+    def test_gate_running(self):
+        self.assertTrue(gate_reasons(dt(2, 0), [("automation.x", 1)], "closed", P))
+
+    def test_gate_garage_open(self):
+        self.assertTrue(gate_reasons(dt(2, 0), [], "open", P))
+
+    def test_gate_garage_dropout_does_not_block(self):
+        self.assertEqual(gate_reasons(dt(2, 0), [], "unavailable", P), [])
+
+    def test_gate_blackouts(self):
+        for h, m in [(2, 50), (3, 29), (4, 5), (4, 39), (5, 15), (5, 59)]:
+            self.assertTrue(gate_reasons(dt(h, m), [], "closed", P), (h, m))
+
+    def test_gate_prayer_daytime(self):
+        self.assertTrue(gate_reasons(dt(6, 0), [], "closed", P, daytime=True))
+        self.assertEqual(gate_reasons(dt(9, 0), [], "closed", P, daytime=True), [])
+
+    def test_gate_prayer_window_edges(self):
+        q = [dt(12, 30)]
+        self.assertEqual(gate_reasons(dt(12, 14), [], "closed", q), [])
+        self.assertTrue(gate_reasons(dt(12, 15), [], "closed", q))
+        self.assertTrue(gate_reasons(dt(12, 50), [], "closed", q))
+        self.assertEqual(gate_reasons(dt(12, 51), [], "closed", q), [])
+
+
+class Diff(unittest.TestCase):
+    def test_diff_light(self):
+        self.assertTrue(physical_diff({"light.a": {"s": "off"}}, {"light.a": {"s": "on"}}, "home"))
+
+    def test_diff_ignores_charger(self):
+        self.assertEqual(physical_diff({"switch.kiosk_charger": {"s": "on"}},
+                                       {"switch.kiosk_charger": {"s": "off"}}, "home"), [])
+
+    def test_diff_ignores_unavailable_before(self):
+        self.assertEqual(physical_diff({"light.a": {"s": "unavailable"}}, {"light.a": {"s": "on"}}, "home"), [])
+
+    def test_diff_away_band_ignored_when_away(self):
+        b = {"climate.up": {"s": "heat_cool", "lo": 70, "hi": 76}}
+        a = {"climate.up": {"s": "heat_cool", "lo": 68, "hi": 78}}
+        self.assertEqual(physical_diff(b, a, "away"), [])
+        self.assertTrue(physical_diff(b, a, "home"))
+
+    def test_diff_follows_rename(self):
+        b = {"switch.kitchen_kitchen": {"s": "off"}}
+        a = {"switch.kitchen_ceiling": {"s": "off"}}
+        self.assertEqual(physical_diff(b, a, "home", {"switch.kitchen_kitchen": "switch.kitchen_ceiling"}), [])
+        a2 = {"switch.kitchen_ceiling": {"s": "on"}}
+        self.assertTrue(physical_diff(b, a2, "home", {"switch.kitchen_kitchen": "switch.kitchen_ceiling"}))
+
+    def test_diff_kiosk_screen_ignored(self):
+        self.assertEqual(physical_diff({"light.820kiosk_screen": {"s": "on"}},
+                                       {"light.820kiosk_screen": {"s": "off"}}, "home"), [])
+
+
+class Config(unittest.TestCase):
+    def test_all_yaml_parses(self):
+        bad = []
+        for p in tracked_yaml():
+            try:
+                list(yaml.load_all(p.read_text(), Loader=AnyTagLoader))
+            except Exception as err:  # noqa: BLE001
+                bad.append(f"{p.relative_to(REPO)}: {str(err).splitlines()[0]}")
+        self.assertEqual(bad, [])
+
+    def test_automation_ids_unique(self):
+        seen: dict[str, str] = {}
+        dupes = []
+        for name, text in packages().items():
+            doc = yaml.load(text, Loader=AnyTagLoader) or {}
+            autos = doc.get("automation") or []
+            if isinstance(autos, dict):
+                autos = list(autos.values())
+            for a in autos:
+                aid = isinstance(a, dict) and a.get("id")
+                if aid:
+                    if aid in seen:
+                        dupes.append(f"{aid} in {seen[aid]} and {name}")
+                    seen[aid] = name
+        self.assertEqual(dupes, [])
+
+    def test_garage_never_closes(self):
+        hits = [n for n, t in packages().items() if "cover.close_cover" in code_lines(t)]
+        self.assertEqual(hits, [])
+
+    def test_lock_calls(self):
+        unlock = [n for n, t in packages().items() if "lock.unlock" in code_lines(t)]
+        self.assertTrue(set(unlock) <= {"arrival_804_lock.yaml"}, unlock)
+        lock = [n for n, t in packages().items() if re.search(r"\block\.lock\b", code_lines(t))]
+        self.assertEqual(lock, [])
+
+    def test_open_cover_one_place(self):
+        hits = [n for n, t in packages().items() if "cover.open_cover" in code_lines(t)]
+        self.assertTrue(set(hits) <= {"arrival_garage.yaml"}, hits)
+
+    def test_adhan_gate_no_initial(self):
+        doc = yaml.load((REPO / "packages" / "adhan.yaml").read_text(), Loader=AnyTagLoader)
+        gate = doc["input_boolean"]["adhan_enabled"]
+        self.assertNotIn("initial", gate)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -13,7 +13,10 @@ Suites live in tests/ha/suites/<feature>.yaml. Each case is one of:
     service_exists: `service` (domain.name) must be registered.
     exposure:     Assist exposure (`assistant`, default conversation). `require`: must be exposed; `forbid`: must not be;
                   `exact`: true means nothing outside `require` may be exposed.
+    template_file: render the text of `file` (from this checkout) followed by `template`; the result must
+                  match `expect`. Tests macros before they are deployed. Do not use {% import %} in these.
     command:      run local read-only `argv` (list) from /config; stdout must match `expect`.
+                  An argv starting with "python3" runs on the interpreter that runs this file.
     tts:          `engine` speaks `text`; the audio must be at least `min_bytes` (default 2000).
     voice_roundtrip: `tts` speaks `text`, `stt` transcribes it; the transcript must match `expect` (regex).
                   Optional `answer_expect`: the transcript is then sent to Assist and the reply must match (questions only).
@@ -109,6 +112,13 @@ def run_case(case: dict) -> tuple[bool, str]:
             return False, f"HTTP {code}: {raw[:200]}"
         out = raw.strip()
         return bool(re.search(expect, out)), out
+    if kind == "template_file":
+        text = (ROOT.parent.parent / case["file"]).read_text() + case["template"]
+        code, raw = call("POST", "/template", {"template": text})
+        if code != 200:
+            return False, f"HTTP {code}: {raw[:200]}"
+        out = raw.strip()
+        return bool(re.search(expect, out)), out
     if kind == "state":
         code, raw = call("GET", f"/states/{case['entity_id']}")
         if code != 200:
@@ -145,7 +155,8 @@ def run_case(case: dict) -> tuple[bool, str]:
     if kind == "command":
         # Local read-only command (argv list, run from /config); stdout must match `expect`.
         import subprocess
-        p = subprocess.run(case["argv"], cwd=ROOT.parent.parent, capture_output=True, text=True, timeout=120)
+        argv = [sys.executable if i == 0 and a == "python3" else a for i, a in enumerate(case["argv"])]
+        p = subprocess.run(argv, cwd=ROOT.parent.parent, capture_output=True, text=True, timeout=120)
         out = (p.stdout or p.stderr).strip()
         return bool(re.search(expect, out)), out[:300]
     if kind == "voice_roundtrip":

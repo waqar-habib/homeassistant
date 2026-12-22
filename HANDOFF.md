@@ -1,3 +1,7 @@
+# UPDATE (2026-12-22 09:52 CST, Pi 5 Terminal): Asr adhan back ON
+
+`automation.adhan_asr` re-enabled and confirmed on. A requested edit to `.claude/settings.json` prompts was blocked by auto mode and not applied. Note `docs/sessions/2026-12-22-asr-on-perm-block.md`. **Resume:** owner decides on the permission edit and describes the v2.0 overnight run.
+
 # UPDATE (2026-12-21 15:12 CST, Pi 5 Terminal): Asr adhan skipped for today
 
 Owner asked to skip Asr for 12-21. `automation.adhan_asr` turned OFF via ha-mcp (no YAML change). Other prayers unchanged. Note `docs/sessions/2026-12-21-skip-asr-today.md`. **Resume:** turn `automation.adhan_asr` back ON on 12-22, or Asr stays silent. Rollback: turn it on.

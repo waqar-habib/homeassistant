@@ -466,6 +466,50 @@ automation:
         id: forecast
     actions:
       - variables:
+          problems: >-
+            {%- set p = namespace(l=[]) -%}
+            {%- if trigger.id == 'forecast' -%}
+              {%- set p.l = p.l + ['There is no weather forecast this morning, so the thermostats use heat/cool 68 to 78 today.'] -%}
+            {%- elif states('sensor.climate_household') in ['away', 'coming_home'] -%}
+              {%- for e in ['climate.upstairs', 'climate.downstairs'] -%}
+                {%- set n = e.split('.')[1] | capitalize -%}
+                {%- set t = state_attr(e, 'current_temperature') | float(none) -%}
+                {%- if states(e) in ['unavailable', 'unknown'] -%}{%- set p.l = p.l + [n ~ ' thermostat is offline.'] -%}
+                {%- elif t is number and t < 60 -%}{%- set p.l = p.l + [n ~ ' is ' ~ t | round(0) | int ~ ' F inside (below 60).'] -%}
+                {%- elif t is number and t > 85 -%}{%- set p.l = p.l + [n ~ ' is ' ~ t | round(0) | int ~ ' F inside (above 85).'] -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            {{ p.l | join(' ') }}
+          quiet_period: "{{ now().timestamp() - (state_attr('input_datetime.climate_last_alert', 'timestamp') | float(0)) < 7200 }}"
+      - condition: template
+        value_template: "{{ problems | length > 0 and (trigger.id == 'forecast' or not quiet_period) }}"
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id != 'forecast' }}"
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.climate_last_alert
+            data:
+              timestamp: "{{ now().timestamp() }}"
+      - action: script.notify_household
+        data:
+          title: "Thermostats"
+          message: "{{ problems }}"
+          to: waqar
+          level: "{{ 'normal' if trigger.id == 'forecast' else 'urgent' }}"
+          group: climate
+
+  - id: climate_adaptive_self_test
+    alias: "Climate: daily self-test"
+    description: "06:15 every day. Notifies Waqar only if something the adaptive climate rule needs is broken."
+    mode: single
+    triggers:
+      - trigger: time
+        at: "06:15:00"
+    actions:
+      - variables:
           # Plain English, each line ends with what to check (v2.0 Task 6). No raw entity IDs.
           problems: >-
             {%- set p = namespace(l=[]) -%}

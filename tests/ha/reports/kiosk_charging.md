@@ -1,6 +1,6 @@
 # Test report: Kiosk charging rule (`kiosk_charging`)
 
-Run 2026-12-16 15:34 CST. 12 of 12 passed. Build: kiosk charging rule (30% on, 80% off).
+Run 2026-12-22 09:59 CST. 12 of 12 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

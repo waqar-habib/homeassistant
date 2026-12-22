@@ -159,6 +159,11 @@ class Config(unittest.TestCase):
         hits = [n for n, t in packages().items() if "cover.open_cover" in code_lines(t)]
         self.assertTrue(set(hits) <= {"arrival_garage.yaml"}, hits)
 
+    def test_nursery_only_in_story_time(self):
+        scenes = yaml.load((REPO / "scenes.yaml").read_text(), Loader=AnyTagLoader)
+        hits = [s["id"] for s in scenes if "nursery" in str(s.get("entities", {}))]
+        self.assertEqual(hits, ["story_time"])
+
     def test_adhan_gate_no_initial(self):
         doc = yaml.load((REPO / "packages" / "adhan.yaml").read_text(), Loader=AnyTagLoader)
         gate = doc["input_boolean"]["adhan_enabled"]

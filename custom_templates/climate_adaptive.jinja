@@ -46,3 +46,12 @@
 {%- endfor -%}
 {{ p.l | join(' ') }}
 {%- endmacro -%}
+
+{#- saved_or_fallback (v2.0 Task 9, 2026-12-22): the owner's saved setpoints are used only while they are
+    under 24 hours old (input_datetime.climate_saved_until_<floor>); after that, or when nothing is saved,
+    the fallback band: downstairs heat/cool 70 to 76, upstairs 69 to 76. Returns JSON. -#}
+{%- macro saved_or_fallback(saved, until_ts, now_ts, floor) -%}
+{%- set fresh = saved not in ['', '{}', 'unknown', 'unavailable', none] and (now_ts | float(0)) < (until_ts | float(0)) -%}
+{%- if fresh -%}{{ saved }}
+{%- else -%}{{ {'mode': 'heat_cool', 'low': 70 if floor == 'downstairs' else 69, 'high': 76} | to_json }}{%- endif -%}
+{%- endmacro -%}

@@ -240,6 +240,9 @@ class Config(unittest.TestCase):
         hh = next(s for s in sensors if s.get("unique_id") == "household_adults_home")
         self.assertIn("availability", hh)
 
+    def test_climate_manual_hold_still_3_hours(self):
+        self.assertIn("timedelta(hours=3)", (REPO / "packages" / "climate_adaptive.yaml").read_text())
+
     def test_adhan_gate_no_initial(self):
         doc = yaml.load((REPO / "packages" / "adhan.yaml").read_text(), Loader=AnyTagLoader)
         gate = doc["input_boolean"]["adhan_enabled"]

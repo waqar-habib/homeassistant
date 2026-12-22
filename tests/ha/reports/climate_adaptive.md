@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-22 10:21 CST. 33 of 34 passed.
+Run 2026-12-22 10:52 CST. 37 of 38 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -38,3 +38,7 @@ Run 2026-12-22 10:21 CST. 33 of 34 passed.
 | 32 | saved setpoints helper: downstairs exists | pass | state={} |
 | 33 | restore script available | pass | registered |
 | 34 | restore fallback band: downstairs 70 to 76 | pass | {"mode":"heat_cool","low":70,"high":76} |
+| 35 | saved setpoints 23 h 59 min old are used | pass | [{"mode": "heat_cool", "low": 71, "high": 75}] |
+| 36 | saved setpoints 24 h 01 min old give the fallback (downstairs 70 to 76) | pass | [{"mode":"heat_cool","low":70,"high":76}] |
+| 37 | nothing saved gives the fallback (upstairs 69 to 76) | pass | [{"mode":"heat_cool","low":69,"high":76}] |
+| 38 | 5.2 miles is 8.4 km, so not coming home (I138) | pass | [8.4] |

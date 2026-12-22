@@ -82,3 +82,25 @@ cases:
   - {name: "restore fallback band: downstairs 70 to 76", type: template,
      template: "{{ {'mode': 'heat_cool', 'low': 70 if 'downstairs' == 'downstairs' else 69, 'high': 76} | to_json }}",
      expect: '"low": ?70, ?"high": ?76'}
+
+  # --- v2.0 Task 9: saved setpoints expire after 24 hours, real kilometres ---
+  - name: saved setpoints 23 h 59 min old are used
+    type: template_file
+    file: custom_templates/climate_adaptive.jinja
+    template: '[{{ saved_or_fallback(''{"mode": "heat_cool", "low": 71, "high": 75}'', 86400, 86340, ''downstairs'') }}]'
+    expect: '^\[\{"mode": "heat_cool", "low": 71, "high": 75\}\]$'
+  - name: saved setpoints 24 h 01 min old give the fallback (downstairs 70 to 76)
+    type: template_file
+    file: custom_templates/climate_adaptive.jinja
+    template: '[{{ saved_or_fallback(''{"mode": "heat_cool", "low": 71, "high": 75}'', 86400, 86460, ''downstairs'') }}]'
+    expect: ^\[\{"mode":"heat_cool","low":70,"high":76\}\]$
+  - name: nothing saved gives the fallback (upstairs 69 to 76)
+    type: template_file
+    file: custom_templates/climate_adaptive.jinja
+    template: '[{{ saved_or_fallback('''', 86400, 0, ''upstairs'') }}]'
+    expect: ^\[\{"mode":"heat_cool","low":69,"high":76\}\]$
+  - name: 5.2 miles is 8.4 km, so not coming home (I138)
+    type: template_file
+    file: custom_templates/presence.jinja
+    template: '[{{ to_km(5.2) | float | round(1) }}]'
+    expect: ^\[8\.4\]$

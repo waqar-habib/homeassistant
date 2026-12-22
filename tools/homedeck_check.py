@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GARAGE = "cover.general_garage_door_garage_door"
-REVIEWED = "0.19.4"
+REVIEWED = "0.21.0"  # 2026-12-22 (v2.0 Task 2): global_actions.lights_on still gates "Turn all on", confirm still asks first, selected_rooms still filters
 
 
 def stored(name):

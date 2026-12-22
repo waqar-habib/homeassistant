@@ -14,7 +14,7 @@ cases:
       light.downstairs_lights, light.upstairs_lights, light.indoor_lights,
       climate.upstairs, climate.downstairs, sensor.nest_thermostat_temperature, sensor.nest_thermostat_temperature_2,
       switch.noor_s_bedtime, switch.skip_evening_lights_tonight, switch.adhan_pause,
-      binary_sensor.living_room_front_door_current_status_of_the_door, binary_sensor.general_garage_door_door_open,
+      binary_sensor.general_garage_door_door_open,  # front door status sensor disabled 2026-12-22 (I119: read open while locked)
       binary_sensor.kitchen_refrigerator_door,
       sensor.next_prayer, sensor.living_room_adhan_fajr_prayer, sensor.living_room_adhan_dhuhr_prayer,
       sensor.living_room_adhan_asr_prayer, sensor.living_room_adhan_maghrib_prayer, sensor.living_room_adhan_isha_prayer]

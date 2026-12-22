@@ -243,11 +243,13 @@ def cmd_diff(name: str) -> int:
                 kinds = [cause(x) for x in entries]
                 verdicts[ent] = next((k for k in kinds if k[0] == "ha"), kinds[-1])
         missing = {ln.split(":", 1)[0] for ln in lines} - set(verdicts)
-        if missing:  # the recorder keeps no history for some domains (media_player): use the live context
+        if missing:
+            # No logbook entry: media players are not recorded, and attribute-only changes (a thermostat
+            # setpoint, a lamp's brightness) never reach the logbook. Use the live state's own context.
             live = {s["entity_id"]: s for s in _states()}
             ha_ids = {s["context"]["id"] for e, s in live.items() if e.split(".")[0] in {"automation", "script"}}
             for ent in list(missing):
-                if ent.split(".")[0] == "media_player" and ent in live:
+                if ent in live and (ent.split(".")[0] == "media_player" or time.time() > deadline - 300):
                     verdicts[ent] = cause_from_context(live[ent].get("context"), ha_ids)
             missing = {ln.split(":", 1)[0] for ln in lines} - set(verdicts)
         if not missing or time.time() > deadline:

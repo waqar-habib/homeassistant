@@ -1,6 +1,6 @@
 # Test report: Presence and daylight scenes (`presence`)
 
-Run 2026-12-22 10:48 CST. 11 of 17 passed.
+Run 2026-12-22 11:23 CST. 17 of 17 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -15,9 +15,9 @@ Run 2026-12-22 10:48 CST. 11 of 17 passed.
 | 9 | I'm Home at night: today's 7 lamps on | pass | on=[light.living_room_buffet,light.living_room_console_lamp,light.living_room_floor_lamp,light.living_room_side_table,light.master_bedroom_dresser,light.master_ |
 | 10 | I'm Home by day: nothing | pass | on=[] off=[] |
 | 11 | no plan touches Nursery, Hatch or outdoor | pass | [0] |
-| 12 | household count matches the two persons | **FAIL** | False |
-| 13 | presence sensors carry bad_since | **FAIL** | False |
-| 14 | Evening Away finish rule is on | **FAIL** | missing (HTTP 404) |
-| 15 | Evening Away timer restores across restarts | **FAIL** | missing (HTTP 404) |
-| 16 | scene rule is on | **FAIL** | missing (HTTP 404) |
-| 17 | kiosk tablet person no longer tracks the tablet (I139) | **FAIL** | state=home; device_trackers=['device_tracker.kiosk'] did not match |
+| 12 | household count matches the two persons | pass | True |
+| 13 | presence sensors carry bad_since | pass | True |
+| 14 | Evening Away finish rule is on | pass | state=on |
+| 15 | Evening Away timer restores across restarts | pass | state=idle |
+| 16 | scene rule is on | pass | state=on |
+| 17 | kiosk tablet person no longer tracks the tablet (I139) | pass | state=unknown |

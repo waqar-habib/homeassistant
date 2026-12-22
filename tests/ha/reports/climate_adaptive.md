@@ -1,6 +1,6 @@
 # Test report: Adaptive thermostats (`climate_adaptive`)
 
-Run 2026-12-22 10:55 CST. 33 of 34 passed.
+Run 2026-12-22 11:23 CST. 34 of 34 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Run 2026-12-22 10:55 CST. 33 of 34 passed.
 | 14 | household is known | pass | state=home |
 | 15 | proximity: Waqar distance | pass | state=0.0 |
 | 16 | proximity: Maham distance | pass | state=0.0 |
-| 17 | Waqar tracked by his iPhone only (I104) | **FAIL** | state=home; device_trackers=['device_tracker.waqars_iphone', 'device_tracker.waqars_iphone_apple_watch'] did not match |
+| 17 | Waqar tracked by his iPhone only (I104) | pass | state=home |
 | 18 | thermostat Upstairs online | pass | state=heat_cool |
 | 19 | thermostat Downstairs online | pass | state=heat_cool |
 | 20 | adaptive rule is on | pass | state=on |

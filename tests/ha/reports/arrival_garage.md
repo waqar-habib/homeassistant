@@ -1,6 +1,6 @@
 # Test report: Arrival garage (`arrival_garage`)
 
-Run 2026-12-22 10:52 CST. 13 of 14 passed.
+Run 2026-12-22 11:23 CST. 14 of 14 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Run 2026-12-22 10:52 CST. 13 of 14 passed.
 | 6 | open-on-arrival rule is on | pass | state=on |
 | 7 | arming rule is on | pass | state=on |
 | 8 | garage door reachable | pass | state=closed |
-| 9 | Waqar tracked by his iPhone only (I104) | **FAIL** | state=home; device_trackers=['device_tracker.waqars_iphone', 'device_tracker.waqars_iphone_apple_watch'] did not match |
+| 9 | Waqar tracked by his iPhone only (I104) | pass | state=home |
 | 10 | garage notice script available | pass | registered |
 | 11 | indoor light group exists (dark-house check reads it) | pass | state=off |
 | 12 | kitchen ceiling light exists | pass | state=off |

@@ -1,13 +1,28 @@
-# Evening Away: four lights on at sunset for 120 minutes, only when nobody is home.
-# Requested by owner 2026-11-14. "Home" means a person entity in state `home`.
-# Any other state (a zone such as Sasural, Neighborhood or not_home) counts as away.
-# This is a local fix for I27; the general presence fix is still open.
-# If someone arrives during the 120 minutes, the lights stay on until the timer ends.
+# Evening Away: four lamps on at sunset for 2 hours, only when no adult is home.
+# Requested by owner 2026-11-14. v2.0 Task 7 (2026-12-22, I142): no 2-hour delay any more. The start run
+# turns the "away" lamps on, sets input_boolean.evening_away_running and starts timer.evening_away
+# (restore: true). evening_away_finish switches them off when the timer ends, and also at Home Assistant
+# start, because timer.finished does not fire for a timer that ran out while Home Assistant was stopped.
+# "Home" is sensor.household_adults_home (packages/presence.yaml); the kitchen tablet does not count (I139).
+# If someone arrives during the 2 hours, the lamps stay on until the timer ends (the garage night arrival
+# may end it early, built on branch am/garage).
+
+input_boolean:
+  evening_away_running:
+    name: Evening Away running
+    icon: mdi:home-export-outline
+
+timer:
+  evening_away:
+    name: Evening Away
+    duration: "02:00:00"
+    restore: true
+    icon: mdi:timer-outline
 
 automation:
   - id: evening_away_lights_120_min
     alias: "Evening Away: lights on for 2 hours when no one is home"
-    description: "At sunset, if no person is home, turn on the console lamp, game room, dresser and side table (no Nursery lights, owner 2026-11-15), then turn them off after 120 minutes. The four lamps carry the label \"away\"."
+    description: "At sunset, if no adult is home, turn on the console lamp, game room, dresser and side table (label \"away\", no Nursery) and start the 2-hour Evening Away timer."
     mode: single
     trace:
       stored_traces: 20
@@ -17,12 +32,18 @@ automation:
         offset: "0:00:00"
     conditions:
       - condition: numeric_state
-        entity_id: zone.home
+        entity_id: sensor.household_adults_home
         below: 1
     actions:
       - action: light.turn_on
         target:
           label_id: away
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.evening_away_running
+      - action: timer.start
+        target:
+          entity_id: timer.evening_away
       - action: script.notify_household
         data:
           title: "Lights"
@@ -30,13 +51,32 @@ automation:
           to: waqar
           level: quiet
           group: lights
-      - delay:
-          hours: 2
-          minutes: 0
-          seconds: 0
+
+  - id: evening_away_finish
+    alias: "Evening Away: finish, lamps off when the timer ends"
+    description: "When the 2-hour Evening Away timer ends (or at start, if it ran out while Home Assistant was stopped): away lamps off, flag off, quiet notice."
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.evening_away
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.evening_away_running
+        state: "on"
+      - condition: state
+        entity_id: timer.evening_away
+        state: idle
+    actions:
       - action: light.turn_off
         target:
           label_id: away
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.evening_away_running
       - action: script.notify_household
         data:
           title: "Lights"

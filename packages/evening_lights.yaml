@@ -24,7 +24,7 @@ automation:
 
   - id: evening_all_lights_on_at_sunset
     alias: "Evening: all lights on at sunset except Nursery"
-    description: "At sunset, if someone is home, turn on every light outside the Nursery area (the Porch is handled by the outdoor package)."
+    description: "At sunset, if an adult is home (sensor.household_adults_home, v2.0), turn on the evening lamps (label evening; no Nursery, no Porch)."
     mode: single
     trace:
       stored_traces: 20
@@ -34,7 +34,7 @@ automation:
         offset: "0:00:00"
     conditions:
       - condition: numeric_state
-        entity_id: zone.home
+        entity_id: sensor.household_adults_home
         above: 0
     actions:
       # Skip switch: tell Waqar quietly and stop (notifications, owner 2026-11-25).
@@ -95,25 +95,30 @@ automation:
               group: lights
 
   # Departure (owner request 2026-12-01): sunset lights came on while someone was home for a
-  # short visit, then everyone left again and the lights stayed on. When the home zone has been
-  # empty for 5 minutes, turn off the same lamps the sunset automation turns on (Nursery and
-  # the Porch are left alone). Skipped while "Evening Away" is running, because that
-  # automation turns lamps on on purpose and switches them off itself after 2 hours.
+  # short visit, then everyone left again and the lights stayed on. When no adult has been home
+  # for 5 minutes (sensor.household_adults_home, v2.0 Task 7; the tablet no longer counts, I139),
+  # turn off the same lamps the sunset automation turns on (Nursery and the Porch are left alone).
+  # Skipped while Evening Away is running (input_boolean.evening_away_running), because it turns
+  # lamps on on purpose and switches them off itself when its timer ends.
+  # The from_state condition means a reload, a restart or the sensor's first value never switches
+  # lamps off: only a real drop from 1 or 2 adults counts (Review Focus 1).
   - id: evening_lights_off_when_everyone_leaves
     alias: "Evening: lights off when everyone has left"
-    description: "Zone home empty for 5 minutes: turn off lamps that are still on (not Nursery, not Porch). Skipped while Evening Away is running."
+    description: "No adult home for 5 minutes: turn off lamps that are still on (not Nursery, not Porch). Skipped while Evening Away is running."
     mode: single
     trace:
       stored_traces: 20
     triggers:
       - trigger: numeric_state
-        entity_id: zone.home
+        entity_id: sensor.household_adults_home
         below: 1
         for: "00:05:00"
     conditions:
       - condition: template
-        value_template: >-
-          {{ state_attr('automation.evening_away_lights_on_for_2_hours_when_no_one_is_home', 'current') | int(0) == 0 }}
+        value_template: "{{ trigger.from_state is not none and trigger.from_state.state | int(0) >= 1 }}"
+      - condition: state
+        entity_id: input_boolean.evening_away_running
+        state: "off"
     actions:
       - variables:
           # Dark and before 22:00: after switching the rest off, start Evening Away so the
@@ -173,7 +178,7 @@ automation:
               to: waqar
               level: urgent
               group: lights
-      # Last step on purpose: Evening Away waits 2 hours, and this run ends with it.
+      # Last step: start Evening Away (it sets its flag and timer and returns at once).
       # Evening Away sends its own "4 lamps are on until ..." notice.
       - if:
           - condition: template

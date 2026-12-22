@@ -1,0 +1,84 @@
+# Presence filter, household count and daylight scenes (v2.0 Task 7). Read only.
+title: Presence and daylight scenes
+cases:
+- name: to_km converts one degree of latitude
+  type: template_file
+  file: custom_templates/presence.jinja
+  template: '[{{ to_km(distance(0,0,1,0)) | float | round(1) }}]'
+  expect: ^\[110\.6\]$
+- name: presence_next('home','not_home',12,0) is not_home
+  type: template_file
+  file: custom_templates/presence.jinja
+  template: '[{{ presence_next(''home'',''not_home'',12,0) | trim }}]'
+  expect: ^\[not_home\]$
+- name: presence_next('home','not_home',100,0) is home
+  type: template_file
+  file: custom_templates/presence.jinja
+  template: '[{{ presence_next(''home'',''not_home'',100,0) | trim }}]'
+  expect: ^\[home\]$
+- name: presence_next('home','not_home',100,16) is not_home
+  type: template_file
+  file: custom_templates/presence.jinja
+  template: '[{{ presence_next(''home'',''not_home'',100,16) | trim }}]'
+  expect: ^\[not_home\]$
+- name: presence_next('home','unavailable','',5) is home
+  type: template_file
+  file: custom_templates/presence.jinja
+  template: '[{{ presence_next(''home'',''unavailable'','''',5) | trim }}]'
+  expect: ^\[home\]$
+- name: presence_next('home','unavailable','',15) is unknown
+  type: template_file
+  file: custom_templates/presence.jinja
+  template: '[{{ presence_next(''home'',''unavailable'','''',15) | trim }}]'
+  expect: ^\[unknown\]$
+- name: 'I''m Leaving at night: 4 away lamps on, other 9 off'
+  type: template_file
+  file: custom_templates/household_scenes.jinja
+  template: '{% set p = scene_plan(''im_leaving'', false) | from_json %}on=[{{ p.on | sort | join('','') }}] off=[{{ p.off | sort | join('','') }}]'
+  expect: ^on=\[light\.game_room_lamp,light\.living_room_console_lamp,light\.living_room_side_table,light\.master_bedroom_dresser\] off=\[light\.guest_room_lamp,light\.guest_room_nightstand,light\.kitchen_ceiling,light\.living_room_buffet,light\.living_room_floor_lamp,light\.master_bedroom_mahams_lamp,light\.master_bedroom_waqars_lamp,light\.study_floor_lamp,light\.study_nightstand\]$
+- name: 'I''m Leaving by day: nothing on, all 13 off'
+  type: template_file
+  file: custom_templates/household_scenes.jinja
+  template: '{% set p = scene_plan(''im_leaving'', true) | from_json %}on=[{{ p.on | sort | join('','') }}] off=[{{ p.off | sort | join('','') }}]'
+  expect: ^on=\[\] off=\[light\.game_room_lamp,light\.guest_room_lamp,light\.guest_room_nightstand,light\.kitchen_ceiling,light\.living_room_buffet,light\.living_room_console_lamp,light\.living_room_floor_lamp,light\.living_room_side_table,light\.master_bedroom_dresser,light\.master_bedroom_mahams_lamp,light\.master_bedroom_waqars_lamp,light\.study_floor_lamp,light\.study_nightstand\]$
+- name: 'I''m Home at night: today''s 7 lamps on'
+  type: template_file
+  file: custom_templates/household_scenes.jinja
+  template: '{% set p = scene_plan(''im_home'', false) | from_json %}on=[{{ p.on | sort | join('','') }}] off=[{{ p.off | sort | join('','') }}]'
+  expect: ^on=\[light\.living_room_buffet,light\.living_room_console_lamp,light\.living_room_floor_lamp,light\.living_room_side_table,light\.master_bedroom_dresser,light\.master_bedroom_mahams_lamp,light\.master_bedroom_waqars_lamp\] off=\[\]$
+- name: 'I''m Home by day: nothing'
+  type: template_file
+  file: custom_templates/household_scenes.jinja
+  template: '{% set p = scene_plan(''im_home'', true) | from_json %}on=[{{ p.on | sort | join('','') }}] off=[{{ p.off | sort | join('','') }}]'
+  expect: ^on=\[\] off=\[\]$
+- name: no plan touches Nursery, Hatch or outdoor
+  type: template_file
+  file: custom_templates/household_scenes.jinja
+  template: '{% set ns = namespace(l=[]) %}{% for n in [''im_leaving'',''im_home''] %}{% for s in [true,false] %}{% set p = scene_plan(n, s) | from_json %}{% set ns.l = ns.l + p.on + p.off %}{% endfor %}{% endfor %}[{{ ns.l | select(''search'',''nursery|hatch|outdoor'') | list | count }}]'
+  expect: ^\[0\]$
+- name: household count matches the two persons
+  type: template
+  template: '{% set n = [''person.waqar_habib'',''person.maham_habib''] | select(''is_state'',''home'') | list | count %}{{ states(''sensor.household_adults_home'') | int(-1) >= n }}'
+  expect: ^True$
+- name: presence sensors carry bad_since
+  type: template
+  template: '{{ state_attr(''sensor.presence_waqar'',''bad_since'') is not none and state_attr(''sensor.presence_maham'',''bad_since'') is not none }}'
+  expect: ^True$
+- name: Evening Away finish rule is on
+  type: state
+  entity_id: automation.evening_away_finish_lamps_off_when_the_timer_ends
+  expect: ^on$
+- name: Evening Away timer restores across restarts
+  type: state
+  entity_id: timer.evening_away
+  attributes:
+    restore: ^True$
+- name: scene rule is on
+  type: state
+  entity_id: automation.scenes_i_m_leaving_and_i_m_home_follow_daylight
+  expect: ^on$
+- name: kiosk tablet person no longer tracks the tablet (I139)
+  type: state
+  entity_id: person.kiosk_tablet
+  attributes:
+    device_trackers: ^\[\]$

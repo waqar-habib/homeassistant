@@ -1,0 +1,14 @@
+{%- macro to_km(d) -%}
+{{ (d | float(0)) * 110.574 / distance(0, 0, 1, 0) }}
+{%- endmacro -%}
+
+{%- macro reading_is_bad(raw, accuracy) -%}
+{{ 'yes' if raw in ['unknown', 'unavailable', 'none', ''] or (accuracy | float(0)) > 50 else '' }}
+{%- endmacro -%}
+
+{%- macro presence_next(prev, raw, accuracy, bad_minutes) -%}
+{%- if not (reading_is_bad(raw, accuracy) | trim) -%}{{ raw }}
+{%- elif prev not in ['unknown', 'unavailable', 'none', ''] and (bad_minutes | float(0)) < 15 -%}{{ prev }}
+{%- elif raw in ['unknown', 'unavailable', 'none', ''] -%}unknown
+{%- else -%}{{ raw }}{%- endif -%}
+{%- endmacro -%}

@@ -124,7 +124,7 @@ automation:
           - action: script.notify_household
             data:
               title: "Garage watch problem"
-              message: "The garage left-open watch has a problem: {{ problems }}."
+              message: "The garage left-open watch has a problem: {{ problems }}. Check the garage door in the myQ app, and ask Claude to run the garage_left_open tests."
               to: waqar
               level: urgent
               group: garage

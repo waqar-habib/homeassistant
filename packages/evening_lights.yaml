@@ -89,7 +89,7 @@ automation:
           - action: script.notify_household
             data:
               title: "Lights"
-              message: "Evening lights: {{ not_on | join(', ') }} did not turn on."
+              message: "Evening lights: {{ not_on | join(', ') }} did not turn on. Check that those lamps have power and show online in the Home app."
               to: waqar
               level: urgent
               group: lights
@@ -169,7 +169,7 @@ automation:
           - action: script.notify_household
             data:
               title: "Lights"
-              message: "Everyone left. Still on: {{ still_on | join(', ') }}."
+              message: "Everyone left. Still on: {{ still_on | join(', ') }}. Turn them off in the Home app, and check that those lamps show online."
               to: waqar
               level: urgent
               group: lights

@@ -261,6 +261,20 @@ class Config(unittest.TestCase):
         hh = next(s for s in sensors if s.get("unique_id") == "household_adults_home")
         self.assertIn("availability", hh)
 
+    def test_garage_open_rule_queued_short_waits(self):
+        doc = yaml.load((REPO / "packages" / "arrival_garage.yaml").read_text(), Loader=AnyTagLoader)
+        rule = next(a for a in doc["automation"] if a.get("id") == "arrival_garage_open")
+        self.assertEqual(rule["mode"], "queued")
+        self.assertNotIn("max_exceeded", rule)
+        waits = re.findall(r"'timeout': '(\d+):(\d+):(\d+)'", str(rule["actions"]))
+        self.assertTrue(waits)
+        for h, m, s in waits:
+            self.assertLessEqual(int(h) * 3600 + int(m) * 60 + int(s), 120)
+
+    def test_open_cover_once(self):
+        text = code_lines((REPO / "packages" / "arrival_garage.yaml").read_text())
+        self.assertEqual(text.count("cover.open_cover"), 1)
+
     def test_no_automation_lost_since_baseline(self):
         """Every automation id in packages at tag v2-baseline still exists, unless removed on purpose."""
         removed_on_purpose: set[str] = set()

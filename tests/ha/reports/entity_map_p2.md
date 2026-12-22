@@ -1,6 +1,6 @@
 # Test report: Entity map P2, Siri and Assist lists (`entity_map_p2`)
 
-Run 2026-12-22 10:52 CST. 1 of 1 passed.
+Run 2026-12-22 11:24 CST. 1 of 1 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

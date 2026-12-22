@@ -1,3 +1,10 @@
+# UPDATE (2026-12-22 11:40 CST, Pi 5 Terminal): v2.0 run done (daytime), v2.3.0-rc.1
+
+**Live:** tooling, clean-up, recorder (one restart 10:14), Nursery isolation, renames R1 (91) and R2 (102), plain-English notices, presence + Evening Away timer + daylight scenes, garage left-open notice fix (I151). **Built, not deployed:** `am/garage`, `am/climate`, `am/front-door`. No device was switched or moved by Home Assistant (every diff clean). Note `docs/sessions/2026-12-22-v2-overnight.md`, status and morning list `docs/superpowers/plans/2026-12-22-status.md`. Backup `v2-baseline` `1c8635ea`.
+**networkpi:** not touched.
+**Resume:** owner pastes AM1 (plan section 7), puts the permissions back (revert of `06e8c65`), switches HomeDeck "Turn all on" off (I149). Then soak 2-3 days, tag `v2.4.0`.
+**Blockers:** none.
+
 # UPDATE (2026-12-22 09:52 CST, Pi 5 Terminal): Asr adhan back ON
 
 `automation.adhan_asr` re-enabled and confirmed on. The owner applied the `.claude/settings.json` prompt edit themselves (06e8c65). Note `docs/sessions/2026-12-22-asr-on-perm-block.md`. **Resume:** owner describes the v2.0 overnight run.

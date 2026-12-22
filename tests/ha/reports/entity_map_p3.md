@@ -1,6 +1,6 @@
 # Test report: Entity map P3, renamed lights and their groups (`entity_map_p3`)
 
-Run 2026-12-22 10:52 CST. 3 of 6 passed.
+Run 2026-12-22 11:24 CST. 3 of 6 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # Test report: Plain-English notices (`plain_notice`)
 
-Run 2026-12-22 10:55 CST. 7 of 7 passed.
+Run 2026-12-22 11:24 CST. 7 of 7 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|

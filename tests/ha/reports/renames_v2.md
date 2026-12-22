@@ -1,6 +1,6 @@
 # Test report: Entity renames v2 (`renames_v2`)
 
-Run 2026-12-22 10:52 CST. 10 of 10 passed.
+Run 2026-12-22 11:25 CST. 10 of 10 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -12,5 +12,5 @@ Run 2026-12-22 10:52 CST. 10 of 10 passed.
 | 6 | R2: no old ID in the registry, files, HomeDeck or UI dashboards | pass | R2 verified: 102 renames, no old ID left |
 | 7 | R2: downstairs temperature sensor is on the downstairs thermostat | pass | True |
 | 8 | R2: upstairs temperature sensor is on the upstairs thermostat | pass | True |
-| 9 | R2: tablet person has its new ID | pass | state=home |
+| 9 | R2: tablet person has its new ID | pass | state=unknown |
 | 10 | R2: networkpi DNS watch sensors have their new IDs | pass | True |

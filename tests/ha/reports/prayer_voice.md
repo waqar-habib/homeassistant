@@ -1,24 +1,24 @@
 # Test report: Prayer answers (`prayer_voice`)
 
-Run 2026-12-22 10:52 CST. 32 of 32 passed.
+Run 2026-12-22 11:24 CST. 32 of 32 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
-| 1 | next prayer | pass | The next prayer is Dhuhr, in 1 hour and 37 minutes, at 12:30 PM. |
-| 2 | time left for Dhuhr | pass | Dhuhr is in 1 hour and 37 minutes, at 12:30 PM. |
-| 3 | Zuhr spelling | pass | Dhuhr is in 1 hour and 37 minutes, at 12:30 PM. |
-| 4 | is it time for Maghrib | pass | Maghrib is in 6 hours and 42 minutes, at 5:35 PM. |
-| 5 | Magrib spelling | pass | Maghrib is in 6 hours and 42 minutes, at 5:35 PM. |
-| 6 | when is Asr | pass | Asr is in 4 hours and 24 minutes, at 3:17 PM. |
-| 7 | Asar spelling | pass | Asr is in 4 hours and 24 minutes, at 3:17 PM. |
-| 8 | when is Isha | pass | Isha is in 7 hours and 53 minutes, at 6:46 PM. |
-| 9 | Esha spelling | pass | Isha is in 7 hours and 53 minutes, at 6:46 PM. |
-| 10 | when is Fajr | pass | Fajr was at 6:13 AM today. The next Fajr is in 19 hours and 20 minutes, tomorrow at about 6:13 AM. |
-| 11 | has Dhuhr started | pass | Dhuhr is in 1 hour and 37 minutes, at 12:30 PM. |
+| 1 | next prayer | pass | The next prayer is Dhuhr, in 1 hour and 5 minutes, at 12:30 PM. |
+| 2 | time left for Dhuhr | pass | Dhuhr is in 1 hour and 5 minutes, at 12:30 PM. |
+| 3 | Zuhr spelling | pass | Dhuhr is in 1 hour and 5 minutes, at 12:30 PM. |
+| 4 | is it time for Maghrib | pass | Maghrib is in 6 hours and 10 minutes, at 5:35 PM. |
+| 5 | Magrib spelling | pass | Maghrib is in 6 hours and 10 minutes, at 5:35 PM. |
+| 6 | when is Asr | pass | Asr is in 3 hours and 52 minutes, at 3:17 PM. |
+| 7 | Asar spelling | pass | Asr is in 3 hours and 52 minutes, at 3:17 PM. |
+| 8 | when is Isha | pass | Isha is in 7 hours and 21 minutes, at 6:46 PM. |
+| 9 | Esha spelling | pass | Isha is in 7 hours and 21 minutes, at 6:46 PM. |
+| 10 | when is Fajr | pass | Fajr was at 6:13 AM today. The next Fajr is in 18 hours and 48 minutes, tomorrow at about 6:13 AM. |
+| 11 | has Dhuhr started | pass | Dhuhr is in 1 hour and 5 minutes, at 12:30 PM. |
 | 12 | tomorrow's Dhuhr (I103) | pass | Tomorrow, Dhuhr is at about 12:30 PM. |
 | 13 | tomorrow's Zuhr prayer (I103, owner's phrasing) | pass | Tomorrow, Dhuhr is at about 12:30 PM. |
-| 14 | how long till Fajr always counts down (I102) | pass | Fajr was at 6:13 AM today. The next Fajr is in 19 hours and 20 minutes, tomorrow at about 6:13 AM. |
-| 15 | built-in time question still works | pass | 10:52 AM |
+| 14 | how long till Fajr always counts down (I102) | pass | Fajr was at 6:13 AM today. The next Fajr is in 18 hours and 48 minutes, tomorrow at about 6:13 AM. |
+| 15 | built-in time question still works | pass | 11:24 AM |
 | 16 | 79 minutes before Dhuhr | pass | Dhuhr is in 1 hour and 19 minutes, at 12:30 PM. |
 | 17 | exactly 1 hour before Asr | pass | Asr is in 1 hour, at 3:17 PM. |
 | 18 | 30 seconds before Maghrib | pass | Maghrib is in less than a minute, at 5:35 PM. |

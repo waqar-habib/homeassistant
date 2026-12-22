@@ -1,0 +1,47 @@
+# Front door unlocked notice (v2.0 Task 10). Read only: nothing is locked or unlocked.
+title: Front door unlocked notice
+cases:
+- name: 'unlocked 10 min at 23:00, 2 home: notice'
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''unlocked'', 10, 2, 23) | trim }}]'
+  expect: ^\[yes\]$
+- name: 'unlocked 9 min: no notice'
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''unlocked'', 9, 2, 23) | trim }}]'
+  expect: ^\[\]$
+- name: 'unlocked 10 min at 14:00, 1 home: no notice'
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''unlocked'', 10, 1, 14) | trim }}]'
+  expect: ^\[\]$
+- name: 'unlocked 10 min at 14:00, nobody home: notice'
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''unlocked'', 10, 0, 14) | trim }}]'
+  expect: ^\[yes\]$
+- name: 'locked: no notice'
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''locked'', 60, 0, 23) | trim }}]'
+  expect: ^\[\]$
+- name: 'unavailable: no notice'
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''unavailable'', 60, 0, 23) | trim }}]'
+  expect: ^\[\]$
+- name: 05:59 is night
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''unlocked'', 10, 2, 5) | trim }}]'
+  expect: ^\[yes\]$
+- name: 06:00 is day
+  type: template_file
+  file: custom_templates/front_door.jinja
+  template: '[{{ door_notice_due(''unlocked'', 10, 2, 6) | trim }}]'
+  expect: ^\[\]$
+- name: front door lock is reachable
+  type: state
+  entity_id: lock.living_room_front_door
+  expect: ^(locked|unlocked|locking|unlocking|jammed|open)$

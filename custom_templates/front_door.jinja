@@ -1,0 +1,7 @@
+{#- Front door unlocked notice (v2.0 Task 10). door_notice_due(state, unlocked_min, adults_home, hour) is 'yes'
+    when the door has been unlocked for 10 minutes or more and it is night (22:00 to 06:00) or no adult is home;
+    otherwise ''. Notice only: nothing here ever locks the door. -#}
+{%- macro door_notice_due(state, unlocked_min, adults_home, hour) -%}
+{%- set night = (hour | int(12)) >= 22 or (hour | int(12)) < 6 -%}
+{%- if state == 'unlocked' and (unlocked_min | float(0)) >= 10 and (night or (adults_home | int(1)) == 0) -%}yes{%- endif -%}
+{%- endmacro -%}

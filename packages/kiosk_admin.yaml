@@ -70,6 +70,7 @@ automation:
             data:
               variables:
                 force: true
+                level: quiet  # self-tests are always quiet (D158)
                 problem: >-
                   {%- if status == 401 -%}the tablet rejected the stored admin token (it probably expired after 90 days; run tools/kiosk_admin_token.sh again)
                   {%- elif status == 0 -%}the tablet did not answer on port 2324 (asleep, off the network, or the address changed)
@@ -85,6 +86,8 @@ script:
         description: "What went wrong, in plain English"
       force:
         description: "Send even inside the 6 hour quiet period"
+      level:
+        description: "Notice level; urgent unless a self-test sends it (quiet, D158)"
     sequence:
       - if:
           - condition: template
@@ -102,5 +105,5 @@ script:
               title: "Kiosk remote admin problem"
               message: "Claude cannot reach the kitchen tablet's settings: {{ problem }}. The tablet itself keeps working."
               to: waqar
-              level: urgent
+              level: "{{ level | default('urgent') }}"
               group: kiosk

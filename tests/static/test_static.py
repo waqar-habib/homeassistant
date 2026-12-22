@@ -280,6 +280,19 @@ class Config(unittest.TestCase):
             now |= {a.get("id") for a in (doc.get("automation") or []) if isinstance(a, dict)}
         self.assertEqual(sorted(old - now - removed_on_purpose), [])
 
+    def test_self_test_notices_quiet(self):
+        """D158: no self-test may alert the owner; every level it sends is quiet."""
+        bad = []
+        for name, text in packages().items():
+            doc = yaml.load(text, Loader=AnyTagLoader) or {}
+            for a in doc.get("automation") or []:
+                if not isinstance(a, dict) or "self_test" not in str(a.get("id", "")):
+                    continue
+                levels = re.findall(r"'level': '([^']*)'", str(a.get("actions")))
+                if not levels or any(lv != "quiet" for lv in levels):
+                    bad.append(f"{name}:{a['id']} {levels}")
+        self.assertEqual(bad, [])
+
     def test_adhan_gate_no_initial(self):
         doc = yaml.load((REPO / "packages" / "adhan.yaml").read_text(), Loader=AnyTagLoader)
         gate = doc["input_boolean"]["adhan_enabled"]

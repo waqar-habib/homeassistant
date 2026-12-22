@@ -538,5 +538,5 @@ automation:
           title: "Thermostats self-test failed"
           message: "The adaptive thermostat rule has a problem. {{ problems }}"
           to: waqar
-          level: urgent
+          level: quiet  # self-tests are always quiet (D158)
           group: climate

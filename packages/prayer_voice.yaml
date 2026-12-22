@@ -150,7 +150,7 @@ automation:
           - action: script.notify_household
             data:
               to: waqar
-              level: urgent
+              level: quiet  # self-tests are always quiet (D158)
               group: prayer-voice
               title: "Prayer answers"
               message: >-

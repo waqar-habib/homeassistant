@@ -61,7 +61,9 @@ script:
           text:
     variables:
       recipients: "{{ to | default('waqar') }}"
-      n_title: "{{ title | default('Home') }}"
+      # Plain English (v2.0 Task 6): any entity ID in a title or message becomes its friendly name.
+      n_title: "{% from 'plain_notice.jinja' import plain %}{{ plain(title | default('Home')) }}"
+      n_message: "{% from 'plain_notice.jinja' import plain %}{{ plain(message) }}"
       n_group: "{{ group | default('home') }}"
       n_level: >-
         {{ {'quiet': 'passive', 'normal': 'active', 'urgent': 'time-sensitive'}.get(level | default('normal'), 'active') }}
@@ -80,7 +82,7 @@ script:
             continue_on_error: true
             data:
               title: "{{ n_title }}"
-              message: "{{ message }}"
+              message: "{{ n_message }}"
               data:
                 group: "{{ n_group }}"
                 push: "{{ n_push }}"
@@ -92,7 +94,7 @@ script:
             continue_on_error: true
             data:
               title: "{{ n_title }}"
-              message: "{{ message }}"
+              message: "{{ n_message }}"
               data:
                 group: "{{ n_group }}"
                 push: "{{ n_push }}"

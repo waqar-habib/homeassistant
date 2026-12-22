@@ -23,7 +23,7 @@ automation:
           title: "Voice"
           message: >-
             {{ 'Speech recognition (Speech-to-Phrase)' if trigger.entity_id.startswith('stt.') else 'The spoken replies (Piper)' }}
-            stopped working 10 minutes ago, so voice questions won't work right now.
+            stopped working 10 minutes ago, so voice questions won't work right now. Check that its app is running in Settings, Apps.
             Check the app under Settings, Apps, or ask Claude.
 
   - id: voice_engines_recovered

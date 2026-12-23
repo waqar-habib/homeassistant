@@ -16,7 +16,7 @@
 ## Problems
 - **Commit split:** the first `git commit` in the owner's terminal committed the staged removals together with the config change (`aa5fecf`). Fixed by `git reset --soft HEAD~1` and re-committing in two parts. Nothing was pushed in between.
 - **Blocked commit:** the auto-mode classifier denied Claude's `git commit` twice. The owner committed from the terminal instead.
-- **Verification gap:** ha-mcp returned HTTP 502 after the restart, so the dashboard, resource and theme lists could not be re-read. Not verified through the API.
+- **Verification gap (closed):** ha-mcp returned HTTP 502 after the restart. After the owner rebooted it, the API confirmed: no YAML or storage dashboards left (auto-generated default only), 0 Lovelace resources, 0 themes, `config_check` valid.
 
 ## Kept on purpose
 - `dashboards/homedeck/` (HomeDeck backups), `docs/` (history, including Ultra and Material You notes), `www/test-tone.mp3`, `tools/stale_audit.py`.
@@ -24,7 +24,7 @@
 - `.shopping_list.json` (HA runtime data, unstaged), `entity_assistant/`, `image/` (untracked, not reviewed).
 
 ## Open
-- Owner checks the HA sidebar and HomeDeck, since the API could not confirm the removals.
+- Owner checks HomeDeck works after the cleanup.
 - Decide on the 2 kept Ultra branches and the networkpi branches.
 - `tools/rename_map.py` still lists the deleted `glasshome/config.yaml` and `dashboards/lights-basic.yaml` in its rewrite list. It is a historical tool; it should be left as is or the entries removed.
 

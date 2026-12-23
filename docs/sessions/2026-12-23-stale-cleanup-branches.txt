@@ -148,3 +148,7 @@ feat/adhan-automation bc0b8c5
 feat/networkpi-dns-watch b647014
 feat/ultra-ootb 8180fe1
 fix/evening-off-outdoor 1e31968
+
+## Ultra branches deleted 2026-12-23 (owner GREEN LIGHT): name sha
+feat/ultra-home-sections df8d877
+fix/ultra-uiux 9101543

@@ -1,3 +1,12 @@
+# UPDATE (2026-12-23 16:30 CST, Pi 5 Terminal): stale cleanup done, HA restarted
+
+**Pi 5:** HA restarted (owner GREEN LIGHT). `ha core check` passes; no errors in the log after the restart. Removed: Climate dashboard, Glass Home and Lights YAML dashboards, Material You panel and module, Glass Home card module, the three Habib/Climate frontend resources, the visionOS theme (via HACS). Pre-change backup `4c0b0008`.
+**Repo:** `main` = `f12de58` (pushed). Commits `16b2711` (files) and `f12de58` (config). Kept: `dashboards/homedeck/`, `docs/`, the untracked `entity_assistant/`, `image/` and `.shopping_list.json` (unstaged, untouched).
+**Branches:** deleted 92 local and 45 remote branches already merged into `main`. SHAs in `docs/sessions/2026-12-23-stale-cleanup-branches.txt`. Kept, unmerged: `feat/ultra-home-sections`, `fix/ultra-uiux`, `feat/networkpi-bootstrap`, `feat/networkpi-monitor`, and 8 local or remote feature branches.
+**Not verified:** ha-mcp returned HTTP 502 after the restart, so I could not re-read dashboards, resources or themes through the API. Confirm in the HA UI: Climate, Glass Home and Lights are gone from the sidebar; the Material You panel is gone; the theme list no longer shows visionOS.
+**Next step:** owner checks the sidebar and HomeDeck. Then decide on the 2 kept Ultra branches and the networkpi branches. Session note `docs/sessions/2026-12-23-stale-cleanup.md`.
+**Blockers:** none. Owner to-dos from 12-22 still apply: `gh auth refresh -s workflow`; download `v2-baseline` before 12-25 if wanted; guest lamp (I134).
+
 # UPDATE (2026-12-22 23:15 CST, Pi 5 Terminal): v2.0 session closed, soak running
 
 **Pi 5:** `v2.3.0` live on `main`; all v2.0 packages deployed; garage arrivals ON; HomeDeck "Turn all on" off. Owner confirmed HomePod, Asr, a real drive home and HomeDeck "asks first".

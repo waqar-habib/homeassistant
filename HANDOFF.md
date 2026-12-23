@@ -1,3 +1,7 @@
+# UPDATE (2026-12-22 23:10 CST, Pi 5 Terminal): v2.3.0 confirmed by the owner
+
+HomePod, Asr, real arrival and HomeDeck "asks first" confirmed; HomeDeck "Turn all on" off (D165, I149). **networkpi:** not touched. **Resume:** soak until 12-24/25, then tag `v2.4.0`. Pending (owner): `gh auth refresh -h github.com -s workflow`. **Blockers:** none.
+
 # UPDATE (2026-12-22 13:48 CST, Pi 5 Terminal): v2.3.0 deployed
 
 **Live:** all of v2.0 including queued garage arrivals, climate presence and 24 h saved setpoints, front door unlocked notice, and renames R1-R3. `input_boolean.arrival_garage_live` is **ON** (14:00, D164). Live light, scene, Nursery isolation and garage door tests passed. Entity IDs in `docs/design/backend-contract-v2.md` are now frozen. No lock or thermostat was touched. Note `docs/sessions/2026-12-22-am1-deploy.md`.

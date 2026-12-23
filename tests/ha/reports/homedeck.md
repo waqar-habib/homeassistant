@@ -1,10 +1,10 @@
 # Test report: HomeDeck setup (`homedeck`)
 
-Run 2026-12-22 13:47 CST. 9 of 11 passed.
+Run 2026-12-22 23:07 CST. 11 of 11 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
-| 1 | safety settings, no missing devices, reviewed version | **FAIL** | {"problems": ["\"Turn all on\" is back, and it would switch on the Nursery lights"]} |
+| 1 | safety settings, no missing devices, reviewed version | pass | {"problems": []} |
 | 2 | sidebar page registered | pass | True |
 | 3 | Pro licence active | pass | pro active |
 | 4 | eight rooms plus security, 804 not among them | pass | 9 False |
@@ -13,5 +13,5 @@ Run 2026-12-22 13:47 CST. 9 of 11 passed.
 | 7 | room temperatures come from the right thermostat | pass | True |
 | 8 | daily check is on | pass | state=on |
 | 9 | check command registered | pass | registered |
-| 10 | Turn all on is off (Nursery) | **FAIL** | True |
+| 10 | Turn all on is off (Nursery) | pass | False |
 | 11 | scene strip: Turn off lights shown, Away hidden | pass | False True |

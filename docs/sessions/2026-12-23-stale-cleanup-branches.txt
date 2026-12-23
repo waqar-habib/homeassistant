@@ -152,3 +152,14 @@ fix/evening-off-outdoor 1e31968
 ## Ultra branches deleted 2026-12-23 (owner GREEN LIGHT): name sha
 feat/ultra-home-sections df8d877
 fix/ultra-uiux 9101543
+
+## Unmerged branches deleted 2026-12-23 (owner GREEN LIGHT): name local-sha remote-sha
+chore/stale-cleanup f12de58 f12de58
+chore/pause-maghrib-evening-2026-11-23 296863b 296863b
+feat/d42-automations cecf379 cecf379
+feat/evening-lights d039f45 d039f45
+feat/habib-home-new 9fd25a3 9fd25a3
+feat/habib-home-nuvio ea87ae6 ea87ae6
+feat/habib-home-redesign 0c1a48c 0c1a48c
+feat/prayer-dashboard dbbf0ba dbbf0ba
+feat/scenes 4cb5cee 4cb5cee

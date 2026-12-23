@@ -164,8 +164,12 @@
 | I138 | **Live (closed):** real kilometres through `to_km()` in climate and garage arming (v2.3.0) |
 | I139 | **Live (closed):** evening rules use `sensor.household_adults_home`; the tablet person tracks nothing |
 | I140 | **Live (closed):** I'm Leaving and I'm Home follow daylight (no lights on by day); thermostat part dropped on purpose (D149, section 3 row 4) |
-| I141 | **Built, not deployed** (`am/garage`): night arrival turns on the evening lamps and ends Evening Away |
+| I141 | **Live** (v2.3.0): night arrival turns on the evening lamps and ends Evening Away; not yet seen after dark |
 | I142 | **Live (closed):** Evening Away runs on a restorable timer with a finish rule that also runs at start |
 | I145 | **Live:** queued arrivals, 600 s cooldown, stale flag clear-up (v2.3.0). Owner confirmed a real drive home 2026-12-22 |
 | I146 | **Live (closed):** Waqar's Apple Watch tracker removed from the person; "iPhone only" case passes |
 | I147 | **Live (closed):** HomeDeck 0.21.0 reviewed, pages case updated, check moved to 09:40. The "Turn all on" drift is I149 |
+| I135 | **Closed:** "Turn all on" off and the check passes (later drifts tracked in I149); "Turn off lights" shows |
+| I136 | **Closed:** the Homeframe watch package is gone |
+| I149 | **Off since 23:10** (D165), suite 11/11. Open for a fourth drift |
+| I151 | **Live (closed):** deployed `752401b`; no real left-open notice seen since |

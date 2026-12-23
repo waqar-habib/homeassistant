@@ -1,6 +1,10 @@
-# UPDATE (2026-12-22 23:10 CST, Pi 5 Terminal): v2.3.0 confirmed by the owner
+# UPDATE (2026-12-22 23:15 CST, Pi 5 Terminal): v2.0 session closed, soak running
 
-HomePod, Asr, real arrival and HomeDeck "asks first" confirmed; HomeDeck "Turn all on" off (D165, I149). **networkpi:** not touched. **Resume:** soak until 12-24/25, then tag `v2.4.0`. Pending (owner): `gh auth refresh -h github.com -s workflow`. **Blockers:** none.
+**Pi 5:** `v2.3.0` live on `main`; all v2.0 packages deployed; garage arrivals ON; HomeDeck "Turn all on" off. Owner confirmed HomePod, Asr, a real drive home and HomeDeck "asks first".
+**networkpi:** not touched this session.
+**Last completed:** owner confirmations and session summary (`docs/sessions/2026-12-22-v2-summary.md`: highlights and remaining work).
+**Next step (resume point):** on 12-24 or 12-25, check logs, notices and suites after the soak, then tag `v2.4.0`.
+**Blockers:** none. Owner to-dos: `gh auth refresh -s workflow`; download `v2-baseline` before 12-25 if wanted; guest lamp (I134).
 
 # UPDATE (2026-12-22 13:48 CST, Pi 5 Terminal): v2.3.0 deployed
 

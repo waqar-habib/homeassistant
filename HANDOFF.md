@@ -1,10 +1,11 @@
-# UPDATE (2026-12-23 16:30 CST, Pi 5 Terminal): stale cleanup done, HA restarted
+# UPDATE (2026-12-23, Pi 5 Terminal): stale cleanup closed
 
-**Pi 5:** HA restarted (owner GREEN LIGHT). `ha core check` passes; no errors in the log after the restart. Removed: Climate dashboard, Glass Home and Lights YAML dashboards, Material You panel and module, Glass Home card module, the three Habib/Climate frontend resources, the visionOS theme (via HACS). Pre-change backup `4c0b0008`.
-**Repo:** `main` = `f12de58` (pushed). Commits `16b2711` (files) and `f12de58` (config). Kept: `dashboards/homedeck/`, `docs/`, the untracked `entity_assistant/`, `image/` and `.shopping_list.json` (unstaged, untouched).
-**Branches:** deleted 92 local and 45 remote branches already merged into `main`. SHAs in `docs/sessions/2026-12-23-stale-cleanup-branches.txt`. Kept, unmerged: `feat/ultra-home-sections`, `fix/ultra-uiux`, `feat/networkpi-bootstrap`, `feat/networkpi-monitor`, and 8 local or remote feature branches.
-**Verified via ha-mcp (after owner reboot):** dashboards list is empty apart from the auto-generated default; 0 Lovelace resources; 0 themes installed; `config_check` valid. The Marketplace has 8 installed repositories.
-**Next step:** owner checks HomeDeck works. Then decide on the 2 kept Ultra branches and the networkpi branches. Session note `docs/sessions/2026-12-23-stale-cleanup.md`.
+**Pi 5:** HA restarted (owner GREEN LIGHT); `config_check` valid, no errors in the log. Verified via ha-mcp after the owner rebooted it: no custom dashboards (auto-generated default only), 0 Lovelace resources, 0 themes. HomeDeck confirmed working by the owner.
+**Removed:** Climate, Glass Home and Lights dashboards; Material You panel and module; Glass Home card module; Habib and Climate frontend resources; visionOS theme (HACS). Ultra and Habib repo files. Pre-change backup `4c0b0008`.
+**Repo:** `main` = `b363c08` (pushed). Stale files removed in `16b2711`, config in `f12de58`.
+**Branches:** only `main` and `origin/feat/networkpi-bootstrap` and `origin/feat/networkpi-monitor` remain (owner kept them). All other branches, local and remote, were deleted; SHAs in `docs/sessions/2026-12-23-stale-cleanup-branches.txt`.
+**ha-mcp:** the installed add-on (`81f33d0f_ha_mcp`, v9.5.0) is the one to keep. The Marketplace "HA-MCP" integration is the same project run inside Core; it has no Supervisor access, so don't install it.
+**Next step:** owner decides on the two networkpi branches. Session note `docs/sessions/2026-12-23-stale-cleanup.md`.
 **Blockers:** none. Owner to-dos from 12-22 still apply: `gh auth refresh -s workflow`; download `v2-baseline` before 12-25 if wanted; guest lamp (I134).
 
 # UPDATE (2026-12-22 23:15 CST, Pi 5 Terminal): v2.0 session closed, soak running

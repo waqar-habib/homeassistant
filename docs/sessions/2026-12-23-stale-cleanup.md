@@ -20,13 +20,18 @@
 
 ## Kept on purpose
 - `dashboards/homedeck/` (HomeDeck backups), `docs/` (history, including Ultra and Material You notes), `www/test-tone.mp3`, `tools/stale_audit.py`.
-- Unmerged branches: `feat/ultra-home-sections` (22 commits), `fix/ultra-uiux` (8), `feat/networkpi-bootstrap`, `feat/networkpi-monitor`, and the 8 local feature branches listed in `docs/sessions/2026-12-23-stale-cleanup-branches.txt`.
+- Kept: `origin/feat/networkpi-bootstrap` and `origin/feat/networkpi-monitor` (owner decision). Everything else was deleted later the same day.
 - `.shopping_list.json` (HA runtime data, unstaged), `entity_assistant/`, `image/` (untracked, not reviewed).
 
 ## Open
-- Owner checks HomeDeck works after the cleanup.
-- Decide on the 2 kept Ultra branches and the networkpi branches.
+- Decide on the two networkpi branches (owner kept them for now).
 - `tools/rename_map.py` still lists the deleted `glasshome/config.yaml` and `dashboards/lights-basic.yaml` in its rewrite list. It is a historical tool; it should be left as is or the entries removed.
 
+## Later the same day
+- Owner confirmed HomeDeck works. Ultra branches (`feat/ultra-home-sections`, `fix/ultra-uiux`) deleted on owner GREEN LIGHT.
+- Remaining unmerged branches deleted on owner GREEN LIGHT, including `chore/stale-cleanup`. SHAs are in the branch list file.
+- Kept by owner: `origin/feat/networkpi-bootstrap` and `origin/feat/networkpi-monitor`.
+- Checked the ha-mcp add-on against the Marketplace HA-MCP integration. Keep the add-on; see HANDOFF.
+
 ## Resume point
-Owner confirms HomeDeck works. Then the branch decisions above.
+Owner decides on the two networkpi branches. Otherwise the session is closed.

@@ -29,4 +29,4 @@
 - `tools/rename_map.py` still lists the deleted `glasshome/config.yaml` and `dashboards/lights-basic.yaml` in its rewrite list. It is a historical tool; it should be left as is or the entries removed.
 
 ## Resume point
-Owner confirms the sidebar and HomeDeck. Then the branch decisions above.
+Owner confirms HomeDeck works. Then the branch decisions above.

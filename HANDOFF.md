@@ -1,3 +1,10 @@
+# UPDATE (2026-12-23, Pi 5 Terminal): GitHub auth and validate workflow done, suites run
+
+**Done:** `gh auth refresh -s workflow` (scope `workflow` confirmed, `waqar-habib`). `.github/workflows/validate.yml` is on `main` (`402a5be`). Owner reports the device suites completed; the repo has only the 12-22 reports. Note `docs/sessions/2026-12-23-gh-auth-and-suites.md`.
+**Suites on disk (12-22):** 21 of 26 suites all pass. Failing: `voice_v0` 14/15 (Assist extras), `entity_map_p3` 3/6 and `glasshome` 7/9 (guest lamp, I134; glasshome is stale after today's cleanup), `kiosk_charger` 6/7 (bridge check), `backup_cleanup` 5/6 (dry run).
+**Next step:** owner confirms which run the "completed" suites were; then decide the 8 failing cases and retire or rewrite the `glasshome` suite.
+**Blockers:** none for GitHub. Suite results are not recorded as passing until the owner confirms.
+
 # UPDATE (2026-12-23, Pi 5 Terminal): stale cleanup closed
 
 **Pi 5:** HA restarted (owner GREEN LIGHT); `config_check` valid, no errors in the log. Verified via ha-mcp after the owner rebooted it: no custom dashboards (auto-generated default only), 0 Lovelace resources, 0 themes. HomeDeck confirmed working by the owner.

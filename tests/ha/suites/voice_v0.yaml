@@ -16,6 +16,7 @@ cases:
       switch.noor_s_bedtime, switch.skip_evening_lights_tonight, switch.adhan_pause,
       binary_sensor.garage_door_door_open,  # front door status sensor disabled 2026-12-22 (I119: read open while locked)
       binary_sensor.kitchen_refrigerator_door,
+      binary_sensor.kiosk_sustained_motion, switch.nursery_hatch_brown_noise,  # added 2026-12-23 (owner: approved list update); Hatch Siri switch owner-verified 2026-12-17
       sensor.next_prayer, sensor.living_room_adhan_fajr_prayer, sensor.living_room_adhan_dhuhr_prayer,
       sensor.living_room_adhan_asr_prayer, sensor.living_room_adhan_maghrib_prayer, sensor.living_room_adhan_isha_prayer]
   - name: "safety: no locks, garage, appliances, sprinklers or Hatch exposed"

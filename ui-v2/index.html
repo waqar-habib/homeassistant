@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Habib Home v2 harness</title>
+    <style>
+      body { margin: 0; --header-height: 56px; }
+      #bar { display: flex; gap: 12px; align-items: center; height: 56px; padding: 0 12px; font: 14px system-ui; background: #e2e8f0; color: #0f172a; }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <strong>Harness (mock data)</strong>
+      <label>Signed in as
+        <select id="user"><option>waqar</option><option>maham</option><option>kiosk</option><option>stranger</option></select>
+      </label>
+      <label><input type="checkbox" id="dark" checked /> HA dark theme</label>
+    </div>
+    <div id="stage"></div>
+    <script type="module" src="/dev/harness.ts"></script>
+  </body>
+</html>

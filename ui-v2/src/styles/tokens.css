@@ -1,0 +1,118 @@
+/* Liquid Glass tokens (DESIGN_SPEC 2.2). Values marked [p] are provisional: the spec does not define them.
+   Cascade: base, then mode (dark/light), then tier (lite), then device (kiosk), then reduced transparency. */
+
+.lg-root {
+  --lg-radius-capsule: 9999px;
+  --lg-radius-card: 20px;
+  --lg-radius-sheet: 28px 28px 0 0;
+  --lg-blur-nav: blur(28px) saturate(180%);
+  --lg-blur-card: blur(16px) saturate(140%);
+  --lg-blur-sheet: blur(32px) saturate(180%); /* [p] */
+  --lg-target: 44px;
+  --lg-gap: 12px;
+  --lg-pad: 16px;
+  --lg-motion: 200ms;
+  --lg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; /* [p] */
+
+  --lg-accent-lighting: #FBBF24;
+  --lg-accent-climate: #38BDF8;
+  --lg-accent-heat: #FB7185;
+  --lg-accent-security: #34D399;
+  --lg-accent-alert: #E11D48;
+  --lg-on-alert: #FFFFFF;
+}
+
+/* Elevation: level 0 canvas, level 1 sheet (raised), level 2 nav, level 3 cards (glass) and tiles. */
+.lg-root[data-mode="dark"] {
+  --lg-canvas-a: #0F172A; /* [p] */
+  --lg-canvas-b: #111C33; /* [p] */
+  --lg-surface-raised: rgba(15, 23, 42, 0.86); /* [p] */
+  --lg-surface-nav: rgba(30, 41, 59, 0.72);
+  --lg-surface-glass: rgba(255, 255, 255, 0.08);
+  --lg-surface-tile: rgba(255, 255, 255, 0.03); /* [p] */
+  --lg-surface-tile-on: rgba(251, 191, 36, 0.18); /* [p] */
+  --lg-surface-solid: #0F172A;
+  --lg-surface-tile-solid: #172033; /* [p] */
+  --lg-border-specular: 1px solid rgba(255, 255, 255, 0.22);
+  --lg-shadow: 0 12px 32px rgba(2, 6, 23, 0.45); /* [p] */
+
+  --lg-text-primary: #F8FAFC;
+  --lg-text-secondary: #94A3B8;
+  --lg-text-lighting: #FBBF24;
+  --lg-text-climate: #38BDF8;
+  --lg-text-heat: #FB7185;
+  --lg-text-security: #34D399;
+  --lg-text-alert: #FDA4AF; /* #E11D48 fails AA as text on navy; it stays the fill colour */
+}
+
+.lg-root[data-mode="light"] {
+  --lg-canvas-a: #EEF2F7; /* [p] */
+  --lg-canvas-b: #E2E8F0; /* [p] */
+  --lg-surface-raised: rgba(255, 255, 255, 0.94); /* [p] */
+  --lg-surface-nav: rgba(255, 255, 255, 0.82); /* [p] */
+  --lg-surface-glass: rgba(255, 255, 255, 0.72); /* [p] */
+  --lg-surface-tile: rgba(15, 23, 42, 0.04); /* [p] */
+  --lg-surface-tile-on: rgba(251, 191, 36, 0.24); /* [p] */
+  --lg-surface-solid: #FFFFFF;
+  --lg-surface-tile-solid: #F1F5F9; /* [p] */
+  --lg-border-specular: 1px solid rgba(15, 23, 42, 0.12); /* [p] a white edge is invisible on light */
+  --lg-shadow: 0 10px 28px rgba(15, 23, 42, 0.14); /* [p] */
+
+  --lg-text-primary: #0F172A;
+  --lg-text-secondary: #475569;
+  --lg-text-lighting: #92400E; /* darkened accents for WCAG AA (Q9) */
+  --lg-text-climate: #075985;
+  --lg-text-heat: #BE123C;
+  --lg-text-security: #065F46;
+  --lg-text-alert: #9F1239;
+}
+
+/* Low-power tier: Redmi Pad 2. No card blur, capped nav blur, dense surfaces. */
+.lg-root[data-tier="lite"] {
+  --lg-surface-glass: rgba(20, 28, 45, 0.88);
+  --lg-surface-nav: rgba(15, 23, 42, 0.94);
+  --lg-surface-tile: rgba(255, 255, 255, 0.03);
+  --lg-blur-nav: blur(8px);
+  --lg-blur-card: none;
+  --lg-blur-sheet: none;
+  --lg-border-specular: 1px solid rgba(255, 255, 255, 0.12);
+  --lg-motion: 150ms;
+}
+
+.lg-root[data-device="kiosk"] {
+  --lg-radius-card: 16px;
+  --lg-radius-sheet: 20px;
+  --lg-target: 56px; /* [p] */
+}
+
+/* Reduced transparency: solid surfaces, no filters. Three hooks, one result. */
+.lg-root[data-tier="solid"][data-mode] {
+  --lg-blur-nav: none;
+  --lg-blur-card: none;
+  --lg-blur-sheet: none;
+  --lg-surface-glass: var(--lg-surface-solid);
+  --lg-surface-nav: var(--lg-surface-solid);
+  --lg-surface-raised: var(--lg-surface-solid);
+  --lg-surface-tile: var(--lg-surface-tile-solid);
+}
+.lg-root.reduce-transparency[data-mode] {
+  --lg-blur-nav: none;
+  --lg-blur-card: none;
+  --lg-blur-sheet: none;
+  --lg-surface-glass: var(--lg-surface-solid);
+  --lg-surface-nav: var(--lg-surface-solid);
+  --lg-surface-raised: var(--lg-surface-solid);
+  --lg-surface-tile: var(--lg-surface-tile-solid);
+}
+/* Safari and iOS do not support this query; the in-app toggle covers them. */
+@media (prefers-reduced-transparency: reduce) {
+  .lg-root.lg-root[data-mode] {
+    --lg-blur-nav: none;
+    --lg-blur-card: none;
+    --lg-blur-sheet: none;
+    --lg-surface-glass: var(--lg-surface-solid);
+    --lg-surface-nav: var(--lg-surface-solid);
+    --lg-surface-raised: var(--lg-surface-solid);
+    --lg-surface-tile: var(--lg-surface-tile-solid);
+  }
+}

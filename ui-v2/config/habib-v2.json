@@ -1,0 +1,5 @@
+{
+  "views": [
+    { "title": "Habib Home", "path": "home", "type": "panel", "cards": [ { "type": "custom:habib-app-card" } ] }
+  ]
+}

@@ -1,9 +1,9 @@
 # Engineering plan: Habib Home v2.0 Liquid Glass UI
 
-**Status:** v0.1 draft for Gate 2 review (UX Designs by Gemini, then owner). Not v1.0 until "GREEN LIGHT".
+**Status:** **v1.0.** Gate 2 approved with decisions (owner, 2026-12-24). Q1 to Q9 are locked (section 2).
 **Inputs:** `DESIGN_SPEC.md` v0.1, `ui_inventory.md` (live, 2026-12-24).
 **Design method:** `design-superpowers:design` (`/design`) skill. No `DESIGN.md` or `.ds-context.md` exists, so by its detection this is L0; `DESIGN_SPEC.md` is used as the design constraint. Values not in the spec are marked **[provisional]**. No Figma inspection was done.
-**No production code is in this document.** The YAML in section 5 is a schema example.
+**Implementation:** `ui-v2/` on branch `ui/liquid-glass-v2`. Where code and this plan differ, `HANDOFF.md` lists it.
 
 ## 1. Recommendation on one page
 
@@ -17,19 +17,19 @@
 | Build location | GitHub Actions or the Mac. Never on the Pi |
 | Rollback | Change one resource URL, or one kiosk select. HomeDeck is never edited |
 
-## 2. Resolve before Gate 2
+## 2. Locked decisions (Gate 2)
 
-| # | Question | Why it matters | Recommendation |
-|---|---|---|---|
-| Q1 | **Which calendar does the family use?** HA has none | Maham's first tab and the kiosk agenda are empty without it | Name it. iCloud means CalDAV with an app-specific password; Google means the Google Calendar integration. Both add credentials (Tier 3) |
-| Q2 | Is HA's top bar acceptable on phones and MacBook? | A panel view keeps HA's header; the spec shows its own floating navigation | Accept for Phases 1 to 3. Decide at cutover (section 3.3) |
-| Q3 | Guest view: does a guest get an HA login? | Dashboards are not a permission boundary (D18). A logged-in user can control any entity | **No guest login.** Guest view runs on the kiosk or on a family phone handed over |
-| Q4 | Guest lock status: `PROMPT_01` shows it, `DESIGN_SPEC` 4.1 hides it | Conflict between inputs | Hide (spec, safer) |
-| Q5 | Blur: spec says 28px nav and 16px card; `PROMPT_01` says 24px | Conflict | Use the spec |
-| Q6 | Confirm on every Nursery tap (spec 5.1) slows night use | Maham uses it half-asleep, one-handed | Two-tap arm-and-confirm on the tile (section 7), not a modal |
-| Q7 | Kiosk cutover loses HomeDeck features the spec never mentions: doorbell pop-up, cameras, media browse, weather | Regression on the wall tablet | Gemini to add them to the spec or accept the loss in writing |
-| Q8 | Which account does the tablet sign in as? | Persona routing keys on the user | Expected: the user linked to `person.kiosk_tablet`. Confirm in Phase 1 |
-| Q9 | Surface tokens list two values with no dark/light labels, and Level 0 canvas has no values | Cannot finalise contrast | Gemini to supply (section 4.4) |
+| # | Decision |
+|---|---|
+| Q1 | The Calendar slot ships with the empty state "No calendar connected". Connecting a calendar is a later backend task |
+| Q2 | Accept HA's top bar for Phases 1 to 3: `<habib-app>` inside one Lovelace card in a panel view on a new storage dashboard `habib-v2`. Tablet: `switch.820kiosk_ha_kiosk_mode` |
+| Q3 | No guest HA login. Guest view runs on the kiosk or on a handed-over phone |
+| Q4 | Guest view hides lock status |
+| Q5 | `DESIGN_SPEC.md` blur tokens: 28px nav and 16px card on Apple devices; reduced or none on Redmi Pad 2 |
+| Q6 | Nursery uses inline two-tap arm-and-confirm on the tile. The Nursery ID list is explicit and includes the Hatch regardless of room |
+| Q7 | Doorbell pop-up, cameras, media browse and weather are kiosk parity slots, required before cutover |
+| Q8 | The tablet's user mapping (`person.kiosk_tablet`) is a Phase 1 verification item (`QA_CHECKLIST.md`) |
+| Q9 | In-app "Reduce Transparency" toggle; darker light-mode accent text for WCAG AA |
 
 ## 3. Frontend and serving (area a)
 
@@ -61,9 +61,9 @@ The app is one element, `<habib-app>`, behind two thin hosts (card, panel). Movi
 | Path | Content |
 |---|---|
 | `ui-v2/` | source, tests, mock harness. Not served by HA |
+| `ui-v2/config/habib-v2.json` | dashboard config: entity catalog, rooms, personas. **Not bundled** |
 | `www/ui-v2/habib-ui.<hash>.js` | built bundle. Keep the last 3 |
-| dashboard `habib-v2` (HA storage) | catalog, rooms, personas, expected build hash |
-| `dashboards/habib-v2/config.json` | exported backup of that dashboard, as HomeDeck's are |
+| dashboard `habib-v2` (HA storage) | created at deploy time from `habib-v2.json` |
 
 **The worktree is not served by HA.** HA reads `/config` (`main`). Nothing is visible on a device until a reviewed merge puts the bundle in `/config/www/ui-v2/`.
 **The worktree path is temporary.** `/config-ui-v2` is in the add-on's container layer and is lost on an add-on restart. Commits survive in `/config/.git`. Recreate with `git -C /config worktree prune && git -C /config worktree add /config-ui-v2 ui/liquid-glass-v2`.
@@ -129,13 +129,11 @@ Both `backdrop-filter` and `-webkit-backdrop-filter` are emitted.
 
 ### 4.3 Choosing the tier (first match wins)
 
-1. The viewer's "Reduce transparency" switch in the app (stored on that device).
-2. The persona's configured tier (kiosk = `lite`). No user-agent sniffing.
-3. `prefers-reduced-transparency: reduce` gives `solid`.
-4. No `backdrop-filter` support gives `solid`.
-5. Otherwise `full`.
+1. Any reduced-transparency signal gives `solid`: the in-app switch (stored on that device), `prefers-reduced-transparency: reduce`, or no `backdrop-filter` support.
+2. Otherwise the persona's tier (kiosk = `lite`). No user-agent sniffing.
+3. Otherwise `full`.
 
-**Step 1 is required, not optional.** Safari and iOS WebView do not support `prefers-reduced-transparency` (MDN browser data). The media query in spec 2.3 does nothing on either iPhone.
+**The in-app switch is required, not optional.** Safari and iOS WebView do not support `prefers-reduced-transparency` (MDN browser data). The media query in spec 2.3 does nothing on either iPhone.
 
 Blur budget **[provisional]**: 2 navigation layers and 12 blurred cards on screen. Cards past 12 use the flat fill. Blurred layers are never nested.
 
@@ -145,8 +143,10 @@ Blur budget **[provisional]**: 2 navigation layers and 12 blurred cards on scree
 |---|---|---|
 | Primary text on dark glass, any backdrop | 5.3 to 18.3. Pass | |
 | Secondary `#94A3B8` on `0.65` navy over a bright backdrop | 2.2. **Fail** | keep Level 0 dark and controlled; no photos behind glass; or raise opacity |
-| Accents as text in light mode (amber 1.7, cool 2.1, heat 2.7, secure 1.9) | **Fail** | darker light-mode text variants; keep spec hues for fills only |
+| Accents as text in light mode (amber 1.7, cool 2.1, heat 2.7, secure 1.9) | **Fail** | darker light-mode text variants; keep spec hues for fills only (done, Q9) |
 | Alert `#E11D48` as text on navy (3.1 to 4.1) or on kiosk glass (2.5) | **Fail** for small text | filled badge with white text (4.7) plus icon and word |
+
+`ui-v2/test/tokens.test.ts` computes every text token on every surface in every mode and tier, and fails below 4.5:1.
 
 ### 4.5 Accessibility floor
 
@@ -189,6 +189,10 @@ Adding a device is a config edit. Adding a new *kind* of device needs a new comp
 | Media strip | `players[]`, `controls` | volume and play/pause; Nursery player excluded | `media_player.living_room_homepod`, `..._master_bedroom_homepod`, `..._living_room_tv_box` |
 | Kiosk status pill | `voice`, `charger`, `battery`, `motion` | voice: idle, listening, processing, `responding` shown as "Speaking"; charger "Charging" or "On battery" with the percentage | `assist_satellite.820kiosk_assist_satellite`, `switch.kiosk_charger`, `sensor.kiosk_battery_level`, `binary_sensor.820kiosk_motion` |
 | Glance header | `weather`, `next_prayer` | read only **[addition, not in spec]** | `weather.forecast_home`, `sensor.next_prayer` |
+| Doorbell pop-up (Q7) | `event`, `camera` | overlay with a still image on a ring; closes after 60 s | `event.outdoor_front_door_ding`, `camera.outdoor_front_door_live_view` |
+| Cameras (Q7) | `cameras[]` | still image; tap opens HA's live dialog | `camera.outdoor_front_door_live_view`, `camera.garage_door_camera` |
+| Media browse (Q7) | | opens HA's media browser | |
+| Weather (Q7) | `weather` | current and 3 days | `weather.forecast_home` |
 | Navigation shell | `tabs[]`, `layout: dock, topbar or rail` | section 6 | |
 | Detail sheet (Level 1) | any slot | history, attributes; returns focus on close | |
 
@@ -202,28 +206,16 @@ Adding a device is a config edit. Adding a new *kind* of device needs a new comp
 
 No service ends a hold today. Do **not** have the UI write the helper directly. Ship the badge first; add `script.climate_resume_now` as a separate backend change (climate setpoints are Tier 3). The adaptive rule acts only when the house is away or someone is heading home, so the label must not imply a running schedule. Nest schedules live in Google and HA cannot see them.
 
-### 5.5 Config shape (example only)
+### 5.5 Config shape
 
-```yaml
-type: custom:habib-app
-build: "<expected bundle hash>"
-nursery:            # isolation list, see section 7
-  areas: [nursery]
-  integrations: [ha_hatch]
-  entities: [light.nursery_lights, scene.story_time, switch.noor_s_bedtime,
-             switch.nursery_hatch_brown_noise, switch.hatch]
-never_show: [lock.804_front_door, switch.804_front_door_1_touch_locking,
-             switch.804_front_door_keypress_beep, light.820kiosk_screen]
-rooms:
-  - id: living_room
-    name: Living Room
-    group: light.living_room_lights
-    lights: [light.living_room_floor_lamp, light.living_room_side_table]
-personas:
-  family:
-    users: ["<user id>"]
-    tier: auto
-    tabs: [calendar, groceries, lights]
+The full file is `ui-v2/config/habib-v2.json`. It holds an `isolation` list (Nursery), a `never_show` list, `personas`, `rooms`, and one section per slot. Personas name a **person entity**, not a user ID: the app reads `user_id` from that entity at run time, so no user ID is stored in the repo.
+
+```json
+"personas": {
+  "admin":  { "person": "person.waqar_habib" },
+  "family": { "person": "person.maham_habib" },
+  "kiosk":  { "person": "person.kiosk_tablet" }
+}
 ```
 
 Rooms are listed in config because HA areas cannot be used: several areas are functional (Appliances, Security, Climate) and most rooms have no floor assigned.
@@ -233,9 +225,9 @@ Rooms are listed in config because HA areas cannot be used: several areas are fu
 ### 6.1 Routing
 
 1. One dashboard, one config, one bundle.
-2. Persona = the signed-in HA user ID matched against the config.
+2. Persona = the signed-in HA user matched against the `user_id` of each persona's person entity.
 3. Unknown user gets the **Guest** view, the narrowest one.
-4. Admin users may preview another persona with `?persona=`.
+4. Admin users may preview another persona with `?persona=`. Anyone on the kiosk or an admin phone can switch to Guest mode; leaving it needs a 2-second hold (a courtesy, not security).
 5. Each person sets `habib-v2` as their default dashboard in their own profile, after cutover. Nothing is forced on other users.
 
 **This is a presentation filter, not security** (D18). Maham keeps admin rights, as the spec requires. Kiosk and guest users can still reach other entities through HA itself.
@@ -247,7 +239,7 @@ Rooms are listed in config because HA areas cannot be used: several areas are fu
 | Lights (household) | all | all rooms, one tap | scenes and room groups | living room and kitchen |
 | Nursery | isolated section | isolated section inside Lights | hidden **[provisional]**: spec 4.1 does not list it for the kiosk | **hidden** |
 | Climate | both | hidden (spec: 3 tabs) | read only **[provisional]** | upstairs, plus or minus 2 °F **[provisional]** |
-| Lock and garage | yes, confirm | hidden | status, confirm to act **[provisional, Gemini to decide]** | hidden |
+| Lock and garage | yes, confirm | hidden | **status only** **[provisional]**: spec 4.1 lists no kiosk security control | hidden |
 | Appliances | yes | hidden | active ones only | hidden |
 | Calendar, groceries | yes | first two tabs | yes | hidden |
 | Media volume | yes | hidden | yes | living room HomePod only |
@@ -286,7 +278,7 @@ Kiosk CSS viewport has not been measured. Phase 1 reads it from the device befor
 1. **Isolation list** = area Nursery, plus everything from `ha_hatch`, plus the explicit entities in 5.5, plus members of `light.nursery_lights`. The area alone is not enough: the Hatch is in Master Bedroom.
 2. Aggregates use only `light.indoor_lights`, `light.downstairs_lights`, `light.upstairs_lights` and room groups. Before each call the app expands the group. If any member is on the isolation list, the call is refused and an error is shown. This catches a later group edit.
 3. Never `entity_id: all`, never an area or floor target.
-4. Nursery tile: first tap arms it ("Tap again to turn off", 4 s); second tap acts. Brightness changes apply on release through the same step. Gemini may require a modal instead (Q6).
+4. Nursery tile: first tap arms it ("Tap again to turn off", 4 s); a second tap at least 0.35 s later acts, so a double tap does nothing. Brightness changes go through the same step (Q6).
 5. Lock and garage always confirm. Entities in `never_show` are dropped even if configured elsewhere.
 6. Appliance remote start and the Hatch ID in issue I154 are not exposed.
 
@@ -316,8 +308,8 @@ Every phase adds cases to `tests/ha/suites/ui_v2.yaml` (read only), runs `tests/
 
 | Phase | Spec | Scope | Acceptance | Approval |
 |---|---|---|---|---|
-| 0 Decisions | Gate 2 | Q1 to Q9 | answers recorded | owner, Gemini |
-| 1 Foundation | 3A | `ui-v2/` scaffold, tokens, tier engine, shell, mock harness with recorded states, CI build | builds in CI; three tiers render in the harness; contrast table passes; bundle has no entity IDs; kiosk viewport, user and proxy caching measured | Tier 2 for the first test dashboard |
+| 0 Decisions | Gate 2 | Q1 to Q9 | **done** 2026-12-24 | owner, Gemini |
+| 1 Foundation | 3A | `ui-v2/` scaffold, tokens, tier engine, shell, mock harness with recorded states, CI build | builds in CI; three tiers render in the harness; contrast table passes; bundle has no entity IDs; **tablet user mapping checked (Q8)**, viewport and proxy caching measured | Tier 2 for the first test dashboard |
 | 2 Primitives | 3B | slots in 5.2, one action path | unit tests: Nursery refused in every aggregate, `never_show` dropped, all five states per slot, no service call outside `act()` | none (harness only) |
 | 3 Personas | 3C | Waqar, Maham, Guest | each persona shows only its column in 6.2; config IDs all exist; live checks on lamps only, with the owner present | Tier 2; live device tests need the owner |
 | 4 Kiosk | 3D | rail layout, `lite` tier, status pill | 0 blurred cards; scrolling stays smooth under remote DevTools (target p95 frame under 20 ms **[provisional]**); 24 h soak with no reload loop; battery temperature within 3 °C of HomeDeck; no page scroll | kiosk settings per `CLAUDE.md` |
@@ -327,8 +319,8 @@ Every phase adds cases to `tests/ha/suites/ui_v2.yaml` (read only), runs `tests/
 
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R1 | Calendar not connected | certain today | high | Q1 first |
-| R2 | v2 rebuilds what HomeDeck already does (glass look, rooms, security, appliances, doorbell) | certain | high effort | agree the gap list (Q7); stop at Phase 3 review if the value is not clear |
+| R1 | Calendar not connected | certain today | high | empty state (Q1); connect a calendar later |
+| R2 | v2 rebuilds what HomeDeck already does (glass look, rooms, security, appliances, doorbell) | certain | high effort | Q7 parity slots; review the value before cutover |
 | R3 | Persona view mistaken for access control | medium | high | state it; no guest login |
 | R4 | Stale bundle on a device after release | medium | medium | hashed names, build check |
 | R5 | Kiosk performance or memory (728 MB free) | medium | medium | `lite` tier, measure in Phase 1 |

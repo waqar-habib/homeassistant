@@ -14,7 +14,7 @@ export abstract class HabibView extends HabibElement {
       .stack { display: grid; gap: var(--lg-gap); align-content: start; }
       .column { display: grid; gap: var(--lg-gap); max-width: 640px; margin: 0 auto; }
       .wide { grid-column: 1 / -1; }
-      /* Explicit columns: CSS multi-column layout does not split reliably with blurred cards in WebKit. */
+      /* A grid with explicit stacks. CSS multi-column layout does not paint reliably with blurred cards in WebKit. */
       .home { display: grid; gap: var(--lg-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; }
       .quick { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
       h2 { margin: 0 0 10px; font-size: 1rem; }

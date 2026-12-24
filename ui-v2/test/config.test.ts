@@ -70,7 +70,12 @@ describe('style rules learned from screenshots', () => {
   it('uses no CSS multi-column layout: WebKit does not paint it reliably with blurred cards', () => {
     const offenders = sources('src')
       .filter((f) => /\.(ts|css)$/.test(f))
-      .filter((f) => /(^|[\s;{])(columns|column-count|column-width)\s*:/m.test(readFileSync(f, 'utf8')));
+      // Only stylesheets: .css files and css`` blocks (the card's getGridOptions also has a `columns` key).
+      .filter((f) => {
+        const text = readFileSync(f, 'utf8');
+        const styles = f.endsWith('.css') ? [text] : (text.match(/css`[^`]*`/g) ?? []);
+        return styles.some((block) => /(^|[\s;{])(columns|column-count|column-width)\s*:/m.test(block.replace(/\/\*[\s\S]*?\*\//g, '')));
+      });
     expect(offenders).toEqual([]);
   });
 });

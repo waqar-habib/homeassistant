@@ -1,3 +1,12 @@
+# UPDATE (2026-12-24 01:07 CST, Pi 5 Terminal): Liquid Glass UI v2.0 built on a branch, not deployed
+
+**Done:** discovery, plan v1.0 and Phases 1 to 4 on `ui/liquid-glass-v2` (pushed, `4f1f788`; CI green at `95ca805`; 145 tests; suite `ui_v2` 6/6). Note `docs/sessions/2026-12-24-liquid-glass-ui-v2.md`; full handoff, gaps and QA checklist in `docs/ux-handoff/` **on that branch**.
+**Pi 5:** unchanged. No deploy, reload, restart or service call. HomeDeck byte-identical.
+**networkpi:** not touched.
+**Open (owner):** which calendar to connect (I155); climate "resume" script (I156); should the tablet operate lock and garage; preview deploy (Tier 2, QA checklist section 1). Older items (I153, I154, 12-23 Isha trace check) not looked at.
+**Resume point:** review the CI screenshots (artifact `ui-screens`), then the gap list, then decide on the preview deploy.
+**Blockers:** none.
+
 # UPDATE (2026-12-23 18:27 CST, Pi 5 Terminal): Isha skipped for today
 
 Owner request for 12-23 only. `script.adhan_pause` (hours 5.5) started `timer.adhan_pause`, ends 23:56 CST, and turned on `switch.adhan_pause` ("Pause Prayer"). Isha 18:47 is skipped; Maghrib (17:35) was not affected; Fajr 12-24 plays. No config changed. Note `docs/sessions/2026-12-23-isha-skip-today.md`. **Resume:** after 18:47 check `automation.adhan_isha` trace and the owner heard no adhan. **Open:** where `switch.adhan_pause` is defined (not in `packages/`).

@@ -50,14 +50,14 @@ export class HabibAdminView extends HabibView {
         </div>`;
       default: {
         const alerts = this.alerts();
-        return html`<div class="grid">
+        return html`<div class="masonry">
           ${this.glance()}
           ${alerts.length ? this.card('Needs attention', html`<ul>${alerts.map((a) => html`<li><span class="badge alert">${a}</span></li>`)}</ul>`, true) : nothing}
           ${this.card('Scenes', this.scenes())}
-          ${this.card('Lights', html`<div class="stack">${this.rooms().filter((r) => !r.nursery).map((r) => this.room(r, { compact: true }))}</div>`)}
+          ${this.card('Lights', html`<div class="quick">${this.rooms().filter((r) => !r.nursery).map((r) => this.room(r, { compact: true }))}</div>`)}
           ${this.card('Climate', this.climate())}
           ${this.card('Doors', this.security())}
-          ${this.card('Appliances', html`${this.appliances()}<habib-info-list .hass=${this.hass} .items=${this.config.details}></habib-info-list>`)}
+          ${this.card('Appliances', html`<div class="stack">${this.appliances()}<habib-info-list .hass=${this.hass} .items=${this.config.details}></habib-info-list></div>`)}
           ${this.card('Media', this.media())}
         </div>`;
       }

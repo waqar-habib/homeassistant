@@ -14,15 +14,25 @@ export class HabibLightTile extends HabibElement {
     entity: {},
     name: {},
     details: { type: Boolean },
+    simple: { type: Boolean },
     open: { state: true },
     draft: { state: true },
   };
-  static override styles = [shared, css`.drawer { display: grid; gap: 4px; }`];
+  static override styles = [
+    shared,
+    css`
+      .drawer { display: grid; gap: 4px; }
+      .simple .name { white-space: normal; }
+      .tile.armed .sub { color: var(--lg-text-lighting); font-weight: 600; }
+    `,
+  ];
 
   declare entity: string;
   declare name?: string;
   /** Long press opens Home Assistant's details. Never offered for Nursery lamps (it would skip the two-tap step). */
   declare details?: boolean;
+  /** Tap only: no brightness drawer (summary views). */
+  declare simple?: boolean;
   declare open: boolean;
   /** Nursery brightness or colour waiting for Apply. */
   declare draft: Record<string, number> | null;
@@ -111,7 +121,7 @@ export class HabibLightTile extends HabibElement {
     const status = offline ? 'Offline' : this.pending.waiting ? 'Waiting…' : on ? 'On' : 'Off';
 
     return html`
-      <div class="tile ${on ? 'on' : ''} ${armed ? 'armed' : ''} ${offline ? 'offline' : ''}" data-entity=${this.entity} data-pending=${this.pending.waiting ? 'true' : 'false'}>
+      <div class="tile ${on ? 'on' : ''} ${armed ? 'armed' : ''} ${offline ? 'offline' : ''} ${this.simple ? 'simple' : ''}" data-entity=${this.entity} data-pending=${this.pending.waiting ? 'true' : 'false'}>
         <div class="row">
           <button class="plain grow row" data-action="toggle" aria-pressed=${on ? 'true' : 'false'} ?disabled=${offline}
             @click=${this.tap} @pointerdown=${this.down} @pointerup=${this.up} @pointerleave=${this.up} @pointercancel=${this.up}>
@@ -121,7 +131,7 @@ export class HabibLightTile extends HabibElement {
               <span class="sub">${armed ? `Tap again to turn ${on ? 'off' : 'on'}` : status}</span>
             </span>
           </button>
-          ${dimmable && !offline
+          ${dimmable && !offline && !this.simple
             ? html`<button data-action="drawer" aria-label="Brightness for ${name}" aria-expanded=${this.open ? 'true' : 'false'} @click=${() => (this.open = !this.open)}>${icon('chevron')}</button>`
             : nothing}
         </div>

@@ -36,10 +36,10 @@ export class HabibApplianceCard extends HabibElement {
           <span class="name grow">${this.config.name}</span>
           <span class="badge">${v.phase === 'done' ? 'Done' : v.label}</span>
         </div>
-        <div class="sub">
-          ${v.minutesLeft !== undefined ? html`<span>${formatDuration(v.minutesLeft)} left</span>` : nothing}
-          ${v.remoteEnabled !== undefined ? html`<span> · Remote start ${v.remoteEnabled ? 'on' : 'off'}</span>` : nothing}
-        </div>
+        <div class="sub">${[
+          v.minutesLeft !== undefined ? `${formatDuration(v.minutesLeft)} left` : '',
+          v.remoteEnabled !== undefined ? `Remote start ${v.remoteEnabled ? 'on' : 'off'}` : '',
+        ].filter(Boolean).join(' · ')}</div>
         ${v.progress !== undefined ? html`<progress max="1" .value=${v.progress} aria-label="${this.config.name} progress"></progress>` : nothing}
       </div>
     `;

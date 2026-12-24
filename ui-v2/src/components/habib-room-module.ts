@@ -25,15 +25,21 @@ export class HabibRoomModule extends HabibElement {
   }
   protected view() {
     const { room } = this;
+    // Summary: one tap target per room, no card, no drawer.
+    if (this.compact) {
+      return html`<div data-room=${room.id}>
+        <habib-light-tile .hass=${this.hass} .runner=${this.runner} .entity=${room.group} .name=${room.name} .simple=${true}></habib-light-tile>
+      </div>`;
+    }
     const many = room.lights.length > 1;
     const tile = (entity: string, name?: string) =>
       html`<habib-light-tile .hass=${this.hass} .runner=${this.runner} .entity=${entity} .name=${name} .details=${this.details}></habib-light-tile>`;
     return html`<habib-glass-surface data-room=${room.id}>
       <div class="body">
         <h3>${room.name}${room.nursery ? html`<span class="badge">Two taps</span>` : nothing}</h3>
-        ${this.compact || many ? tile(room.group, this.compact ? room.name : `All ${room.name}`) : nothing}
-        ${this.compact ? nothing : html`<div class="lamps">${room.lights.map((l) => tile(l.entity, l.name))}</div>`}
-        ${this.compact ? nothing : room.extras?.map((x) => html`<habib-toggle-row .hass=${this.hass} .runner=${this.runner} .entity=${x.entity} .name=${x.name}></habib-toggle-row>`)}
+        ${many ? tile(room.group, `All ${room.name}`) : nothing}
+        <div class="lamps">${room.lights.map((l) => tile(l.entity, l.name))}</div>
+        ${room.extras?.map((x) => html`<habib-toggle-row .hass=${this.hass} .runner=${this.runner} .entity=${x.entity} .name=${x.name}></habib-toggle-row>`)}
       </div>
     </habib-glass-surface>`;
   }

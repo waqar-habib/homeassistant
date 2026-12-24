@@ -26,7 +26,7 @@
 .lg-root[data-mode="dark"] {
   --lg-canvas-a: #0F172A; /* [p] */
   --lg-canvas-b: #111C33; /* [p] */
-  --lg-surface-raised: rgba(15, 23, 42, 0.86); /* [p] */
+  --lg-surface-raised: rgba(15, 23, 42, 0.97); /* [p] nearly opaque: blur inside a blurred card is unreliable */
   --lg-surface-nav: rgba(30, 41, 59, 0.72);
   --lg-surface-glass: rgba(255, 255, 255, 0.08);
   --lg-surface-tile: rgba(255, 255, 255, 0.03); /* [p] */
@@ -48,7 +48,7 @@
 .lg-root[data-mode="light"] {
   --lg-canvas-a: #EEF2F7; /* [p] */
   --lg-canvas-b: #E2E8F0; /* [p] */
-  --lg-surface-raised: rgba(255, 255, 255, 0.94); /* [p] */
+  --lg-surface-raised: rgba(255, 255, 255, 0.98); /* [p] */
   --lg-surface-nav: rgba(255, 255, 255, 0.82); /* [p] */
   --lg-surface-glass: rgba(255, 255, 255, 0.72); /* [p] */
   --lg-surface-tile: rgba(15, 23, 42, 0.04); /* [p] */

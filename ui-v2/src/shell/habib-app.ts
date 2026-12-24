@@ -64,7 +64,8 @@ export class HabibApp extends LitElement {
       nav {
         display: flex; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap;
         padding: 6px; align-self: center; max-width: 100%; z-index: 2;
-        position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        /* Phones: a floating dock at the bottom. */
+        order: 1; position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         border: var(--lg-border-specular); border-radius: var(--lg-radius-capsule); box-shadow: var(--lg-shadow);
         background: var(--lg-surface-nav);
         -webkit-backdrop-filter: var(--lg-blur-nav); backdrop-filter: var(--lg-blur-nav);
@@ -74,6 +75,12 @@ export class HabibApp extends LitElement {
         border-radius: var(--lg-radius-capsule); cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 2px 8px;
       }
       nav button[aria-current='page'], nav button[aria-pressed='true'] { background: var(--lg-surface-tile-on); }
+      @media (max-width: 599px) {
+        nav[data-nav='auto'].has-tabs { flex-wrap: nowrap; gap: 2px; }
+        nav[data-nav='auto'].has-tabs button { padding: 2px 4px; }
+        /* Tool buttons become icons; their names stay readable to screen readers. */
+        nav[data-nav='auto'].has-tabs .tool .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      }
       .icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
       :focus-visible { outline: 2px solid var(--lg-text-climate); outline-offset: 2px; }
       @media (min-width: 900px) {
@@ -129,13 +136,13 @@ export class HabibApp extends LitElement {
 
   private nav(kiosk: boolean) {
     const exitable = this.guestMode && this.real !== 'guest';
-    return html`<nav data-nav=${kiosk ? 'rail' : 'auto'} aria-label="Sections">
-      ${TABS[this.persona].map(([id, label, symbol]) => html`<button data-tab=${id} aria-current=${this.tab === id ? 'page' : 'false'} @click=${() => { haptic(); this.tab = id; }}>${icon(symbol)}${label}</button>`)}
-      <button data-action="reduce-transparency" aria-pressed=${this.reduce ? 'true' : 'false'} @click=${this.toggleReduce}>${icon('cloud')}Reduce transparency</button>
-      ${!this.guestMode && this.real !== 'guest' ? html`<button data-action="guest-enter" @click=${() => this.setGuest(true)}>${icon('guest')}Guest mode</button>` : nothing}
+    return html`<nav class=${TABS[this.persona].length ? 'has-tabs' : ''} data-nav=${kiosk ? 'rail' : 'auto'} aria-label="Sections">
+      ${TABS[this.persona].map(([id, label, symbol]) => html`<button data-tab=${id} aria-current=${this.tab === id ? 'page' : 'false'} @click=${() => { haptic(); this.tab = id; }}>${icon(symbol)}<span class="label">${label}</span></button>`)}
+      <button class="tool" data-action="reduce-transparency" title="Reduce transparency" aria-pressed=${this.reduce ? 'true' : 'false'} @click=${this.toggleReduce}>${icon('cloud')}<span class="label">Reduce transparency</span></button>
+      ${!this.guestMode && this.real !== 'guest' ? html`<button class="tool" data-action="guest-enter" title="Guest mode" @click=${() => this.setGuest(true)}>${icon('guest')}<span class="label">Guest mode</span></button>` : nothing}
       ${exitable
-        ? html`<button data-action="guest-exit" @pointerdown=${this.startExit} @pointerup=${this.cancelExit} @pointerleave=${this.cancelExit} @pointercancel=${this.cancelExit}
-            @contextmenu=${(e: Event) => e.preventDefault()}>${icon('unlock')}Hold to exit guest</button>`
+        ? html`<button class="tool" data-action="guest-exit" title="Hold to exit guest mode" @pointerdown=${this.startExit} @pointerup=${this.cancelExit} @pointerleave=${this.cancelExit} @pointercancel=${this.cancelExit}
+            @contextmenu=${(e: Event) => e.preventDefault()}>${icon('unlock')}<span class="label">Hold to exit guest</span></button>`
         : nothing}
     </nav>`;
   }

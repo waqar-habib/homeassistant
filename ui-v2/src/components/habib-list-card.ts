@@ -22,9 +22,9 @@ export class HabibListCard extends HabibElement {
   static override styles = [
     shared,
     css`
-      .card { display: grid; gap: 10px; }
+      .card { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
       form { display: flex; gap: 8px; }
-      form input { flex: 1; }
+      form input { flex: 1 1 0; width: 0; }
       .scroll { max-height: var(--habib-list-height, 420px); overflow-y: auto; overscroll-behavior: contain; }
       li button { width: 100%; }
       li[data-done] .name { text-decoration: line-through; color: var(--lg-text-secondary); }

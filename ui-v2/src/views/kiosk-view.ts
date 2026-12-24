@@ -41,7 +41,7 @@ export class HabibKioskView extends HabibView {
       <div class="columns">
         <div class="col">
           ${this.card('Scenes', this.scenes())}
-          ${this.card('Lights', html`<div class="stack">${this.rooms().filter((r) => !r.nursery).map((r) => this.room(r, { compact: true }))}</div>`)}
+          ${this.card('Lights', html`<div class="quick">${this.rooms().filter((r) => !r.nursery).map((r) => this.room(r, { compact: true }))}</div>`)}
         </div>
         <div class="col">
           <habib-glass-surface>${this.list('agenda')}</habib-glass-surface>

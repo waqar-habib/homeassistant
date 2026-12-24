@@ -20,3 +20,7 @@ The I153 charging trace, the v2.0 soak check and the UI v2 review were not looke
 2. Review UI v2 (`ui/liquid-glass-v2`, `docs/ux-handoff/`), then decide on the preview deploy (Tier 2).
 3. Open: I153, I154, I155, I156, I157.
 4. Date limit: download `v2-baseline` (`1c8635ea`) before 12-25 if it is wanted.
+
+## After the close (13:12 CST)
+
+Owner asked to run the "I'm Leaving" scene. `scene.i_m_leaving` turned on; `automation.scenes_i_m_leaving_and_i_m_home_follow_daylight` ran at 13:12:15 (daylight plan). All household lamps are off; only the kiosk screen is on. Garage door still open, both locks locked. No config change.

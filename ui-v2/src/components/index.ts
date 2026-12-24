@@ -11,3 +11,5 @@ import './habib-scene-chips';
 import './habib-media-strip';
 import './habib-info-list';
 import './habib-camera-card';
+import './habib-weather';
+import './habib-doorbell-popup';

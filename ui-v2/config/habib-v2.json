@@ -381,7 +381,8 @@
             "battery": "sensor.kiosk_battery_level",
             "rule": "input_boolean.kiosk_charging_rule",
             "motion": "binary_sensor.820kiosk_motion",
-            "connectivity": "binary_sensor.820kiosk_connectivity"
+            "connectivity": "binary_sensor.820kiosk_connectivity",
+            "wake": "input_boolean.kiosk_sustained_wake"
           },
           "overrides": [
             {

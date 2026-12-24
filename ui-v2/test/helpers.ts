@@ -18,7 +18,8 @@ export async function settle(root: Element | ShadowRoot): Promise<void> {
 export async function mount(hass = mockHass(), cfg: AppConfig = config()): Promise<HabibAppCard> {
   const card = document.createElement('habib-app-card') as HabibAppCard;
   card.setConfig(cfg);
-  card.hass = hass;
+  // Home Assistant hands over a new object on every change, so the card never holds the mock itself.
+  card.hass = { ...hass };
   document.body.appendChild(card);
   await settle(card);
   return card;

@@ -10,13 +10,14 @@ import { prefersReducedTransparency, resolveMode, resolveTier, runningBuild, sup
 import '../views/waqar-view';
 import '../views/maham-view';
 import '../views/guest-view';
+import '../views/kiosk-view';
 
 const EXIT_HOLD_MS = 2000;
 
 const TABS: Record<PersonaId, [string, string, IconName][]> = {
   admin: [['home', 'Home', 'home'], ['rooms', 'Rooms', 'grid'], ['climate', 'Climate', 'climate'], ['security', 'Security', 'shield'], ['system', 'System', 'settings']],
   family: [['calendar', 'Calendar', 'calendar'], ['groceries', 'Groceries', 'list'], ['lights', 'Lights', 'bulb']],
-  kiosk: [],
+  kiosk: [['home', 'Home', 'home'], ['cameras', 'Cameras', 'camera'], ['media', 'Media', 'music']],
   guest: [],
 };
 
@@ -119,6 +120,8 @@ export class HabibApp extends LitElement {
         return html`<habib-admin-view .hass=${hass} .runner=${runner} .config=${config} .tab=${tab}></habib-admin-view>`;
       case 'family':
         return html`<habib-family-view .hass=${hass} .runner=${runner} .config=${config} .tab=${tab}></habib-family-view>`;
+      case 'kiosk':
+        return html`<habib-kiosk-view .hass=${hass} .runner=${runner} .config=${config} .tab=${tab}></habib-kiosk-view>`;
       default:
         return html`<habib-guest-view .hass=${hass} .runner=${runner} .config=${config}></habib-guest-view>`;
     }

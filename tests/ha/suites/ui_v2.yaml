@@ -1,0 +1,9 @@
+# Habib Home v2 UI catalog (branch ui/liquid-glass-v2). Read only: GET /states. Nothing is switched.
+title: Habib Home v2 UI catalog
+cases:
+  - {name: "every catalog entity exists in Home Assistant", type: command, argv: [python3, tests/ha/ui_v2_check.py, missing], expect: '^missing=0$'}
+  - {name: "no never_show entity (804 door, tablet screen) is used in a slot", type: command, argv: [python3, tests/ha/ui_v2_check.py, never_show_used], expect: '^never_show_used=0$'}
+  - {name: "no floor or house group contains a Nursery or Hatch entity", type: command, argv: [python3, tests/ha/ui_v2_check.py, nursery_in_aggregates], expect: '^nursery_in_aggregates=0$'}
+  - {name: "no guest room group contains a Nursery entity", type: command, argv: [python3, tests/ha/ui_v2_check.py, nursery_for_guest], expect: '^nursery_for_guest=0$'}
+  - {name: "each persona person entity is linked to a user (Q8)", type: command, argv: [python3, tests/ha/ui_v2_check.py, persons_without_user], expect: '^persons_without_user=0$'}
+  - {name: "no calendar has appeared that the catalog does not list", type: command, argv: [python3, tests/ha/ui_v2_check.py, calendars_unlisted], expect: '^calendars_unlisted=0$'}

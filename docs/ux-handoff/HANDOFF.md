@@ -1,38 +1,77 @@
 # UI workstream handoff: Liquid Glass v2.0
 
-**Branch:** `ui/liquid-glass-v2` (local only, not pushed). **Worktree:** `/config-ui-v2`.
-**Last completed:** discovery and engineering plan v0.1 (2026-12-24, overnight).
-**Next step:** Gate 2 review of `ENGINEERING_PLAN.md`; answer Q1 to Q9. No code until then.
+**Branch:** `ui/liquid-glass-v2`. **Worktree:** `/config-ui-v2` (temporary, see Resume).
+**Last completed:** Phases 1 to 4 (2026-12-24, overnight). **Nothing is deployed to Home Assistant.**
+**Next step:** review the screenshots, close the gaps below, then `QA_CHECKLIST.md`.
+
+## Commands
+
+| Where | Command |
+|---|---|
+| Mac | `cd ui-v2 && npm ci && npm test && npm run typecheck && npm run build` |
+| Mac preview | `npm run dev`, open `http://localhost:5173/?user=maham` (also `waqar`, `kiosk`, `stranger`; `&dark=0`, `&ring=1`) |
+| GitHub Actions | push to any `ui/**` branch; jobs `build` (artifact `habib-ui`) and `screens` (artifact `ui-screens`) |
+| Pi, read only | `python3 tests/ha/run.py ui_v2` |
+
+On the Pi, do not run `npm install` inside `ui-v2/`. This run installed into a temporary folder outside the repo (about 105 MB, written once).
 
 ## Files
 
-| File | Content |
+| Path | Content |
 |---|---|
-| `DESIGN_SPEC.md` | spec v0.1, text extracted from the PDF |
-| `PROMPT_01.md` | prompt 01, text extracted from the PDF |
-| `ui_inventory.md` | live entity census |
-| `ENGINEERING_PLAN.md` | architecture, contracts, personas, rollback, phases |
+| `docs/ux-handoff/DESIGN_SPEC.md`, `PROMPT_01.md` | inputs |
+| `docs/ux-handoff/ui_inventory.md` | live entity census |
+| `docs/ux-handoff/ENGINEERING_PLAN.md` | v1.0 |
+| `docs/ux-handoff/QA_CHECKLIST.md` | deploy, verification, cutover, rollback |
+| `.github/workflows/ui-v2.yml` | CI build and screenshots |
+| `tests/ha/suites/ui_v2.yaml`, `tests/ha/ui_v2_check.py`, `tests/ha/reports/ui_v2.md` | read-only catalog check |
+| `ui-v2/config/habib-v2.json` | dashboard config and entity catalog |
+| `ui-v2/src/styles/` | `tokens.css`, `shared.ts` |
+| `ui-v2/src/core/` | `actions.ts` (the only service caller), `persona.ts`, `tier.ts`, `availability.ts`, `arm.ts`, `appliance.ts`, `hold.ts`, `pending.ts`, `subscription.ts`, `prefs.ts`, `icons.ts` |
+| `ui-v2/src/config/schema.ts` | types, validation, `never_show` filter |
+| `ui-v2/src/components/` | `base.ts`, `index.ts`, and `habib-` glass-surface, light-tile, climate-capsule, appliance-card, list-card, status-pill, room-module, security-tile, scene-chips, media-strip, toggle-row, info-list, camera-card, weather, doorbell-popup |
+| `ui-v2/src/views/` | `view.ts`, `waqar-view.ts`, `maham-view.ts`, `guest-view.ts`, `kiosk-view.ts` |
+| `ui-v2/src/shell/habib-app.ts`, `src/host/habib-card.ts`, `src/main.ts`, `src/types.ts` | app shell and Lovelace card |
+| `ui-v2/dev/` | `harness.ts`, `mock-hass.ts`, `fixtures.ts`, `screenshots.mjs` |
+| `ui-v2/test/` | unit and component tests |
+| `ui-v2/` root | `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `README.md`, `.gitignore` |
 
-## Inventory in ten lines
+## Open gaps
 
-1. Core 2026.12.3, OS 18.5, frontend 20261125.7. No user dashboards, no resources. HomeDeck 0.21.0 is the daily driver (protected).
-2. No calendar entity exists. This blocks the Calendar view.
-3. One to-do list: `todo.shopping_list`.
-4. 18 lamps and switched lights, 11 groups. Aggregates exclude the Nursery.
-5. The Hatch sits in Master Bedroom, so Nursery isolation needs an explicit list.
-6. Spec IDs that changed: `cover.garage_door`, `person.kiosk_tablet`.
-7. Thermostats expose no heating or cooling status; no guest room thermostat.
-8. Kiosk: Kiosk Satellite app on Android 16, 110 entities, loads HA through `127.0.0.1:2325`.
-9. 59 entities unavailable or unknown, mostly unpressed buttons. One real offline lamp, disconnected on purpose.
-10. Safari and iOS ignore `prefers-reduced-transparency`; the app needs its own switch.
+### Backend (need the owner)
+
+| # | Gap | Effect | Next action |
+|---|---|---|---|
+| B1 | No calendar connected | Calendar shows "No calendar connected" | name the calendar; connecting it adds credentials (Tier 3) |
+| B2 | No script ends a climate hold | hold badge only, no "resume" button (spec 5.4) | add `script.climate_resume_now` (Tier 3, setpoints) |
+| B3 | No `hvac_action` on the Nest entities | no heating or cooling line | re-check while a system runs |
+| B4 | No guest room thermostat | guest temperature changes all of upstairs, limited to 68 to 76 °F (provisional) | confirm the range |
+| B5 | Admin roles unverified | persona preview needs an HA admin | Settings > People |
+
+### Differences from the plan or spec
+
+| # | Difference | Why |
+|---|---|---|
+| D1 | Tablet shows lock and garage **status only** | spec 4.1 lists no tablet security control; HomeDeck does offer it |
+| D2 | Grocery list has no reorder | not in the run instructions; needs a drag control |
+| D3 | Long press opens HA's details dialog, not a custom sheet with history graphs | HA's dialog already has history |
+| D4 | Desktop uses a top bar; no collapsible sidebar | spec allows either |
+| D5 | Cameras show a still picture; tap for live | avoids a refresh timer |
+| D6 | Light tiles do not blur; only the cards around them do | keeps the blur budget |
+
+### Unverified on real hardware
+
+| # | Item |
+|---|---|
+| U1 | Tablet CSS viewport, frame rate, memory, battery temperature |
+| U2 | Kiosk Satellite proxy caching and WebSocket behaviour with the new bundle |
+| U3 | Haptics in the iOS Companion app |
+| U4 | `switch.820kiosk_ha_kiosk_mode` hiding the top bar |
+| U5 | Every service call: tests use a mock; no device was ever touched |
+
+No build notice was sent to the owner's phone (`CLAUDE.md` rule 11): nothing is live yet, so "is live" would be wrong. Send it with the preview deploy.
 
 ## Resume
 
-1. The worktree path is temporary (add-on container). If it is gone: `git -C /config worktree prune && git -C /config worktree add /config-ui-v2 ui/liquid-glass-v2`.
-2. The branch exists only on the Pi. Before pushing, remember the repo is public until D25 and these files name rooms, people and entities.
-3. `CLAUDE.md` session-end steps (root `HANDOFF.md`, `docs/sessions/`, push to `main`) were **not** run: this run was limited to this folder.
-
-## Follow-ups outside this workstream
-
-1. `CLAUDE.md` environment table is stale (Core version, dashboard).
-2. Admin roles of the three person-linked users are unverified.
+1. If `/config-ui-v2` is gone: `git -C /config worktree prune && git -C /config worktree add /config-ui-v2 ui/liquid-glass-v2`.
+2. The repo is public until D25, and these files name rooms, people and entities.

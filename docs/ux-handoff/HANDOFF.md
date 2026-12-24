@@ -4,6 +4,17 @@
 **Last completed:** Phases 1 to 4 (2026-12-24, overnight). **Nothing is deployed to Home Assistant.**
 **Next step:** review the screenshots, close the gaps below, then `QA_CHECKLIST.md`.
 
+## Verified
+
+| Check | Result |
+|---|---|
+| Unit and component tests | 145 pass, locally and in CI |
+| Type check and build | clean; one module, 77 kB (23 kB gzipped), no entity IDs or names inside |
+| Live catalog suite `ui_v2` (read only) | 6 of 6 |
+| CI screenshots (mock data, WebKit and Chromium) | 15 views, reviewed; checks report no findings |
+
+Screenshot review found and fixed: dock at the top instead of the bottom; clipped grocery field; see-through confirm sheet; room summary duplicated; two of three MacBook columns unpainted in WebKit; truncated room names; tiny camera pictures.
+
 ## Commands
 
 | Where | Command |
@@ -58,6 +69,9 @@ On the Pi, do not run `npm install` inside `ui-v2/`. This run installed into a t
 | D4 | Desktop uses a top bar; no collapsible sidebar | spec allows either |
 | D5 | Cameras show a still picture; tap for live | avoids a refresh timer |
 | D6 | Light tiles do not blur; only the cards around them do | keeps the blur budget |
+| D7 | On phones, "Reduce transparency" and "Guest mode" are icons only in the dock | seven labelled buttons do not fit; screen readers still get the names |
+| D8 | Guests can change the temperature only while upstairs is already on | there is no mode control for guests |
+| D9 | Confirm and doorbell sheets are 97% opaque, not deep glass | blur inside a blurred card is unreliable and text showed through |
 
 ### Unverified on real hardware
 
@@ -68,6 +82,7 @@ On the Pi, do not run `npm install` inside `ui-v2/`. This run installed into a t
 | U3 | Haptics in the iOS Companion app |
 | U4 | `switch.820kiosk_ha_kiosk_mode` hiding the top bar |
 | U5 | Every service call: tests use a mock; no device was ever touched |
+| U6 | Dock and card blur on a real iPhone: headless WebKit did not render it, so text showed through the dock in screenshots |
 
 No build notice was sent to the owner's phone (`CLAUDE.md` rule 11): nothing is live yet, so "is live" would be wrong. Send it with the preview deploy.
 

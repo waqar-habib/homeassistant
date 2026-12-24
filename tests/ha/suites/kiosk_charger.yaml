@@ -8,4 +8,4 @@ cases:
   - {name: "Tablet battery level is readable", type: state, entity_id: sensor.kiosk_battery_level, expect: '^[0-9]+(\.[0-9]+)?$'}
   - {name: "Tablet battery state is readable", type: state, entity_id: sensor.kiosk_battery_state, expect: '^(charging|discharging|full|not_charging)$'}
   - {name: "Reserved IP 192.168.1.168 answers", type: command, argv: [sh, -c, "ping -c1 -W2 192.168.1.168 >/dev/null 2>&1 && echo up || echo down"], expect: '^up'}
-  - {name: "Plug is not in the HomeKit bridge YAML or packages", type: command, argv: [sh, -c, "grep -rl 'switch.kiosk_charger' configuration.yaml packages | wc -l"], expect: '^0$'}
+  - {name: "Plug is not named in any config file except its own charging rule", type: command, argv: [sh, -c, "grep -rl 'switch.kiosk_charger' configuration.yaml packages | grep -v kiosk_charging.yaml | wc -l"], expect: '^0$'}

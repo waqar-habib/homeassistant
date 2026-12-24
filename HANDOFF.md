@@ -1,3 +1,10 @@
+# UPDATE (2026-12-24 13:11 CST, Pi 5 Terminal): session closed, owner leaving
+
+**Pi 5:** unchanged (read-only checks, docs only). 12-23 Isha skip verified by trace. At 13:11: locks locked, garage open since 13:08, tablet 72%.
+**networkpi:** not touched.
+**Next step (resume point):** v2.0 soak check and tag `v2.4.0` (due 12-24 or 12-25); then UI v2 review and preview deploy decision. Open: I153 to I157. Download `v2-baseline` before 12-25 if wanted. Note `docs/sessions/2026-12-24-session-close-afternoon.md`.
+**Blockers:** none.
+
 # UPDATE (2026-12-24 01:07 CST, Pi 5 Terminal): Liquid Glass UI v2.0 built on a branch, not deployed
 
 **Done:** discovery, plan v1.0 and Phases 1 to 4 on `ui/liquid-glass-v2` (pushed, `4f1f788`; CI green at `95ca805`; 145 tests; suite `ui_v2` 6/6). Note `docs/sessions/2026-12-24-liquid-glass-ui-v2.md`; full handoff, gaps and QA checklist in `docs/ux-handoff/` **on that branch**.

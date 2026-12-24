@@ -1,6 +1,6 @@
 # UPDATE (2026-12-24 13:11 CST, Pi 5 Terminal): session closed, owner leaving
 
-**Pi 5:** unchanged (read-only checks, docs only). 12-23 Isha skip verified by trace. At 13:11: locks locked, garage open since 13:08, tablet 72%.
+**Pi 5:** no config change. "I'm Leaving" scene run at 13:12 on request (lamps off; garage still open). 12-23 Isha skip verified by trace. At 13:11: locks locked, garage open since 13:08, tablet 72%.
 **networkpi:** not touched.
 **Next step (resume point):** v2.0 soak check and tag `v2.4.0` (due 12-24 or 12-25); then UI v2 review and preview deploy decision. Open: I153 to I157. Download `v2-baseline` before 12-25 if wanted. Note `docs/sessions/2026-12-24-session-close-afternoon.md`.
 **Blockers:** none.

@@ -187,3 +187,26 @@ describe('controls', () => {
     expect(hass.calls.map((c) => [c.service, c.data.volume_level])).toEqual([['turn_on', undefined], ['volume_set', 0.25]]);
   });
 });
+
+describe('layout rules found in screenshot review', () => {
+  it('the home summary shows one control per room: no drawer, no repeated heading', async () => {
+    const card = await mount(mockHass({ user: 'waqar' }));
+    const room = deep<any>(card, 'habib-room-module')!;
+    expect(deepAll(room, '[data-action="toggle"]')).toHaveLength(1);
+    expect(deep(room, '[data-action="drawer"]')).toBeNull();
+    expect(deep(room, 'h3')).toBeNull();
+    expect(deep(room, 'habib-glass-surface')).toBeNull();
+    expect(deep(card, '[data-room="living_room"]')).not.toBeNull();
+  });
+  it('appliance details have no stray separator', async () => {
+    const card = await mount(mockHass({ user: 'waqar' }));
+    const washer = deepAll(card, 'habib-appliance-card')[0];
+    const line = washer.shadowRoot!.querySelector('.sub')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(line).toBe('Remote start off');
+  });
+  it('tabs and tool buttons keep their names for screen readers', async () => {
+    const card = await mount(mockHass({ user: 'maham' }));
+    expect(deep(card, '[data-action="reduce-transparency"]')!.textContent).toContain('Reduce transparency');
+    expect(deep(card, '[data-action="reduce-transparency"]')!.classList.contains('tool')).toBe(true);
+  });
+});

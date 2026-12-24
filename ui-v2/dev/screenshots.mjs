@@ -44,13 +44,28 @@ for (const shot of shots) {
     if (shot.tab) await page.locator(`[data-tab="${shot.tab}"]`).click();
     if (shot.click) await page.locator(shot.click).first().click();
     await page.waitForTimeout(600);
-    Object.assign(entry, await page.evaluate((min) => {
+    Object.assign(entry, await page.evaluate(({ min, name }) => {
       const small = [];
+      const problems = [];
+      const truncated = [];
       let blurred = 0;
+      let nav;
+      let firstAppliance;
       const walk = (root) => {
         for (const el of root.querySelectorAll('*')) {
           if (el.shadowRoot) walk(el.shadowRoot);
           const style = getComputedStyle(el);
+          const box0 = el.getBoundingClientRect();
+          if (el.localName === 'nav') nav = box0;
+          if (el.localName === 'habib-appliance-card' && !firstAppliance) firstAppliance = box0;
+          if (el.scrollWidth - el.clientWidth > 1 && el.clientWidth > 0 && !['HTML', 'BODY', 'INPUT'].includes(el.tagName)) {
+            if (style.textOverflow === 'ellipsis') truncated.push(el.textContent.trim().slice(0, 30));
+            else if (style.overflowX !== 'visible') problems.push(`clipped sideways: ${el.localName}.${el.className}`);
+          }
+          if (el.localName === 'dialog' && el.open) {
+            const alpha = Number((style.backgroundColor.match(/[\d.]+/g) ?? [])[3] ?? 1);
+            if (alpha < 0.95) problems.push(`sheet is see-through (alpha ${alpha})`);
+          }
           if (el.localName === 'habib-glass-surface' && (style.backdropFilter || style.webkitBackdropFilter || 'none') !== 'none') blurred++;
           if (el.matches('button, input')) {
             const box = el.getBoundingClientRect();
@@ -60,8 +75,16 @@ for (const shot of shots) {
       };
       walk(document);
       const page = document.documentElement;
-      return { overflowX: page.scrollWidth - innerWidth, overflowY: page.scrollHeight - innerHeight, blurredSurfaces: blurred, smallTargets: small.slice(0, 12) };
-    }, shot.kiosk ? 56 : 44));
+      // Phones: the tab dock floats at the bottom (DESIGN_SPEC 3.1).
+      if (innerWidth < 900 && nav && /waqar|maham/.test(name)) {
+        if (nav.top < innerHeight / 2) problems.push(`dock is not at the bottom (top ${Math.round(nav.top)} of ${innerHeight})`);
+        if (nav.height > 80) problems.push(`dock wraps (height ${Math.round(nav.height)})`);
+      }
+      if (name === '07-waqar-mac-home' && !(firstAppliance && firstAppliance.top < innerHeight)) problems.push('appliances are below the first screen');
+      if (page.scrollWidth > innerWidth) problems.push('page scrolls sideways');
+      if (name.includes('kiosk') && page.scrollHeight > innerHeight) problems.push('the tablet page scrolls');
+      return { overflowY: page.scrollHeight - innerHeight, blurredSurfaces: blurred, smallTargets: small.filter((s) => !s.includes('checkbox')).slice(0, 12), truncated, problems };
+    }, { min: shot.kiosk ? 56 : 44, name: shot.name }));
     await page.screenshot({ path: `screens/${shot.name}.jpg`, type: 'jpeg', quality: 70, fullPage: Boolean(shot.full) });
   } catch (error) {
     entry.failed = String(error).slice(0, 300);
@@ -72,4 +95,4 @@ for (const shot of shots) {
 await server.close();
 writeFileSync('screens/report.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
-if (report.some((r) => r.failed)) process.exit(1);
+if (report.some((r) => r.failed || r.problems?.length || r.errors.length || r.smallTargets?.length)) process.exit(1);

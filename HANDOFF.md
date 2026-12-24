@@ -1,3 +1,8 @@
+# UPDATE (2026-12-23 18:27 CST, Pi 5 Terminal): Isha skipped for today
+
+Owner request for 12-23 only. `script.adhan_pause` (hours 5.5) started `timer.adhan_pause`, ends 23:56 CST, and turned on `switch.adhan_pause` ("Pause Prayer"). Isha 18:47 is skipped; Maghrib (17:35) was not affected; Fajr 12-24 plays. No config changed. Note `docs/sessions/2026-12-23-isha-skip-today.md`. **Resume:** after 18:47 check `automation.adhan_isha` trace and the owner heard no adhan. **Open:** where `switch.adhan_pause` is defined (not in `packages/`).
+**Blockers:** none.
+
 # UPDATE (2026-12-23, Pi 5 Terminal): session closed, suite failures fixed
 
 **Done:** `gh auth` scope `workflow` (owner). `validate.yml` on `main` (`402a5be`). Suite fixes merged to `main` (`bf5d932`): `kiosk_charger` 7/7, `entity_map_p3` 6/6, `voice_v0` 15/15; `glasshome` retired. I134 closed by owner (guest lamp disconnected on purpose). Note `docs/sessions/2026-12-23-suite-fixes-close.md`.

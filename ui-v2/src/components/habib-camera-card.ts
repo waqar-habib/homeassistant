@@ -11,7 +11,7 @@ export class HabibCameraCard extends HabibElement {
     shared,
     css`
       img, .blank { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: grid; place-items: center; background: var(--lg-surface-tile); }
-      button.plain { width: 100%; display: grid; gap: 6px; }
+      button.plain { width: 100%; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
     `,
   ];
   declare camera: Named;

@@ -58,6 +58,10 @@ for (const shot of shots) {
           const style = getComputedStyle(el);
           const box0 = el.getBoundingClientRect();
           if (el.localName === 'nav') nav = box0;
+          if (el.localName === 'habib-camera-card') {
+            const picture = el.shadowRoot.querySelector('img, .blank');
+            if (picture && picture.getBoundingClientRect().width < box0.width * 0.85) problems.push('camera picture does not fill its card');
+          }
           // Top-level cards and the glance line must never sit on top of each other.
           if (((el.localName === 'habib-glass-surface' && !el.hasAttribute('nested')) || el.matches('.row.wide')) && box0.width && box0.height) {
             blocks.push({ box: box0, label: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20) || el.localName });

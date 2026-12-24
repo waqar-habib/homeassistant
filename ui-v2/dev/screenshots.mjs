@@ -51,14 +51,19 @@ for (const shot of shots) {
       let blurred = 0;
       let nav;
       let firstAppliance;
+      const blocks = [];
       const walk = (root) => {
         for (const el of root.querySelectorAll('*')) {
           if (el.shadowRoot) walk(el.shadowRoot);
           const style = getComputedStyle(el);
           const box0 = el.getBoundingClientRect();
           if (el.localName === 'nav') nav = box0;
+          // Top-level cards and the glance line must never sit on top of each other.
+          if (((el.localName === 'habib-glass-surface' && !el.hasAttribute('nested')) || el.matches('.row.wide')) && box0.width && box0.height) {
+            blocks.push({ box: box0, label: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20) || el.localName });
+          }
           if (el.localName === 'habib-appliance-card' && !firstAppliance) firstAppliance = box0;
-          if (el.scrollWidth - el.clientWidth > 1 && el.clientWidth > 0 && !['HTML', 'BODY', 'INPUT'].includes(el.tagName)) {
+          if (el.scrollWidth - el.clientWidth > 1 && el.clientWidth > 1 /* 1px = screen-reader-only text */ && !['HTML', 'BODY', 'INPUT'].includes(el.tagName)) {
             if (style.textOverflow === 'ellipsis') truncated.push(el.textContent.trim().slice(0, 30));
             else if (style.overflowX !== 'visible') problems.push(`clipped sideways: ${el.localName}.${el.className}`);
           }
@@ -75,6 +80,14 @@ for (const shot of shots) {
       };
       walk(document);
       const page = document.documentElement;
+      for (let i = 0; i < blocks.length; i++) {
+        for (let j = i + 1; j < blocks.length; j++) {
+          const a = blocks[i].box;
+          const b = blocks[j].box;
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) problems.push(`cards overlap: ${blocks[i].label} / ${blocks[j].label}`);
+        }
+      }
+      if (name.startsWith('07') && new Set(blocks.map((b) => Math.round(b.box.left))).size < 3) problems.push('the wide screen uses fewer than 3 columns');
       // Phones: the tab dock floats at the bottom (DESIGN_SPEC 3.1).
       if (innerWidth < 900 && nav && /waqar|maham/.test(name)) {
         if (nav.top < innerHeight / 2) problems.push(`dock is not at the bottom (top ${Math.round(nav.top)} of ${innerHeight})`);

@@ -1,9 +1,10 @@
-# UPDATE (2026-12-23, Pi 5 Terminal): GitHub auth and validate workflow done, suites run
+# UPDATE (2026-12-23, Pi 5 Terminal): session closed, suite failures fixed
 
-**Done:** `gh auth refresh -s workflow` (scope `workflow` confirmed, `waqar-habib`). `.github/workflows/validate.yml` is on `main` (`402a5be`). Owner reports the device suites completed; the repo has only the 12-22 reports. Note `docs/sessions/2026-12-23-gh-auth-and-suites.md`.
-**Suites on disk (12-22):** 21 of 26 suites all pass. Failing: `voice_v0` 14/15 (Assist extras), `entity_map_p3` 3/6 and `glasshome` 7/9 (guest lamp, I134; glasshome is stale after today's cleanup), `kiosk_charger` 6/7 (bridge check), `backup_cleanup` 5/6 (dry run).
-**Next step:** owner confirms which run the "completed" suites were; then decide the 8 failing cases and retire or rewrite the `glasshome` suite.
-**Blockers:** none for GitHub. Suite results are not recorded as passing until the owner confirms.
+**Done:** `gh auth` scope `workflow` (owner). `validate.yml` on `main` (`402a5be`). Suite fixes merged to `main` (`bf5d932`): `kiosk_charger` 7/7, `entity_map_p3` 6/6, `voice_v0` 15/15; `glasshome` retired. I134 closed by owner (guest lamp disconnected on purpose). Note `docs/sessions/2026-12-23-suite-fixes-close.md`.
+**Tablet (I153):** 3% at 11:19 today. Plug on at 11:14, 80% by 14:51. Trigger for the 11:14 switch-on is not yet checked.
+**Open (owner):** I153 trigger and plug connection; I154 Hatch safety rule (`switch.hatch` is an old ID); guest lamp in two scenes; v2-baseline (`1c8635ea`) is pruned after 12-25 if it is the old backup.
+**Resume point:** I153 trace check; I154 answer; then the 12-22 status list (E17 I148, HomeDeck "Turn all on" I149).
+**Blockers:** none.
 
 # UPDATE (2026-12-23, Pi 5 Terminal): stale cleanup closed
 

@@ -1,5 +1,5 @@
 import '../shell/habib-app';
-import type { AppConfig } from '../config/schema';
+import { validateConfig, type AppConfig } from '../config/schema';
 import type { HomeAssistant } from '../types';
 
 export const CARD_TYPE = 'habib-app-card';
@@ -15,6 +15,8 @@ export class HabibAppCard extends HTMLElement {
 
   setConfig(config: AppConfig): void {
     if (!config || config.type !== `custom:${CARD_TYPE}`) throw new Error('habib-app-card: missing or wrong configuration');
+    const problems = validateConfig(config);
+    if (problems.length) throw new Error(`habib-app-card: ${problems.join('; ')}`);
     this.app.config = config;
   }
 

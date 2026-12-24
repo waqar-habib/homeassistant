@@ -1,5 +1,451 @@
 {
   "views": [
-    { "title": "Habib Home", "path": "home", "type": "panel", "cards": [ { "type": "custom:habib-app-card" } ] }
+    {
+      "title": "Habib Home",
+      "path": "home",
+      "type": "panel",
+      "cards": [
+        {
+          "type": "custom:habib-app-card",
+          "isolation": {
+            "platforms": [
+              "ha_hatch"
+            ],
+            "entities": [
+              "light.nursery_lights",
+              "scene.story_time",
+              "scene.nursery_hatch_brahms_lullaby",
+              "scene.nursery_hatch_brown_noise",
+              "switch.noor_s_bedtime",
+              "script.nursery_bedtime",
+              "switch.nursery_hatch_brown_noise",
+              "media_player.nursery_hatch_media_player"
+            ]
+          },
+          "never_show": [
+            "lock.804_front_door",
+            "switch.804_front_door_1_touch_locking",
+            "switch.804_front_door_keypress_beep",
+            "light.820kiosk_screen",
+            "switch.hatch"
+          ],
+          "personas": {
+            "admin": {
+              "person": "person.waqar_habib"
+            },
+            "family": {
+              "person": "person.maham_habib"
+            },
+            "kiosk": {
+              "person": "person.kiosk_tablet"
+            }
+          },
+          "aggregates": [
+            {
+              "entity": "light.indoor_lights",
+              "name": "All indoor"
+            },
+            {
+              "entity": "light.downstairs_lights",
+              "name": "Downstairs"
+            },
+            {
+              "entity": "light.upstairs_lights",
+              "name": "Upstairs"
+            }
+          ],
+          "rooms": [
+            {
+              "id": "living_room",
+              "name": "Living Room",
+              "group": "light.living_room_lights",
+              "lights": [
+                {
+                  "entity": "light.living_room_floor_lamp",
+                  "name": "Floor"
+                },
+                {
+                  "entity": "light.living_room_side_table",
+                  "name": "Side Table"
+                },
+                {
+                  "entity": "light.living_room_console_lamp",
+                  "name": "Console"
+                },
+                {
+                  "entity": "light.living_room_buffet",
+                  "name": "Buffet"
+                }
+              ]
+            },
+            {
+              "id": "kitchen",
+              "name": "Kitchen",
+              "group": "light.kitchen_lights",
+              "lights": [
+                {
+                  "entity": "light.kitchen_ceiling",
+                  "name": "Ceiling"
+                }
+              ]
+            },
+            {
+              "id": "master_bedroom",
+              "name": "Bedroom",
+              "group": "light.master_bedroom_lights",
+              "lights": [
+                {
+                  "entity": "light.master_bedroom_waqars_lamp",
+                  "name": "Waqar's Lamp"
+                },
+                {
+                  "entity": "light.master_bedroom_mahams_lamp",
+                  "name": "Maham's Lamp"
+                },
+                {
+                  "entity": "light.master_bedroom_dresser",
+                  "name": "Dresser"
+                }
+              ]
+            },
+            {
+              "id": "outdoor",
+              "name": "Outdoor",
+              "group": "light.outdoor_lights",
+              "lights": [
+                {
+                  "entity": "light.outdoor_porch",
+                  "name": "Porch"
+                },
+                {
+                  "entity": "light.outdoor_driveway",
+                  "name": "Driveway"
+                }
+              ]
+            },
+            {
+              "id": "game_room",
+              "name": "Game Room",
+              "group": "light.game_room_lights",
+              "lights": [
+                {
+                  "entity": "light.game_room_lamp",
+                  "name": "Lamp"
+                }
+              ]
+            },
+            {
+              "id": "guest_room",
+              "name": "Guest Room",
+              "group": "light.guest_room_lights",
+              "lights": [
+                {
+                  "entity": "light.guest_room_lamp",
+                  "name": "Lamp"
+                },
+                {
+                  "entity": "light.guest_room_nightstand",
+                  "name": "Nightstand"
+                }
+              ]
+            },
+            {
+              "id": "study",
+              "name": "Study",
+              "group": "light.study_lights",
+              "lights": [
+                {
+                  "entity": "light.study_nightstand",
+                  "name": "Nightstand"
+                },
+                {
+                  "entity": "light.study_floor_lamp",
+                  "name": "Floor Lamp"
+                }
+              ]
+            },
+            {
+              "id": "nursery",
+              "name": "Nursery",
+              "group": "light.nursery_lights",
+              "lights": [
+                {
+                  "entity": "light.nursery_floor_lamp",
+                  "name": "Floor"
+                },
+                {
+                  "entity": "light.nursery_changing_table",
+                  "name": "Changing Table"
+                },
+                {
+                  "entity": "light.nursery_bookshelf",
+                  "name": "Bookshelf"
+                }
+              ],
+              "nursery": true,
+              "extras": [
+                {
+                  "entity": "switch.nursery_hatch_brown_noise",
+                  "name": "Hatch brown noise"
+                },
+                {
+                  "entity": "switch.noor_s_bedtime",
+                  "name": "Noor's bedtime (all lamps off)"
+                }
+              ]
+            }
+          ],
+          "scenes": [
+            {
+              "entity": "scene.turn_on_lights",
+              "name": "Lights on"
+            },
+            {
+              "entity": "scene.turn_off_lights",
+              "name": "Lights off"
+            },
+            {
+              "entity": "scene.i_m_home",
+              "name": "I'm home"
+            },
+            {
+              "entity": "scene.i_m_leaving",
+              "name": "I'm leaving"
+            }
+          ],
+          "climate": [
+            {
+              "entity": "climate.downstairs",
+              "name": "Downstairs",
+              "hold": "input_datetime.climate_hold_until_downstairs"
+            },
+            {
+              "entity": "climate.upstairs",
+              "name": "Upstairs",
+              "hold": "input_datetime.climate_hold_until_upstairs"
+            }
+          ],
+          "security": [
+            {
+              "entity": "lock.living_room_front_door",
+              "name": "Front Door",
+              "kind": "lock",
+              "battery": "sensor.living_room_front_door_battery_level"
+            },
+            {
+              "entity": "cover.garage_door",
+              "name": "Garage",
+              "kind": "cover",
+              "door": "binary_sensor.garage_door_door_open"
+            }
+          ],
+          "appliances": [
+            {
+              "name": "Washer",
+              "status": "sensor.laundry_washer_current_status",
+              "active_states": [
+                "running",
+                "rinsing",
+                "spinning",
+                "drying",
+                "prewash",
+                "detecting",
+                "dispensing",
+                "soaking",
+                "steam_softening",
+                "add_drain",
+                "detergent_amount",
+                "refreshing",
+                "rinse_hold",
+                "pause",
+                "frozen_prevent_running",
+                "frozen_prevent_pause",
+                "frozen_prevent_initial"
+              ],
+              "done_states": [
+                "end"
+              ],
+              "remaining": "sensor.laundry_washer_remaining_time",
+              "remaining_kind": "timestamp",
+              "total": "sensor.laundry_washer_total_time",
+              "remote": "binary_sensor.laundry_washer_remote_start"
+            },
+            {
+              "name": "Dryer",
+              "status": "sensor.laundry_dryer_current_status",
+              "active_states": [
+                "running",
+                "cooling",
+                "detecting",
+                "wrinkle_care",
+                "pause"
+              ],
+              "done_states": [
+                "end"
+              ],
+              "remaining": "sensor.laundry_dryer_remaining_time",
+              "remaining_kind": "timestamp",
+              "total": "sensor.laundry_dryer_total_time",
+              "remote": "binary_sensor.laundry_dryer_remote_start"
+            },
+            {
+              "name": "Dishwasher",
+              "status": "sensor.kitchen_dishwasher_operating_mode",
+              "active_states": [
+                "Cycle Active",
+                "Delay",
+                "Paused"
+              ],
+              "done_states": [
+                "Cycle Complete"
+              ],
+              "remaining": "sensor.kitchen_dishwasher_time_remaining",
+              "remaining_kind": "hours",
+              "remote": "binary_sensor.kitchen_dishwasher_remote_start_enable"
+            },
+            {
+              "name": "Oven",
+              "status": "sensor.kitchen_oven_current_state",
+              "idle_states": [
+                "Off"
+              ],
+              "remaining": "sensor.kitchen_oven_cook_time_remaining",
+              "remaining_kind": "hours",
+              "remote": "binary_sensor.kitchen_oven_remote_enabled"
+            },
+            {
+              "name": "Microwave",
+              "status": "sensor.kitchen_microwave_state_status",
+              "active_states": [
+                "On",
+                "Paused"
+              ],
+              "done_states": [
+                "Completed"
+              ],
+              "remote": "binary_sensor.kitchen_microwave_remote_enable"
+            },
+            {
+              "name": "Litter box",
+              "status": "vacuum.laundry_milos_poop_can_litter_box",
+              "active_states": [
+                "cleaning"
+              ]
+            }
+          ],
+          "details": [
+            {
+              "entity": "binary_sensor.kitchen_refrigerator_door",
+              "name": "Fridge door"
+            },
+            {
+              "entity": "sensor.kitchen_refrigerator_water_filter",
+              "name": "Fridge water filter"
+            }
+          ],
+          "grocery": "todo.shopping_list",
+          "calendars": [],
+          "media": [
+            {
+              "entity": "media_player.living_room_homepod",
+              "name": "Living Room"
+            },
+            {
+              "entity": "media_player.master_bedroom_homepod",
+              "name": "Bedroom"
+            },
+            {
+              "entity": "media_player.living_room_tv_box",
+              "name": "TV"
+            }
+          ],
+          "cameras": [
+            {
+              "entity": "camera.outdoor_front_door_live_view",
+              "name": "Front Door"
+            },
+            {
+              "entity": "camera.garage_door_camera",
+              "name": "Garage"
+            }
+          ],
+          "doorbell": {
+            "event": "event.outdoor_front_door_ding",
+            "camera": "camera.outdoor_front_door_live_view"
+          },
+          "weather": "weather.forecast_home",
+          "prayer": "sensor.next_prayer",
+          "kiosk_status": {
+            "voice": "assist_satellite.820kiosk_assist_satellite",
+            "charger": "switch.kiosk_charger",
+            "battery": "sensor.kiosk_battery_level",
+            "rule": "input_boolean.kiosk_charging_rule",
+            "motion": "binary_sensor.820kiosk_motion",
+            "connectivity": "binary_sensor.820kiosk_connectivity"
+          },
+          "overrides": [
+            {
+              "entity": "switch.adhan_pause",
+              "name": "Pause prayer calls",
+              "confirm": true
+            },
+            {
+              "entity": "switch.skip_evening_lights_tonight",
+              "name": "Skip evening lights tonight",
+              "confirm": true
+            },
+            {
+              "entity": "input_boolean.kiosk_charging_rule",
+              "name": "Tablet charging rule",
+              "confirm": true
+            },
+            {
+              "entity": "input_boolean.kiosk_sustained_wake",
+              "name": "Tablet wake on motion",
+              "confirm": true
+            }
+          ],
+          "diagnostics": [
+            {
+              "entity": "sensor.kiosk_battery_level",
+              "name": "Tablet battery"
+            },
+            {
+              "entity": "sensor.820kiosk_battery_temperature",
+              "name": "Tablet battery temperature"
+            },
+            {
+              "entity": "binary_sensor.820kiosk_connectivity",
+              "name": "Tablet connected"
+            },
+            {
+              "entity": "binary_sensor.system_networkpi",
+              "name": "networkpi reachable"
+            },
+            {
+              "entity": "sensor.living_room_front_door_battery_level",
+              "name": "Front door battery"
+            }
+          ],
+          "guest": {
+            "rooms": [
+              "living_room",
+              "kitchen"
+            ],
+            "media": [
+              "media_player.living_room_homepod"
+            ],
+            "climate": [
+              {
+                "entity": "climate.upstairs",
+                "name": "Upstairs",
+                "min": 68,
+                "max": 76
+              }
+            ]
+          }
+        }
+      ]
+    }
   ]
 }

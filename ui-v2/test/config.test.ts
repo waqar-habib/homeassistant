@@ -65,3 +65,12 @@ describe('policyFor', () => {
     for (const id of ['lock.living_room_front_door', 'cover.garage_door', 'climate.downstairs', 'switch.adhan_pause']) expect(w('family').has(id), id).toBe(false);
   });
 });
+
+describe('style rules learned from screenshots', () => {
+  it('uses no CSS multi-column layout: WebKit does not paint it reliably with blurred cards', () => {
+    const offenders = sources('src')
+      .filter((f) => /\.(ts|css)$/.test(f))
+      .filter((f) => /(^|[\s;{])(columns|column-count|column-width)\s*:/m.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+});

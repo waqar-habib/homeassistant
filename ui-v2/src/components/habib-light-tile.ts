@@ -22,6 +22,9 @@ export class HabibLightTile extends HabibElement {
     shared,
     css`
       .drawer { display: grid; gap: 4px; }
+      /* Summary tiles are narrow: icon above the name, so the name gets the full width. */
+      .simple button.plain { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+      .simple button.plain .grow { width: 100%; }
       .simple .name { white-space: normal; }
       .tile.armed .sub { color: var(--lg-text-lighting); font-weight: 600; }
     `,

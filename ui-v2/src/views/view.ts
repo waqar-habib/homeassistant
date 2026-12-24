@@ -13,10 +13,9 @@ export abstract class HabibView extends HabibElement {
       .grid { display: grid; gap: var(--lg-gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
       .stack { display: grid; gap: var(--lg-gap); align-content: start; }
       .column { display: grid; gap: var(--lg-gap); max-width: 640px; margin: 0 auto; }
-      .wide { grid-column: 1 / -1; column-span: all; }
-      .masonry { columns: 300px; column-gap: var(--lg-gap); }
-      .masonry > * { display: block; break-inside: avoid; margin-bottom: var(--lg-gap); }
-      .masonry > .row { display: flex; }
+      .wide { grid-column: 1 / -1; }
+      /* Explicit columns: CSS multi-column layout does not split reliably with blurred cards in WebKit. */
+      .home { display: grid; gap: var(--lg-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; }
       .quick { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
       h2 { margin: 0 0 10px; font-size: 1rem; }
     `,

@@ -161,6 +161,7 @@
 | I155 | 2026-12-24 | UI v2: Home Assistant has no `calendar.` entity | The family Calendar view and the tablet agenda show "No calendar connected" | Open. Owner names the family calendar; connecting it adds credentials (Tier 3) |
 | I156 | 2026-12-24 | No script ends a climate manual hold | UI v2 shows the hold but offers no "resume" (design spec 5.4) | Open. Add `script.climate_resume_now` (setpoints, Tier 3) |
 | I157 | 2026-12-24 | `CLAUDE.md` environment table is stale: Core is 2026.12.3; the Habib Glass cards and dashboard row were removed 2026-12-23 | Sessions start from wrong facts | Open. Update the table |
+| I158 | 2026-12-25 | Kitchen tablet offline since 10:27 (ESPHome entities unavailable, remote admin does not answer at 19:39). `sensor.kiosk_battery_level` (Companion app) stopped at 76% at 02:08, so the 30% rule never saw a low battery and the plug stayed off. Probably a flat battery, not confirmed. The same reading gap was seen on 12-23 (I153) | No kitchen dashboard; blocks the tablet part of the PG Dash plan | Open. Owner: plug the tablet in or switch `switch.kiosk_charger` on. Suggested fix: treat a battery reading older than about 60 minutes as unknown and fall back to `sensor.820kiosk_battery` |
 
 ### v2.0 status update (2026-12-22, plan Task 11)
 

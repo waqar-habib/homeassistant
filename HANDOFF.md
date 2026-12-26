@@ -1,3 +1,11 @@
+# UPDATE (2026-12-25 evening CST, Pi 5 Terminal): PG Dash (Next) planned, not deployed
+
+**Done:** plan draft v0.1 `docs/superpowers/plans/2026-12-25-pg-dash-next.md` with config and wrapper (D167, M29). Liquid Glass UI v2.0 is on hold. Note `docs/sessions/2026-12-25-pg-dash-plan.md`.
+**Pi 5:** no config change. **networkpi:** not touched.
+**Next step (resume point):** owner GREEN LIGHT, then plan Task 1.
+**Blockers:** kitchen tablet offline since 10:27 (I158); blocks Task 7 only.
+**Still open:** v2.0 soak check and tag `v2.4.0`; I153 to I157.
+
 # UPDATE (2026-12-24 13:11 CST, Pi 5 Terminal): session closed, owner leaving
 
 **Pi 5:** no config change. "I'm Leaving" scene run at 13:12 on request (lamps off; garage still open). 12-23 Isha skip verified by trace. At 13:11: locks locked, garage open since 13:08, tablet 72%.

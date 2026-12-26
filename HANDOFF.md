@@ -1,3 +1,11 @@
+# UPDATE (2026-12-26 01:00 CST, Pi 5 Terminal): PG Dash (Next) deployed next to HomeDeck
+
+**Done:** plan Tasks 1 to 5 (D168, M29). `/pg-dash` and `/guest-home` live, PG Dash pinned at 3.6.0, daily check 09:42, doorbell automation, suite `pg_dash` 9/9. Note `docs/sessions/2026-12-26-pg-dash-deploy.md`.
+**Pi 5:** no restart. HomeDeck unchanged. Backup `4b71154d`. **networkpi:** not touched.
+**Next step (resume point):** owner checks both iPhones and the MacBook (plan Task 6); check the HA log for new `pg-dash-next.js` errors (I159).
+**Blockers:** kitchen tablet offline (I158); blocks Task 7 only.
+**Still open:** v2.0 soak check and tag `v2.4.0`; I153 to I157; HomeDeck 0.27.0 review (I160).
+
 # UPDATE (2026-12-25 evening CST, Pi 5 Terminal): PG Dash (Next) planned, not deployed
 
 **Done:** plan draft v0.1 `docs/superpowers/plans/2026-12-25-pg-dash-next.md` with config and wrapper (D167, M29). Liquid Glass UI v2.0 is on hold. Note `docs/sessions/2026-12-25-pg-dash-plan.md`.

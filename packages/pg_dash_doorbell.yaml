@@ -1,0 +1,43 @@
+# Doorbell on the kitchen tablet (D167): a ring opens the front door camera in PG Dash, Home returns after a minute.
+# PG Dash follows input_text.kitchen_tablet_page (the tablet's "Follow a helper" setting). While the tablet shows
+# HomeDeck, only the screensaver closes. Tests: tests/ha/suites/pg_dash.yaml.
+
+input_text:
+  kitchen_tablet_page:
+    name: "Kitchen tablet page"
+    icon: mdi:tablet-dashboard
+
+automation:
+  - id: pg_dash_doorbell_on_tablet
+    alias: "PG Dash: doorbell on tablet"
+    description: "A front door ring opens the front door camera on the kitchen tablet for a minute."
+    mode: restart
+    triggers:
+      - trigger: event.received
+        target:
+          entity_id: event.outdoor_front_door_ding
+        options:
+          event_type:
+            - ring
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.820kiosk_screensaver_active
+        continue_on_error: true
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_tablet_page
+        data:
+          value: ""
+        note: "PG Dash reacts only to a change, so a second ring needs a blank first."
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_tablet_page
+        data:
+          value: camera.outdoor_front_door_live_view
+      - delay: "00:01:00"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_tablet_page
+        data:
+          value: home

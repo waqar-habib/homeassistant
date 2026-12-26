@@ -1,0 +1,108 @@
+{
+ "views": [{
+  "title": "Home", "path": "home", "type": "panel",
+  "cards": [{
+   "type": "custom:habib-pg-dash",
+   "card": {
+    "type": "custom:pg-dash-next",
+    "weather": "weather.forecast_home",
+    "common_rooms": ["living_room", "kitchen", "master"],
+    "exclude": [
+     "lock.804_front_door", "sensor.804_front_door_battery", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep",
+     "input_boolean.arrival_804_live", "input_boolean.arrival_804_armed_waqar", "input_boolean.arrival_804_armed_maham", "script.arrival_804_notify",
+     "input_boolean.arrival_garage_live", "input_boolean.arrival_garage_armed_waqar", "input_boolean.arrival_garage_armed_maham", "script.arrival_garage_notify",
+     "input_boolean.adhan_enabled", "input_boolean.evening_away_running", "input_boolean.garage_left_open_notified", "input_boolean.skip_evening_lights",
+     "input_boolean.kiosk_charging_rule", "input_boolean.kiosk_sustained_wake", "script.adhan_play", "script.notify_household",
+     "script.climate_adaptive_apply", "script.climate_adaptive_restore", "script.kiosk_admin_alert", "script.kiosk_charging_alert",
+     "button.kitchen_dishwasher_remote_start_command_start_resume", "button.kitchen_dishwasher_remote_start_command_pause", "button.kitchen_dishwasher_remote_start_command_cancel",
+     "switch.hatch", "switch.kiosk_charger", "light.820kiosk_screen", "light.guest_room_lamp", "scene.away", "media_player.living_room_tv"
+    ],
+    "names": {
+     "cover.garage_door": "Garage Door", "binary_sensor.garage_door_door_open": "Garage Door",
+     "camera.garage_door_camera": "Garage", "camera.outdoor_front_door_live_view": "Front Door",
+     "climate.downstairs": "Downstairs", "climate.upstairs": "Upstairs",
+     "media_player.nursery_hatch_media_player": "Noor's Hatch", "switch.nursery_hatch_brown_noise": "Noor's Hatch brown noise",
+     "scene.nursery_hatch_brown_noise": "Hatch Brown Noise", "scene.nursery_hatch_brahms_lullaby": "Hatch Lullaby"
+    }
+   },
+   "base": {
+    "updatedAt": 1798250400000,
+    "navV": 6, "homeV": 2, "motionV": 1, "learned": true, "updateNotice": false, "showIds": false,
+    "skin": "flat", "theme": "auto", "accent": "blue", "animations": true, "homeStyle": "classic",
+    "saver": {"v": 2, "kind": "none", "rules": []},
+    "confirmSecurity": true, "energy": null, "alarm": "off",
+    "weather": "weather.forecast_home", "inside": "climate.downstairs", "liveCameras": [],
+    "rooms": "all",
+    "roomsOff": ["automation_switches", "appliances", "security", "climate", "system", "804_offsite", "formal_living", "laundry"],
+    "protect": {"ids": ["lock.living_room_front_door", "cover.garage_door"], "arm": "armed_away"},
+    "allOffSkip": ["light.nursery_changing_table", "light.nursery_floor_lamp", "light.nursery_bookshelf", "light.nursery_lights", "media_player.nursery_hatch_media_player"],
+    "askFirst": [
+     "light.nursery_changing_table", "light.nursery_floor_lamp", "light.nursery_bookshelf", "light.nursery_lights",
+     "switch.nursery_hatch_brown_noise", "scene.nursery_hatch_brown_noise", "scene.nursery_hatch_brahms_lullaby",
+     "switch.noor_s_bedtime", "script.nursery_bedtime", "scene.story_time",
+     "switch.adhan_pause", "script.adhan_pause", "switch.skip_evening_lights_tonight"
+    ],
+    "placed": {"climate.downstairs": "living_room", "climate.upstairs": "game_room"},
+    "roomSensors": {
+     "living_room|temperature": "sensor.downstairs_thermostat_temperature",
+     "game_room|temperature": "sensor.upstairs_thermostat_temperature"
+    },
+    "haCards": [{
+     "id": "prayer", "name": "Prayer times",
+     "yaml": "type: custom:islamic-prayer-times-card\nlayout: vertical\nlanguage: auto\ntime_format: auto\nentities:\n  fajr: sensor.living_room_adhan_fajr_prayer\n  dhuhr: sensor.living_room_adhan_dhuhr_prayer\n  asr: sensor.living_room_adhan_asr_prayer\n  maghrib: sensor.living_room_adhan_maghrib_prayer\n  isha: sensor.living_room_adhan_isha_prayer\n"
+    }]
+   },
+   "displays": [
+    {
+     "kind": "iphone", "users": ["Waqar Habib"],
+     "profile": {
+      "id": "habib-waqar-phone", "name": "Waqar's iPhone", "updatedAt": 1798267855000,
+      "os": "ios", "deviceType": "phone", "person": "person.waqar_habib", "room": null, "showIds": true, "idleHome": 0, "dockPhone": "bottom",
+      "services": ["rooms", "climate", "weather", "media", "security", "tasks", "alerts"],
+      "roomsOff": ["automation_switches", "security", "climate", "system", "804_offsite", "formal_living", "laundry"],
+      "shortcuts": ["scene.turn_on_lights", "scene.turn_off_lights", "scene.i_m_home", "scene.i_m_leaving", "switch.adhan_pause", "switch.skip_evening_lights_tonight"],
+      "hidden": {"home-cards": ["card.chores", "card.todo", "card.camera", "card.sports", "card.energy", "card.shades"]}
+     }
+    },
+    {
+     "kind": "mac", "users": ["Macbook", "Waqar Habib"],
+     "profile": {
+      "id": "habib-macbook", "name": "MacBook", "updatedAt": 1798250400000,
+      "os": "computer", "deviceType": "desktop", "deviceSize": "pc-large", "person": "person.waqar_habib", "room": null, "showIds": true, "idleHome": 0, "dockWide": "left",
+      "services": ["rooms", "climate", "weather", "media", "security", "tasks", "alerts"],
+      "roomsOff": ["automation_switches", "security", "climate", "system", "804_offsite", "formal_living", "laundry"],
+      "shortcuts": ["scene.turn_on_lights", "scene.turn_off_lights", "scene.i_m_home", "scene.i_m_leaving", "switch.adhan_pause", "switch.skip_evening_lights_tonight"],
+      "hidden": {"home-cards": ["card.chores", "card.camera", "card.sports", "card.energy", "card.shades"]}
+     }
+    },
+    {
+     "kind": "iphone", "users": ["Maham Habib"],
+     "profile": {
+      "id": "habib-maham-phone", "name": "Maham's iPhone", "updatedAt": 1798267855000,
+      "os": "ios", "deviceType": "phone", "person": "person.maham_habib", "room": null, "defaultPage": "home", "idleHome": 0, "dockPhone": "bottom",
+      "services": ["rooms", "tasks"],
+      "shortcuts": ["light.living_room_lights", "light.kitchen_lights", "light.master_bedroom_lights", "scene.turn_off_lights", "scene.i_m_home", "scene.i_m_leaving", "switch.noor_s_bedtime", "scene.story_time"],
+      "homeLayout": {"phone": ["glance", "sc", "todo", "status", "agenda", "people", "hacards"]},
+      "hidden": {"home-cards": ["card.chores", "card.todo", "card.camera", "card.sports", "card.energy", "card.shades", "card.media"]}
+     }
+    },
+    {
+     "kind": "android", "users": ["820 Kiosk"],
+     "profile": {
+      "id": "habib-kitchen-tablet", "name": "Kitchen tablet", "updatedAt": 1798250400000,
+      "os": "android", "deviceType": "tablet", "deviceSize": "medium", "room": "kitchen", "pageHelper": "input_text.kitchen_tablet_page", "defaultPage": "home", "idleHome": 120, "dockWide": "left",
+      "services": ["rooms", "climate", "weather", "media", "security", "tasks"],
+      "roomsOff": ["automation_switches", "appliances", "security", "climate", "system", "804_offsite", "formal_living", "laundry", "nursery"],
+      "shortcuts": ["light.living_room_lights", "light.kitchen_lights", "light.master_bedroom_lights", "scene.turn_on_lights", "scene.turn_off_lights", "scene.i_m_home", "scene.i_m_leaving"],
+      "homeLayout": {"wide": [["clock", "glance", "people", "agenda"], ["room", "todo", "media"], ["status", "sc", "hacards"]]},
+      "hidden": {
+       "home-cards": ["card.chores", "card.camera", "card.sports", "card.energy", "card.shades"],
+       "room:master": ["media_player.nursery_hatch_media_player", "switch.nursery_hatch_brown_noise", "scene.nursery_hatch_brown_noise", "scene.nursery_hatch_brahms_lullaby"],
+       "players": ["media_player.nursery_hatch_media_player"]
+      }
+     }
+    }
+   ]
+  }]
+ }]
+}

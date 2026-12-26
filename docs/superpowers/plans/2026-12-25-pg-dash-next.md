@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** Draft v0.1, 2026-12-25. Nothing is installed. v1.0 on the owner's GREEN LIGHT.
+**Status:** v1.0, GREEN LIGHT 2026-12-26 (D168). Tasks 1 to 5 done; Task 6 waits for the owner's device checks; Task 7 waits for the tablet (I158). The live config is `dashboards/pg-dash/`, not the attachment (I159). Session note: `docs/sessions/2026-12-26-pg-dash-deploy.md`.
 
 **Goal:** Put PG Dash (Next) 3.6.0 on both iPhones, the MacBook and the kitchen tablet, each with its own ready-made setup, next to HomeDeck until the owner cuts over.
 
@@ -199,7 +199,7 @@ HomeDeck's removal is a separate Tier 3 decision.
 
 1. Delete dashboards `pg-dash` and `guest-home` and the wrapper resource.
 2. `ha_manage_hacs(action="remove", repository_id="power-geek-tech/pg-dash-next")`.
-3. `git revert -m 1` the merge, `ha core check`, reload automations and shell commands.
+3. `git revert -m 1` the merge of `feat/pg-dash`, `ha core check`, reload automations and shell commands.
 4. Full restore only if needed: backup `pre-pg-dash`.
 
 Each user's saved PG Dash settings stay in HA storage and do nothing.

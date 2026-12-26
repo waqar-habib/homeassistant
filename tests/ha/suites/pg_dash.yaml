@@ -1,0 +1,12 @@
+# PG Dash (Next) dashboard. Read only: nothing is switched, opened or unlocked.
+title: PG Dash
+cases:
+  - {name: "safety settings, no missing devices, reviewed version", type: command, argv: [python3, -c, "import sys,json; sys.path.insert(0,'tests/ha'); import run; print(json.loads(run.call('POST','/services/shell_command/pg_dash_check?return_response',{})[1])['service_response']['stdout'])"], expect: '^\{"problems": \[\]\}$'}
+  - {name: "the check catches unsafe settings", type: command, argv: [python3, tests/ha/test_pg_dash_check.py], expect: '\nOK$'}
+  - {name: "PG Dash and Guest pages exist", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; p=run.ws_call({'type':'get_panels'}); print('pg-dash' in p, 'guest-home' in p)"], expect: "^True True$"}
+  - {name: "both card files registered", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; u=' '.join(r['url'] for r in run.ws_call({'type':'lovelace/resources'})); print('/pg-dash-next.js' in u, '/habib-pg-dash.' in u)"], expect: "^True True$"}
+  - {name: "live pages match the saved files", type: command, argv: [python3, -c, "import sys,json; sys.path.insert(0,'tests/ha'); import run; print(*[run.ws_call({'type':'lovelace/config','url_path':u})==json.load(open('dashboards/pg-dash/'+f)) for u,f in (('pg-dash','dashboard.json'),('guest-home','guest.json'))])"], expect: "^True True$"}
+  - {name: "daily check is on", type: state, entity_id: automation.pg_dash_daily_safety_check, expect: "^on$"}
+  - {name: "check command registered", type: service_exists, service: shell_command.pg_dash_check}
+  - {name: "tablet page helper exists", type: state, entity_id: input_text.kitchen_tablet_page}
+  - {name: "doorbell on tablet is on", type: state, entity_id: automation.pg_dash_doorbell_on_tablet, expect: "^on$"}

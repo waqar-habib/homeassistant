@@ -1,0 +1,38 @@
+# PG Dash safety check (D167). Notice only; controls no device and changes no setting.
+# tools/pg_dash_check.py: 804 door hidden, Nursery and Hatch held out of All off, lock and garage ask first,
+# nothing points at a missing device, installed version reviewed. Daily 09:42, notice only on failure.
+# Tests: tests/ha/suites/pg_dash.yaml.
+
+shell_command:
+  pg_dash_check: >-
+    python3 /config/tools/pg_dash_check.py
+    --known={{ states | map(attribute='entity_id') | join(',') }}
+    --nursery={{ area_entities('nursery') | select('match', 'light\.') | join(',') }}
+
+automation:
+  - id: pg_dash_daily_safety_check
+    alias: "PG Dash: daily safety check"
+    description: "09:42 daily. Checks PG Dash's safety settings and version. Notifies only on failure."
+    mode: single
+    trace:
+      stored_traces: 10
+    triggers:
+      - trigger: time
+        at: "09:42:00"
+    actions:
+      - action: shell_command.pg_dash_check
+        response_variable: probe
+        continue_on_error: true
+      - variables:
+          result: "{{ (probe.stdout | default('{}') | from_json(default={})) if probe is defined else {} }}"
+          problems: "{{ result.problems if result and 'problems' in result else ['the check could not run'] }}"
+      - condition: template
+        value_template: "{{ problems | length > 0 }}"
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "PG Dash"
+          message: "PG Dash check failed: {{ problems | join('; ') }}. HomeDeck still works. Ask Claude to fix PG Dash."
+          to: waqar
+          level: quiet  # self-tests are always quiet (D158)
+          group: pg_dash

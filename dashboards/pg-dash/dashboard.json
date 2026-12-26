@@ -56,12 +56,12 @@
     {
      "kind": "iphone", "users": ["Waqar Habib"],
      "profile": {
-      "id": "habib-waqar-phone", "name": "Waqar's iPhone", "updatedAt": 1798250400000,
+      "id": "habib-waqar-phone", "name": "Waqar's iPhone", "updatedAt": 1798267855000,
       "os": "ios", "deviceType": "phone", "person": "person.waqar_habib", "room": null, "showIds": true, "idleHome": 0, "dockPhone": "bottom",
       "services": ["rooms", "climate", "weather", "media", "security", "tasks", "alerts"],
       "roomsOff": ["automation_switches", "security", "climate", "system", "804_offsite", "formal_living", "laundry"],
       "shortcuts": ["scene.turn_on_lights", "scene.turn_off_lights", "scene.i_m_home", "scene.i_m_leaving", "switch.adhan_pause", "switch.skip_evening_lights_tonight"],
-      "hidden": {"home-cards": ["card.chores", "card.camera", "card.sports", "card.energy", "card.shades"]}
+      "hidden": {"home-cards": ["card.chores", "card.todo", "card.camera", "card.sports", "card.energy", "card.shades"]}
      }
     },
     {
@@ -78,12 +78,12 @@
     {
      "kind": "iphone", "users": ["Maham Habib"],
      "profile": {
-      "id": "habib-maham-phone", "name": "Maham's iPhone", "updatedAt": 1798250400000,
+      "id": "habib-maham-phone", "name": "Maham's iPhone", "updatedAt": 1798267855000,
       "os": "ios", "deviceType": "phone", "person": "person.maham_habib", "room": null, "defaultPage": "home", "idleHome": 0, "dockPhone": "bottom",
       "services": ["rooms", "tasks"],
       "shortcuts": ["light.living_room_lights", "light.kitchen_lights", "light.master_bedroom_lights", "scene.turn_off_lights", "scene.i_m_home", "scene.i_m_leaving", "switch.noor_s_bedtime", "scene.story_time"],
       "homeLayout": {"phone": ["glance", "sc", "todo", "status", "agenda", "people", "hacards"]},
-      "hidden": {"home-cards": ["card.chores", "card.camera", "card.sports", "card.energy", "card.shades", "card.media"]}
+      "hidden": {"home-cards": ["card.chores", "card.todo", "card.camera", "card.sports", "card.energy", "card.shades", "card.media"]}
      }
     },
     {

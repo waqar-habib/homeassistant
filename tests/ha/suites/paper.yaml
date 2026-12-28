@@ -11,3 +11,7 @@ cases:
   - {name: "HomeDeck is still there", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; print('homedeck' in run.ws_call({'type':'get_panels'}))"], expect: "^True$"}
   - {name: "daily check is on", type: state, entity_id: automation.paper_daily_safety_check, expect: "^on$"}
   - {name: "check command registered", type: service_exists, service: shell_command.paper_check}
+  - {name: "doorbell wakes the tablet", type: state, entity_id: automation.paper_doorbell_on_tablet, expect: "^on$"}
+  - {name: "Paper is the default page", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; print(run.ws_call({'type':'frontend/get_system_data','key':'core'})['value']['default_panel'])"], expect: "^paper-home$"}
+  - {name: "both people have a photo", type: template, template: "{{ state_attr('person.waqar_habib','entity_picture') and state_attr('person.maham_habib','entity_picture') and true }}", expect: "^True$"}
+  - {name: "Hijri date matches the Prayer Times card's calendar", type: command, argv: [node, -e, "import('/config/www/habib/paper/core.js').then(k=>console.log(k.hijri(new Date())))"], expect: '^\d{1,2} [A-Z][A-Za-z -]+ 14\d\d AH$'}

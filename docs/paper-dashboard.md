@@ -17,6 +17,9 @@ A modular control centre with a plain paper look (D169). One custom card, no bui
 3. **Amber means on, clay means now or selected, green means secure, red means act.** Always with a word next to it.
 4. **Safety:** Nursery and Tonight switches need a second tap within 4 seconds. Lock and garage open a sheet. 804 is blocked in code. An unknown user gets the guest view.
 5. The tablet shell has blur off, and it returns to Today after 2 minutes.
+6. **Top bar:** while Paper is on screen it sets Home Assistant's bar and page colours (`_chrome` in `habib-paper.js`), tells the phone app (`theme-update`), and restores everything on leaving. Dialogs keep Home Assistant's own colours.
+7. **Date card** always leads Today and cannot be moved or removed. The Hijri date uses the Umm al-Qura calendar and changes at midnight, like the Prayer Times page.
+8. **Cameras:** a camera with `"live_only": true` has no still picture. It plays by itself when its card opens, stops after 30 seconds, and its last frame is kept on that device only. The arrows button opens Home Assistant's full view.
 
 ## Change something
 
@@ -29,7 +32,8 @@ A modular control centre with a plain paper look (D169). One custom card, no bui
 - `node --test tests/ui/paper-core.test.mjs` (rules)
 - `tests/ui/paper/browser.mjs` (real browser, mock data; CI runs it in WebKit as `paper-ui`)
 - `python3 tests/ha/run.py paper` (live, read only)
+- On the tablet: `evalJs` through the kiosk gateway can press Paper's own tabs before a screenshot (`c._go('doors')`)
 
 ## Rollback
 
-Delete the `paper-home` dashboard and the `/local/habib/paper/` resource, revert the merge, reload automations and shell commands. HomeDeck is not affected.
+Delete the `paper-home` dashboard and the `/local/habib/paper/` resource, revert the merge, reload automations and shell commands. Set the default page back to `homedeck` (`ha_config_set_dashboard(url_path="homedeck", set_default=true)` and `select.820kiosk_default_dashboard`).

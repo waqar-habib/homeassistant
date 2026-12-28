@@ -67,8 +67,8 @@ test('layouts: every default uses only real, allowed modules, once', () => {
   }
 });
 test('saved layouts: gone, forbidden and doubled modules are dropped', () => {
-  assert.deepEqual(K.resolveLayout([['day']], [['day', 'ghost', 'day'], ['lights']], ['day', 'lights']), [['day'], ['lights']]);
-  assert.deepEqual(K.resolveLayout([['day']], 'broken', ['day']), [['day']]);
+  assert.deepEqual(K.resolveLayout([['media']], [['media', 'ghost', 'media'], ['lights']], ['media', 'lights']), [['media'], ['lights']]);
+  assert.deepEqual(K.resolveLayout([['media']], 'broken', ['media']), [['media']]);
 });
 test('moving cards', () => {
   const l = [['a', 'b'], ['c']];
@@ -83,28 +83,38 @@ test('shells: phone, tablet, desk', () => {
   assert.equal(K.shellFor(1180, 'admin', true), 'rail');
   assert.equal(K.shellFor(1440, 'admin', false), 'side');
 });
-test('week and day numbers', () => {
-  assert.deepEqual(K.dayInfo(new Date(2026, 11, 28)), { week: 53, day: 362 });
-  assert.deepEqual(K.dayInfo(new Date(2027, 0, 1)), { week: 53, day: 1 });
-  assert.deepEqual(K.dayInfo(new Date(2026, 0, 1)), { week: 1, day: 1 });
+test('the date card always leads Today; 1.0 layouts are carried over', () => {
+  const all = ['date', 'prayers', 'lights'], std = [['date', 'prayers'], ['lights']];
+  assert.deepEqual(K.resolveLayout(std, [['lights', 'day']], all), [['date', 'lights', 'prayers']]);
+  assert.deepEqual(K.resolveLayout(std, [['prayers'], ['lights', 'date']], all), [['date', 'prayers'], ['lights']]);
+  assert.deepEqual(K.resolveLayout([['lights']], [['lights', 'date']], all), [['lights', 'date']]);
 });
-test('prayer timeline: order, next, yesterday\'s sensors after midnight, and tomorrow after Isha', () => {
-  const at = (d, h, m) => new Date(2026, 11, d, h, m).toISOString(), st = { n: { state: 'Fajr', attributes: { starts_at: at(28, 6, 16) } } };
-  [['f', 6, 16], ['d', 12, 32], ['i', 18, 49]].forEach(([e, h, m]) => (st[e] = { state: at(27, h, m) }));
+test('Hijri date matches the Prayer Times page', () => {
+  assert.equal(K.hijri(new Date(2026, 11, 28, 0, 54)), '19 Rajab 1448 AH');
+  assert.equal(K.hijri(new Date(2027, 0, 8, 12)), '30 Rajab 1448 AH');
+  assert.match(K.hijri(new Date(2027, 1, 20, 12)), /Ramadan 1448 AH$/);
+});
+test('prayer times: before Fajr, midday, after Isha, and no data', () => {
+  const at = (d, h, m) => new Date(2026, 11, d, h, m).toISOString(), n = (name, d, h, m) => ({ n: { state: name, attributes: { starts_at: at(d, h, m) } } }), day = {};
+  [['f', 6, 16], ['d', 12, 32], ['i', 18, 50]].forEach(([e, h, m]) => (day[e] = { state: at(27, h, m) }));
   const p = [{ entity: 'i', name: 'Isha' }, { entity: 'f', name: 'Fajr' }, { entity: 'd', name: 'Dhuhr' }];
-  const night = K.timeline(p, st, 'n', new Date(2026, 11, 28, 0, 18));
-  assert.deepEqual(night.map((x) => [x.name, x.past, !!x.next]), [['Fajr', false, true], ['Dhuhr', false, false], ['Isha', false, false]]);
-  const late = K.timeline(p, st, 'n', new Date(2026, 11, 27, 22, 0));
-  assert.ok(late.at(-1).tomorrow && late.at(-1).next && late.length === 4);
-  assert.equal(K.timeline(p, {}, 'n', new Date()).length, 0);
+  const night = K.prayerTimes(p, { ...day, ...n('Fajr', 28, 6, 16) }, 'n', new Date(2026, 11, 28, 0, 54));
+  assert.deepEqual(night.rows.map((r) => [r.name, r.past, !!r.next]), [['Fajr', false, true], ['Dhuhr', false, false], ['Isha', false, false]]);
+  assert.equal(K.span(night.next.minutes), '5 h 22 min');
+  assert.ok(Math.abs(night.next.progress - 0.53) < 0.01, String(night.next.progress));
+  const noon = K.prayerTimes(p, { ...day, ...n('Isha', 28, 18, 50) }, 'n', new Date(2026, 11, 28, 13, 0));
+  assert.equal(noon.next.name, 'Isha');
+  assert.deepEqual(noon.rows.map((r) => r.past), [true, true, false]);
+  const late = K.prayerTimes(p, { ...day, ...n('Fajr', 29, 6, 17) }, 'n', new Date(2026, 11, 28, 22, 0));
+  assert.ok(late.next.tomorrow && late.next.name === 'Fajr' && late.rows.length === 3 && late.next.at.getDate() === 29 && late.next.minutes === 497);
+  assert.equal(K.prayerTimes(p, {}, 'n', new Date()).next, null);
 });
-test('house line tells the truth', () => {
-  const v = K.viewConfig(cfg, 'admin');
-  assert.equal(K.houseLine(v, states).startsWith('Everyone is home. Doors are secure and'), true);
-  const open = { ...states, 'binary_sensor.garage_door_door_open': { state: 'on', attributes: {} } };
-  assert.match(K.houseLine(v, open), /Garage is open\./);
-  const blind = { ...states, 'lock.living_room_front_door': { entity_id: 'lock.living_room_front_door', state: 'unavailable', attributes: {} }, 'person.maham_habib': { state: 'unknown' } };
-  assert.ok(!/secure|home/.test(K.houseLine(v, blind)));
+test('requests of 2026-12-28: no battery in Family, a room icon per room', () => {
+  assert.ok(cfg.people.every((x) => !x.battery));
+  const icons = cfg.rooms.filter((r) => !r.nursery).map((r) => r.icon);
+  assert.ok(icons.every((i) => i && i !== 'bulb') && new Set(icons).size === icons.length);
+  const drawn = read('www/habib/paper/icons.js');
+  for (const i of [...icons, ...cfg.prayers.map((x) => x.icon)]) assert.match(drawn, new RegExp(`\\b${i}: '`));
 });
 test('thermostat steps keep limits and a 3 degree gap', () => {
   assert.deepEqual(K.stepBand({ low: 68, high: 76 }, 'low', 1, [60, 84]), { low: 69, high: 76 });

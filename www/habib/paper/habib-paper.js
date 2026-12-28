@@ -1,9 +1,9 @@
 // Paper: a modular control centre for Home Assistant. One Lovelace card (custom:habib-paper) in a panel view.
 // No build step. Bump VERSION in core.js, the ?v= below and the resource URL together: /local is cached for 31 days.
-import { LitElement, html, nothing, svg, classMap, live, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.1.1';
-import { styles } from './styles.js?v=1.1.1';
-import { icon, skyIcon, skyWord } from './icons.js?v=1.1.1';
+import { LitElement, html, nothing, classMap, live, repeat } from './lit-3.3.3.js';
+import * as K from './core.js?v=1.2.0';
+import { styles } from './styles.js?v=1.2.0';
+import { icon, skyIcon, skyWord } from './icons.js?v=1.2.0';
 
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
 const ARM_MS = 4000, ARM_GAP_MS = 350, WAIT_MS = 10000, IDLE_MS = 120000, HOLD_MS = 500, LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
@@ -31,6 +31,7 @@ class HabibPaper extends LitElement {
     this.prefs = { look: 'light', solid: false, ...readPrefs() };
     this._w = 0;
     this._saved = {};
+    this._todo = [];
     this._items = [];
     this._ticked = new Set();
     this._armed = null;
@@ -165,21 +166,26 @@ class HabibPaper extends LitElement {
     try {
       const got = await this._hass.connection.sendMessagePromise({ type: 'frontend/get_user_data', key: DATA_KEY });
       this._saved = got?.value?.layouts || {};
+      this._chosen = got?.value?.favorites;
       this.requestUpdate();
     } catch { /* the standard layout is fine */ }
   }
-  async _save(key, cols) {
+  _save(key, cols) {
     this._saved = { ...this._saved, [key]: cols };
+    this._store((v) => { v.layouts = { ...v.layouts, [key]: cols }; if (!cols) delete v.layouts[key]; });
+  }
+  _store(change) {
+    this._todo.push(change);
     this.requestUpdate();
     clearTimeout(this._saving);
     this._saving = setTimeout(async () => {
+      const todo = this._todo.splice(0);
       try {
-        // Read first and change only this page, so another device's newer pages are not written back to old ones.
-        const got = await this._hass.connection.sendMessagePromise({ type: 'frontend/get_user_data', key: DATA_KEY });
-        const layouts = { ...got?.value?.layouts, [key]: this._saved[key] };
-        if (!layouts[key]) delete layouts[key];
-        await this._hass.connection.sendMessagePromise({ type: 'frontend/set_user_data', key: DATA_KEY, value: { v: 1, layouts } });
-      } catch { this._say('The new layout could not be saved.'); }
+        // Read first and change only what was touched, so another device's newer pages are not written back to old ones.
+        const got = await this._hass.connection.sendMessagePromise({ type: 'frontend/get_user_data', key: DATA_KEY }), value = { ...got?.value, v: 1 };
+        todo.forEach((f) => f(value));
+        await this._hass.connection.sendMessagePromise({ type: 'frontend/set_user_data', key: DATA_KEY, value });
+      } catch { this._say('That change could not be saved.'); }
     }, 700);
   }
   _setPref(patch) {
@@ -268,6 +274,7 @@ class HabibPaper extends LitElement {
   }
 
   // ---------- layout ----------
+  get size() { return this.prefs.size || K.sizeFor(this.who, matchMedia('(pointer: coarse)').matches, Math.min(innerWidth, innerHeight)); }
   get shell() { return K.shellFor(this._w, this.who, matchMedia('(pointer: coarse)').matches); }
   get _key() { return `${K.layoutKey(this.shell)}:${this.page}`; }
   _layout() {
@@ -301,11 +308,12 @@ class HabibPaper extends LitElement {
     if (!this.c || !this._w) return nothing;
     const look = this.prefs.look === 'auto' ? (this._hass.themes?.darkMode ? 'night' : 'light') : this.prefs.look;
     this.setAttribute('look', look);
+    this.style.setProperty('--s', this.size);
     this.toggleAttribute('solid', !!this.prefs.solid);
     this.toggleAttribute('kiosk', this.who === 'kiosk');
     this._now = new Date(this._tick || Date.now());
     const shell = this.shell, page = this.pages.find((p) => p.id === this.page);
-    const cols = K.fitColumns(this._layout(), this.editing ? 9 : K.columnsFor(shell, this._w));
+    const cols = K.fitColumns(this._layout(), this.editing ? 9 : K.columnsFor(shell, this._w, this.size));
     const turn = this._turned; this._turned = false;
     const head = page.id !== 'today' || this.editing;                // the date card is Today's heading
     return html`<div class="app" data-shell=${shell}>
@@ -354,13 +362,15 @@ class HabibPaper extends LitElement {
   }
   _titleOf(id) {
     if (id.startsWith('room:')) return this.c.rooms.find((r) => r.id === id.slice(5))?.name;
-    return { date: 'Date and weather', prayers: 'Prayer times', attention: 'Worth a look', scenes: 'One tap', lights: 'Lights', climate: 'Climate', doors: 'Doors', media: 'Listening', shopping: 'Shopping', appliances: 'Appliances', weather: 'Weather', family: 'Family', cameras: 'Cameras', tonight: 'Tonight', nursery: 'Nursery', system: 'Behind the scenes' }[id];
+    return { date: 'Date and weather', prayers: 'Prayer times', favorites: 'Favorites', attention: 'Worth a look', scenes: 'One tap', lights: 'Lights', climate: 'Climate', doors: 'Doors', media: 'Listening', shopping: 'Shopping', appliances: 'Appliances', weather: 'Weather', family: 'Family', cameras: 'Cameras', tonight: 'Tonight', nursery: 'Nursery', system: 'Behind the scenes' }[id];
   }
   _module(id, cols, c) {
-    const kind = id.startsWith('room:') ? 'room' : id, body = this[`_m_${kind}`](id.slice(5));
+    const kind = id.startsWith('room:') ? 'room' : id, shut = this._isFolded(id);
+    this._at = id;                                                 // _head and _foldButton draw for this card
+    const body = shut ? this._folded(id) : this[`_m_${kind}`](id.slice(5));
     const i = cols[c].indexOf(id), title = this._titleOf(id);
     const pinned = id === K.PINNED && this.page === 'today' && c === 0, lead = cols[c][0] === K.PINNED && this.page === 'today' && c === 0;
-    return html`<article class=${classMap({ paper: true, edit: this.editing, drag: this._dragging === id })} data-module=${id} aria-label=${title}>
+    return html`<article class=${classMap({ paper: true, shut, edit: this.editing, drag: this._dragging === id })} data-module=${id} aria-label=${title}>
       ${this.editing && pinned ? html`<div class="arr"><b>${title}</b><span class="quiet">Stays on top</span></div>` : this.editing ? html`<div class="arr"><button class="grip" aria-label="Drag ${title}" @pointerdown=${(e) => this._grip(e, id)}>${icon('grip')}</button><b>${title}</b>
         ${[['up', i === (lead ? 1 : 0)], ['down', i === cols[c].length - 1], ...(cols.length > 1 ? [['left', c === 0], ['right', c === cols.length - 1]] : [])].map(([d, off]) => html`<button aria-label="Move ${title} ${d}" ?disabled=${off} @click=${() => this._step(id, d)}>${icon(d)}</button>`)}
         <button aria-label="Remove ${title}" data-remove @click=${() => this._save(this._key, K.removeModule(this._layout(), id))}>${icon('close')}</button></div>` : nothing}
@@ -377,22 +387,65 @@ class HabibPaper extends LitElement {
   _head(title, side) {
     // The page heading already says it: do not print the same word twice.
     const twice = title === this.pages.find((p) => p.id === this.page).title && !this.editing;
-    return twice && !side ? html`<h2 class="sr">${title}</h2>` : html`<header><h2>${twice ? html`<span class="sr">${title}</span>` : title}</h2>${side ?? nothing}</header>`;
+    return html`<header><h2>${twice ? html`<span class="sr">${title}</span>${side ? nothing : html`<span class="quiet">${{ climate: 'Now', weather: 'Now' }[this._at] || this._brief(this._at).text}</span>`}` : title}</h2>${side ?? nothing}${this._foldButton(title)}</header>`;
+  }
+  // A folded card keeps its name and one line of news. Remembered on this device, per page.
+  _isFolded(id) { return (this.prefs.folded || []).includes(`${this.page}/${id}`); }
+  _fold(id) {
+    const key = `${this.page}/${id}`, was = this.prefs.folded || [], shut = was.includes(key);
+    if (id === 'cameras') this._stopAll();
+    this._fire('haptic', 'selection');
+    this._setPref({ folded: shut ? was.filter((k) => k !== key) : [...was, key] });
+  }
+  _foldButton(title, shut = false) {
+    const id = this._at;
+    return this.editing ? nothing : html`<button class="fold" data-fold=${id} aria-expanded=${!shut} aria-label="${title}: ${shut ? 'open' : 'fold'} this card" @click=${() => this._fold(id)}>${icon('chev')}</button>`;
+  }
+  _folded(id) {
+    const b = this._brief(id), title = b.title || this._titleOf(id);
+    return html`<header><h2>${title}</h2><span class="quiet ${b.bad ? 'bad' : ''}">${b.text}</span>${this._foldButton(this._titleOf(id), true)}</header>`;
+  }
+  /** One card in a few words. */
+  _brief(id) {
+    const c = this.c, lit = (list) => list.filter((l) => this.st(l.entity)?.state === 'on').length, count = (list) => { const n = lit(list); return { text: !n ? 'Off' : list.length === 1 ? 'On' : `${n} on` }; };
+    const deg = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');
+    if (id.startsWith('room:')) return count(c.rooms.find((r) => r.id === id.slice(5)).lights);
+    switch (id) {
+      case 'date': { const s = this.st(c.weather); return { title: this._now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), text: K.offline(s) ? '' : `${deg(s.attributes.temperature)} ${skyWord(s.state)}` }; }
+      case 'prayers': { const { next } = K.prayerTimes(c.prayers, this._hass.states, c.next_prayer, this._now); return next ? { title: next.name, text: K.clock(next.at) } : { text: 'Not available' }; }
+      case 'favorites': return count(this._favorites());
+      case 'attention': { const n = K.attentionItems(c, this._hass.states).length; return { text: n ? `${n} to check` : 'All fine', bad: n > 0 }; }
+      case 'lights': return count(this._lightRooms().flatMap((r) => r.lights));
+      case 'nursery': return count(c.rooms.find((r) => r.nursery).lights);
+      case 'climate': return { text: c.climate.map((t) => deg(this.st(t.entity)?.attributes.current_temperature)).join(' / ') };
+      case 'doors': { const open = c.doors.map((d) => [d.name, K.doorView(d, this._hass.states)]).filter(([, v]) => !v.secure); return { text: open.length ? open.map(([n, v]) => `${n} ${v.word.toLowerCase()}`).join(', ') : 'All secure', bad: open.length > 0 }; }
+      case 'media': { const on = c.media.filter((m) => this.st(m.entity)?.state === 'playing').map((m) => m.name); return { text: on.length ? `Playing: ${on.join(', ')}` : 'Quiet' }; }
+      case 'shopping': { const n = this._items.filter((i) => i.status === 'needs_action').length; return { text: n ? `${n} to buy` : 'Nothing to buy' }; }
+      case 'appliances': { const v = c.appliances.map((a) => [a.name, K.applianceView(a, this._hass.states, +this._now)]).filter(([, x]) => ['active', 'done', 'error'].includes(x.phase)); return { text: v.length ? v.map(([n, x]) => `${n} ${{ active: 'on', done: 'done', error: 'needs a look' }[x.phase]}`).join(', ') : 'All idle', bad: v.some(([, x]) => x.phase === 'error') }; }
+      case 'weather': { const s = this.st(c.weather); return { text: K.offline(s) ? 'Offline' : `${deg(s.attributes.temperature)} ${skyWord(s.state)}` }; }
+      case 'family': { const n = c.people.filter((p) => this.st(p.entity)?.state === 'home').length; return { text: n ? `${n} home` : 'Nobody home' }; }
+      case 'tonight': return count(c.overrides);
+      default: return { text: '' };
+    }
   }
   /** One line on the page: a round mark that fills when the thing is on, a name, a detail. */
   _line({ entity, name, detail, mark, on, tone, press, label, side, face }) {
     const armed = this._isArmed(entity), cls = { row: true, 'is-on': !!on, 'is-wait': this._wait.has(entity), 'is-armed': armed, [`is-${tone}`]: !!tone };
     const inner = html`<span class="mark ${face ? 'face' : ''}">${face ? html`<img src=${this._hass.hassUrl(face)} alt="" @error=${() => { (this._noFace ??= new Set()).add(face); this.requestUpdate(); }}>` : icon(mark)}</span><span class="txt"><b>${name}</b><small>${armed ? 'Tap again to confirm' : detail}</small></span>`;
-    const stop = () => clearTimeout(this._hold?.timer);           // kept on the card: a redraw may come between press and release
-    return html`<div class=${classMap(cls)} data-entity=${entity}>${press ? html`<button class="hit" aria-pressed=${on == null ? nothing : !!on} aria-label=${label ?? nothing}
-        @pointerdown=${() => { stop(); const h = (this._hold = { held: false }); h.timer = setTimeout(() => { h.held = true; this._more(entity); }, HOLD_MS); }} @pointerup=${stop} @pointerleave=${stop} @pointercancel=${stop}
-        @contextmenu=${(e) => e.preventDefault()} @click=${() => { stop(); const held = this._hold?.held; this._hold = null; if (!held) press(); }}>${inner}</button>` : html`<div class="hit">${inner}</div>`}${side ?? nothing}</div>`;
+    return html`<div class=${classMap(cls)} data-entity=${entity}>${press ? this._button('hit', entity, press, inner, { on, label }) : html`<div class="hit">${inner}</div>`}${side ?? nothing}</div>`;
   }
-  _lightLine(l, { slider = true, two = false } = {}) {
+  /** A tap does it, a long press opens Home Assistant's own details (brightness, colour). */
+  _button(cls, entity, press, inner, { on, label } = {}) {
+    const stop = () => clearTimeout(this._hold?.timer);           // kept on the card: a redraw may come between press and release
+    return html`<button class=${cls} data-entity=${cls === 'hit' ? nothing : entity} aria-pressed=${on == null ? nothing : !!on} aria-label=${label ?? nothing} ?disabled=${!press}
+        @pointerdown=${() => { stop(); const h = (this._hold = { held: false }); h.timer = setTimeout(() => { h.held = true; this._more(entity); }, HOLD_MS); }} @pointerup=${stop} @pointerleave=${stop} @pointercancel=${stop}
+        @contextmenu=${(e) => e.preventDefault()} @click=${() => { stop(); const held = this._hold?.held; this._hold = null; if (!held) press(); }}>${inner}</button>`;
+  }
+  _lightLine(l, { slider = true } = {}) {
     const s = this.st(l.entity), off = K.offline(s), on = s?.state === 'on';
     const dims = slider && on && !off && (s.attributes.supported_color_modes || []).some((m) => m !== 'onoff');
     const pct = Math.max(1, Math.round((s?.attributes.brightness ?? 255) / 2.55));
-    const line = this._line({ entity: l.entity, name: l.name, mark: 'bulb', on, tone: off ? 'off' : null, detail: off ? 'Offline' : on ? 'On' : two ? 'Off, asks twice' : 'Off', press: off ? null : () => this._flip(l.entity, l.name) });
+    const line = this._line({ entity: l.entity, name: l.name, mark: 'bulb', on, tone: off ? 'off' : null, detail: off ? 'Offline' : on ? 'On' : 'Off', press: off ? null : () => this._flip(l.entity, l.name) });
     return dims ? html`${line}${this._slider(l.entity, pct, 1, `${l.name} brightness`, (v) => this._do(l.entity, 'light.turn_on', { data: { brightness_pct: v }, name: l.name }))}` : line;
   }
   _slider(entity, now, min, label, commit, fill) {
@@ -405,16 +458,15 @@ class HabibPaper extends LitElement {
   _m_date() {
     const { c, _now: now } = this, sky = this.st(c.weather), day = this._forecast?.[0], h = K.hijri(now);
     return html`<div class="date"><span class="num">${now.getDate()}</span>
-      <span class="wk"><b>${now.toLocaleDateString('en-US', { weekday: 'long' })}</b><span>${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span></span>
-      ${K.offline(sky) ? nothing : html`<span class="sky"><b>${icon(skyIcon(sky.state))}${Math.round(sky.attributes.temperature)}°</b><span>${skyWord(sky.state)}</span></span>`}</div>
-      ${h || day ? html`<p class="under"><span class="hijri">${h}</span>${day ? html`<span class="quiet" aria-label="High ${Math.round(day.temperature)}°${day.templow == null ? '' : `, low ${Math.round(day.templow)}°`}">${Math.round(day.temperature)}°${day.templow == null ? '' : ` / ${Math.round(day.templow)}°`}</span>` : nothing}</p>` : nothing}`;
+      <span class="wk"><b>${now.toLocaleDateString('en-US', { weekday: 'long' })}</b><span>${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>${h ? html`<span class="hijri">${h}</span>` : nothing}</span>${this._foldButton('Date and weather')}</div>
+      ${K.offline(sky) ? nothing : html`<p class="under"><span class="sky"><b>${icon(skyIcon(sky.state))}${Math.round(sky.attributes.temperature)}°</b>${skyWord(sky.state)}</span>${day ? html`<span class="quiet" aria-label="High ${Math.round(day.temperature)}°${day.templow == null ? '' : `, low ${Math.round(day.templow)}°`}">${Math.round(day.temperature)}°${day.templow == null ? '' : ` / ${Math.round(day.templow)}°`}</span>` : nothing}</p>`}`;
   }
   _m_prayers() {
     const { rows, next } = K.prayerTimes(this.c.prayers, this._hass.states, this.c.next_prayer, this._now);
     if (!next) return html`${this._head('Prayer times')}<p class="quiet">Prayer times are not available right now.</p>`;
     // The lattice is the eight-pointed khatam: two squares, one turned, pressed faintly into the paper.
     return html`<h2 class="sr">Prayer times</h2><div class="coming"><svg class="khatam" aria-hidden="true"><defs><pattern id="khatam" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M11 11h24v24H11zM23 6l17 17-17 17L6 23z"/><circle cx="23" cy="23" r="4.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#khatam)"/></svg>
-        <span class="caps">Next prayer${next.tomorrow ? ', tomorrow' : ''}</span><div class="line"><b>${next.name}</b><time>${K.clock(next.at)}</time><span class="left"><b>${K.span(next.minutes)}</b></span></div>
+        <span class="caps">Next prayer${next.tomorrow ? ', tomorrow' : ''}</span>${this._foldButton('Prayer times')}<div class="line"><b>${next.name}</b><time>${K.clock(next.at)}</time><span class="left"><b>${K.span(next.minutes)}</b></span></div>
         <div class="bar" role="progressbar" aria-label="Time until ${next.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(next.progress * 100)}><i style="width:${(next.progress * 100).toFixed(1)}%"></i></div></div>
       <ul class="salah">${rows.map((p) => html`<li class=${classMap({ past: p.past, next: !!p.next })} aria-current=${p.next ? 'time' : nothing}>${icon(p.icon)}<b>${p.name}</b>${p.next ? html`<span class="caps">Next</span>` : nothing}<time>${K.clock(p.at)}</time></li>`)}</ul>`;
   }
@@ -437,10 +489,24 @@ class HabibPaper extends LitElement {
   _m_scenes() {
     return html`${this._head('One tap')}<div class="taps">${this.c.scenes.map((s) => html`<button data-entity=${s.entity} class=${this._wait.has(s.entity) ? 'is-wait' : ''} ?disabled=${K.offline(this.st(s.entity))} @click=${async () => { if (await this._do(s.entity, 'scene.turn_on', { name: s.name })) this._say(`${s.name}: done.`); }}>${icon(s.icon)}${s.name}</button>`)}</div>`;
   }
+  _lightRooms() { return this.c.rooms.filter((r) => !r.nursery || this.allowed.includes('nursery')); }
   _m_lights() {
-    const rooms = this.c.rooms.filter((r) => !r.nursery), isOn = (l) => this.st(l.entity)?.state === 'on', total = rooms.flatMap((r) => r.lights).filter(isOn).length;
-    return html`${this._head('Lights', total ? html`<button class="link" data-entity=${this.c.lights_off} @click=${() => this._do(this.c.lights_off, 'scene.turn_on', { name: 'Lights off' })}>Turn off indoors</button>` : html`<span class="quiet">All off</span>`)}
+    const rooms = this._lightRooms(), isOn = (l) => this.st(l.entity)?.state === 'on', indoors = rooms.filter((r) => !r.nursery).flatMap((r) => r.lights).some(isOn);
+    return html`${this._head('Lights', indoors ? html`<button class="link" data-entity=${this.c.lights_off} @click=${() => this._do(this.c.lights_off, 'scene.turn_on', { name: 'Lights off' })}>Turn off indoors</button>` : html`<span class="quiet">${rooms.flatMap((r) => r.lights).some(isOn) ? 'Nursery on' : 'All off'}</span>`)}
       ${rooms.map((r) => { const n = r.lights.filter(isOn).length, off = K.offline(this.st(r.group)); return this._line({ entity: r.group, name: r.name, mark: r.icon || 'bulb', on: n > 0, tone: off ? 'off' : null, detail: off ? 'Offline' : !n ? 'Off' : r.lights.length === 1 ? 'On' : n === r.lights.length ? 'All on' : `${n} of ${r.lights.length} on`, press: off ? null : () => this._flip(r.group, r.name) }); })}`;
+  }
+  // Favorites follow the person to every device. The kitchen tablet is its own person.
+  get _choices() { return K.favoriteOptions(this.c, this.policy.writable); }
+  _favorites() { return K.pickFavorites(this._chosen, this._config.personas[this.who].favorites, this._choices); }
+  _m_favorites() {
+    const list = this._favorites();
+    return html`${this._head('Favorites', html`<button class="link" data-favorites aria-label="Choose favorites" @click=${() => this._open({ kind: 'favorites' })}>Edit</button>`)}
+      ${list.length ? html`<div class="tiles">${repeat(list, (f) => f.entity, (f) => this._tile(f))}</div>` : html`<p class="quiet">Nothing here yet. Tap Edit to choose.</p>`}`;
+  }
+  _tile(f) {
+    const s = this.st(f.entity), off = K.offline(s), scene = f.entity.startsWith('scene.'), on = !scene && s?.state === 'on', armed = this._isArmed(f.entity);
+    const cls = ['tile', on && 'is-on', off && 'is-off', armed && 'is-armed', this._wait.has(f.entity) && 'is-wait'].filter(Boolean).join(' ');
+    return this._button(cls, f.entity, off ? null : () => this._flip(f.entity, f.name), html`<span class="mark">${icon(f.icon)}</span><span class="word">${armed ? 'Tap again' : off ? 'Offline' : scene ? '' : on ? 'On' : 'Off'}</span><span class="txt"><b>${f.name}</b><small>${f.note}</small></span>`, { on: scene ? null : on });
   }
   _m_room(id) {
     const r = this.c.rooms.find((x) => x.id === id), on = this.st(r.group)?.state === 'on';
@@ -448,7 +514,7 @@ class HabibPaper extends LitElement {
   }
   _m_nursery() {
     const r = this.c.rooms.find((x) => x.nursery);
-    return html`${this._head('Nursery', html`<span class="quiet">Every button asks twice</span>`)}${r.lights.map((l) => this._lightLine(l, { slider: false, two: true }))}
+    return html`${this._head('Nursery', html`<span class="quiet">Asks twice</span>`)}${r.lights.map((l) => this._lightLine(l, { slider: false }))}
       <div class="twice">${(r.extras || []).map((x) => { const s = this.st(x.entity), off = K.offline(s), scene = x.entity.startsWith('scene.'), on = !scene && s?.state === 'on'; return this._line({ entity: x.entity, name: x.name, mark: x.icon, on: scene ? null : on, tone: off ? 'off' : null, detail: off ? 'Offline' : x.note || (scene ? 'Sets the lamps' : on ? 'On' : 'Off'), press: off ? null : () => this._flip(x.entity, x.name) }); })}</div>`;
   }
   _m_climate() {
@@ -458,7 +524,7 @@ class HabibPaper extends LitElement {
     const s = this.st(t.entity), a = s?.attributes || {};
     if (K.offline(s)) return html`<div class="therm">${this._line({ entity: t.entity, name: t.name, mark: 'thermo', tone: 'off', detail: 'Offline' })}</div>`;
     const band = s.state === 'heat_cool' && a.target_temp_low != null ? this._bands[t.entity] || { low: a.target_temp_low, high: a.target_temp_high } : null;
-    const hold = K.holdUntil(this.st(t.hold), this._now), [lo, hi] = this.c.climate_limits || [60, 84], at = (v) => 3 + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 94, x = (v) => `${at(v)}%`;
+    const hold = K.holdUntil(this.st(t.hold), this._now), [lo, hi] = this.c.climate_limits || [60, 84];
     const step = (which, d) => {
       const next = K.stepBand(band, which, d, [lo, hi]);
       if (!next) return this._say(`Heat and cool stay at least ${K.BAND_GAP}° apart, between ${lo}° and ${hi}°.`);
@@ -475,13 +541,8 @@ class HabibPaper extends LitElement {
       this.requestUpdate();
     };
     const stepper = (which, label, cls) => html`<div class="stepper ${cls}"><button aria-label="${t.name} ${label.toLowerCase()} down" data-step="${which}-" @click=${() => step(which, -1)}>${icon('minus')}</button><span>${label}<b>${Math.round(band[which])}°</b></span><button aria-label="${t.name} ${label.toLowerCase()} up" data-step="${which}+" @click=${() => step(which, 1)}>${icon('plus')}</button></div>`;
-    return html`<div class="therm" data-entity=${t.entity}><button class="top" @click=${() => this._more(t.entity)}><span class="txt"><b>${t.name}</b><small>${hold ? `Your change holds until ${K.clock(hold)}` : band ? 'Heats and cools by itself' : K.human(s.state)}</small></span><span class="deg">${Math.round(a.current_temperature)}°</span></button>
-      ${band ? html`<svg class="ruler" role="img" aria-label="Now ${Math.round(a.current_temperature)}°, kept between ${band.low}° and ${band.high}°">
-        <rect x=${x(band.low)} y="5" width="${at(band.high) - at(band.low)}%" height="14" rx="3" fill="var(--well)"/>
-        ${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((v) => svg`<line class=${v % 5 ? 't' : 't t5'} x1=${x(v)} x2=${x(v)} y1="19" y2=${v % 5 ? 14 : 9}/>${v % 5 ? nothing : svg`<text x=${x(v)} y="34">${v}</text>`}`)}
-        <line x1=${x(band.low)} x2=${x(band.low)} y1="2" y2="21" stroke="var(--heat)" stroke-width="2.5" stroke-linecap="round"/><line x1=${x(band.high)} x2=${x(band.high)} y1="2" y2="21" stroke="var(--cool)" stroke-width="2.5" stroke-linecap="round"/>
-        <svg x=${x(a.current_temperature)} overflow="visible"><path d="M-5 -3h10l-5 8z" fill="var(--ink)"/></svg></svg>
-        <div class="steps">${stepper('low', 'Heat to', 'heat')}${stepper('high', 'Cool to', 'cool')}</div>` : html`<p class="quiet">Tap the name to change the mode.</p>`}</div>`;
+    return html`<div class="therm" data-entity=${t.entity}><button class="top" @click=${() => this._more(t.entity)}><span class="txt"><b>${t.name}</b>${hold || !band ? html`<small>${hold ? `Held until ${K.clock(hold)}` : K.human(s.state)}</small>` : nothing}</span><span class="deg">${Math.round(a.current_temperature)}°</span></button>
+      ${band ? html`<div class="steps">${stepper('low', 'Heat', 'heat')}${stepper('high', 'Cool', 'cool')}</div>` : html`<p class="quiet">Tap the name to change the mode.</p>`}</div>`;
   }
   _m_doors() {
     return html`${this._head('Doors')}${this.c.doors.map((d) => {
@@ -585,7 +646,7 @@ class HabibPaper extends LitElement {
 
   // ---------- sheets ----------
   _sheet() {
-    const s = this.sheet, body = { door: () => this._doorSheet(s), find: () => this._findSheet(), look: () => this._lookSheet(), bell: () => this._bellSheet() }[s.kind]();
+    const s = this.sheet, body = { door: () => this._doorSheet(s), find: () => this._findSheet(), look: () => this._lookSheet(), favorites: () => this._favoritesSheet(), bell: () => this._bellSheet() }[s.kind]();
     return html`<dialog class=${s.kind} @close=${() => (this.sheet = null)} @click=${(e) => { if (e.target === e.currentTarget) this._close(); }}><div class="sheet">${body}</div></dialog>`;
   }
   _doorSheet({ entity, service, name }) {
@@ -596,7 +657,7 @@ class HabibPaper extends LitElement {
   }
   _findSheet() {
     const q = this._query.trim().toLowerCase(), c = this.c;
-    const lights = c.rooms.filter((r) => !r.nursery && (this.allowed.includes('lights') || this.allowed.includes(`room:${r.id}`))).flatMap((r) => r.lights.map((l) => ({ ...l, room: r.name })));
+    const lights = c.rooms.filter((r) => (r.nursery ? this.allowed.includes('nursery') : this.allowed.includes('lights') || this.allowed.includes(`room:${r.id}`))).flatMap((r) => r.lights.map((l) => ({ ...l, room: r.name })));
     const hit = (...t) => q.split(/\s+/).every((w) => t.join(' ').toLowerCase().includes(w));
     const found = q ? lights.filter((l) => hit(l.name, l.room, 'light')).slice(0, 6) : [];
     const scenes = this.allowed.includes('scenes') ? c.scenes.filter((s) => !q || hit(s.name)) : [], pages = q ? this.pages.filter((p) => hit(p.title)) : [];
@@ -613,8 +674,16 @@ class HabibPaper extends LitElement {
   _lookSheet() {
     const seg = [['light', 'Paper'], ['night', 'Night'], ['auto', 'Match device']];
     return html`<h2>Paper and display</h2><div class="opt" style="flex-wrap:wrap;padding:10px 0"><span>Page</span><div class="seg">${seg.map(([id, l]) => html`<button data-look=${id} aria-pressed=${this.prefs.look === id} @click=${() => this._setPref({ look: id })}>${l}</button>`)}</div></div>
+      <div class="opt"><span class="txt"><span>Text and buttons</span><small class="quiet">For this device only</small></span><div class="stepper size"><button aria-label="Smaller text" data-size="-" ?disabled=${this.size <= K.SIZES[0]} @click=${() => this._setPref({ size: K.stepSize(this.size, -1) })}>${icon('minus')}</button><output aria-live="polite">${Math.round(this.size * 100)}%</output><button aria-label="Larger text" data-size="+" ?disabled=${this.size >= K.SIZES.at(-1)} @click=${() => this._setPref({ size: K.stepSize(this.size, 1) })}>${icon('plus')}</button></div></div>
       <div class="opt"><span class="txt"><span>Solid controls</span><small class="quiet">No see-through glass on the bar and buttons</small></span><button class="pill" data-solid aria-pressed=${!!this.prefs.solid} @click=${() => this._setPref({ solid: !this.prefs.solid })}>${this.prefs.solid ? 'On' : 'Off'}</button></div>
       <div class="btns"><button class="pill" @click=${() => { this._close(); this.editing = true; }}>${icon('arrange')}Arrange this page</button><button class="pill strong" @click=${() => this._close()}>Done</button></div><p class="quiet" style="text-align:center;margin-top:14px">Paper ${K.VERSION}</p>`;
+  }
+  _favoritesSheet() {
+    const ids = this._favorites().map((f) => f.entity);
+    const toggle = (id) => { const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]; this._chosen = next; this._store((v) => { v.favorites = next; }); };
+    return html`<h2>Favorites</h2><p class="quiet">Tap to add or remove. New ones go to the end.</p>
+      ${this._choices.map((g) => html`<h3 class="caps">${g.title}</h3>${g.items.map((x) => { const on = ids.includes(x.entity); return html`<div class="row"><button class="hit pick" role="switch" aria-checked=${on} data-pick=${x.entity} @click=${() => toggle(x.entity)}><span class="mark">${icon(x.icon)}</span><span class="txt"><b>${x.name}</b>${x.note === 'All lamps' ? html`<small>All lamps</small>` : nothing}</span>${icon('star')}</button></div>`; })}`)}
+      <div class="btns stay"><button class="pill strong" autofocus @click=${() => this._close()}>Done</button></div>`;
   }
   _bellSheet() {
     const b = this._config.doorbell;

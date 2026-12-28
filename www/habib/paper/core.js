@@ -1,7 +1,7 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -20,6 +20,7 @@ export function moduleEntities(id, c) {
   switch (id) {
     case 'date': return { write: [], read: [c.weather] };
     case 'prayers': return { write: [], read: [...c.prayers.map((p) => p.entity), c.next_prayer] };
+    case 'favorites': return { write: [], read: [] };                // only shortcuts: adds no permission of its own
     case 'lights': return { write: [...c.rooms.filter((r) => !r.nursery).map((r) => r.group), c.lights_off], read: c.rooms.filter((r) => !r.nursery).flatMap(lamps) };
     case 'scenes': return { write: c.scenes.map((s) => s.entity), read: [] };
     case 'climate': return { write: c.climate.map((t) => t.entity), read: c.climate.map((t) => t.hold) };
@@ -38,7 +39,7 @@ export function moduleEntities(id, c) {
   }
 }
 export function allModules(c) {
-  return ['date', 'prayers', 'attention', 'scenes', 'lights', 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
+  return ['date', 'prayers', 'favorites', 'attention', 'scenes', 'lights', 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
     ...(c.rooms.some((r) => r.nursery) ? ['nursery'] : []), 'system', ...c.rooms.filter((r) => !r.nursery).map((r) => `room:${r.id}`)];
 }
 export function allowedModules(c, persona) {
@@ -106,7 +107,15 @@ export function shellFor(width, persona, coarse) {
   return persona === 'kiosk' || coarse || width < 1000 ? 'rail' : 'side';
 }
 export const layoutKey = (shell) => ({ dock: 'phone', rail: 'tablet', side: 'wide' })[shell];
-export const columnsFor = (shell, width) => (shell === 'dock' ? 1 : width < 960 ? 2 : 3);
+/** Larger text needs wider columns, so it can lower the number of columns. */
+export const columnsFor = (shell, width, size = 1) => (shell === 'dock' ? 1 : width < 960 || width / size < 880 ? 2 : 3);
+export const SIZES = [0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
+/** Text and button size before anyone changes it: larger on tablets, which are used at arm's length. */
+export const sizeFor = (persona, coarse, shortSide) => ((persona === 'kiosk' || coarse) && shortSide >= 600 ? 1.2 : 1);
+export function stepSize(size, dir) {
+  const i = SIZES.reduce((best, s, k) => (Math.abs(s - size) < Math.abs(SIZES[best] - size) ? k : best), 0);
+  return SIZES[Math.max(0, Math.min(SIZES.length - 1, i + dir))];
+}
 
 /** Saved layout if there is one, without modules that are gone, no longer allowed, or listed twice. The date always leads its page. */
 export const PINNED = 'date';
@@ -137,6 +146,21 @@ export function stepModule(cols, id, dir) {
   if (c < 0) return cols;
   if (dir === 'up' || dir === 'down') return placeModule(cols, id, c, i + (dir === 'up' ? -1 : 1));
   return placeModule(cols, id, c + (dir === 'left' ? -1 : 1), i);
+}
+
+// ---------- favorites ----------
+/** Everything that can be a favorite, by room. Only what this person may already switch. */
+export function favoriteOptions(c, writable) {
+  const groups = c.rooms.map((r) => ({ title: r.name, items: [
+    ...(r.lights.length > 1 ? [{ entity: r.group, name: r.name, note: 'All lamps', icon: r.icon }] : []),
+    ...r.lights.map((l) => ({ entity: l.entity, name: l.name, note: r.name, icon: r.icon })),
+    ...(r.extras || []).map((x) => ({ entity: x.entity, name: x.name, note: r.name, icon: x.icon }))] }));
+  groups.push({ title: 'One tap', items: c.scenes.map((s) => ({ ...s, note: 'One tap' })) });
+  return groups.map((g) => ({ ...g, items: g.items.filter((x) => writable.has(x.entity)) })).filter((g) => g.items.length);
+}
+export function pickFavorites(saved, standard, groups) {
+  const all = new Map(groups.flatMap((g) => g.items).map((x) => [x.entity, x]));
+  return uniq(Array.isArray(saved) ? saved : standard || []).map((id) => all.get(id)).filter(Boolean);
 }
 
 // ---------- date and prayers ----------

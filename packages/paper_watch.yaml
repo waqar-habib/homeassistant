@@ -1,5 +1,5 @@
 # Paper dashboard safety check (D169). Notice only; controls no device and changes no setting.
-# tools/paper_check.py: 804 door blocked, Nursery asks twice and is hidden on the tablet, guests see lights and music
+# tools/paper_check.py: 804 door blocked, Nursery asks twice, no Hatch switch on the tablet, guests see lights and music
 # only, nothing points at a missing device. Daily 09:43, notice only on failure. Tests: tests/ha/suites/paper.yaml.
 
 shell_command:

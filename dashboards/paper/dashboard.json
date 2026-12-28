@@ -8,11 +8,12 @@
       "personas": {
         "admin": {
           "users": ["Waqar Habib", "Macbook"],
+          "favorites": ["light.nursery_floor_lamp", "light.nursery_changing_table", "light.master_bedroom_waqars_lamp", "light.living_room_floor_lamp", "light.kitchen_ceiling", "light.outdoor_lights"],
           "pages": [
             {"id": "today", "title": "Today", "icon": "page", "layout": {
-              "phone": [["date", "prayers", "attention", "scenes", "lights", "doors", "climate", "media"]],
-              "tablet": [["date", "prayers"], ["lights", "scenes"], ["climate", "doors", "attention"]],
-              "wide": [["date", "prayers", "attention"], ["scenes", "lights", "media"], ["climate", "doors", "weather"]]}},
+              "phone": [["date", "prayers", "favorites", "attention", "scenes", "doors", "climate", "media"]],
+              "tablet": [["date", "prayers"], ["favorites", "scenes"], ["climate", "doors", "attention"]],
+              "wide": [["date", "prayers", "attention"], ["favorites", "scenes", "media"], ["climate", "doors", "weather"]]}},
             {"id": "rooms", "title": "Rooms", "icon": "bulb", "layout": {
               "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
               "tablet": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]],
@@ -28,11 +29,12 @@
         "family": {
           "users": ["Maham Habib"],
           "hide": ["system"],
+          "favorites": ["light.nursery_floor_lamp", "light.nursery_changing_table", "light.master_bedroom_mahams_lamp", "light.living_room_floor_lamp", "light.kitchen_ceiling", "light.outdoor_lights"],
           "pages": [
             {"id": "today", "title": "Today", "icon": "page", "layout": {
-              "phone": [["date", "prayers", "scenes", "lights", "nursery"]],
-              "tablet": [["date", "prayers"], ["lights", "scenes"], ["nursery", "weather"]],
-              "wide": [["date", "prayers"], ["lights", "scenes"], ["nursery", "weather"]]}},
+              "phone": [["date", "prayers", "favorites", "scenes", "nursery"]],
+              "tablet": [["date", "prayers"], ["favorites", "scenes"], ["nursery", "weather"]],
+              "wide": [["date", "prayers"], ["favorites", "scenes"], ["nursery", "weather"]]}},
             {"id": "rooms", "title": "Rooms", "icon": "bulb", "layout": {
               "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
               "tablet": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]],
@@ -43,16 +45,18 @@
         },
         "kiosk": {
           "users": ["820 Kiosk"],
-          "hide": ["nursery", "system"],
+          "hide": ["system"],
+          "hide_entities": ["switch.nursery_hatch_brown_noise"],
+          "favorites": ["light.nursery_floor_lamp", "light.nursery_changing_table", "light.kitchen_ceiling", "light.living_room_lights", "light.master_bedroom_lights", "light.outdoor_lights"],
           "pages": [
             {"id": "today", "title": "Today", "icon": "page", "layout": {
-              "phone": [["date", "prayers", "lights", "scenes", "climate", "doors"]],
-              "tablet": [["date", "prayers"], ["lights", "scenes"], ["climate", "doors"]],
-              "wide": [["date", "prayers"], ["lights", "scenes"], ["climate", "doors"]]}},
+              "phone": [["date", "prayers", "favorites", "scenes", "climate", "doors"]],
+              "tablet": [["date", "prayers"], ["favorites", "scenes"], ["climate", "doors"]],
+              "wide": [["date", "prayers"], ["favorites", "scenes"], ["climate", "doors"]]}},
             {"id": "rooms", "title": "Rooms", "icon": "bulb", "layout": {
-              "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
-              "tablet": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "room:outdoor"], ["room:study", "room:guest_room", "room:game_room"]],
-              "wide": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "room:outdoor"], ["room:study", "room:guest_room", "room:game_room"]]}},
+              "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
+              "tablet": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]],
+              "wide": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]]}},
             {"id": "kitchen", "title": "Kitchen", "icon": "basket", "layout": {
               "phone": [["shopping", "appliances", "media"]], "tablet": [["shopping"], ["appliances"], ["media"]], "wide": [["shopping"], ["appliances"], ["media"]]}},
             {"id": "doors", "title": "Doors", "icon": "lock", "layout": {
@@ -98,7 +102,7 @@
         {"id": "guest_room", "name": "Guest Room", "icon": "suitcase", "group": "light.guest_room_lights", "lights": [{"entity": "light.guest_room_nightstand", "name": "Nightstand"}]},
         {"id": "study", "name": "Study", "icon": "desk", "group": "light.study_lights", "lights": [{"entity": "light.study_nightstand", "name": "Nightstand"}, {"entity": "light.study_floor_lamp", "name": "Floor lamp"}]},
         {"id": "outdoor", "name": "Outdoor", "icon": "tree", "group": "light.outdoor_lights", "lights": [{"entity": "light.outdoor_porch", "name": "Porch"}, {"entity": "light.outdoor_driveway", "name": "Driveway"}]},
-        {"id": "nursery", "name": "Nursery", "group": "light.nursery_lights", "nursery": true, "lights": [
+        {"id": "nursery", "name": "Nursery", "icon": "crib", "group": "light.nursery_lights", "nursery": true, "lights": [
           {"entity": "light.nursery_floor_lamp", "name": "Floor lamp"}, {"entity": "light.nursery_changing_table", "name": "Changing table"}, {"entity": "light.nursery_bookshelf", "name": "Bookshelf"}],
          "extras": [
           {"entity": "switch.nursery_hatch_brown_noise", "name": "Hatch brown noise", "icon": "speaker"},
@@ -113,8 +117,8 @@
       ],
       "climate_limits": [60, 84],
       "climate": [
-        {"entity": "climate.downstairs", "name": "Downstairs", "hold": "input_datetime.climate_hold_until_downstairs"},
-        {"entity": "climate.upstairs", "name": "Upstairs", "hold": "input_datetime.climate_hold_until_upstairs"}
+        {"entity": "climate.upstairs", "name": "Upstairs", "hold": "input_datetime.climate_hold_until_upstairs"},
+        {"entity": "climate.downstairs", "name": "Downstairs", "hold": "input_datetime.climate_hold_until_downstairs"}
       ],
       "doors": [
         {"entity": "lock.living_room_front_door", "name": "Front door", "battery": "sensor.living_room_front_door_battery_level"},

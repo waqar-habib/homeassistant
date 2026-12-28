@@ -21,6 +21,12 @@ A modular control centre with a plain paper look (D169). One custom card, no bui
 7. **Date card** always leads Today and cannot be moved or removed. The Hijri date uses the Umm al-Qura calendar and changes at midnight, like the Prayer Times page.
 8. **Cameras:** a camera with `"live_only": true` has no still picture. It plays by itself when its card opens, stops after 30 seconds, and its last frame is kept on that device only. The arrows button opens Home Assistant's full view.
 
+9. **Favorites:** one big button per lamp, room or scene. Edit on the card chooses them; saved per person in Home Assistant (`habib_paper`, `favorites`). The starting set is `favorites` under each person in `dashboard.json`. A favorite is only a shortcut: it gives no permission of its own, and Nursery lamps still ask twice.
+10. **Folding:** the chevron at the top right folds a card to its name and one line of news. Remembered per device and per page.
+11. **Text and buttons:** 90 to 160%, per device, under Paper and display. Tablets start at 120%. Everything scales with `--s`; the bar stops at 125%. Larger text can lower the number of columns.
+12. **Climate:** one card, one panel per floor, no scale and no mode sentence. A small line appears only when a change is being held or the mode is not automatic.
+13. **Nursery on the tablet:** lamps, Story time and bedtime, all asking twice. The Hatch switch is hidden there.
+
 ## Change something
 
 1. **On a device:** Arrange button, then drag, use the arrows, remove or add. Saved per person and per kind of screen.

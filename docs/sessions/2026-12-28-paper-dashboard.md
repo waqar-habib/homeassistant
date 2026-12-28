@@ -37,6 +37,15 @@ Owner request, overnight: design, build, test and deploy a modular dashboard lik
 7. The first WebKit run of 1.1.0 found an empty page: the first draw waited for a screen frame. The same code passed on a rerun; 1.1.1 draws at once.
 8. The tablet's remote API has `evalJs`; it was used only to change Paper's page.
 
+## Third round (06:35 to 07:10 CST): Paper 1.2.1
+
+1. Owner reviewed 1.1.1 on the tablet ("Each change was perfect") and asked for five changes, all built (D171): Nursery reachable, favorites card, foldable cards, simpler climate card, larger text with a setting.
+2. Cause of the missing Nursery: it was hidden on the tablet by a D169 choice and left out of the Lights card for everyone.
+3. Found on the real tablet only: (a) a saved Rooms page hid the new Nursery card, so pages now have an `added` list; (b) Android enlarges text there by another 10%, so Today was 32 px too tall. Both fixed in 1.2.1 and seen on the tablet at 07:00, no scrolling.
+4. 23 rule tests, Chromium and WebKit runs clean, suite `paper` on the live system.
+5. Not verified: a real lamp switched from Paper, and 1.2.1 on the iPhones and the Mac. No device was operated.
+6. No manual backup (blocked by the permission classifier earlier); every changed file is in git.
+
 ## Resume point
 
-Owner reloads the app and checks the top and bottom edges, the front door video and the new cards on the iPhone. Device tests (one lamp, one Nursery lamp, one thermostat step, lock, garage) after 13:00 with approval.
+Owner reloads the app on both iPhones and the Mac and tries the Nursery favorite (two taps). Device tests (one Nursery lamp, one thermostat step, lock, garage) after 13:00 with approval.

@@ -13,7 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ENTITY = re.compile(r"\b(?:binary_sensor|camera|climate|cover|event|input_boolean|input_datetime|light|lock|media_player|person"
                     r"|scene|script|sensor|switch|todo|vacuum|weather)\.[a-z0-9_]+\b")
-GUEST_NEVER = {"doors", "cameras", "scenes", "climate", "lights", "nursery", "shopping", "tonight", "family", "system", "attention"}
+GUEST_NEVER = {"doors", "cameras", "scenes", "climate", "lights", "nursery", "shopping", "tonight", "family", "system", "attention",
+               "comfort", "zones", "climate24", "garage", "quiet", "activity", "litter"}
+SAFETY = {"double_tap", "hold"}
 
 
 def problems(cfg, known, nursery):
@@ -27,7 +29,10 @@ def problems(cfg, known, nursery):
         out.append(f"Nursery devices no longer ask twice: {', '.join(loose)}")
     if "switch.nursery_hatch_brown_noise" not in card["personas"]["kiosk"].get("hide_entities", []):
         out.append("the kitchen tablet can switch the Hatch")
-    if GUEST_NEVER & set(card["personas"]["guest"].get("only") or GUEST_NEVER):
+    if [d["name"] for d in card.get("doors", []) if d.get("safety") not in SAFETY]:
+        out.append("a door or lock has no safety setting")
+    guest = card["personas"]["guest"].get("only") or GUEST_NEVER
+    if GUEST_NEVER & set(guest) or any(x.startswith("cam:") for x in guest):
         out.append("guests can see more than lights and music")
     gone = sorted(set(ENTITY.findall(json.dumps(card))) - known)
     if gone:

@@ -1,0 +1,13 @@
+# Outdoor temperature for Paper's climate charts (D172). The weather entity is not recorded (recorder.yaml), so its
+# temperature gets a small sensor of its own: about one row per change, kept 3 days, plus hourly statistics.
+# Source: weather.forecast_home (met.no forecast for the home, not a thermometer outside). Tests: tests/ha/suites/paper.yaml.
+template:
+  - sensor:
+      - name: "Outdoor Temperature"
+        unique_id: paper_outdoor_temperature
+        default_entity_id: sensor.outdoor_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°F"
+        state: "{{ state_attr('weather.forecast_home', 'temperature') }}"
+        availability: "{{ state_attr('weather.forecast_home', 'temperature') is number }}"

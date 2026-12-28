@@ -1,0 +1,24 @@
+// One hand-drawn set of 24 px line icons, so the pages keep a pen-on-paper look and need no icon font.
+import { svg, html } from './lit-3.3.3.js';
+
+const P = {
+  page: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5', bulb: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 1 3.6 10.8c-.7.6-1.1 1.2-1.1 2.2h-5c0-1-.4-1.6-1.1-2.2A6 6 0 0 1 12 3z',
+  thermo: 'M10 4.5a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0zM12 9v8', lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2', unlock: 'M6 11h12v9H6zM8.5 11V7a3.5 3.5 0 0 1 6.8-1.2M12 15v2',
+  home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6', garage: 'M4 20V9l8-5 8 5v11M7 20v-8h10v8M7 15h10M7 17.5h10', garageopen: 'M4 20V9l8-5 8 5v11M7 20v-8h10v8',
+  search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20', arrange: 'M4 5h7v7H4zM4 15.5h7V19H4zM14 5h6v4h-6zM14 12h6v7h-6z', look: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4v16M12 8l5.5-1.8M12 12h8M12 16l5.5 1.8',
+  plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5', close: 'M6 6l12 12M18 6L6 18', basket: 'M4 10h16l-1.8 9H5.8zM8 10l3-6M16 10l-3-6M10 13.5v2.5M14 13.5v2.5',
+  up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', grip: 'M8 7h8M8 12h8M8 17h8',
+  moon: 'M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  cloud: 'M7 18a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 18z', partly: 'M8.5 19a3.4 3.4 0 0 1-.3-6.8 4.7 4.7 0 0 1 9 1A2.9 2.9 0 0 1 17 19zM6 11.5A4 4 0 0 1 12.6 7M8.8 2.8v1.7M3.2 8.6h1.7M4.8 4.6L6 5.8M12.8 4.6l-1.1 1.2',
+  rain: 'M7 14.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2 3.4 3.4 0 0 1-.2 6.8zM8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3', snow: 'M7 14a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 14zM8 18v.01M12 17.5v.01M16 18v.01M10 21v.01M14 21v.01',
+  storm: 'M7 14a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 14M12.5 12l-2.5 4.5h4L11.5 21', fog: 'M5 8h11M8 12h11M5 16h9M17 16h2', wind: 'M4 9h10a2.5 2.5 0 1 0-2.5-2.5M4 13h14a2.5 2.5 0 1 1-2.5 2.5M4 17h7',
+  play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 6v12M15.5 6v12', speaker: 'M5 9.5h3.5L13 6v12l-4.5-3.5H5zM16 9.5a4 4 0 0 1 0 5M18.3 7a8 8 0 0 1 0 10', tv: 'M4 6h16v11H4zM9 20.5h6',
+  person: 'M12 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM5.5 20a6.5 6.5 0 0 1 13 0', leave: 'M13 4H6v16h7M10.5 12H20M16.5 8.5L20 12l-3.5 3.5', bell: 'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5L19 18.5H5zM10.5 21h3',
+  book: 'M12 6.5C10 5 7 4.8 4 5.2V18c3-.4 6-.2 8 1.3 2-1.5 5-1.7 8-1.3V5.2c-3-.4-6-.2-8 1.3zM12 6.5v12.8', alert: 'M12 4l9 16H3zM12 10v4.5M12 17.3v.01', camera: 'M4 8h3l1.5-2.5h7L17 8h3v11H4zM12 10.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+};
+export const icon = (name) => html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${svg`<path d=${P[name] || P.page} />`}</svg>`;
+
+const SKY = { 'clear-night': 'moon', cloudy: 'cloud', exceptional: 'alert', fog: 'fog', hail: 'snow', lightning: 'storm', 'lightning-rainy': 'storm', partlycloudy: 'partly', pouring: 'rain', rainy: 'rain', snowy: 'snow', 'snowy-rainy': 'snow', sunny: 'sun', windy: 'wind', 'windy-variant': 'wind' };
+const WORD = { 'clear-night': 'Clear', partlycloudy: 'Partly cloudy', 'lightning-rainy': 'Thunderstorm', lightning: 'Lightning', pouring: 'Heavy rain', rainy: 'Rain', snowy: 'Snow', 'snowy-rainy': 'Sleet', 'windy-variant': 'Windy', exceptional: 'Unusual' };
+export const skyIcon = (s) => SKY[s] || 'cloud';
+export const skyWord = (s) => WORD[s] || (s ? s[0].toUpperCase() + s.slice(1) : '');

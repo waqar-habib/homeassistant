@@ -1,0 +1,108 @@
+// Draws the Paper dashboard in a real browser with mock data: layout checks, interaction checks and pictures.
+// Usage: PW=<folder with playwright-core> CHROMIUM=<path> node tests/ui/paper/browser.mjs <output folder> [states.json]
+// CI passes ENGINE=webkit. No Home Assistant is contacted and no service is ever called.
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { join, extname, resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '../../..'), out = process.argv[2] || 'screens', custom = process.argv[3];
+const pw = createRequire(join(resolve(process.env.PW || '.'), 'x.js'))(process.env.CHROMIUM ? 'playwright-core' : 'playwright');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
+const server = createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  try { const body = await readFile(path === '/custom-states.json' ? custom : join(root, path)); res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404).end(); }
+}).listen(0);
+await new Promise((r) => server.once('listening', r));
+const base = `http://localhost:${server.address().port}/tests/ui/paper/harness.html?${custom ? 'states=/custom-states.json&' : ''}`;
+await mkdir(out, { recursive: true });
+const engine = pw[process.env.ENGINE || 'chromium'];
+const browser = await engine.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ['--no-sandbox', '--disable-gpu'] } : {});
+
+const PHONE = [393, 852], MAX = [440, 956], PAD = [1280, 800], PAD2 = [1098, 686], MAC = [1440, 900], BIG = [1920, 1080];
+const W = 'Waqar Habib', M = 'Maham Habib', T = '820 Kiosk', only = process.env.ONLY;
+const shots = [
+  ['phone-today', PHONE, W, 'today', { full: true }], ['phone-top', PHONE, W, 'today'], ['phone-rooms', PHONE, W, 'rooms', { full: true }], ['phone-climate', PHONE, W, 'climate'], ['phone-doors', PHONE, W, 'doors', { full: true }], ['phone-house', PHONE, W, 'house', { full: true }],
+  ['phone-small', [360, 740], W, 'today'], ['phone-night', PHONE, W, 'today', { look: 'night' }], ['maham-today', MAX, M, 'today', { full: true }], ['guest', PHONE, 'Visitor', 'today', { full: true }],
+  ['pad-today', PAD, T, 'today'], ['pad-rooms', PAD, T, 'rooms'], ['pad-kitchen', PAD, T, 'kitchen'], ['pad-doors', PAD, T, 'doors'], ['pad-weather', PAD, T, 'weather'], ['pad-small', PAD2, T, 'today'],
+  ['mac-today', MAC, 'Macbook', 'today'], ['mac-rooms', MAC, 'Macbook', 'rooms', { full: true }], ['mac-house', MAC, 'Macbook', 'house'], ['mac-climate', MAC, 'Macbook', 'climate'], ['mac-night', MAC, 'Macbook', 'today', { look: 'night' }], ['big-today', BIG, 'Macbook', 'today'], ['narrow-today', [900, 800], 'Macbook', 'today'],
+  ['phone-wed', [375, 812], W, 'today', { at: '2027-09-29T17:52:00' }], ['pad-wed', PAD, T, 'today', { at: '2027-09-29T21:10:00' }],
+].filter(([n]) => !only || new RegExp(only).test(n));
+const findings = [];
+const open = async (size, user, page, o = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: size[0] < 700, deviceScaleFactor: o.dpr || 1, ...(o.look ? { storageState: { cookies: [], origins: [{ origin: new URL(base).origin, localStorage: [{ name: 'habib-paper', value: JSON.stringify({ look: o.look }) }] }] } } : {}) });
+  const p = await ctx.newPage(), errors = [];
+  p.on('pageerror', (e) => errors.push(String(e))); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errors.push(m.text()));
+  if (o.at) await p.clock.setFixedTime(new Date(o.at));
+  await p.goto(`${base}user=${encodeURIComponent(user)}${o.query || ''}#${page}`);
+  await p.waitForFunction(() => window.ready); await p.waitForTimeout(450);
+  return { p, errors, close: () => ctx.close() };
+};
+const audit = (tap) => {
+  const bad = [], r = card.shadowRoot, seen = (e) => { const b = e.getBoundingClientRect(); return b.width && b.height ? b : null; };
+  if (document.documentElement.scrollWidth > innerWidth) bad.push('the page scrolls sideways');
+  for (const e of r.querySelectorAll('button, input')) { const b = seen(e); if (b && (Math.round(b.height) < tap || (Math.round(b.width) < 40))) bad.push(`small target ${Math.round(b.width)}x${Math.round(b.height)}: ${e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30)}`); }
+  for (const e of r.querySelectorAll('button')) if (!(e.textContent.trim() || e.getAttribute('aria-label'))) bad.push('button without a name');
+  for (const e of r.querySelectorAll('b, small, span, p, h1, h2, time')) { const b = seen(e), pa = e.closest('.paper')?.getBoundingClientRect(); if (b && !e.classList.contains('sr') && e.scrollWidth - e.clientWidth > 1 && getComputedStyle(e).display !== 'inline') bad.push(`clipped: ${e.textContent.trim().slice(0, 30)}`); if (b && pa && (b.right > pa.right + 1 || b.left < pa.left - 1)) bad.push(`sticks out of its card: ${e.textContent.trim().slice(0, 30)}`); }
+  const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  for (const e of r.querySelectorAll('*')) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !seen(e) || e.closest('.sr, svg, .is-wait')) continue;
+    let bg, n = e; while (n) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > .55) { bg = c; break; } n = n.parentElement || n.getRootNode().host; }
+    const fg = rgb(getComputedStyle(e).color), a = lum(fg), b = lum(bg || [255, 255, 255]), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (ratio < 4.5) bad.push(`contrast ${ratio.toFixed(2)}: ${e.textContent.trim().slice(0, 24)}`);
+  }
+  return [...new Set(bad)];
+};
+for (const [name, size, user, page, o = {}] of shots) {
+  const { p, errors, close } = await open(size, user, page, o);
+  const bad = await p.evaluate(audit, name.startsWith('pad') ? 40 : 36);
+  const over = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  if (name === 'pad-today' && over > 0) bad.push(`the tablet's first page scrolls by ${over}px`);
+  if (name.startsWith('phone')) { const d = await p.evaluate(() => { const b = card.shadowRoot.querySelector('.dock').getBoundingClientRect(); return [b.top, b.bottom, innerHeight]; }); if (d[0] < d[2] * .75 || d[1] > d[2]) bad.push(`dock is not at the bottom: ${d}`); }
+  await p.screenshot({ path: `${out}/${name}.png`, fullPage: !!o.full });
+  findings.push(...[...bad, ...errors].map((b) => `${name}: ${b}`));
+  await close();
+}
+if (!only || /act/.test(only)) {
+  const check = (ok, what) => { if (!ok) findings.push(`act: ${what}`); else console.log(`ok  ${what}`); };
+  let { p, errors, close } = await open(PHONE, W, 'today');
+  const calls = () => p.evaluate(() => window.calls.map((c) => `${c.domain}.${c.service} ${c.entity_id}`)), clear = () => p.evaluate(() => { window.calls.length = 0; });
+  const tap = (s) => p.locator(s).first().click();
+  await tap('[data-module=lights] [data-entity="light.kitchen_lights"] .hit');
+  check(JSON.stringify(await calls()) === '["light.turn_on light.kitchen_lights"]', 'a room tap turns that room on, once'); await clear();
+  await tap('[data-door=unlock]'); check((await calls()).length === 0, 'unlock does nothing on the first tap');
+  await p.waitForTimeout(350); await p.screenshot({ path: `${out}/act-unlock.png` });
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100); check((await calls()).length === 0 && !(await p.evaluate(() => !!card.sheet)), 'cancel leaves the door locked');
+  await tap('[data-door=unlock]'); await tap('[data-confirm]'); check(JSON.stringify(await calls()) === '["lock.unlock lock.living_room_front_door"]', 'unlock runs after confirming'); await clear();
+  await tap('[data-step="low+"]'); await tap('[data-step="low+"]'); check((await calls()).length === 0, 'thermostat taps are collected');
+  await p.waitForTimeout(1400); const t = await p.evaluate(() => window.calls); check(t.length === 1 && t[0].target_temp_low === 70 && t[0].target_temp_high === 76, 'and sent as one change'); await clear();
+  await tap('[data-tab=list]'); await tap('.tick'); check((await calls())[0]?.startsWith('todo.update_item'), 'a shopping item can be ticked');
+  check(await p.locator('.tick.done').count() === 1, 'and stays visible, crossed out'); await clear();
+  await tap('[data-tool=find]'); await p.keyboard.type('buffet'); await p.waitForTimeout(350); await p.screenshot({ path: `${out}/act-find.png` });
+  await tap('dialog [data-entity="light.living_room_buffet"] .hit'); check((await calls())[0] === 'light.turn_on light.living_room_buffet', 'find switches a light'); await clear();
+  await p.locator('dialog input').fill('oat milk'); await tap('[data-additem]'); check((await p.evaluate(() => window.calls[0]))?.item === 'oat milk', 'find adds to shopping'); await clear();
+  await p.waitForTimeout(300); await tap('[data-tool=look]'); await p.waitForTimeout(350); await p.screenshot({ path: `${out}/act-look.png` }); await tap('[data-look=night]'); check(await p.evaluate(() => card.getAttribute('look')) === 'night', 'night paper'); await tap('[data-look=light]'); await p.keyboard.press('Escape');
+  await tap('[data-page=rooms]'); await p.waitForTimeout(450);
+  await tap('[data-entity="light.nursery_floor_lamp"] .hit'); check((await calls()).length === 0, 'the Nursery lamp waits for a second tap'); await p.screenshot({ path: `${out}/act-nursery.png` });
+  await p.waitForTimeout(500); await tap('[data-entity="light.nursery_floor_lamp"] .hit'); check((await calls())[0] === 'light.turn_on light.nursery_floor_lamp', 'the second tap switches it'); await clear();
+  await tap('[data-entity="scene.story_time"] .hit'); await p.waitForTimeout(4300); await tap('[data-entity="scene.story_time"] .hit'); check((await calls()).length === 0, 'an old first tap expires');
+  const lamp = p.locator('[data-entity="light.living_room_buffet"] .hit'); await lamp.evaluate((e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200); const hold = await lamp.boundingBox(); await p.mouse.move(hold.x + 90, hold.y + 20); await p.mouse.down(); await p.waitForTimeout(650); await p.mouse.up();
+  check((await calls()).length === 0 && (await p.evaluate(() => window.fired.at(-1))) === 'light.living_room_buffet', 'a long press opens details and switches nothing');
+  await tap('[data-tool=arrange]'); await tap('[data-module="room:kitchen"] [aria-label$=" up"]'); await tap('[data-module="room:study"] [data-remove]'); await p.waitForTimeout(900);
+  const saved = await p.evaluate(() => window.userData.habib_paper?.layouts['phone:rooms']?.[0]); check(saved?.[0] === 'room:kitchen' && !saved.includes('room:study'), 'moving and removing cards is saved'); await p.screenshot({ path: `${out}/act-arrange-phone.png` });
+  await tap('[data-add="room:study"]'); await p.waitForTimeout(900); check((await p.evaluate(() => window.userData.habib_paper.layouts['phone:rooms'][0])).includes('room:study'), 'a removed card can be added again');
+  await tap('[data-reset]'); await p.waitForTimeout(900); check(!(await p.evaluate(() => window.userData.habib_paper.layouts['phone:rooms'])), 'the original can be put back'); findings.push(...errors.map((e) => `act: ${e}`)); await close();
+  ({ p, errors, close } = await open(MAC, 'Macbook', 'today'));
+  await p.locator('[data-tool=arrange]').first().click(); await p.waitForTimeout(200);
+  const g = await p.locator('[data-module=weather] .grip').boundingBox(), to = await p.locator('[data-module=day]').boundingBox();
+  await p.mouse.move(g.x + 10, g.y + 10); await p.mouse.down(); await p.mouse.move(to.x + 60, to.y + 60, { steps: 12 }); await p.mouse.move(to.x + 60, to.y + 40, { steps: 3 }); await p.screenshot({ path: `${out}/act-arrange-mac.png` }); await p.mouse.up(); await p.waitForTimeout(900);
+  check((await p.evaluate(() => window.userData.habib_paper?.layouts['wide:today']?.[0]))?.includes('weather'), 'dragging a card to another column is saved'); await close();
+  ({ p, errors, close } = await open(PAD, T, 'today', { query: '&deaf=1' }));
+  await p.evaluate(() => setState('event.outdoor_front_door_ding', new Date().toISOString())); await p.waitForTimeout(400); check(await p.locator('dialog.bell').count() === 1, 'the doorbell shows on the tablet'); await p.screenshot({ path: `${out}/act-bell.png` }); await p.keyboard.press('Escape');
+  await p.locator('[data-entity="light.kitchen_lights"] .hit').click(); await p.waitForTimeout(10400); check((await p.locator('.note').textContent()).includes('did not answer'), 'a silent device is reported'); await close();
+}
+await browser.close(); server.close();
+await writeFile(`${out}/findings.txt`, findings.join('\n'));
+console.log(findings.length ? `\n${findings.length} findings\n${findings.join('\n')}` : '\nno findings');
+process.exit(findings.length ? 1 : 0);

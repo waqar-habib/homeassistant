@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0;background:#fff}.bar{position:sticky;top:0;height:56px;background:#03a9f4;z-index:9;color:#fff;font:20px/56px sans-serif;padding-left:16px;box-sizing:border-box}</style></head>
+<body><div class="bar">Home Assistant</div><div id="host"></div>
+<script type="module">
+// Mock Home Assistant: draws the real card with the real dashboard config. Calls are recorded in window.calls, never sent.
+const q = new URLSearchParams(location.search);
+const [dash, states] = await Promise.all([fetch('/dashboards/paper/dashboard.json').then((r) => r.json()), fetch(q.get('states') || '/tests/ui/paper/states.json').then((r) => r.json())]);
+window.calls = []; window.userData = {}; window.fired = [];
+const items = ['Mint ice cream', 'Raviolini', 'Lemons'].map((summary, i) => ({ summary, uid: `u${i}`, status: 'needs_action' }));
+const listeners = new Set();
+const forecast = ['sunny', 'partlycloudy', 'rainy', 'cloudy', 'clear-night'].map((condition, i) => ({ datetime: new Date(Date.now() + i * 864e5).toISOString(), condition, temperature: 65 - i * 3, templow: 37 + i }));
+const connection = {
+  sendMessagePromise: async (m) => { if (m.type === 'frontend/get_user_data') return { value: window.userData[m.key] ?? null }; if (m.type === 'frontend/set_user_data') window.userData[m.key] = m.value; return null; },
+  subscribeMessage: async (cb, m) => { if (m.type === 'todo/item/subscribe') { listeners.add(cb); cb({ items: [...items] }); } else cb({ forecast }); return () => listeners.delete(cb); },
+};
+let hass = { states: Object.fromEntries(states.map((s) => [s.entity_id, s])), user: { name: q.get('user') || 'Waqar Habib' }, themes: { darkMode: q.has('dark') }, connection, hassUrl: (p) => p, callService };
+const set = (id, state, attributes = {}) => { const s = hass.states[id]; hass = { ...hass, states: { ...hass.states, [id]: { ...s, state, attributes: { ...s.attributes, ...attributes } } } }; card.hass = hass; };
+window.setState = set;
+async function callService(domain, service, data) {
+  window.calls.push({ domain, service, ...data });
+  if (q.has('deaf')) return;
+  const { entity_id: id } = data, hit = (e) => { const kids = hass.states[e]?.attributes.entity_id; return [e, ...(Array.isArray(kids) ? kids.flatMap(hit) : [])]; };
+  if (domain === 'light' || domain === 'switch') for (const e of hit(id)) set(e, service === 'turn_on' ? 'on' : 'off', data.brightness_pct ? { brightness: Math.round(data.brightness_pct * 2.55) } : {});
+  if (domain === 'scene') set(id, new Date().toISOString());
+  if (domain === 'climate') set(id, 'heat_cool', { target_temp_low: data.target_temp_low, target_temp_high: data.target_temp_high });
+  if (domain === 'lock') set(id, service === 'lock' ? 'locked' : 'unlocked');
+  if (domain === 'cover') set(id, service === 'open_cover' ? 'opening' : 'closing');
+  if (domain === 'todo') { if (service === 'add_item') items.push({ summary: data.item, uid: `n${items.length}`, status: 'needs_action' }); else items.splice(items.findIndex((i) => i.uid === data.item), 1, { ...items.find((i) => i.uid === data.item), status: data.status }); listeners.forEach((l) => l({ items: [...items] })); }
+}
+window.addEventListener('hass-more-info', (e) => window.fired.push(e.detail.entityId));
+const cfg = dash.views[0].cards[0];
+const mod = await import('/www/habib/paper/habib-paper.js');
+const card = document.createElement('habib-paper');
+card.setConfig(cfg); card.hass = hass;
+document.getElementById('host').append(card);
+window.card = card;
+await document.fonts.ready; window.ready = true;
+</script></body></html>

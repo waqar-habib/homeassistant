@@ -1,7 +1,7 @@
 {
   "views": [
     {
-      "title": "Paper",
+      "title": "Dashboard",
       "path": "home",
       "type": "panel",
       "cards": [

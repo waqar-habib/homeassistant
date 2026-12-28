@@ -1,9 +1,9 @@
 // Paper: a modular control centre for Home Assistant. One Lovelace card (custom:habib-paper) in a panel view.
 // No build step. Bump VERSION in core.js, the ?v= below and the resource URL together: /local is cached for 31 days.
 import { LitElement, html, nothing, svg, classMap, live, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.1.0';
-import { styles } from './styles.js?v=1.1.0';
-import { icon, skyIcon, skyWord } from './icons.js?v=1.1.0';
+import * as K from './core.js?v=1.1.1';
+import { styles } from './styles.js?v=1.1.1';
+import { icon, skyIcon, skyWord } from './icons.js?v=1.1.1';
 
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
 const ARM_MS = 4000, ARM_GAP_MS = 350, WAIT_MS = 10000, IDLE_MS = 120000, HOLD_MS = 500, LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
@@ -82,6 +82,7 @@ class HabibPaper extends LitElement {
     super.connectedCallback();
     this._size = new ResizeObserver(() => requestAnimationFrame(() => this.isConnected && this._measure()));  // next frame: drawing inside the callback resizes the card again
     this._size.observe(this);
+    this._measure();                                               // draw at once, without waiting for the first frame
     this._minute();
     this._wake = () => { if (!document.hidden) this._minute(); };
     document.addEventListener('visibilitychange', this._wake);

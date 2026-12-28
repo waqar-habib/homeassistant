@@ -1,4 +1,4 @@
-# UPDATE (2026-12-28 01:30 CST, Pi 5 Terminal): Paper 1.1.0 is the default dashboard
+# UPDATE (2026-12-28 01:30 CST, Pi 5 Terminal): Paper 1.1.1 is the default dashboard
 
 **Done:** owner's seven revisions (D170), PG Dash leftovers removed, suite `paper` 14/14. Paper is the default for everyone and on the kitchen tablet; HomeDeck stays in the sidebar. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.
 **Pi 5:** no restart. **networkpi:** not touched.

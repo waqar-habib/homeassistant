@@ -1,12 +1,12 @@
 // Paper: a modular control centre for Home Assistant. One Lovelace card (custom:habib-paper) in a panel view.
 // No build step. Bump VERSION in core.js, the ?v= below and the resource URL together: /local is cached for 31 days.
 import { LitElement, html, nothing, svg, classMap, live, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.0.1';
-import { styles } from './styles.js?v=1.0.1';
-import { icon, skyIcon, skyWord } from './icons.js?v=1.0.1';
+import * as K from './core.js?v=1.1.0';
+import { styles } from './styles.js?v=1.1.0';
+import { icon, skyIcon, skyWord } from './icons.js?v=1.1.0';
 
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
-const ARM_MS = 4000, ARM_GAP_MS = 350, WAIT_MS = 10000, IDLE_MS = 120000, HOLD_MS = 500;
+const ARM_MS = 4000, ARM_GAP_MS = 350, WAIT_MS = 10000, IDLE_MS = 120000, HOLD_MS = 500, LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
 const REASON = { offline: 'is offline', nursery_inside: 'includes the Nursery, so it is blocked', never_show: 'is not available here', not_allowed: 'is not available here' };
 
 // Fonts have to be declared on the document: @font-face is ignored inside a shadow root.
@@ -17,16 +17,16 @@ if (!document.getElementById('habib-paper-fonts')) {
 @font-face{font-family:'Paper Serif';src:url(${at('newsreader-italic.woff2')}) format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
 @font-face{font-family:'Paper Sans';src:url(${at('hanken-grotesk.woff2')}) format('woff2');font-weight:100 900;font-display:swap}` }));
 }
+const sameDate = (at) => new Date(at).toDateString() === new Date().toDateString();
 const readPrefs = () => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } };
 
 class HabibPaper extends LitElement {
   static styles = styles;
-  static properties = { page: {}, tab: {}, editing: {}, sheet: {}, note: {}, _tick: {}, _w: {} };
+  static properties = { page: {}, editing: {}, sheet: {}, note: {}, _tick: {}, _w: {} };
 
   constructor() {
     super();
     this.page = location.hash.slice(1);
-    this.tab = 'hours';
     this.editing = false;
     this.prefs = { look: 'light', solid: false, ...readPrefs() };
     this._w = 0;
@@ -39,6 +39,7 @@ class HabibPaper extends LitElement {
     this._bands = {};
     this._subs = new Map();
     this._query = '';
+    this._live = new Map();
   }
 
   // ---------- Home Assistant side ----------
@@ -53,10 +54,12 @@ class HabibPaper extends LitElement {
     this._hass = hass;
     if (!old || old.user?.name !== hass.user?.name) this._setup();
     if (!old) this._loadSaved();
+    if (old && old.themes !== hass.themes) requestAnimationFrame(() => { if (this.isConnected) { this._chrome(false); this._chrome(true); } });
     if (this.isConnected && old?.connection !== hass.connection) this._subscribe(true);
     // Home Assistant sends every state change in the house; only redraw for the entities on these pages.
     if (old && old.themes === hass.themes && !this._watched.some((id) => old.states[id] !== hass.states[id])) return;
     for (const [id, w] of this._wait) if (hass.states[id] !== w.was) this._settle(id);
+    for (const l of this._live.values()) if (l.card) l.card.hass = hass;
     this._ring(old, hass);
     this.requestUpdate();
   }
@@ -98,12 +101,43 @@ class HabibPaper extends LitElement {
     window.removeEventListener('keydown', this._keys);
     this.removeEventListener('pointerdown', this._busy);
     this._subscribe(false);
+    this._stopAll();
+    this._chrome(false);
   }
   _measure() {
     const box = this.getBoundingClientRect();
     // How much of the screen Home Assistant's own bar takes. Read once per size change, at any scroll position.
     this.style.setProperty('--top', `${Math.max(0, Math.round(box.top + window.scrollY))}px`);
     if (Math.round(box.width) !== this._w) this._w = Math.round(box.width);
+  }
+  /** Home Assistant's top bar and the strips around the page take the paper colour while Paper is on screen, and get their own back after.
+      Dialogs hang under <home-assistant>, so that element keeps the original page colour. */
+  _chrome(on) {
+    const root = document.documentElement, app = document.querySelector('home-assistant'), hass = this._hass, BG = '--primary-background-color';
+    if (!on) {
+      for (const [el, k, v] of this._bar || []) v ? el.style.setProperty(k, v) : el.style.removeProperty(k);
+      if (this._bar) hass?.auth?.external?.fireMessage?.({ type: 'theme-update' });
+      this._bar = null;
+      this._barLook = null;
+      return;
+    }
+    const look = this.getAttribute('look');
+    if (!look || this._barLook === look) return;
+    if (this._bar) this._chrome(false);
+    this._barLook = look;
+    let host = this;                                               // the dashboard frame around this card
+    while (host && host.localName !== 'hui-root') host = host.parentNode?.host || host.parentNode || null;
+    const own = getComputedStyle(this), paper = own.getPropertyValue('--canvas').trim(), ink = own.getPropertyValue('--ink').trim(), was = getComputedStyle(root).getPropertyValue(BG).trim();
+    this._bar = [];
+    const set = (el, k, v) => { if (!el || !v) return; this._bar.push([el, k, el.style.getPropertyValue(k)]); el.style.setProperty(k, v); };
+    if (app) set(app, BG, was);
+    if (host?.style) set(host, BG, paper);
+    set(root, BG, paper);
+    set(root, '--app-header-background-color', paper);
+    set(root, '--app-header-text-color', ink);
+    set(root, '--app-header-border-bottom', '1px solid transparent');
+    set(root, '--bar-box-shadow', `0 6px 12px 2px ${paper}`);      // cards fade out under the bar instead of being cut
+    hass?.auth?.external?.fireMessage?.({ type: 'theme-update' });  // the phone app recolours its status bar and bottom strip on this message
   }
   _minute() {
     clearTimeout(this._timer);
@@ -121,7 +155,7 @@ class HabibPaper extends LitElement {
     const sub = (key, msg, take) => this._subs.set(key, this._hass.connection.subscribeMessage((d) => { take(d); this.requestUpdate(); }, msg).catch(() => { this[`_${key}Failed`] = true; this.requestUpdate(); }));
     const c = this._config;
     if (this.policy.writable.has(c.shopping) && this._canShop) sub('list', { type: 'todo/item/subscribe', entity_id: c.shopping }, (d) => { this._items = d.items || []; });
-    if (this.allowed.includes('weather') || this.allowed.includes('day')) sub('sky', { type: 'weather/subscribe_forecast', entity_id: c.weather, forecast_type: 'daily' }, (d) => { this._forecast = d.forecast || []; });
+    if (this.allowed.includes('weather') || this.allowed.includes('date')) sub('sky', { type: 'weather/subscribe_forecast', entity_id: c.weather, forecast_type: 'daily' }, (d) => { this._forecast = d.forecast || []; });
   }
   get _canShop() { return this.allowed.includes('shopping'); }
 
@@ -212,6 +246,7 @@ class HabibPaper extends LitElement {
   }
   _go(id) {
     if (this.page === id) return window.scrollTo({ top: 0, behavior: 'smooth' });
+    this._stopAll();
     this.page = id;
     this._armed = null;
     this._turned = true;
@@ -219,12 +254,16 @@ class HabibPaper extends LitElement {
     if (this.who !== 'kiosk') history.replaceState(history.state, '', `#${id}`);
   }
   _open(sheet) { this.sheet = sheet; this._query = ''; }
-  _close() { this.shadowRoot?.querySelector('dialog')?.close(); this.sheet = null; }
+  _close() { if (this.sheet?.kind === 'bell') this._stopAll(); this.shadowRoot?.querySelector('dialog')?.close(); this.sheet = null; }
   updated(changed) {
     if (changed.has('sheet') && this.sheet) {
       const d = this.renderRoot.querySelector('dialog');
       if (d && !d.open) d.showModal();
     }
+    this._chrome(this.isConnected);
+    // A camera without still pictures starts by itself, once per visit to the page it is on.
+    const cams = this.editing ? [] : this.c?.cameras.filter((x) => x.live_only && this.renderRoot.querySelector(`[data-camera="${x.entity}"]`)) || [], visit = cams.length ? `${this.page}|${this.sheet?.kind === 'bell'}` : null;
+    if (visit !== this._visit) { this._visit = visit; cams.forEach((x) => this._play(x)); }
   }
 
   // ---------- layout ----------
@@ -267,18 +306,17 @@ class HabibPaper extends LitElement {
     const shell = this.shell, page = this.pages.find((p) => p.id === this.page);
     const cols = K.fitColumns(this._layout(), this.editing ? 9 : K.columnsFor(shell, this._w));
     const turn = this._turned; this._turned = false;
-    // The day page carries its own title, so on wide shells the heading only appears where it says something new.
-    const head = shell === 'dock' || page.id !== 'today' || this.editing;
+    const head = page.id !== 'today' || this.editing;                // the date card is Today's heading
     return html`<div class="app" data-shell=${shell}>
       ${shell === 'side' ? this._side() : nothing}
       <main class="stage">
-        ${head ? html`<div class="head"><h1>${this.editing ? `Arrange ${page.title}` : page.id === 'today' ? this.c.title : page.title}</h1>
-          ${this.editing ? html`<button class="pill strong" @click=${() => (this.editing = false)}>Done</button>` : shell === 'dock' ? this._tools() : nothing}</div>` : nothing}
+        ${head ? html`<div class="head"><h1>${this.editing ? `Arrange ${page.title}` : page.title}</h1>
+          ${this.editing ? html`<button class="pill strong" data-done @click=${() => (this.editing = false)}>Done</button>` : nothing}</div>` : nothing}
         <div class="board ${turn ? 'turn' : ''}" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">
           ${cols.map((ids, i) => html`<div class="col" data-col=${i}>${repeat(ids, (id) => id, (id) => this._module(id, cols, i))}
             ${this.editing && !ids.length ? html`<div class="empty">Drop a card here</div>` : nothing}</div>`)}
         </div>
-        ${this.editing ? this._tray(cols) : nothing}
+        ${this.editing ? this._tray(cols) : shell === 'dock' ? this._foot() : nothing}
       </main>
       ${shell === 'dock' ? html`<div class="dock">${this.pages.length > 1 ? this._tabs() : nothing}${this._add()}</div>` : shell === 'rail' ? this._rail() : nothing}
       ${this.sheet ? this._sheet() : nothing}
@@ -295,6 +333,10 @@ class HabibPaper extends LitElement {
       <button data-tool="arrange" aria-label="Arrange this page" aria-pressed=${this.editing} @click=${() => (this.editing = !this.editing)}>${icon('arrange')}</button>
       <button data-tool="look" aria-label="Paper and display" @click=${() => this._open({ kind: 'look' })}>${icon('look')}</button></div>`;
   }
+  /** Phones: the page tools sit under the last card, out of the way of the daily ones. */
+  _foot() {
+    return html`<div class="pagefoot"><button class="pill" data-tool="arrange" @click=${() => { this.editing = true; window.scrollTo(0, 0); }}>${icon('arrange')}Arrange</button><button class="pill" data-tool="look" @click=${() => this._open({ kind: 'look' })}>${icon('look')}Display</button></div>`;
+  }
   get _findLabel() { return this._canShop ? 'Find or add' : 'Find'; }
   _add() { return html`<button class="round add" data-tool="find" aria-label=${this._findLabel} @click=${() => this._open({ kind: 'find' })}>${icon(this._canShop ? 'plus' : 'search')}</button>`; }
   _rail() {
@@ -302,7 +344,7 @@ class HabibPaper extends LitElement {
     return html`<div class="rail"><div class="now">${t[0]}<small class="caps">${t[1]}</small></div>${this.pages.length > 1 ? this._tabs() : nothing}${this._tools()}${this._add()}</div>`;
   }
   _side() {
-    return html`<div class="side glass"><p class="brand">${this.c.title}</p>${this._tabs(true)}
+    return html`<div class="side glass">${this._tabs(true)}
       <div class="foot">
         <button class="line" data-tool="find" @click=${() => this._open({ kind: 'find' })}>${icon('search')}${this._findLabel}<kbd>⌘K</kbd></button>
         <button class="line" data-tool="arrange" aria-pressed=${this.editing} @click=${() => (this.editing = !this.editing)}>${icon('arrange')}Arrange</button>
@@ -311,14 +353,15 @@ class HabibPaper extends LitElement {
   }
   _titleOf(id) {
     if (id.startsWith('room:')) return this.c.rooms.find((r) => r.id === id.slice(5))?.name;
-    return { day: 'The day', attention: 'Worth a look', scenes: 'One tap', lights: 'Lights', climate: 'Climate', doors: 'Doors', media: 'Listening', shopping: 'Shopping', appliances: 'Appliances', weather: 'Weather', family: 'Family', cameras: 'Cameras', tonight: 'Tonight', nursery: 'Nursery', system: 'Behind the scenes' }[id];
+    return { date: 'Date and weather', prayers: 'Prayer times', attention: 'Worth a look', scenes: 'One tap', lights: 'Lights', climate: 'Climate', doors: 'Doors', media: 'Listening', shopping: 'Shopping', appliances: 'Appliances', weather: 'Weather', family: 'Family', cameras: 'Cameras', tonight: 'Tonight', nursery: 'Nursery', system: 'Behind the scenes' }[id];
   }
   _module(id, cols, c) {
     const kind = id.startsWith('room:') ? 'room' : id, body = this[`_m_${kind}`](id.slice(5));
     const i = cols[c].indexOf(id), title = this._titleOf(id);
-    return html`<article class=${classMap({ paper: true, day: id === 'day', edit: this.editing, drag: this._dragging === id })} data-module=${id} aria-label=${title}>
-      ${this.editing ? html`<div class="arr"><button class="grip" aria-label="Drag ${title}" @pointerdown=${(e) => this._grip(e, id)}>${icon('grip')}</button><b>${title}</b>
-        ${[['up', i === 0], ['down', i === cols[c].length - 1], ...(cols.length > 1 ? [['left', c === 0], ['right', c === cols.length - 1]] : [])].map(([d, off]) => html`<button aria-label="Move ${title} ${d}" ?disabled=${off} @click=${() => this._step(id, d)}>${icon(d)}</button>`)}
+    const pinned = id === K.PINNED && this.page === 'today' && c === 0, lead = cols[c][0] === K.PINNED && this.page === 'today' && c === 0;
+    return html`<article class=${classMap({ paper: true, edit: this.editing, drag: this._dragging === id })} data-module=${id} aria-label=${title}>
+      ${this.editing && pinned ? html`<div class="arr"><b>${title}</b><span class="quiet">Stays on top</span></div>` : this.editing ? html`<div class="arr"><button class="grip" aria-label="Drag ${title}" @pointerdown=${(e) => this._grip(e, id)}>${icon('grip')}</button><b>${title}</b>
+        ${[['up', i === (lead ? 1 : 0)], ['down', i === cols[c].length - 1], ...(cols.length > 1 ? [['left', c === 0], ['right', c === cols.length - 1]] : [])].map(([d, off]) => html`<button aria-label="Move ${title} ${d}" ?disabled=${off} @click=${() => this._step(id, d)}>${icon(d)}</button>`)}
         <button aria-label="Remove ${title}" data-remove @click=${() => this._save(this._key, K.removeModule(this._layout(), id))}>${icon('close')}</button></div>` : nothing}
       ${body}</article>`;
   }
@@ -336,9 +379,9 @@ class HabibPaper extends LitElement {
     return twice && !side ? html`<h2 class="sr">${title}</h2>` : html`<header><h2>${twice ? html`<span class="sr">${title}</span>` : title}</h2>${side ?? nothing}</header>`;
   }
   /** One line on the page: a round mark that fills when the thing is on, a name, a detail. */
-  _line({ entity, name, detail, mark, on, tone, press, label, side }) {
+  _line({ entity, name, detail, mark, on, tone, press, label, side, face }) {
     const armed = this._isArmed(entity), cls = { row: true, 'is-on': !!on, 'is-wait': this._wait.has(entity), 'is-armed': armed, [`is-${tone}`]: !!tone };
-    const inner = html`<span class="mark">${icon(mark)}</span><span class="txt"><b>${name}</b><small>${armed ? 'Tap again to confirm' : detail}</small></span>`;
+    const inner = html`<span class="mark ${face ? 'face' : ''}">${face ? html`<img src=${this._hass.hassUrl(face)} alt="" @error=${() => { (this._noFace ??= new Set()).add(face); this.requestUpdate(); }}>` : icon(mark)}</span><span class="txt"><b>${name}</b><small>${armed ? 'Tap again to confirm' : detail}</small></span>`;
     const stop = () => clearTimeout(this._hold?.timer);           // kept on the card: a redraw may come between press and release
     return html`<div class=${classMap(cls)} data-entity=${entity}>${press ? html`<button class="hit" aria-pressed=${on == null ? nothing : !!on} aria-label=${label ?? nothing}
         @pointerdown=${() => { stop(); const h = (this._hold = { held: false }); h.timer = setTimeout(() => { h.held = true; this._more(entity); }, HOLD_MS); }} @pointerup=${stop} @pointerleave=${stop} @pointercancel=${stop}
@@ -358,25 +401,21 @@ class HabibPaper extends LitElement {
   }
 
   // ---------- modules ----------
-  _m_day() {
-    const { c, _now: now } = this, info = K.dayInfo(now), sky = this.st(c.weather), shop = this._canShop;
-    const open = this._items.filter((i) => i.status === 'needs_action').length;
-    const line = c.personas[this.who].line || K.houseLine(c, this._hass.states);
-    return html`<p class="caps">Today</p>
-      <div class="date"><span class="num">${now.getDate()}</span>
-        <span class="wk"><b>${now.toLocaleDateString('en-US', { weekday: 'long' })}</b><span class="caps">${now.toLocaleDateString('en-US', { month: 'long' })}</span></span>
-        ${K.offline(sky) ? nothing : html`<span class="sky"><b>${icon(skyIcon(sky.state))}${Math.round(sky.attributes.temperature)}°</b><small class="quiet">${skyWord(sky.state)}</small></span>`}</div>
-      <div class="dash"></div><p class="motto">${line}</p>
-      ${shop ? html`<div class="split" role="tablist">${[['hours', 'Prayer times'], ['list', `Shopping${open ? ` ${open}` : ''}`]].map(([id, label]) => html`<button role="tab" class="caps" data-tab=${id} aria-selected=${this.tab === id} @click=${() => (this.tab = id)}><span>${label}</span></button>`)}</div>` : html`<div class="split"></div>`}
-      ${shop && this.tab === 'list' ? this._list() : this._hours()}
-      <p class="fold"><span class="caps">Week ${info.week}</span><span class="caps">Day ${info.day}</span><span class="caps">${now.getFullYear()}</span></p>`;
+  _m_date() {
+    const { c, _now: now } = this, sky = this.st(c.weather), day = this._forecast?.[0], h = K.hijri(now);
+    return html`<div class="date"><span class="num">${now.getDate()}</span>
+      <span class="wk"><b>${now.toLocaleDateString('en-US', { weekday: 'long' })}</b><span>${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span></span>
+      ${K.offline(sky) ? nothing : html`<span class="sky"><b>${icon(skyIcon(sky.state))}${Math.round(sky.attributes.temperature)}°</b><span>${skyWord(sky.state)}</span></span>`}</div>
+      ${h || day ? html`<p class="under"><span class="hijri">${h}</span>${day ? html`<span class="quiet" aria-label="High ${Math.round(day.temperature)}°${day.templow == null ? '' : `, low ${Math.round(day.templow)}°`}">${Math.round(day.temperature)}°${day.templow == null ? '' : ` / ${Math.round(day.templow)}°`}</span>` : nothing}</p>` : nothing}`;
   }
-  _hours() {
-    const { c, _now: now } = this, items = K.timeline(c.prayers, this._hass.states, c.next_prayer, now);
-    if (!items.length) return html`<p class="quiet">Prayer times are not available right now.</p>`;
-    const cut = items.findIndex((i) => !i.past), at = cut < 0 ? items.length : cut;
-    const row = (i) => html`<li class=${classMap({ past: i.past, next: !!i.next, minor: !!i.minor })}><time>${K.clock(i.at)}</time><i></i><b>${i.name}${i.tomorrow ? ' tomorrow' : ''}</b>${i.next ? html`<span class="quiet">in ${K.span((i.at - now) / 60000)}</span>` : nothing}</li>`;
-    return html`<ul class="hours">${items.slice(0, at).map(row)}<li class="now" aria-label="Now"><time>${K.clock(now)}</time><i></i><hr></li>${items.slice(at).map(row)}</ul>`;
+  _m_prayers() {
+    const { rows, next } = K.prayerTimes(this.c.prayers, this._hass.states, this.c.next_prayer, this._now);
+    if (!next) return html`${this._head('Prayer times')}<p class="quiet">Prayer times are not available right now.</p>`;
+    // The lattice is the eight-pointed khatam: two squares, one turned, pressed faintly into the paper.
+    return html`<h2 class="sr">Prayer times</h2><div class="coming"><svg class="khatam" aria-hidden="true"><defs><pattern id="khatam" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M11 11h24v24H11zM23 6l17 17-17 17L6 23z"/><circle cx="23" cy="23" r="4.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#khatam)"/></svg>
+        <span class="caps">Next prayer${next.tomorrow ? ', tomorrow' : ''}</span><div class="line"><b>${next.name}</b><time>${K.clock(next.at)}</time><span class="left"><b>${K.span(next.minutes)}</b></span></div>
+        <div class="bar" role="progressbar" aria-label="Time until ${next.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(next.progress * 100)}><i style="width:${(next.progress * 100).toFixed(1)}%"></i></div></div>
+      <ul class="salah">${rows.map((p) => html`<li class=${classMap({ past: p.past, next: !!p.next })} aria-current=${p.next ? 'time' : nothing}>${icon(p.icon)}<b>${p.name}</b>${p.next ? html`<span class="caps">Next</span>` : nothing}<time>${K.clock(p.at)}</time></li>`)}</ul>`;
   }
   _list() {
     if (this._listFailed) return html`<p class="quiet">The shopping list could not be loaded.</p>`;
@@ -400,7 +439,7 @@ class HabibPaper extends LitElement {
   _m_lights() {
     const rooms = this.c.rooms.filter((r) => !r.nursery), isOn = (l) => this.st(l.entity)?.state === 'on', total = rooms.flatMap((r) => r.lights).filter(isOn).length;
     return html`${this._head('Lights', total ? html`<button class="link" data-entity=${this.c.lights_off} @click=${() => this._do(this.c.lights_off, 'scene.turn_on', { name: 'Lights off' })}>Turn off indoors</button>` : html`<span class="quiet">All off</span>`)}
-      ${rooms.map((r) => { const n = r.lights.filter(isOn).length, off = K.offline(this.st(r.group)); return this._line({ entity: r.group, name: r.name, mark: 'bulb', on: n > 0, tone: off ? 'off' : null, detail: off ? 'Offline' : !n ? 'Off' : r.lights.length === 1 ? 'On' : n === r.lights.length ? 'All on' : `${n} of ${r.lights.length} on`, press: off ? null : () => this._flip(r.group, r.name) }); })}`;
+      ${rooms.map((r) => { const n = r.lights.filter(isOn).length, off = K.offline(this.st(r.group)); return this._line({ entity: r.group, name: r.name, mark: r.icon || 'bulb', on: n > 0, tone: off ? 'off' : null, detail: off ? 'Offline' : !n ? 'Off' : r.lights.length === 1 ? 'On' : n === r.lights.length ? 'All on' : `${n} of ${r.lights.length} on`, press: off ? null : () => this._flip(r.group, r.name) }); })}`;
   }
   _m_room(id) {
     const r = this.c.rooms.find((x) => x.id === id), on = this.st(r.group)?.state === 'on';
@@ -450,10 +489,65 @@ class HabibPaper extends LitElement {
         side: v.action ? html`<button class="pill" data-door=${v.action} aria-label="${K.human(v.action)} ${d.name.toLowerCase()}" @click=${() => this._do(d.entity, K.DOOR_SERVICE[v.action], { name: d.name })}>${K.human(v.action)}</button>` : nothing });
     })}`;
   }
-  _picture(id) { const p = this.st(id)?.attributes.entity_picture; return p ? this._hass.hassUrl(`${p}${p.includes('?') ? '&' : '?'}t=${Math.floor(this._tick / 60000)}`) : null; }
+  // A camera shows, in this order: live video, the newest still, the last frame seen on this device, or a line of text.
+  _still(x) {
+    if (x.live_only) { try { return JSON.parse(localStorage.getItem(FRAME_KEY + x.entity)); } catch { return null; } }
+    const p = this.st(x.entity)?.attributes.entity_picture;
+    return p && !this._noPicture?.has(x.entity) ? { src: this._hass.hassUrl(`${p}${p.includes('?') ? '&' : '?'}t=${Math.floor(this._tick / 60000)}`) } : null;
+  }
+  async _play(x) {
+    if (this._live.has(x.entity) || K.offline(this.st(x.entity))) return;
+    const l = { note: 'Connecting' };
+    this._live.set(x.entity, l);
+    this.requestUpdate();
+    try {
+      const make = (await window.loadCardHelpers()).createCardElement;
+      l.card = make({ type: 'picture-entity', entity: x.entity, camera_view: 'live', show_name: false, show_state: false, tap_action: { action: 'none' }, hold_action: { action: 'none' } });
+      l.card.hass = this._hass;
+    } catch { this._live.delete(x.entity); this._say(`${x.name} could not be opened.`); return this.requestUpdate(); }
+    this.requestUpdate();
+    const began = Date.now();
+    l.watch = setInterval(() => {
+      const v = this._video(l.card), on = v?.videoWidth > 0 && v.currentTime > 0;
+      if (on && !l.on) { l.on = true; l.note = 'Live'; l.end = setTimeout(() => this._stop(x), LIVE_MS); this.requestUpdate(); }
+      if (on && x.live_only) this._keep(x, v, 3000);
+      if (!l.on && Date.now() - began > 15000) { this._stop(x); this._say(`${x.name} did not answer. Tap the picture to try again.`); }
+    }, 500);
+  }
+  _video(node) {
+    if (!node) return null;
+    if (node.localName === 'video') return node;
+    for (const n of [...(node.shadowRoot?.children || []), ...(node.children || [])]) { const v = this._video(n); if (v) return v; }
+    return null;
+  }
+  /** The last frame stays on this device only, so the card is not empty next time. */
+  _keep(x, v, every) {
+    const l = this._live.get(x.entity);
+    if (Date.now() - (l.kept || 0) < every) return;
+    l.kept = Date.now();
+    try {
+      const w = Math.min(800, v.videoWidth), pic = Object.assign(document.createElement('canvas'), { width: w, height: Math.round((w * v.videoHeight) / v.videoWidth) });
+      pic.getContext('2d').drawImage(v, 0, 0, pic.width, pic.height);
+      localStorage.setItem(FRAME_KEY + x.entity, JSON.stringify({ src: pic.toDataURL('image/jpeg', 0.72), at: Date.now() }));
+    } catch { /* storage full or private window: the card falls back to text */ }
+  }
+  _stop(x) {
+    const l = this._live.get(x.entity);
+    if (!l) return;
+    clearInterval(l.watch); clearTimeout(l.end);
+    const v = l.on && x.live_only && this._video(l.card);
+    if (v) this._keep(x, v, 0);
+    this._live.delete(x.entity);
+    this.requestUpdate();
+  }
+  _stopAll() { for (const id of [...this._live.keys()]) this._stop(this.c.cameras.find((x) => x.entity === id) || { entity: id }); }
   _shot(x) {
-    const src = this._picture(x.entity), bad = this._noPicture?.has(x.entity);
-    return html`<button class="shot" data-entity=${x.entity} aria-label="Open ${x.name} live view" @click=${() => this._more(x.entity)}>${src && !bad ? html`<img src=${src} alt="Latest picture from ${x.name}" @error=${() => { (this._noPicture ??= new Set()).add(x.entity); this.requestUpdate(); }}>` : html`<span class="blank">No still picture. Tap for live.</span>`}<span class="cap"><b>${x.name}</b><span class="quiet">Tap for live</span></span></button>`;
+    const l = this._live.get(x.entity), off = K.offline(this.st(x.entity)), pic = this._still(x);
+    const seen = pic?.at && `Seen ${sameDate(pic.at) ? '' : new Date(pic.at).toLocaleDateString('en-US', { weekday: 'short' }) + ' '}${K.clock(new Date(pic.at))}`;
+    return html`<div class="shot" data-camera=${x.entity}><button class="view" ?disabled=${off} aria-label=${l ? `Stop ${x.name} live view` : `Play ${x.name} live`} @click=${() => (l ? this._stop(x) : this._play(x))}>
+        ${pic ? html`<img src=${pic.src} alt="Latest picture from ${x.name}" @error=${() => { if (x.live_only) return; (this._noPicture ??= new Set()).add(x.entity); this.requestUpdate(); }}>` : html`<span class="blank">${off ? 'Camera is offline' : l ? '' : 'Tap to see it live'}</span>`}
+        ${l?.card ? html`<span class="live ${l.on ? 'on' : ''}">${l.card}</span>` : nothing}${l ? html`<span class="tag ${l.on ? 'on' : ''}">${l.note}</span>` : off ? nothing : html`<span class="tag play">${icon('play')}</span>`}</button>
+      <div class="cap"><b>${x.name}</b><span class="quiet">${l ? 'Tap to stop' : seen || 'Tap for live'}</span><button class="round" aria-label="Open ${x.name} full size" @click=${() => { this._stop(x); this._more(x.entity); }}>${icon('expand')}</button></div></div>`;
   }
   _m_cameras() { return html`${this._head('Cameras')}${this.c.cameras.map((x) => this._shot(x))}`; }
   _m_media() {
@@ -476,7 +570,10 @@ class HabibPaper extends LitElement {
       ${days.length ? html`<ul class="days">${days.map((d, i) => html`<li><span class="quiet">${i ? new Date(d.datetime).toLocaleDateString('en-US', { weekday: 'short' }) : 'Today'}</span>${icon(skyIcon(d.condition))}<b>${Math.round(d.temperature)}°</b><span class="quiet">${d.templow == null ? '' : `${Math.round(d.templow)}°`}</span></li>`)}</ul>` : html`<p class="quiet">${this._skyFailed ? 'The forecast could not be loaded.' : 'Loading the forecast.'}</p>`}`;
   }
   _m_family() {
-    return html`${this._head('Family')}${this.c.people.map((p) => { const s = this.st(p.entity), at = s?.state, home = at === 'home', b = Number.parseFloat(this.st(p.battery)?.state); return this._line({ entity: p.entity, name: p.name, mark: 'person', tone: home ? 'good' : null, detail: `${home ? 'Home' : at === 'not_home' ? 'Away' : !at || ['unknown', 'unavailable'].includes(at) ? 'Location unknown' : at}${Number.isFinite(b) ? `, phone at ${b}%` : ''}` }); })}`;
+    return html`${this._head('Family')}${this.c.people.map((p) => {
+      const s = this.st(p.entity), at = s?.state, home = at === 'home', face = s?.attributes.entity_picture;
+      return this._line({ entity: p.entity, name: p.name, mark: 'person', tone: home ? 'good' : null, detail: home ? 'Home' : at === 'not_home' ? 'Away' : !at || ['unknown', 'unavailable'].includes(at) ? 'Location unknown' : at, face: face && !this._noFace?.has(face) ? face : null });
+    })}`;
   }
   _m_tonight() {
     return html`${this._head('Tonight', html`<span class="quiet">Asks twice</span>`)}${this.c.overrides.map((o) => { const s = this.st(o.entity), off = K.offline(s), on = s?.state === 'on'; return this._line({ entity: o.entity, name: o.name, mark: o.icon, on, tone: off ? 'off' : null, detail: off ? 'Offline' : on ? 'On' : 'Off', press: off ? null : () => this._flip(o.entity, o.name) }); })}`;
@@ -520,7 +617,7 @@ class HabibPaper extends LitElement {
   }
   _bellSheet() {
     const b = this._config.doorbell;
-    return html`<h2>Someone is at the door</h2>${this._shot({ entity: b.camera, name: 'Front door' })}<div class="btns"><button class="pill strong" autofocus @click=${() => this._close()}>Close</button></div>`;
+    return html`<h2>Someone is at the door</h2>${this._shot(this._config.cameras.find((x) => x.entity === b.camera) || { entity: b.camera, name: 'Front door', live_only: true })}<div class="btns"><button class="pill strong" autofocus @click=${() => this._close()}>Close</button></div>`;
   }
 }
 

@@ -26,7 +26,7 @@ const shots = [
   ['phone-small', [360, 740], W, 'today'], ['phone-night', PHONE, W, 'today', { look: 'night' }], ['maham-today', MAX, M, 'today', { full: true }], ['guest', PHONE, 'Visitor', 'today', { full: true }],
   ['pad-today', PAD, T, 'today'], ['pad-rooms', PAD, T, 'rooms'], ['pad-kitchen', PAD, T, 'kitchen'], ['pad-doors', PAD, T, 'doors'], ['pad-weather', PAD, T, 'weather'], ['pad-small', PAD2, T, 'today'], ['pad-sidebar', [1082, 711], T, 'today'], ['phone-mini', [320, 640], W, 'climate'],
   ['mac-today', MAC, 'Macbook', 'today'], ['mac-rooms', MAC, 'Macbook', 'rooms', { full: true }], ['mac-house', MAC, 'Macbook', 'house'], ['mac-climate', MAC, 'Macbook', 'climate'], ['mac-night', MAC, 'Macbook', 'today', { look: 'night' }], ['big-today', BIG, 'Macbook', 'today'], ['narrow-today', [900, 800], 'Macbook', 'today'],
-  ['phone-wed', [375, 812], W, 'today', { at: '2027-09-29T17:52:00' }], ['pad-wed', PAD, T, 'today', { at: '2027-09-29T21:10:00' }],
+  ['phone-wed', [375, 812], W, 'today', { at: '2027-09-29T17:52:00' }], ['pad-wed', PAD, T, 'today', { at: '2027-09-29T21:10:00' }], ['phone-longhijri', [375, 812], W, 'today', { at: '2026-11-25T12:40:00' }],
 ].filter(([n]) => !only || new RegExp(only).test(n));
 const findings = [];
 const open = async (size, user, page, o = {}) => {
@@ -77,7 +77,7 @@ if (!only || /act/.test(only)) {
   await tap('[data-door=unlock]'); await tap('[data-confirm]'); check(JSON.stringify(await calls()) === '["lock.unlock lock.living_room_front_door"]', 'unlock runs after confirming'); await clear();
   await tap('[data-step="low+"]'); await tap('[data-step="low+"]'); check((await calls()).length === 0, 'thermostat taps are collected');
   await p.waitForTimeout(1400); const t = await p.evaluate(() => window.calls); check(t.length === 1 && t[0].target_temp_low === 70 && t[0].target_temp_high === 76, 'and sent as one change'); await clear();
-  await tap('[data-tab=list]'); await tap('.tick'); check((await calls())[0]?.startsWith('todo.update_item'), 'a shopping item can be ticked');
+  await tap('[data-page=house]'); await p.waitForTimeout(400); await tap('.tick'); check((await calls())[0]?.startsWith('todo.update_item'), 'a shopping item can be ticked');
   check(await p.locator('.tick.done').count() === 1, 'and stays visible, crossed out'); await clear();
   await tap('[data-tool=find]'); await p.keyboard.type('buffet'); await p.waitForTimeout(350); await p.screenshot({ path: `${out}/act-find.png` });
   await tap('dialog [data-entity="light.living_room_buffet"] .hit'); check((await calls())[0] === 'light.turn_on light.living_room_buffet', 'find switches a light'); await clear();
@@ -89,17 +89,27 @@ if (!only || /act/.test(only)) {
   await tap('[data-entity="scene.story_time"] .hit'); await p.waitForTimeout(4300); await tap('[data-entity="scene.story_time"] .hit'); check((await calls()).length === 0, 'an old first tap expires');
   const lamp = p.locator('[data-entity="light.living_room_buffet"] .hit'); await lamp.evaluate((e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200); const hold = await lamp.boundingBox(); await p.mouse.move(hold.x + 90, hold.y + 20); await p.mouse.down(); await p.waitForTimeout(650); await p.mouse.up();
   check((await calls()).length === 0 && (await p.evaluate(() => window.fired.at(-1))) === 'light.living_room_buffet', 'a long press opens details and switches nothing');
-  await tap('[data-tool=arrange]'); await tap('[data-module="room:kitchen"] [aria-label$=" up"]'); await tap('[data-module="room:study"] [data-remove]'); await p.waitForTimeout(900);
+  await tap('.pagefoot [data-tool=arrange]'); await tap('[data-module="room:kitchen"] [aria-label$=" up"]'); await tap('[data-module="room:study"] [data-remove]'); await p.waitForTimeout(900);
   const saved = await p.evaluate(() => window.userData.habib_paper?.layouts['phone:rooms']?.[0]); check(saved?.[0] === 'room:kitchen' && !saved.includes('room:study'), 'moving and removing cards is saved'); await p.screenshot({ path: `${out}/act-arrange-phone.png` });
   await tap('[data-add="room:study"]'); await p.waitForTimeout(900); check((await p.evaluate(() => window.userData.habib_paper.layouts['phone:rooms'][0])).includes('room:study'), 'a removed card can be added again');
   await tap('[data-reset]'); await p.waitForTimeout(900); check(!(await p.evaluate(() => window.userData.habib_paper.layouts['phone:rooms'])), 'the original can be put back'); findings.push(...errors.map((e) => `act: ${e}`)); await close();
   ({ p, errors, close } = await open(MAC, 'Macbook', 'today'));
   await p.locator('[data-tool=arrange]').first().click(); await p.waitForTimeout(200);
-  const g = await p.locator('[data-module=weather] .grip').boundingBox(), to = await p.locator('[data-module=day]').boundingBox();
+  const g = await p.locator('[data-module=weather] .grip').boundingBox(), to = await p.locator('[data-module=prayers]').boundingBox();
   await p.mouse.move(g.x + 10, g.y + 10); await p.mouse.down(); await p.mouse.move(to.x + 60, to.y + 60, { steps: 12 }); await p.mouse.move(to.x + 60, to.y + 40, { steps: 3 }); await p.screenshot({ path: `${out}/act-arrange-mac.png` }); await p.mouse.up(); await p.waitForTimeout(900);
   check((await p.evaluate(() => window.userData.habib_paper?.layouts['wide:today']?.[0]))?.includes('weather'), 'dragging a card to another column is saved'); await close();
+  ({ p, errors, close } = await open(PHONE, W, 'doors'));
+  const bar = () => p.evaluate(() => ['--app-header-background-color', '--app-header-text-color', '--primary-background-color', '--bar-box-shadow'].map((k) => document.documentElement.style.getPropertyValue(k)).join('|'));
+  check((await bar()).startsWith('#e6e0d6|#2a2622|#e6e0d6|') && await p.evaluate(() => messages.at(-1) === 'theme-update'), 'the top bar and the strips around the page are paper');
+  check(await p.evaluate(() => played.join()) === 'camera.outdoor_front_door_live_view', 'the front door plays by itself, the garage does not');
+  await p.waitForTimeout(1500); const live = await p.locator('.live.on').count(); if (live || process.env.ENGINE !== 'webkit') check(live === 1, 'and shows live video'); await p.screenshot({ path: `${out}/act-live.png` });
+  await tap('[data-page=today]'); await p.waitForTimeout(500); await p.evaluate(() => { played.length = 0; });
+  if (live) check(await p.evaluate(() => card._live.size === 0 && localStorage.getItem('habib-paper-frame:camera.outdoor_front_door_live_view')?.includes('data:image/jpeg')), 'leaving the page stops it and keeps the last frame on the device');
+  await p.evaluate(() => { card._setPref({ look: 'night' }); }); await p.waitForTimeout(200); check((await bar()).startsWith('#191613|'), 'night paper recolours the bar');
+  await p.evaluate(() => card.remove()); check((await bar()) === '|||', 'leaving Paper gives Home Assistant its own bar back'); findings.push(...errors.map((e) => `act: ${e}`)); await close();
+  ({ p, errors, close } = await open(PHONE, W, 'today')); await tap('.pagefoot [data-tool=arrange]'); check(await p.locator('[data-module=date] [data-remove]').count() === 0 && await p.locator('[data-module=prayers] [aria-label$=" up"]').isDisabled(), 'the date card stays on top while arranging'); await p.screenshot({ path: `${out}/act-pinned.png` }); await close();
   ({ p, errors, close } = await open(PAD, T, 'today', { query: '&deaf=1' }));
-  await p.evaluate(() => setState('event.outdoor_front_door_ding', new Date().toISOString())); await p.waitForTimeout(400); check(await p.locator('dialog.bell').count() === 1, 'the doorbell shows on the tablet'); await p.screenshot({ path: `${out}/act-bell.png` }); await p.keyboard.press('Escape');
+  await p.evaluate(() => setState('event.outdoor_front_door_ding', new Date().toISOString())); await p.waitForTimeout(1500); check(await p.locator('dialog.bell').count() === 1, 'the doorbell shows on the tablet'); await p.screenshot({ path: `${out}/act-bell.png` }); await p.keyboard.press('Escape');
   await p.locator('[data-entity="light.kitchen_lights"] .hit').click(); await p.waitForTimeout(10400); check((await p.locator('.note').textContent()).includes('did not answer'), 'a silent device is reported'); await close();
 }
 await browser.close(); server.close();

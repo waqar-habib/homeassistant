@@ -1,7 +1,7 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -18,7 +18,8 @@ export function moduleEntities(id, c) {
   if (room) return { write: lamps(room), read: [] };
   const nursery = c.rooms.find((r) => r.nursery);
   switch (id) {
-    case 'day': return { write: [], read: [...c.prayers.map((p) => p.entity), c.next_prayer, c.weather, ...c.people.map((p) => p.entity), ...c.doors.map((d) => d.entity)] };
+    case 'date': return { write: [], read: [c.weather] };
+    case 'prayers': return { write: [], read: [...c.prayers.map((p) => p.entity), c.next_prayer] };
     case 'lights': return { write: [...c.rooms.filter((r) => !r.nursery).map((r) => r.group), c.lights_off], read: c.rooms.filter((r) => !r.nursery).flatMap(lamps) };
     case 'scenes': return { write: c.scenes.map((s) => s.entity), read: [] };
     case 'climate': return { write: c.climate.map((t) => t.entity), read: c.climate.map((t) => t.hold) };
@@ -28,7 +29,7 @@ export function moduleEntities(id, c) {
     case 'shopping': return { write: [c.shopping], read: [] };
     case 'appliances': return { write: [], read: c.appliances.flatMap((a) => [a.status, a.remaining]) };
     case 'weather': return { write: [], read: [c.weather] };
-    case 'family': return { write: [], read: c.people.flatMap((p) => [p.entity, p.battery]) };
+    case 'family': return { write: [], read: c.people.map((p) => p.entity) };
     case 'tonight': return { write: c.overrides.map((o) => o.entity), read: [] };
     case 'nursery': return nursery ? { write: [...lamps(nursery), ...(nursery.extras || []).map((e) => e.entity)], read: [] } : { write: [], read: [] };
     case 'attention': return { write: [], read: c.attention.map((a) => a.entity) };
@@ -37,7 +38,7 @@ export function moduleEntities(id, c) {
   }
 }
 export function allModules(c) {
-  return ['day', 'attention', 'scenes', 'lights', 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
+  return ['date', 'prayers', 'attention', 'scenes', 'lights', 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
     ...(c.rooms.some((r) => r.nursery) ? ['nursery'] : []), 'system', ...c.rooms.filter((r) => !r.nursery).map((r) => `room:${r.id}`)];
 }
 export function allowedModules(c, persona) {
@@ -107,10 +108,13 @@ export function shellFor(width, persona, coarse) {
 export const layoutKey = (shell) => ({ dock: 'phone', rail: 'tablet', side: 'wide' })[shell];
 export const columnsFor = (shell, width) => (shell === 'dock' ? 1 : width < 960 ? 2 : 3);
 
-/** Saved layout if there is one, without modules that are gone, no longer allowed, or listed twice. */
+/** Saved layout if there is one, without modules that are gone, no longer allowed, or listed twice. The date always leads its page. */
+export const PINNED = 'date';
 export function resolveLayout(standard, saved, allowed) {
   const seen = new Set();
-  const cols = (Array.isArray(saved) && saved.length && saved.every(Array.isArray) ? saved : standard || [[]]);
+  let cols = Array.isArray(saved) && saved.length && saved.every(Array.isArray) ? saved : standard || [[]];
+  cols = cols.map((col) => col.flatMap((id) => (id === 'day' ? ['date', 'prayers'] : id)));           // 1.0 layouts had one card for both
+  if (standard?.[0]?.[0] === PINNED) cols = cols.map((col, i) => [...(i ? [] : [PINNED]), ...col.filter((id) => id !== PINNED)]);
   return cols.map((col) => col.filter((id) => allowed.includes(id) && !seen.has(id) && seen.add(id)));
 }
 /** Fewer columns than designed (a narrow window): later columns are dealt out under the earlier ones. */
@@ -135,47 +139,38 @@ export function stepModule(cols, id, dir) {
   return placeModule(cols, id, c + (dir === 'left' ? -1 : 1), i);
 }
 
-// ---------- the day ----------
-export function dayInfo(now) {
-  const utc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const thursday = new Date(utc);
-  thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
-  return { week: Math.ceil(((thursday - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7), day: Math.round((utc - Date.UTC(now.getFullYear(), 0, 1)) / 864e5) + 1 };
+// ---------- date and prayers ----------
+const HIJRI = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah'];
+/** Umm al-Qura calendar, changing at midnight like the household's Prayer Times page. Empty when the browser has no such calendar. */
+export function hijri(now) {
+  const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+  if (!f.resolvedOptions().calendar.startsWith('islamic')) return '';
+  const p = Object.fromEntries(f.formatToParts(now).map((x) => [x.type, x.value]));
+  return `${p.day} ${HIJRI[p.month - 1]} ${p.year} AH`;
 }
-const sameDay = (a, b) => a.toDateString() === b.toDateString();
-/** Today's prayer times in order. A sensor still on yesterday's date (after midnight) is read by its clock time. */
-export function timeline(prayers, states, nextId, now) {
-  const next = states[nextId], startsAt = next?.attributes?.starts_at ? new Date(next.attributes.starts_at) : null;
-  const items = prayers.map((p) => {
+const DAY = 864e5, sameDay = (a, b) => a.toDateString() === b.toDateString();
+/** Today's prayers plus the coming one with its progress. A sensor still on yesterday's date (after midnight) is read by its clock time. */
+export function prayerTimes(prayers, states, nextId, now) {
+  const s = states[nextId], startsAt = s?.attributes?.starts_at ? new Date(s.attributes.starts_at) : null;
+  const rows = prayers.map((p) => {
     const t = new Date(states[p.entity]?.state);
     if (Number.isNaN(+t)) return null;
     const at = new Date(now);
     at.setHours(t.getHours(), t.getMinutes(), 0, 0);
-    if (startsAt && next.state === p.name && sameDay(startsAt, now)) at.setTime(+startsAt);
-    return { name: p.name, minor: !!p.minor, at, past: at <= now };
+    if (startsAt && s.state === p.name && sameDay(startsAt, now)) at.setTime(+startsAt);
+    return { name: p.name, icon: p.icon, at, past: at <= now };
   }).filter(Boolean).sort((a, b) => a.at - b.at);
-  const upcoming = items.find((i) => !i.past && !i.minor);
-  if (upcoming) upcoming.next = true;
-  else if (startsAt && startsAt > now) items.push({ name: next.state, at: startsAt, past: false, next: true, tomorrow: true });
-  return items;
-}
-const JOIN = new Intl.ListFormat('en', { type: 'conjunction' });
-/** One plain sentence or two about the house, from live states only. Says nothing about what it cannot read. */
-export function houseLine(c, states, { doors = true } = {}) {
-  const parts = [];
-  const known = c.people.filter((p) => states[p.entity] && !['unknown', 'unavailable'].includes(states[p.entity].state));
-  if (known.length && known.length === c.people.length) {
-    const home = known.filter((p) => states[p.entity].state === 'home');
-    parts.push(home.length === known.length ? 'Everyone is home.' : home.length ? `${JOIN.format(home.map((p) => p.name))} ${home.length > 1 ? 'are' : 'is'} home.` : 'Nobody is home.');
+  if (!rows.length) return { rows, next: null };
+  let next = rows.find((r) => !r.past), before = rows.filter((r) => r.past).at(-1)?.at;
+  if (!next) {                                                    // after the last prayer: the first row becomes tomorrow's
+    next = rows[0];
+    next.at = startsAt > now && s.state === next.name ? startsAt : new Date(+next.at + DAY);
+    next.past = false;
+    next.tomorrow = true;
   }
-  const on = c.rooms.filter((r) => !r.nursery).flatMap((r) => r.lights).filter((l) => states[l.entity]?.state === 'on').length;
-  const lights = on ? `${on} ${on === 1 ? 'light is' : 'lights are'} on` : 'the lights are off';
-  const watched = doors ? c.doors.filter((d) => !offline(states[d.entity])) : [];
-  const unsafe = watched.filter((d) => !doorView(d, states).secure);
-  if (unsafe.length) parts.push(...unsafe.map((d) => `${d.name} is ${doorView(d, states).word.toLowerCase()}.`));
-  else if (watched.length && watched.length === c.doors.length) parts.push(`Doors are secure and ${lights}.`);
-  if (unsafe.length || !watched.length || watched.length < c.doors.length) parts.push(`${lights[0].toUpperCase()}${lights.slice(1)}.`);
-  return parts.join(' ');
+  before ??= new Date(+rows.at(-1).at - DAY);                     // before the first prayer: last night's
+  next.next = true;
+  return { rows, next: { ...next, minutes: (next.at - now) / 6e4, progress: Math.min(1, Math.max(0, (now - before) / (next.at - before))) } };
 }
 
 // ---------- device views ----------

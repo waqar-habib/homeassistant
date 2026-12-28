@@ -1,0 +1,21 @@
+# Doorbell on the kitchen tablet (D167, D170): a front door ring closes the tablet's screensaver, so the Paper
+# dashboard's "Someone is at the door" sheet with live video can be seen. Paper opens the sheet itself.
+# Tests: tests/ha/suites/paper.yaml.
+
+automation:
+  - id: paper_doorbell_on_tablet
+    alias: "Paper: doorbell on tablet"
+    description: "A front door ring wakes the kitchen tablet so Paper can show who is there."
+    mode: restart
+    triggers:
+      - trigger: event.received
+        target:
+          entity_id: event.outdoor_front_door_ding
+        options:
+          event_type:
+            - ring
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.820kiosk_screensaver_active
+        continue_on_error: true

@@ -7,7 +7,7 @@ export const styles = css`
   --canvas: #e6e0d6; --paper: #fdfaf3; --well: #f3ede1; --rule: #e4dccd; --ink: #2a2622; --ink-2: #665d52; --ink-3: #aca294;
   --clay: #a4704b; --clay-ink: #84532f; --on-clay: #fffaf2; --lamp: #e2a53a; --lamp-well: #fbecc8; --lamp-ink: #7a5200;
   --heat: #9c462c; --cool: #2f6480; --safe-ink: #3f6b50; --safe-well: #e2ecdf; --alert: #a82a1e; --alert-well: #f9e2da;
-  --glass: rgba(253, 250, 243, .62); --glass-solid: #fbf7ee; --glass-edge: rgba(255, 255, 255, .85); --glass-line: rgba(70, 52, 34, .13);
+  --glass: rgba(251, 247, 239, .88); --glass-solid: #fbf7ee; --glass-edge: rgba(255, 255, 255, .85); --glass-line: rgba(70, 52, 34, .13);
   --lens: var(--paper); --shade: 84, 62, 38; --lift: 0 1px 2px rgba(var(--shade), .07), 0 8px 22px rgba(var(--shade), .06);
   --float: 0 2px 5px rgba(var(--shade), .10), 0 14px 34px rgba(var(--shade), .20);
   --serif: 'Paper Serif', 'New York', ui-serif, Georgia, serif; --sans: 'Paper Sans', -apple-system, system-ui, sans-serif;
@@ -19,7 +19,7 @@ export const styles = css`
   --canvas: #191613; --paper: #24201c; --well: #2f2a24; --rule: #3a332b; --ink: #f0e9dc; --ink-2: #b8ac9a; --ink-3: #6f6558;
   --clay: #b98058; --clay-ink: #dca57c; --on-clay: #1d1510; --lamp: #e2a53a; --lamp-well: #4b3a18; --lamp-ink: #f3cd84;
   --heat: #e08a6b; --cool: #82b6d0; --safe-ink: #9cc7a8; --safe-well: #2c3a2f; --alert: #f0958a; --alert-well: #48251f;
-  --glass: rgba(52, 46, 39, .62); --glass-solid: #332d26; --glass-edge: rgba(255, 255, 255, .13); --glass-line: rgba(0, 0, 0, .5); --lens: #4a4136; --shade: 0, 0, 0;
+  --glass: rgba(52, 46, 39, .9); --glass-solid: #332d26; --glass-edge: rgba(255, 255, 255, .13); --glass-line: rgba(0, 0, 0, .5); --lens: #4a4136; --shade: 0, 0, 0;
 }
 * { box-sizing: border-box; }
 button, input { font: inherit; color: inherit; }

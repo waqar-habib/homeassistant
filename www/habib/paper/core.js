@@ -1,7 +1,7 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -12,10 +12,12 @@ export function resolvePersona(config, userName) {
 }
 
 // ---------- modules: what each one reads and may change ----------
+export const energySources = (c) => c.energy?.sources || [];
 const lamps = (room) => [room.group, ...(room.lights || []).map((l) => l.entity)];
 export function moduleEntities(id, c) {
   const room = id.startsWith('room:') && c.rooms.find((r) => r.id === id.slice(5) && !r.nursery);
   if (room) return { write: lamps(room), read: [] };
+  if (id.startsWith('cam:')) return { write: [], read: c.cameras.filter((x) => x.id === id.slice(4)).map((x) => x.entity) };
   const nursery = c.rooms.find((r) => r.nursery);
   switch (id) {
     case 'date': return { write: [], read: [c.weather] };
@@ -23,12 +25,19 @@ export function moduleEntities(id, c) {
     case 'favorites': return { write: [], read: [] };                // only shortcuts: adds no permission of its own
     case 'lights': return { write: [...c.rooms.filter((r) => !r.nursery).map((r) => r.group), c.lights_off], read: c.rooms.filter((r) => !r.nursery).flatMap(lamps) };
     case 'scenes': return { write: c.scenes.map((s) => s.entity), read: [] };
-    case 'climate': return { write: c.climate.map((t) => t.entity), read: c.climate.map((t) => t.hold) };
+    case 'comfort': case 'zones': case 'climate24':
+    case 'climate': return { write: c.climate.map((t) => t.entity), read: [...c.climate.map((t) => t.hold), c.outdoor_temp, c.weather] };
     case 'doors': return { write: c.doors.map((d) => d.entity), read: c.doors.flatMap((d) => [d.sensor, d.battery]) };
+    case 'garage': { const g = c.doors.find((d) => domainOf(d.entity) === 'cover'); return { write: g ? [g.entity] : [], read: g ? [g.sensor] : [] }; }
     case 'cameras': return { write: [], read: c.cameras.map((x) => x.entity) };
+    case 'quiet': return { write: [], read: [...c.doors.flatMap((d) => [d.entity, d.sensor]), ...c.cameras.map((x) => x.entity)] };
+    case 'activity': return { write: [], read: (c.activity || []).map((a) => a.entity) };
     case 'media': return { write: c.media.map((m) => m.entity), read: [] };
     case 'shopping': return { write: [c.shopping], read: [] };
     case 'appliances': return { write: [], read: c.appliances.flatMap((a) => [a.status, a.remaining]) };
+    case 'energy_day': case 'energy_week':
+    case 'energy_now': return { write: [], read: energySources(c).flatMap((s) => [s.today, s.month, s.last_month]) };
+    case 'litter': return { write: [], read: c.litter ? [c.litter.entity, ...c.litter.facts.map((f) => f.entity)] : [] };
     case 'weather': return { write: [], read: [c.weather] };
     case 'family': return { write: [], read: c.people.map((p) => p.entity) };
     case 'tonight': return { write: c.overrides.map((o) => o.entity), read: [] };
@@ -40,6 +49,7 @@ export function moduleEntities(id, c) {
 }
 export function allModules(c) {
   return ['date', 'prayers', 'favorites', 'attention', 'scenes', 'lights', 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
+    'comfort', 'zones', 'climate24', 'garage', 'quiet', 'activity', ...(energySources(c).length ? ['energy_day', 'energy_week', 'energy_now'] : []), ...(c.litter ? ['litter'] : []), ...c.cameras.map((x) => `cam:${x.id}`),
     ...(c.rooms.some((r) => r.nursery) ? ['nursery'] : []), 'system', ...c.rooms.filter((r) => !r.nursery).map((r) => `room:${r.id}`)];
 }
 export function allowedModules(c, persona) {
@@ -52,12 +62,12 @@ export function viewConfig(c, persona) {
   const keep = (list) => (list || []).filter((x) => !out.has(x.entity) && !out.has(x.status));
   return { ...c, rooms: c.rooms.filter((r) => !out.has(r.group)).map((r) => ({ ...r, lights: keep(r.lights), extras: keep(r.extras) })),
     scenes: keep(c.scenes), climate: keep(c.climate), doors: keep(c.doors), cameras: keep(c.cameras), media: keep(c.media), appliances: keep(c.appliances),
-    overrides: keep(c.overrides), attention: keep(c.attention), system: keep(c.system), people: keep(c.people) };
+    overrides: keep(c.overrides), attention: keep(c.attention), system: keep(c.system), people: keep(c.people), activity: keep(c.activity) };
 }
 
 // ---------- the only gate for service calls (rules carried over from ui-v2/src/core/actions.ts) ----------
 const SERVICES = new Set(['light.turn_on', 'light.turn_off', 'switch.turn_on', 'switch.turn_off', 'scene.turn_on', 'script.turn_on', 'lock.lock', 'lock.unlock',
-  'cover.open_cover', 'cover.close_cover', 'climate.set_temperature', 'media_player.media_play_pause', 'media_player.volume_set', 'todo.add_item', 'todo.update_item']);
+  'cover.open_cover', 'cover.close_cover', 'climate.set_temperature', 'climate.set_hvac_mode', 'media_player.media_play_pause', 'media_player.volume_set', 'todo.add_item', 'todo.update_item']);
 const TARGETS = ['entity_id', 'area_id', 'device_id', 'floor_id', 'label_id'];
 
 /** The entity and everything inside it: groups and scenes list their members in `entity_id`. */
@@ -80,6 +90,7 @@ export function policyFor(c, persona) {
     neverShow: new Set(c.never_show || []),
     isolated: new Set(uniq([...(c.isolated || []), ...nursery.flatMap((r) => [...lamps(r), ...(r.extras || []).map((e) => e.entity)])])),
     confirm: new Set((c.overrides || []).map((o) => o.entity)),
+    safety: new Map((c.doors || []).filter((d) => d.safety).map((d) => [d.entity, d.safety])),
   };
 }
 /** null when the call may run, otherwise the reason it may not. */
@@ -95,20 +106,27 @@ export function refusal(req, states, policy) {
   const isolated = policy.isolated.has(entity);
   if (!isolated && members.some((e) => policy.isolated.has(e))) return 'nursery_inside';
   const dom = domainOf(entity);
-  if ((isolated || dom === 'lock' || dom === 'cover' || policy.confirm.has(entity)) && !confirmed) return 'needs_confirm';
+  if (service === 'climate.set_hvac_mode' && !(states[entity].attributes.hvac_modes || []).includes(data.hvac_mode)) return 'bad_target';
+  if ((isolated || dom === 'lock' || dom === 'cover' || service === 'climate.set_hvac_mode' || policy.confirm.has(entity)) && !confirmed) return 'needs_confirm';
   return null;
 }
+/** How a control that needs confirming asks: 'hold' (press and hold) or 'double_tap'. A lock or door without a setting is held. */
+export const SAFETY = ['double_tap', 'hold'];
+export function safetyFor(entity, policy) {
+  return policy.safety?.get(entity) || (['lock', 'cover'].includes(domainOf(entity)) ? 'hold' : 'double_tap');
+}
+/** Pictures that may play at the same time, by person. Nobody without a setting gets live video. */
+export const maxLive = (c, persona, shell) => Math.min(c.personas[persona].max_live ?? 0, shell === 'phone' ? 2 : 4);
 const UNKNOWN_IS_OFFLINE = new Set(['light', 'lock', 'cover', 'climate', 'switch', 'media_player']);
 export const offline = (s) => !s || s.state === 'unavailable' || (s.state === 'unknown' && UNKNOWN_IS_OFFLINE.has(domainOf(s.entity_id)));
 
 // ---------- layouts: a page is a list of columns, a column is a list of module ids ----------
-export function shellFor(width, persona, coarse) {
-  if (width < 700) return 'dock';
-  return persona === 'kiosk' || coarse || width < 1000 ? 'rail' : 'side';
-}
-export const layoutKey = (shell) => ({ dock: 'phone', rail: 'tablet', side: 'wide' })[shell];
+/** Phone under 768, tablet under 1024, wide above. The names are also the keys of saved layouts. */
+export const shellFor = (width) => (width < 768 ? 'phone' : width < 1024 ? 'tablet' : 'wide');
 /** Larger text needs wider columns, so it can lower the number of columns. */
-export const columnsFor = (shell, width, size = 1) => (shell === 'dock' ? 1 : width < 960 || width / size < 880 ? 2 : 3);
+export const columnsFor = (shell, width, size = 1) => (shell === 'phone' ? 1 : shell === 'tablet' ? (width / size < 600 ? 1 : 2) : width / size < 800 ? 2 : width / size < 1240 ? 3 : 4);
+/** Column widths apply only while the page has the columns they were made for. */
+export const columnWidths = (cols, widths) => cols.map((_, i) => `minmax(0, ${widths?.length === cols.length ? widths[i] : 1}fr)`).join(' ');
 export const SIZES = [0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
 /** Text and button size before anyone changes it: larger on tablets, which are used at arm's length. */
 export const sizeFor = (persona, coarse, shortSide) => ((persona === 'kiosk' || coarse) && shortSide >= 600 ? 1.2 : 1);
@@ -239,6 +257,17 @@ export function holdUntil(state, now) {
   const at = Number(state?.attributes?.timestamp) * 1000;
   return Number.isFinite(at) && at > +now ? new Date(at) : null;
 }
+/** What can be stepped in this mode: a heat and cool band, one target, or nothing. */
+export function climateTargets(s) {
+  const a = s?.attributes || {};
+  if (s?.state === 'heat_cool' && a.target_temp_low != null) return { low: a.target_temp_low, high: a.target_temp_high };
+  if (s?.state === 'heat' && a.temperature != null) return { low: a.temperature };
+  if (s?.state === 'cool' && a.temperature != null) return { high: a.temperature };
+  return null;
+}
+export const targetData = (b) => (b.low != null && b.high != null ? { target_temp_low: b.low, target_temp_high: b.high } : { temperature: b.low ?? b.high });
+export function average(list) { const n = list.filter(Number.isFinite); return n.length ? n.reduce((a, b) => a + b, 0) / n.length : null; }
+export function greeting(now) { const h = now.getHours(); return h < 4 || h >= 21 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 export const BAND_GAP = 3;
 /** New heat and cool targets after one step, or null when the step would leave the limits or close the gap. */
 export function stepBand(band, which, delta, limits) {
@@ -260,6 +289,10 @@ export function attentionItems(c, states) {
 export function problemsIn(c) {
   const need = ['personas', 'rooms', 'scenes', 'climate', 'doors', 'media', 'appliances', 'prayers', 'people', 'overrides', 'attention', 'system', 'cameras'];
   const out = need.filter((k) => !c?.[k]).map((k) => `"${k}" is missing`);
-  if (!out.length && !c.personas.guest?.only) out.push('the guest view must list its modules in "only"');
+  if (out.length) return out;
+  if (!c.personas.guest?.only) out.push('the guest view must list its modules in "only"');
+  for (const d of c.doors) if (d.safety && !SAFETY.includes(d.safety)) out.push(`"${d.safety}" is not a safety setting`);
+  const known = new Set(allModules(c));
+  for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) for (const cols of Object.values(page.layout)) for (const id of cols.flat()) if (!known.has(id)) out.push(`${who}, ${page.id}: there is no card "${id}"`);
   return out;
 }

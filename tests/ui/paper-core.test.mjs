@@ -87,11 +87,10 @@ test('moving cards', () => {
   assert.deepEqual(K.placeModule(l, 'new', 1, 0), [['a', 'b'], ['new', 'c']]);
   assert.deepEqual(K.fitColumns([['a'], ['b'], ['c'], ['d']], 2), [['a', 'd'], ['b', 'c']]);
 });
-test('shells: phone, tablet, desk', () => {
-  assert.equal(K.shellFor(390, 'admin', true), 'dock');
-  assert.equal(K.shellFor(1280, 'kiosk', false), 'rail');
-  assert.equal(K.shellFor(1180, 'admin', true), 'rail');
-  assert.equal(K.shellFor(1440, 'admin', false), 'side');
+test('screens: phone, tablet, wide, and column widths', () => {
+  assert.deepEqual([390, 767, 768, 1023, 1024, 1920].map(K.shellFor), ['phone', 'phone', 'tablet', 'tablet', 'wide', 'wide']);
+  assert.equal(K.columnWidths([[], []], [1, 2.1]), 'minmax(0, 1fr) minmax(0, 2.1fr)');
+  assert.equal(K.columnWidths([[], [], []], [1, 2.1]), 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', 'a page rearranged to three columns');
 });
 test('the date card always leads Today; 1.0 layouts are carried over', () => {
   const all = ['date', 'prayers', 'lights'], std = [['date', 'prayers'], ['lights']];
@@ -153,8 +152,8 @@ test('text size: larger on tablets, steps stay in range, and larger text gives f
   assert.equal(K.stepSize(1.2, 1), 1.3);
   assert.equal(K.stepSize(1.6, 1), 1.6);
   assert.equal(K.stepSize(0.9, -1), 0.9);
-  assert.equal(K.columnsFor('rail', 1082, 1.2), 3);
-  assert.equal(K.columnsFor('rail', 1082, 1.4), 2);
+  assert.deepEqual([[1138, 1.2], [1138, 1.6], [1280, 1.2], [1440, 1], [390, 1]].map(([w, s]) => K.columnsFor(K.shellFor(w), w, s)), [3, 2, 3, 4, 1]);
+  assert.equal(K.columnsFor('tablet', 820, 1.6), 1);
 });
 test('thermostat steps keep limits and a 3 degree gap', () => {
   assert.deepEqual(K.stepBand({ low: 68, high: 76 }, 'low', 1, [60, 84]), { low: 69, high: 76 });
@@ -167,10 +166,54 @@ test('appliances', () => {
   assert.equal(K.applianceView(a, { s: { entity_id: 'sensor.s', state: 'power_off' } }, 0).text, 'Off');
   assert.equal(K.applianceView(a, {}, 0).phase, 'offline');
 });
+test('safety: the lock is held, the garage and the Nursery want two taps, anything unset is held', () => {
+  const p = policy('admin');
+  assert.equal(K.safetyFor('lock.living_room_front_door', p), 'hold');
+  assert.equal(K.safetyFor('cover.garage_door', p), 'double_tap');
+  assert.equal(K.safetyFor('light.nursery_floor_lamp', p), 'double_tap');
+  assert.equal(K.safetyFor('cover.new_gate', p), 'hold');
+  const bad = structuredClone(cfg); bad.doors[0].safety = 'none';
+  assert.match(K.problemsIn(bad).join(), /not a safety setting/);
+});
+test('a thermostat mode needs a confirmation, and only modes it has', () => {
+  const go = (mode, extra, p) => call('climate.upstairs', 'climate.set_hvac_mode', { data: { hvac_mode: mode }, ...extra }, p);
+  assert.equal(go('heat'), 'needs_confirm');
+  assert.equal(go('heat', { confirmed: true }), null);
+  assert.equal(go('dry', { confirmed: true }), 'bad_target');
+  assert.equal(go('off', { confirmed: true }, 'guest'), 'not_allowed');
+});
+test('dimming a Nursery lamp needs a confirmation too', () => {
+  const dim = { data: { brightness_pct: 40 } }, st = wake('light.nursery_floor_lamp');
+  assert.equal(call('light.nursery_floor_lamp', 'light.turn_on', dim, 'kiosk', st), 'needs_confirm');
+  assert.equal(call('light.nursery_floor_lamp', 'light.turn_on', { ...dim, confirmed: true }, 'kiosk', st), null);
+});
+test('live video: per person, two at most on a phone, none for guests', () => {
+  assert.deepEqual([['admin', 'wide'], ['admin', 'phone'], ['family', 'wide'], ['kiosk', 'wide'], ['guest', 'wide']].map(([p, s]) => K.maxLive(cfg, p, s)), [4, 2, 2, 1, 0]);
+});
+test('thermostat targets by mode', () => {
+  const s = (state, a) => ({ state, attributes: a });
+  assert.deepEqual(K.climateTargets(s('heat_cool', { target_temp_low: 67, target_temp_high: 78 })), { low: 67, high: 78 });
+  assert.deepEqual(K.climateTargets(s('heat', { temperature: 68 })), { low: 68 });
+  assert.equal(K.climateTargets(s('off', { temperature: null })), null);
+  assert.deepEqual(K.targetData({ high: 74 }), { temperature: 74 });
+  assert.deepEqual(K.stepBand({ low: 68 }, 'low', 1, [60, 84]), { low: 69 });
+  assert.equal(K.stepBand({ low: 60 }, 'low', -1, [60, 84]), null);
+});
+test('a wrong layout is refused by name', () => {
+  const bad = structuredClone(cfg); bad.personas.kiosk.pages[0].layout.wide[0].push('ghost');
+  assert.deepEqual(K.problemsIn(bad), ['kiosk, today: there is no card "ghost"']);
+});
+test('every page has a phone, a tablet and a wide layout with the same cards for phone and tablet users to find', () => {
+  for (const p of who) for (const g of cfg.personas[p].pages) { assert.deepEqual(Object.keys(g.layout), ['phone', 'tablet', 'wide'], `${p} ${g.id}`); assert.equal(g.layout.phone.length, 1); assert.ok(g.title && read('www/habib/paper/icons.js').includes(`${g.icon}: '`), g.icon); }
+});
 test('public files hold no names or entity IDs, and versions agree', () => {
-  const dir = 'www/habib/paper/', own = readdirSync(new URL(dir, root)).filter((f) => f.endsWith('.js') && !f.startsWith('lit-'));
-  const ids = [...new Set(JSON.stringify(cfg).match(/\b(?:light|lock|cover|climate|person|media_player|camera|todo|weather|binary_sensor)\.[a-z0-9_]+/g))];
-  for (const f of own) { const t = read(dir + f); assert.ok(!/waqar|maham|noor|purmela/i.test(t), f); assert.deepEqual(ids.filter((i) => t.includes(i)), [], f); }
-  const v = [...read(`${dir}habib-paper.js`).matchAll(/\?v=([\d.]+)/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(v)], [K.VERSION]);
+  const dir = 'www/habib/paper/', js = (d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js') && !f.startsWith('lit-')), own = [...js(dir), ...js(`${dir}cards/`).map((f) => `cards/${f}`)];
+  const ids = [...new Set(JSON.stringify(cfg).match(/\b(?:light|lock|cover|climate|person|media_player|camera|todo|weather|binary_sensor|sensor|vacuum|event)\.[a-z0-9_]+/g))];
+  assert.ok(own.length > 12);
+  for (const f of own) {
+    const t = read(dir + f); assert.ok(!/waqar|maham|noor|purmela|milo/i.test(t), f); assert.deepEqual(ids.filter((i) => t.includes(i)), [], f);
+    // Every file of ours is loaded with the version, or a device could mix old and new parts.
+    for (const [, path] of t.matchAll(/from '([^']+)'/g)) assert.ok(path.includes('lit-3.3.3') || path.endsWith(`?v=${K.VERSION}`), `${f}: ${path}`);
+  }
+  assert.equal(cfg.version, K.VERSION);
 });

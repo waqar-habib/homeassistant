@@ -46,6 +46,17 @@ Owner request, overnight: design, build, test and deploy a modular dashboard lik
 5. Not verified: a real lamp switched from Paper, and 1.2.1 on the iPhones and the Mac. No device was operated.
 6. No manual backup (blocked by the permission classifier earlier); every changed file is in git.
 
+## Fourth round (15:00 to 16:15 CST): Paper 1.3.1
+
+1. Owner sent nine mockups of another house and a design guide, and asked for version 1.3 built, tested, deployed and documented (D172).
+2. Checked first which devices exist. No solar, battery, price, robot vacuum, fans or climate zones; two cameras. Pages were filled with real devices only.
+3. Code split into shell, rules, data, shared parts, dialogs, charts and seven card files. Seven pages for admin, family and tablet. Guests keep one page.
+4. Tests: 35 rule and data tests, about 60 interactions and 90 page pictures in Chromium and WebKit, live suite 17 of 17. WebKit found one fault (chart reading vanished after a drag), fixed.
+5. Deploy: the check before saving found the page title renamed to "Dashboard" in Home Assistant. My first save put it back to "Paper" for about a minute because a file edit had silently failed; restored and stored in the file.
+6. The Home Assistant log showed I163 (Shopping card could not add items since 1.0). Fixed in 1.3.1.
+7. Seen on the real tablet: all seven pages with live data, Home without scrolling, front door live.
+8. Not verified: 1.3 on the iPhones and the Mac, and any real lamp, lock, garage or thermostat operated from Paper.
+
 ## Resume point
 
-Owner reloads the app on both iPhones and the Mac and tries the Nursery favorite (two taps). Device tests (one Nursery lamp, one thermostat step, lock, garage) after 13:00 with approval.
+Owner reloads the app on both iPhones and the Mac and reviews 1.3. Device tests (one Nursery lamp, one thermostat step, lock, garage) after 13:00 with approval. Offered: electricity rate for a cost line on Energy.

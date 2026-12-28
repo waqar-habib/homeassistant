@@ -2,6 +2,8 @@
 
 Generated 2026-10-23 for setup step 1.6 from ha-mcp (entity registry, area registry, device registry, and live state). Re-generate after adding devices.
 
+**Added 2026-12-28 (D172):** `sensor.outdoor_temperature` (template, `packages/paper_outdoor.yaml`): the forecast temperature of `weather.forecast_home`, recorded for Paper's climate charts.
+
 ## Summary
 
 | Item | Count |

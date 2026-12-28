@@ -166,6 +166,7 @@
 | I160 | 2026-12-26 | HomeDeck updated to 0.27.0; `tools/homedeck_check.py` reviews 0.21.0, so the daily 09:40 check fails | Quiet notice every day; nothing known broken | Open. Review 0.27.0, then raise `REVIEWED` |
 | I161 | 2026-12-28 | PG Dash dashboards and card are gone from HA (removed after 12-26, not by Claude), but `packages/pg_dash_watch.yaml`, `packages/pg_dash_doorbell.yaml`, the wrapper resource and suite `pg_dash` remain | The 09:42 check sends a quiet failure notice every day | **Closed 2026-12-28 (D170):** owner confirmed PG Dash is retired. Check, doorbell rule, wrapper, resource, suite and registry entries removed; `packages/paper_doorbell.yaml` keeps the tablet wake |
 | I162 | 2026-12-28 | `camera.outdoor_front_door_live_view` returns HTTP 500 for a still picture; the garage camera works | Paper shows "No still picture. Tap for live" for the front door, also when the doorbell rings | **Fixed 2026-12-28:** the Ring entity is live only and there are no recordings, so no still can exist. Paper 1.1.0 plays it live in the card and keeps the last frame; seen on the tablet |
+| I163 | 2026-12-28 | Paper: adding an item on the Shopping card did nothing (an iPhone tried five times at 12:38, version 1.2.1). The form field was named `item`, which a browser reads as its own function | Items typed there were not saved; adding through Find worked | Fixed in 1.3.1, with a browser test. Found in the Home Assistant log |
 
 ### v2.0 status update (2026-12-22, plan Task 11)
 

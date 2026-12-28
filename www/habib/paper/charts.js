@@ -41,7 +41,8 @@ export class PaperChart extends LitElement {
     const at = (e) => this._move(e.clientX);
     this.onpointerdown = (e) => { at(e); try { this.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ } };
     this.onpointermove = (e) => { if (e.pointerType === 'mouse' || e.buttons) at(e); };
-    this.onpointerleave = (e) => { if (e.pointerType === 'mouse') this._at = null; };
+    // Safari also sends "leave" when a drag ends inside the chart: only a pointer that is really outside clears the reading.
+    this.onpointerleave = (e) => { const b = this.getBoundingClientRect(), inside = e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom; if (e.pointerType === 'mouse' && !inside) this._at = null; };
     this.onblur = () => (this._at = null);
     this.onkeydown = (e) => {
       const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key], { from, to, step = (to - from) / 48 } = this.spec;

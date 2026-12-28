@@ -1,0 +1,42 @@
+"""tools/paper_check.py must notice each unsafe change. Run: python3 tests/ha/test_paper_check.py"""
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from paper_check import ENTITY, problems  # noqa: E402
+
+CFG = json.loads((ROOT / "dashboards/paper/dashboard.json").read_text())
+KNOWN = set(ENTITY.findall(json.dumps(CFG)))
+NURSERY = {"light.nursery_lights", "light.nursery_floor_lamp", "light.nursery_changing_table", "light.nursery_bookshelf"}
+
+
+class PaperCheck(unittest.TestCase):
+    def broken(self, change):
+        cfg = copy.deepcopy(CFG)
+        change(cfg["views"][0]["cards"][0])
+        return " ".join(problems(cfg, KNOWN, NURSERY))
+
+    def test_saved_file_is_clean(self):
+        self.assertEqual(problems(CFG, KNOWN, NURSERY), [])
+
+    def test_unsafe_changes_are_found(self):
+        self.assertIn("804", self.broken(lambda c: c["never_show"].remove("lock.804_front_door")))
+        self.assertIn("ask twice", self.broken(lambda c: c["isolated"].remove("light.nursery_floor_lamp")))
+        self.assertIn("tablet", self.broken(lambda c: c["personas"]["kiosk"]["hide"].remove("nursery")))
+        self.assertIn("guests", self.broken(lambda c: c["personas"]["guest"]["only"].append("doors")))
+        self.assertIn("guests", self.broken(lambda c: c["personas"]["guest"].pop("only")))
+
+    def test_new_nursery_lamp_and_missing_device(self):
+        self.assertIn("light.nursery_new", " ".join(problems(CFG, KNOWN, NURSERY | {"light.nursery_new"})))
+        self.assertIn("no longer exist", " ".join(problems(CFG, KNOWN - {"light.study_lights"}, NURSERY)))
+
+    def test_no_device_list(self):
+        self.assertIn("could not run", problems(CFG, set(), NURSERY)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

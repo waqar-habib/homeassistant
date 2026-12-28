@@ -1,0 +1,13 @@
+# Paper dashboard. Read only: nothing is switched, opened or unlocked.
+title: Paper dashboard
+cases:
+  - {name: "safety settings hold and no device is missing", type: command, argv: [python3, -c, "import sys,json; sys.path.insert(0,'tests/ha'); import run; print(json.loads(run.call('POST','/services/shell_command/paper_check?return_response',{})[1])['service_response']['stdout'])"], expect: '^\{"problems": \[\]\}$'}
+  - {name: "the check catches unsafe settings", type: command, argv: [python3, tests/ha/test_paper_check.py], expect: '\nOK$'}
+  - {name: "card rules hold: Nursery, doors, 804, guests, layouts", type: command, argv: [sh, -c, "node --test --test-reporter=tap tests/ui/paper-core.test.mjs | grep -E '^# (pass|fail)' | tr '\\n' ' '"], expect: '^# pass [1-9]\d* # fail 0$'}
+  - {name: "Paper page exists", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; print('paper-home' in run.ws_call({'type':'get_panels'}))"], expect: "^True$"}
+  - {name: "live page matches the saved file", type: command, argv: [python3, -c, "import sys,json; sys.path.insert(0,'tests/ha'); import run; print(run.ws_call({'type':'lovelace/config','url_path':'paper-home'})==json.load(open('dashboards/paper/dashboard.json')))"], expect: "^True$"}
+  - {name: "card registered once, with the current version", type: command, argv: [python3, -c, "import sys,re; sys.path.insert(0,'tests/ha'); import run; v=re.search(r\"VERSION = '([^']+)'\",open('www/habib/paper/core.js').read())[1]; print([r['url'] for r in run.ws_call({'type':'lovelace/resources'}) if '/habib/paper/' in r['url']]==['/local/habib/paper/habib-paper.js?v='+v])"], expect: "^True$"}
+  - {name: "Home Assistant serves the card, its parts and fonts", type: command, argv: [python3, -c, "import sys,re,urllib.request as u; sys.path.insert(0,'tests/ha'); import run; b='http://homeassistant:8123'; print(sorted({u.urlopen(b+'/local/habib/paper/'+f,timeout=10).status for f in ('habib-paper.js','core.js','styles.js','icons.js','lit-3.3.3.js','fonts/newsreader-opsz.woff2','fonts/newsreader-italic.woff2','fonts/hanken-grotesk.woff2')}))"], expect: '^\[200\]$'}
+  - {name: "HomeDeck is still there", type: command, argv: [python3, -c, "import sys; sys.path.insert(0,'tests/ha'); import run; print('homedeck' in run.ws_call({'type':'get_panels'}))"], expect: "^True$"}
+  - {name: "daily check is on", type: state, entity_id: automation.paper_daily_safety_check, expect: "^on$"}
+  - {name: "check command registered", type: service_exists, service: shell_command.paper_check}

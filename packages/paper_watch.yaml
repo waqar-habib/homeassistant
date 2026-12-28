@@ -1,0 +1,37 @@
+# Paper dashboard safety check (D169). Notice only; controls no device and changes no setting.
+# tools/paper_check.py: 804 door blocked, Nursery asks twice and is hidden on the tablet, guests see lights and music
+# only, nothing points at a missing device. Daily 09:43, notice only on failure. Tests: tests/ha/suites/paper.yaml.
+
+shell_command:
+  paper_check: >-
+    python3 /config/tools/paper_check.py
+    --known={{ states | map(attribute='entity_id') | join(',') }}
+    --nursery={{ area_entities('nursery') | select('match', 'light\.') | join(',') }}
+
+automation:
+  - id: paper_daily_safety_check
+    alias: "Paper: daily safety check"
+    description: "09:43 daily. Checks the Paper dashboard's safety settings. Notifies only on failure."
+    mode: single
+    trace:
+      stored_traces: 10
+    triggers:
+      - trigger: time
+        at: "09:43:00"
+    actions:
+      - action: shell_command.paper_check
+        response_variable: probe
+        continue_on_error: true
+      - variables:
+          result: "{{ (probe.stdout | default('{}') | from_json(default={})) if probe is defined else {} }}"
+          problems: "{{ result.problems if result and 'problems' in result else ['the check could not run'] }}"
+      - condition: template
+        value_template: "{{ problems | length > 0 }}"
+      - action: script.notify_household
+        continue_on_error: true
+        data:
+          title: "Paper dashboard"
+          message: "The Paper dashboard check failed: {{ problems | join('; ') }}. HomeDeck still works. Ask Claude to fix it."
+          to: waqar
+          level: quiet  # self-tests are always quiet (D158)
+          group: paper

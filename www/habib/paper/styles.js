@@ -92,7 +92,14 @@ ul { list-style: none; }
 .side .line[aria-pressed='true'] { background: var(--clay); color: var(--on-clay); }
 .side kbd { margin-left: auto; font: 500 .8em var(--sans); color: var(--ink-2); }
 
-:host([kiosk]) { --tap: 56px; --step: 1.04; --gap: 14px; }
+:host([kiosk]) { --tap: 48px; --gap: 12px; --pad: 18px; }
+/* The kitchen tablet is 1138 x 711 page pixels: the whole Today page has to fit without scrolling. */
+:host([kiosk]) .app[data-shell='rail'] .stage { padding: 12px 0 12px 14px; }
+:host([kiosk]) .rail { width: 96px; padding: 12px 0; }
+:host([kiosk]) .rail .tabs { grid-auto-rows: 56px; } :host([kiosk]) .rail .lens { height: 56px; }
+:host([kiosk]) .paper { padding-top: 14px; padding-bottom: 12px; } :host([kiosk]) .day { padding: 18px 18px 12px; }
+:host([kiosk]) .row, :host([kiosk]) .hit { min-height: 50px; } :host([kiosk]) .taps button { min-height: 50px; }
+:host([kiosk]) .row:has(> .pill) { padding: 3px 0; } :host([kiosk]) .therm + .therm { margin-top: 10px; padding-top: 8px; } :host([kiosk]) .hours li { min-height: 33px; }
 :host([kiosk]) .glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* ---- paper ---- */
@@ -219,9 +226,11 @@ input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border: 1.5px
 .twice { border-top: 1px dashed var(--ink-3); margin-top: 8px; }
 
 /* narrow cards, wherever they are */
+@container (max-width: 300px) { .steps { gap: 8px; } .stepper button { width: 44px; } }
+@container (max-width: 256px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
 @container (max-width: 292px) {
   .date { gap: 10px; } .date .num { font-size: 4.7em; } .date .wk b { font-size: 1.3em; } .date .sky small { display: none; }
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 6px; } .taps { gap: 8px; } .taps button { padding: 8px 10px; gap: 8px; }
+  .taps { gap: 8px; } .taps button { padding: 8px 10px; gap: 8px; }
 }
 
 /* arranging */

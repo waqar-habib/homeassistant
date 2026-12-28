@@ -19,12 +19,12 @@ await mkdir(out, { recursive: true });
 const engine = pw[process.env.ENGINE || 'chromium'];
 const browser = await engine.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ['--no-sandbox', '--disable-gpu'] } : {});
 
-const PHONE = [393, 852], MAX = [440, 956], PAD = [1280, 800], PAD2 = [1098, 686], MAC = [1440, 900], BIG = [1920, 1080];
+const PHONE = [393, 852], MAX = [440, 956], PAD = [1138, 711], PAD2 = [1280, 800], MAC = [1440, 900], BIG = [1920, 1080];
 const W = 'Waqar Habib', M = 'Maham Habib', T = '820 Kiosk', only = process.env.ONLY;
 const shots = [
   ['phone-today', PHONE, W, 'today', { full: true }], ['phone-top', PHONE, W, 'today'], ['phone-rooms', PHONE, W, 'rooms', { full: true }], ['phone-climate', PHONE, W, 'climate'], ['phone-doors', PHONE, W, 'doors', { full: true }], ['phone-house', PHONE, W, 'house', { full: true }],
   ['phone-small', [360, 740], W, 'today'], ['phone-night', PHONE, W, 'today', { look: 'night' }], ['maham-today', MAX, M, 'today', { full: true }], ['guest', PHONE, 'Visitor', 'today', { full: true }],
-  ['pad-today', PAD, T, 'today'], ['pad-rooms', PAD, T, 'rooms'], ['pad-kitchen', PAD, T, 'kitchen'], ['pad-doors', PAD, T, 'doors'], ['pad-weather', PAD, T, 'weather'], ['pad-small', PAD2, T, 'today'],
+  ['pad-today', PAD, T, 'today'], ['pad-rooms', PAD, T, 'rooms'], ['pad-kitchen', PAD, T, 'kitchen'], ['pad-doors', PAD, T, 'doors'], ['pad-weather', PAD, T, 'weather'], ['pad-small', PAD2, T, 'today'], ['pad-sidebar', [1082, 711], T, 'today'], ['phone-mini', [320, 640], W, 'climate'],
   ['mac-today', MAC, 'Macbook', 'today'], ['mac-rooms', MAC, 'Macbook', 'rooms', { full: true }], ['mac-house', MAC, 'Macbook', 'house'], ['mac-climate', MAC, 'Macbook', 'climate'], ['mac-night', MAC, 'Macbook', 'today', { look: 'night' }], ['big-today', BIG, 'Macbook', 'today'], ['narrow-today', [900, 800], 'Macbook', 'today'],
   ['phone-wed', [375, 812], W, 'today', { at: '2027-09-29T17:52:00' }], ['pad-wed', PAD, T, 'today', { at: '2027-09-29T21:10:00' }],
 ].filter(([n]) => !only || new RegExp(only).test(n));
@@ -56,9 +56,9 @@ const audit = (tap) => {
 };
 for (const [name, size, user, page, o = {}] of shots) {
   const { p, errors, close } = await open(size, user, page, o);
-  const bad = await p.evaluate(audit, name.startsWith('pad') ? 40 : 36);
+  const bad = await p.evaluate(audit, name.startsWith('pad') ? 46 : 36);
   const over = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-  if (name === 'pad-today' && over > 0) bad.push(`the tablet's first page scrolls by ${over}px`);
+  if (/^pad-(today|wed|small|sidebar)/.test(name) && over > 0) bad.push(`the tablet's first page scrolls by ${over}px`);
   if (name.startsWith('phone')) { const d = await p.evaluate(() => { const b = card.shadowRoot.querySelector('.dock').getBoundingClientRect(); return [b.top, b.bottom, innerHeight]; }); if (d[0] < d[2] * .75 || d[1] > d[2]) bad.push(`dock is not at the bottom: ${d}`); }
   await p.screenshot({ path: `${out}/${name}.png`, fullPage: !!o.full });
   findings.push(...[...bad, ...errors].map((b) => `${name}: ${b}`));

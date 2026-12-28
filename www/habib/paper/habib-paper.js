@@ -1,9 +1,9 @@
 // Paper: a modular control centre for Home Assistant. One Lovelace card (custom:habib-paper) in a panel view.
 // No build step. Bump VERSION in core.js, the ?v= below and the resource URL together: /local is cached for 31 days.
 import { LitElement, html, nothing, svg, classMap, live, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.0.0';
-import { styles } from './styles.js?v=1.0.0';
-import { icon, skyIcon, skyWord } from './icons.js?v=1.0.0';
+import * as K from './core.js?v=1.0.1';
+import { styles } from './styles.js?v=1.0.1';
+import { icon, skyIcon, skyWord } from './icons.js?v=1.0.1';
 
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
 const ARM_MS = 4000, ARM_GAP_MS = 350, WAIT_MS = 10000, IDLE_MS = 120000, HOLD_MS = 500;

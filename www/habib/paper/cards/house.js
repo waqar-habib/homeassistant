@@ -1,8 +1,8 @@
 // House: machines, the litter box, the shopping list and the technical facts.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.3.0';
-import { icon } from '../icons.js?v=1.3.0';
-import { head, quiet } from '../kit.js?v=1.3.0';
+import * as K from '../core.js?v=1.3.1';
+import { icon } from '../icons.js?v=1.3.1';
+import { head, quiet } from '../kit.js?v=1.3.1';
 
 const toBuy = (p) => p.items.filter((i) => i.status === 'needs_action').length;
 const value = (p, x) => { const s = p.st(x.entity), n = Number.parseFloat(s?.state); return K.offline(s) || s.state === 'unknown' ? 'Not known' : x[s.state] ?? (Number.isFinite(n) ? `${x.exact ? Math.round(n * 10) / 10 : Math.round(n)}${/^\W/.test(s.attributes.unit_of_measurement ?? '%') ? '' : ' '}${s.attributes.unit_of_measurement ?? ''}` : K.human(s.state)); };
@@ -13,8 +13,8 @@ export function shoppingList(p) {
   const toggle = (i) => { p.ticked.add(i.uid); p.do(list, 'todo.update_item', { data: { item: i.uid, status: i.status === 'completed' ? 'needs_action' : 'completed' }, name: i.summary, wait: false }); };
   return html`${shown.length ? html`<ul>${repeat(shown, (i) => i.uid, (i) => { const done = i.status === 'completed'; return html`<li><button class="tick ${done ? 'done' : ''}" role="checkbox" aria-checked=${done} @click=${() => toggle(i)}><i>${icon('check')}</i><span>${i.summary}</span></button></li>`; })}</ul>`
     : html`<p class="quiet">Nothing to buy. Add the first item below.</p>`}
-    <form class="entry" @submit=${(e) => { e.preventDefault(); const f = e.target.elements.item; if (f.value.trim()) p.addItem(f.value).then((ok) => { if (ok) f.value = ''; }); }}>
-      <input name="item" placeholder="Add an item" aria-label="Add an item to the shopping list" autocomplete="off" enterkeyhint="done"><button class="round" aria-label="Add item">${icon('plus')}</button></form>`;
+    <form class="entry" @submit=${(e) => { e.preventDefault(); const f = e.target.querySelector('input'); if (f.value.trim()) p.addItem(f.value).then((ok) => { if (ok) f.value = ''; }); }}>
+      <input name="shopping" placeholder="Add an item" aria-label="Add an item to the shopping list" autocomplete="off" enterkeyhint="done"><button class="round" aria-label="Add item">${icon('plus')}</button></form>`;
 }
 export default {
   appliances: {

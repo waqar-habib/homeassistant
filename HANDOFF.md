@@ -1,3 +1,12 @@
+# UPDATE (2026-12-28 16:15 CST, Pi 5 Terminal): Paper 1.3.1 live
+
+**Done:** new layout after the owner's mockups (D172), seven pages, charts, hold and two-tap safety, Shopping card fixed (I163), full documentation. Suite `paper` 17/17, CI green, seen on the kitchen tablet. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.
+**Pi 5:** no restart; template entities reloaded, one new sensor (`sensor.outdoor_temperature`). **networkpi:** not touched.
+**Next step (resume point):** owner reloads the app on the iPhones and the Mac and reviews 1.3. Device tests after 13:00 with approval.
+**Rollback:** tag `paper-v1.2.1`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none.
+**Still open:** v2.0 soak check and tag `v2.4.0`; I153 to I157; I160.
+
 # UPDATE (2026-12-28 07:10 CST, Pi 5 Terminal): Paper 1.2.1 live
 
 **Done:** favorites card, foldable cards, Nursery on the tablet, climate card in two floor sections, larger text with a setting (D171). Seen on the kitchen tablet. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.

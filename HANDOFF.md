@@ -1,3 +1,11 @@
+# UPDATE (2026-12-28 07:10 CST, Pi 5 Terminal): Paper 1.2.1 live
+
+**Done:** favorites card, foldable cards, Nursery on the tablet, climate card in two floor sections, larger text with a setting (D171). Seen on the kitchen tablet. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.
+**Pi 5:** no restart. **networkpi:** not touched.
+**Next step (resume point):** owner reloads the app on the iPhones and the Mac and tries the Nursery favorite. Device tests after 13:00 with approval.
+**Blockers:** none.
+**Still open:** v2.0 soak check and tag `v2.4.0`; I153 to I157; I160.
+
 # UPDATE (2026-12-28 01:30 CST, Pi 5 Terminal): Paper 1.1.1 is the default dashboard
 
 **Done:** owner's seven revisions (D170), PG Dash leftovers removed, suite `paper` 14/14. Paper is the default for everyone and on the kitchen tablet; HomeDeck stays in the sidebar. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.

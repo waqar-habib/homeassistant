@@ -25,8 +25,8 @@ def problems(cfg, known, nursery):
     loose = sorted(nursery - set(card.get("isolated", [])))
     if loose:
         out.append(f"Nursery devices no longer ask twice: {', '.join(loose)}")
-    if "nursery" not in card["personas"]["kiosk"].get("hide", []):
-        out.append("the kitchen tablet shows the Nursery")
+    if "switch.nursery_hatch_brown_noise" not in card["personas"]["kiosk"].get("hide_entities", []):
+        out.append("the kitchen tablet can switch the Hatch")
     if GUEST_NEVER & set(card["personas"]["guest"].get("only") or GUEST_NEVER):
         out.append("guests can see more than lights and music")
     gone = sorted(set(ENTITY.findall(json.dumps(card))) - known)

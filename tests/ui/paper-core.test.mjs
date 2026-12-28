@@ -33,7 +33,9 @@ test('every Nursery control needs a confirmation, for everyone', () => {
     const d = e.split('.')[0], svc = `${d}.turn_on`;
     assert.equal(call(e, svc, {}, 'admin', wake(e)), 'needs_confirm', e);
     assert.equal(call(e, svc, { confirmed: true }, 'admin', wake(e)), null, e);
-    assert.equal(call(e, svc, { confirmed: true }, 'kiosk', wake(e)), 'not_allowed', e);
+    const hatch = e.includes('hatch');                            // the tablet has the lamps, not the Hatch
+    assert.equal(call(e, svc, {}, 'kiosk', wake(e)), hatch ? 'not_allowed' : 'needs_confirm', e);
+    assert.equal(call(e, svc, { confirmed: true }, 'kiosk', wake(e)), hatch ? 'not_allowed' : null, e);
     assert.equal(call(e, svc, { confirmed: true }, 'guest', wake(e)), 'not_allowed', e);
   }
 });
@@ -69,6 +71,14 @@ test('layouts: every default uses only real, allowed modules, once', () => {
 test('saved layouts: gone, forbidden and doubled modules are dropped', () => {
   assert.deepEqual(K.resolveLayout([['media']], [['media', 'ghost', 'media'], ['lights']], ['media', 'lights']), [['media'], ['lights']]);
   assert.deepEqual(K.resolveLayout([['media']], 'broken', ['media']), [['media']]);
+});
+test('a saved page gets a newly added card once, in its standard place', () => {
+  const std = [['a', 'b'], ['c', 'new']], all = ['a', 'b', 'c', 'new'];
+  assert.deepEqual(K.resolveLayout(std, [['b', 'a'], ['c']], all, ['new']), [['b', 'a'], ['c', 'new']]);
+  assert.deepEqual(K.resolveLayout(std, [['b', 'new'], ['c']], all, ['new']), [['b', 'new'], ['c']]);
+  assert.deepEqual(K.resolveLayout(std, [['b', 'a'], ['c']], all, []), [['b', 'a'], ['c']], 'removed after it was seen');
+  assert.deepEqual(K.resolveLayout(std, [['b', 'a']], ['a', 'b'], ['new']), [['b', 'a']], 'not allowed');
+  for (const p of who) for (const page of cfg.personas[p].pages) for (const id of page.added || []) assert.ok(Object.values(page.layout).every((c) => c.flat().includes(id)), `${p} ${page.id} ${id}`);
 });
 test('moving cards', () => {
   const l = [['a', 'b'], ['c']];
@@ -111,10 +121,40 @@ test('prayer times: before Fajr, midday, after Isha, and no data', () => {
 });
 test('requests of 2026-12-28: no battery in Family, a room icon per room', () => {
   assert.ok(cfg.people.every((x) => !x.battery));
-  const icons = cfg.rooms.filter((r) => !r.nursery).map((r) => r.icon);
+  const icons = cfg.rooms.map((r) => r.icon);
   assert.ok(icons.every((i) => i && i !== 'bulb') && new Set(icons).size === icons.length);
   const drawn = read('www/habib/paper/icons.js');
   for (const i of [...icons, ...cfg.prayers.map((x) => x.icon)]) assert.match(drawn, new RegExp(`\\b${i}: '`));
+});
+test('the Nursery can be reached: a Rooms card for everyone in the house, and a favorite on every first page', () => {
+  for (const p of ['admin', 'family', 'kiosk']) {
+    const { pages, favorites } = cfg.personas[p];
+    for (const cols of Object.values(pages.find((x) => x.id === 'rooms').layout)) assert.ok(cols.flat().includes('nursery'), p);
+    for (const cols of Object.values(pages[0].layout)) assert.ok(cols.flat().includes('favorites') && !cols.flat().includes('lights'), p);
+    assert.ok(favorites.some((e) => NURSERY.lights.some((l) => l.entity === e)), p);
+  }
+});
+test('favorites are shortcuts only: nothing a person may not switch, nothing twice, nothing unknown', () => {
+  for (const p of who) {
+    const { writable } = policy(p), groups = K.favoriteOptions(K.viewConfig(cfg, p), writable), std = cfg.personas[p].favorites || [];
+    for (const x of groups.flatMap((g) => g.items)) { assert.ok(writable.has(x.entity) && x.name && x.icon, `${p} ${x.entity}`); assert.ok(!/^(lock|cover|climate)\./.test(x.entity)); }
+    assert.deepEqual(K.pickFavorites(undefined, std, groups).map((x) => x.entity), std, p);
+    assert.deepEqual(K.pickFavorites(['lock.804_front_door', 'light.ghost'], std, groups), []);
+  }
+  const g = K.favoriteOptions(cfg, policy('admin').writable);
+  assert.equal(K.pickFavorites(['light.kitchen_ceiling', 'light.kitchen_ceiling'], [], g).length, 1);
+  assert.deepEqual(K.pickFavorites([], ['light.kitchen_ceiling'], g), [], 'an emptied card stays empty');
+});
+test('text size: larger on tablets, steps stay in range, and larger text gives fewer columns', () => {
+  assert.equal(K.sizeFor('kiosk', false, 711), 1.2);
+  assert.equal(K.sizeFor('admin', true, 820), 1.2);
+  assert.equal(K.sizeFor('admin', true, 393), 1);
+  assert.equal(K.sizeFor('admin', false, 900), 1);
+  assert.equal(K.stepSize(1.2, 1), 1.3);
+  assert.equal(K.stepSize(1.6, 1), 1.6);
+  assert.equal(K.stepSize(0.9, -1), 0.9);
+  assert.equal(K.columnsFor('rail', 1082, 1.2), 3);
+  assert.equal(K.columnsFor('rail', 1082, 1.4), 2);
 });
 test('thermostat steps keep limits and a 3 degree gap', () => {
   assert.deepEqual(K.stepBand({ low: 68, high: 76 }, 'low', 1, [60, 84]), { low: 69, high: 76 });

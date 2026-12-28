@@ -1,0 +1,835 @@
+[
+{
+"entity_id": "binary_sensor.garage_door_door_open",
+"state": "off",
+"attributes": {
+"friendly_name": "Garage Door Light Door open"
+}
+},
+{
+"entity_id": "binary_sensor.kitchen_dishwasher_leak_detected",
+"state": "off",
+"attributes": {
+"friendly_name": "Dishwasher FD867033B Dishwasher Leak Detected"
+}
+},
+{
+"entity_id": "binary_sensor.kitchen_refrigerator_door",
+"state": "off",
+"attributes": {
+"friendly_name": "Refrigerator Door"
+}
+},
+{
+"entity_id": "binary_sensor.system_networkpi",
+"state": "on",
+"attributes": {
+"friendly_name": "192.168.1.39"
+}
+},
+{
+"entity_id": "camera.garage_door_camera",
+"state": "idle",
+"attributes": {
+"friendly_name": "Garage Door Light Camera"
+}
+},
+{
+"entity_id": "camera.outdoor_front_door_live_view",
+"state": "idle",
+"attributes": {
+"friendly_name": "Front Door Live view"
+}
+},
+{
+"entity_id": "climate.downstairs",
+"state": "heat_cool",
+"attributes": {
+"min_temp": 50,
+"max_temp": 90,
+"current_temperature": 69,
+"temperature": null,
+"target_temp_high": 76,
+"target_temp_low": 68,
+"friendly_name": "Downstairs"
+}
+},
+{
+"entity_id": "climate.upstairs",
+"state": "heat_cool",
+"attributes": {
+"min_temp": 50,
+"max_temp": 90,
+"current_temperature": 70,
+"temperature": null,
+"target_temp_high": 78,
+"target_temp_low": 67,
+"friendly_name": "Upstairs"
+}
+},
+{
+"entity_id": "cover.garage_door",
+"state": "closed",
+"attributes": {
+"friendly_name": "Garage Door Light Garage door"
+}
+},
+{
+"entity_id": "event.outdoor_front_door_ding",
+"state": "2026-12-23T16:47:37.136+00:00",
+"attributes": {
+"friendly_name": "Front Door Ding"
+}
+},
+{
+"entity_id": "input_boolean.kiosk_charging_rule",
+"state": "on",
+"attributes": {
+"friendly_name": "Kiosk charging rule"
+}
+},
+{
+"entity_id": "input_datetime.climate_hold_until_downstairs",
+"state": "2026-12-27 11:43:29",
+"attributes": {
+"timestamp": 1798393409.118911,
+"friendly_name": "Climate hold (your change) until: Downstairs"
+}
+},
+{
+"entity_id": "input_datetime.climate_hold_until_upstairs",
+"state": "2026-12-28 00:51:26",
+"attributes": {
+"timestamp": 1798440686.776623,
+"friendly_name": "Climate hold (your change) until: Upstairs"
+}
+},
+{
+"entity_id": "light.820kiosk_screen",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"brightness"
+],
+"brightness": 204,
+"friendly_name": "820kiosk Screen"
+}
+},
+{
+"entity_id": "light.game_room_lamp",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"friendly_name": "Game Room Lamp"
+}
+},
+{
+"entity_id": "light.game_room_lights",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"entity_id": [
+"light.game_room_lamp"
+],
+"friendly_name": "Game Room Lights"
+}
+},
+{
+"entity_id": "light.guest_room_lamp",
+"state": "unavailable",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"friendly_name": "Guest Room Lamp"
+}
+},
+{
+"entity_id": "light.guest_room_lights",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"entity_id": [
+"light.guest_room_lamp",
+"light.guest_room_nightstand"
+],
+"friendly_name": "Guest Room Lights"
+}
+},
+{
+"entity_id": "light.guest_room_nightstand",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"onoff"
+],
+"friendly_name": "Guest Nightstand"
+}
+},
+{
+"entity_id": "light.kitchen_ceiling",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"onoff"
+],
+"friendly_name": "Kitchen Ceiling Lights"
+}
+},
+{
+"entity_id": "light.kitchen_lights",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"onoff"
+],
+"entity_id": [
+"light.kitchen_ceiling"
+],
+"friendly_name": "Kitchen Lights"
+}
+},
+{
+"entity_id": "light.living_room_buffet",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"friendly_name": "Buffet Lamp"
+}
+},
+{
+"entity_id": "light.living_room_console_lamp",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"friendly_name": "Console Lamp"
+}
+},
+{
+"entity_id": "light.living_room_floor_lamp",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": 180,
+"friendly_name": "Floor Lamp"
+}
+},
+{
+"entity_id": "light.living_room_lights",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"entity_id": [
+"light.living_room_buffet",
+"light.living_room_console_lamp",
+"light.living_room_floor_lamp",
+"light.living_room_side_table"
+],
+"friendly_name": "Living Room Lights"
+}
+},
+{
+"entity_id": "light.living_room_side_table",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": 90,
+"friendly_name": "Side Table Lamp"
+}
+},
+{
+"entity_id": "light.master_bedroom_dresser",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"hs"
+],
+"brightness": 255,
+"friendly_name": "Dresser Lamp"
+}
+},
+{
+"entity_id": "light.master_bedroom_lights",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"hs"
+],
+"brightness": null,
+"entity_id": [
+"light.master_bedroom_waqars_lamp",
+"light.master_bedroom_mahams_lamp",
+"light.master_bedroom_dresser"
+],
+"friendly_name": "Master Bedroom Lights"
+}
+},
+{
+"entity_id": "light.master_bedroom_mahams_lamp",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"hs"
+],
+"brightness": null,
+"friendly_name": "Maham's Lamp"
+}
+},
+{
+"entity_id": "light.master_bedroom_waqars_lamp",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"hs"
+],
+"brightness": null,
+"friendly_name": "Waqar's Lamp"
+}
+},
+{
+"entity_id": "light.nursery_bookshelf",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"friendly_name": "Bookshelf Lamp"
+}
+},
+{
+"entity_id": "light.nursery_changing_table",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"hs"
+],
+"brightness": null,
+"friendly_name": "Changing Table Lamp"
+}
+},
+{
+"entity_id": "light.nursery_floor_lamp",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"hs"
+],
+"brightness": null,
+"friendly_name": "Nursery Floor Lamp"
+}
+},
+{
+"entity_id": "light.nursery_lights",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"hs",
+"rgbw"
+],
+"brightness": null,
+"entity_id": [
+"light.nursery_changing_table",
+"light.nursery_floor_lamp",
+"light.nursery_bookshelf"
+],
+"friendly_name": "Nursery Lights"
+}
+},
+{
+"entity_id": "light.outdoor_driveway",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"onoff"
+],
+"friendly_name": "Driveway Light"
+}
+},
+{
+"entity_id": "light.outdoor_lights",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"onoff"
+],
+"entity_id": [
+"light.outdoor_porch",
+"light.outdoor_driveway"
+],
+"friendly_name": "Outdoor Lights"
+}
+},
+{
+"entity_id": "light.outdoor_porch",
+"state": "on",
+"attributes": {
+"supported_color_modes": [
+"onoff"
+],
+"friendly_name": "Porch Light"
+}
+},
+{
+"entity_id": "light.study_floor_lamp",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"onoff"
+],
+"friendly_name": "Study Floor Lamp"
+}
+},
+{
+"entity_id": "light.study_lights",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"entity_id": [
+"light.study_nightstand",
+"light.study_floor_lamp"
+],
+"friendly_name": "Study Lights"
+}
+},
+{
+"entity_id": "light.study_nightstand",
+"state": "off",
+"attributes": {
+"supported_color_modes": [
+"color_temp",
+"rgbw"
+],
+"brightness": null,
+"friendly_name": "Study Nightstand"
+}
+},
+{
+"entity_id": "lock.804_front_door",
+"state": "locked",
+"attributes": {
+"friendly_name": "804 Front Door"
+}
+},
+{
+"entity_id": "lock.living_room_front_door",
+"state": "locked",
+"attributes": {
+"friendly_name": "Front Door"
+}
+},
+{
+"entity_id": "media_player.living_room_homepod",
+"state": "playing",
+"attributes": {
+"volume_level": 0.5710000000000001,
+"friendly_name": "Living Room HomePod",
+"media_title": "Surah Ar-Rahman",
+"media_artist": "Mishary Alafasy"
+}
+},
+{
+"entity_id": "media_player.living_room_tv_box",
+"state": "off",
+"attributes": {
+"friendly_name": "Living Room TV"
+}
+},
+{
+"entity_id": "media_player.master_bedroom_homepod",
+"state": "idle",
+"attributes": {
+"volume_level": 0.55,
+"friendly_name": "Bedroom HomePod"
+}
+},
+{
+"entity_id": "media_player.nursery_hatch_media_player",
+"state": "playing",
+"attributes": {
+"volume_level": 0.6,
+"friendly_name": "Hatch Media Player"
+}
+},
+{
+"entity_id": "person.maham_habib",
+"state": "home",
+"attributes": {
+"friendly_name": "Maham Habib"
+}
+},
+{
+"entity_id": "person.waqar_habib",
+"state": "home",
+"attributes": {
+"friendly_name": "Waqar Habib"
+}
+},
+{
+"entity_id": "scene.i_m_home",
+"state": "2026-12-22T19:58:51.285653+00:00",
+"attributes": {
+"entity_id": [],
+"friendly_name": "I'm Home"
+}
+},
+{
+"entity_id": "scene.i_m_leaving",
+"state": "2026-12-24T19:12:15.074055+00:00",
+"attributes": {
+"entity_id": [],
+"friendly_name": "I'm Leaving"
+}
+},
+{
+"entity_id": "scene.nursery_hatch_brahms_lullaby",
+"state": "unknown",
+"attributes": {
+"friendly_name": "Hatch Preset 1 - Brahms Lullaby"
+}
+},
+{
+"entity_id": "scene.nursery_hatch_brown_noise",
+"state": "2026-12-23T05:22:08.543635+00:00",
+"attributes": {
+"friendly_name": "Hatch Preset 2 - Brown Noise"
+}
+},
+{
+"entity_id": "scene.story_time",
+"state": "2026-12-23T04:37:01.574141+00:00",
+"attributes": {
+"entity_id": [
+"light.nursery_floor_lamp",
+"light.nursery_changing_table",
+"light.nursery_bookshelf"
+],
+"friendly_name": "Story time"
+}
+},
+{
+"entity_id": "scene.turn_off_lights",
+"state": "2026-12-22T19:58:44.738413+00:00",
+"attributes": {
+"entity_id": [
+"light.kitchen_ceiling",
+"light.living_room_buffet",
+"light.living_room_console_lamp",
+"light.living_room_floor_lamp",
+"light.living_room_side_table",
+"light.master_bedroom_dresser",
+"light.master_bedroom_mahams_lamp",
+"light.master_bedroom_waqars_lamp",
+"light.game_room_lamp",
+"light.guest_room_lamp",
+"light.guest_room_nightstand",
+"light.study_floor_lamp",
+"light.study_nightstand"
+],
+"friendly_name": "Turn off lights"
+}
+},
+{
+"entity_id": "scene.turn_on_lights",
+"state": "2026-12-22T19:58:40.349466+00:00",
+"attributes": {
+"entity_id": [
+"light.living_room_buffet",
+"light.living_room_console_lamp",
+"light.living_room_floor_lamp",
+"light.living_room_side_table",
+"light.master_bedroom_dresser",
+"light.master_bedroom_mahams_lamp",
+"light.master_bedroom_waqars_lamp",
+"light.game_room_lamp"
+],
+"friendly_name": "Turn on lights"
+}
+},
+{
+"entity_id": "script.nursery_bedtime",
+"state": "off",
+"attributes": {
+"friendly_name": "Noor's bedtime"
+}
+},
+{
+"entity_id": "sensor.820kiosk_battery",
+"state": "100.0",
+"attributes": {
+"unit_of_measurement": "%",
+"friendly_name": "820kiosk Battery"
+}
+},
+{
+"entity_id": "sensor.kitchen_dishwasher_operating_mode",
+"state": "Cycle Complete",
+"attributes": {
+"friendly_name": "Dishwasher FD867033B Dishwasher Operating Mode"
+}
+},
+{
+"entity_id": "sensor.kitchen_dishwasher_time_remaining",
+"state": "0.0166666666666667",
+"attributes": {
+"unit_of_measurement": "h",
+"friendly_name": "Dishwasher FD867033B Dishwasher Time Remaining"
+}
+},
+{
+"entity_id": "sensor.kitchen_microwave_state_status",
+"state": "Off",
+"attributes": {
+"friendly_name": "Microwave 030000124344 Microwave State Status"
+}
+},
+{
+"entity_id": "sensor.kitchen_oven_cook_time_remaining",
+"state": "0.0",
+"attributes": {
+"unit_of_measurement": "h",
+"friendly_name": "Oven SNGD094556Q Cook Time Remaining"
+}
+},
+{
+"entity_id": "sensor.kitchen_oven_current_state",
+"state": "Off",
+"attributes": {
+"friendly_name": "Oven SNGD094556Q Current State"
+}
+},
+{
+"entity_id": "sensor.kitchen_refrigerator_water_filter",
+"state": "16",
+"attributes": {
+"unit_of_measurement": "%",
+"friendly_name": "Refrigerator Water filter"
+}
+},
+{
+"entity_id": "sensor.laundry_dryer_current_status",
+"state": "power_off",
+"attributes": {
+"friendly_name": "Dryer Current status"
+}
+},
+{
+"entity_id": "sensor.laundry_dryer_remaining_time",
+"state": "unknown",
+"attributes": {
+"friendly_name": "Dryer Remaining time"
+}
+},
+{
+"entity_id": "sensor.laundry_washer_current_status",
+"state": "running",
+"attributes": {
+"friendly_name": "Washer Current status"
+}
+},
+{
+"entity_id": "sensor.laundry_washer_remaining_time",
+"state": "unknown",
+"attributes": {
+"friendly_name": "Washer Remaining time"
+}
+},
+{
+"entity_id": "sensor.living_room_adhan_asr_prayer",
+"state": "2026-12-27T21:19:00+00:00",
+"attributes": {
+"friendly_name": "Adhan Asr prayer"
+}
+},
+{
+"entity_id": "sensor.living_room_adhan_dhuhr_prayer",
+"state": "2026-12-27T18:32:00+00:00",
+"attributes": {
+"friendly_name": "Adhan Dhuhr prayer"
+}
+},
+{
+"entity_id": "sensor.living_room_adhan_fajr_prayer",
+"state": "2026-12-27T12:16:00+00:00",
+"attributes": {
+"friendly_name": "Adhan Fajr prayer"
+}
+},
+{
+"entity_id": "sensor.living_room_adhan_isha_prayer",
+"state": "2026-12-28T00:49:00+00:00",
+"attributes": {
+"friendly_name": "Adhan Isha prayer"
+}
+},
+{
+"entity_id": "sensor.living_room_adhan_maghrib_prayer",
+"state": "2026-12-27T23:38:00+00:00",
+"attributes": {
+"friendly_name": "Adhan Maghrib prayer"
+}
+},
+{
+"entity_id": "sensor.living_room_adhan_sunrise_time",
+"state": "2026-12-27T13:27:00+00:00",
+"attributes": {
+"friendly_name": "Adhan Sunrise time"
+}
+},
+{
+"entity_id": "sensor.living_room_front_door_battery_level",
+"state": "97.0",
+"attributes": {
+"unit_of_measurement": "%",
+"friendly_name": "Front Door Battery level"
+}
+},
+{
+"entity_id": "sensor.mahams_iphone_battery_level",
+"state": "80",
+"attributes": {
+"unit_of_measurement": "%",
+"friendly_name": "Maham\u2019s iPhone Battery Level"
+}
+},
+{
+"entity_id": "sensor.next_prayer",
+"state": "Fajr",
+"attributes": {
+"starts_at": "2026-12-28T06:16:00-06:00",
+"friendly_name": "Next prayer"
+}
+},
+{
+"entity_id": "sensor.waqars_iphone_battery_level",
+"state": "80",
+"attributes": {
+"unit_of_measurement": "%",
+"friendly_name": "Waqar\u2019s iPhone Battery Level"
+}
+},
+{
+"entity_id": "switch.804_front_door_1_touch_locking",
+"state": "on",
+"attributes": {
+"friendly_name": "804 Front Door 1-touch locking"
+}
+},
+{
+"entity_id": "switch.804_front_door_keypress_beep",
+"state": "on",
+"attributes": {
+"friendly_name": "804 Front Door Keypress beep"
+}
+},
+{
+"entity_id": "switch.adhan_pause",
+"state": "off",
+"attributes": {
+"friendly_name": "Pause Prayer"
+}
+},
+{
+"entity_id": "switch.hatch",
+"state": "on",
+"attributes": {
+"friendly_name": "Hatch Rest Mini Sound Machine"
+}
+},
+{
+"entity_id": "switch.kiosk_charger",
+"state": "on",
+"attributes": {
+"friendly_name": "Kiosk Charger"
+}
+},
+{
+"entity_id": "switch.noor_s_bedtime",
+"state": "off",
+"attributes": {
+"friendly_name": "Noor's Bedtime"
+}
+},
+{
+"entity_id": "switch.nursery_hatch_brown_noise",
+"state": "on",
+"attributes": {
+"friendly_name": "Hatch"
+}
+},
+{
+"entity_id": "switch.skip_evening_lights_tonight",
+"state": "off",
+"attributes": {
+"friendly_name": "Skip Evening Lights"
+}
+},
+{
+"entity_id": "todo.shopping_list",
+"state": "2",
+"attributes": {
+"friendly_name": "Shopping list"
+}
+},
+{
+"entity_id": "vacuum.laundry_milos_poop_can_litter_box",
+"state": "error",
+"attributes": {
+"friendly_name": "Milo\u2019s Poop Can Litter box"
+}
+},
+{
+"entity_id": "weather.forecast_home",
+"state": "clear-night",
+"attributes": {
+"wind_speed_unit": "mph",
+"temperature": 44,
+"humidity": 68,
+"wind_speed": 4.04,
+"friendly_name": "Weather"
+}
+}
+]

@@ -1,0 +1,21 @@
+# Draws the Paper dashboard in WebKit (the iPhone's engine) with mock data. Runs on Paper changes only.
+name: paper-ui
+on:
+  push:
+    paths: ["www/habib/paper/**", "dashboards/paper/**", "tests/ui/paper*", "tests/ui/paper/**", ".github/workflows/paper-ui.yml"]
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node --test tests/ui/paper-core.test.mjs
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright@1.55.0 && npx playwright install --with-deps webkit
+      - run: ENGINE=webkit PW=/tmp/pw node tests/ui/paper/browser.mjs screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-screens
+          path: screens

@@ -1,3 +1,11 @@
+# UPDATE (2026-12-28 01:00 CST, Pi 5 Terminal): Paper dashboard live next to HomeDeck
+
+**Done:** `/paper-home` (D169, M30), card `habib-paper` 1.0.1, suite `paper` 10/10, CI green, seen on the kitchen tablet. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.
+**Pi 5:** no restart, HomeDeck unchanged and still the default. **networkpi:** not touched.
+**Next step (resume point):** owner reviews on both iPhones, the MacBook and the tablet (reload the app once first). Device tests after 13:00 with approval.
+**Blockers:** none.
+**Still open:** PG Dash leftovers (I161); front door still picture (I162); v2.0 soak check and tag `v2.4.0`; I153 to I157; I160.
+
 # UPDATE (2026-12-26 01:00 CST, Pi 5 Terminal): PG Dash (Next) deployed next to HomeDeck
 
 **Done:** plan Tasks 1 to 5 (D168, M29). `/pg-dash` and `/guest-home` live, PG Dash pinned at 3.6.0, daily check 09:42, doorbell automation, suite `pg_dash` 9/9. Note `docs/sessions/2026-12-26-pg-dash-deploy.md`.

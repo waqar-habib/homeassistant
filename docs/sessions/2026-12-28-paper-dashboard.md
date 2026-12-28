@@ -57,6 +57,22 @@ Owner request, overnight: design, build, test and deploy a modular dashboard lik
 7. Seen on the real tablet: all seven pages with live data, Home without scrolling, front door live.
 8. Not verified: 1.3 on the iPhones and the Mac, and any real lamp, lock, garage or thermostat operated from Paper.
 
+## Fifth round, ~17:00 CST: device tests and Paper 1.4.0
+
+1. Owner approved the device tests ("We are all away so you can run all tests right now") and asked for a way to hide pages, with Energy hidden for now (D173).
+2. The kitchen tablet was off the network (I164), so the real Paper code ran in Chromium on the Pi, connected to the live house, limited to a fixed list of devices per test. 31 of 31 checks passed between 17:05 and 17:09:
+
+| Device | Checks | Result |
+|---|---|---|
+| Side table lamp, kitchen ceiling, Nursery floor lamp | 11 | one tap for ordinary lamps; Nursery and its dimmer need the second tap; an unanswered first tap ends after 4 s |
+| Upstairs thermostat | 6 | +1 and back; mode Auto, Heat, Auto with two taps each; hold shown. Targets, hold and intent put back |
+| Front door lock | 6 | short tap does nothing; hold unlocks and locks. Unlocked for 7 s |
+| Garage door | 8 | first tap only asks; two taps open and close. Open for 37 s in all, closed state confirmed on camera |
+
+3. The two dimmed lamps were left at 100% (off). Their brightness before the test is not recorded anywhere, so it could not be put back.
+4. Paper 1.4.0: Menu, Show or hide pages. House default `hidden_pages`, personal choice in the user data. 36 rule and data tests, full browser run and WebKit without findings, live suite 18 of 18, menu checked with live data for all four logins.
+5. Not verified: 1.4.0 on the real tablet (offline), the iPhones and the Mac.
+
 ## Resume point
 
-Owner reloads the app on both iPhones and the Mac and reviews 1.3. Device tests (one Nursery lamp, one thermostat step, lock, garage) after 13:00 with approval. Offered: electricity rate for a cost line on Energy.
+Owner sends the next instructions. When the tablet is back: check that it runs 1.4.0 and take a screenshot (I164).

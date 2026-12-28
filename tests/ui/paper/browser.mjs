@@ -59,9 +59,11 @@ for (const [name, size, user, page, o = {}] of shots) {
   const bad = await p.evaluate(audit, name.startsWith('pad') ? 46 : 36);
   const over = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   if (/^pad-(today|wed|small|sidebar)/.test(name) && over > 0) bad.push(`the tablet's first page scrolls by ${over}px`);
-  if (name.startsWith('phone')) { const d = await p.evaluate(() => { const b = card.shadowRoot.querySelector('.dock').getBoundingClientRect(); return [b.top, b.bottom, innerHeight]; }); if (d[0] < d[2] * .75 || d[1] > d[2]) bad.push(`dock is not at the bottom: ${d}`); }
+  if (name.startsWith('phone')) { const d = await p.evaluate(() => { const b = card.shadowRoot.querySelector('.dock')?.getBoundingClientRect(); if (!b) return [0, 0, innerHeight]; return [b.top, b.bottom, innerHeight]; }); if (d[0] < d[2] * .75 || d[1] > d[2]) bad.push(`dock is not at the bottom: ${d}`); }
   await p.screenshot({ path: `${out}/${name}.png`, fullPage: !!o.full });
+  if (!(await p.evaluate(() => card.shadowRoot.querySelector('.paper')))) bad.push('nothing was drawn');
   findings.push(...[...bad, ...errors].map((b) => `${name}: ${b}`));
+  if (errors.length) console.log(name, errors[0]);
   await close();
 }
 if (!only || /act/.test(only)) {

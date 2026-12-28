@@ -10,7 +10,7 @@
           "users": ["Waqar Habib", "Macbook"],
           "favorites": ["light.nursery_floor_lamp", "light.nursery_changing_table", "light.master_bedroom_waqars_lamp", "light.living_room_floor_lamp", "light.kitchen_ceiling", "light.outdoor_lights"],
           "pages": [
-            {"id": "today", "title": "Today", "icon": "page", "layout": {
+            {"id": "today", "title": "Today", "icon": "page", "added": ["favorites"], "layout": {
               "phone": [["date", "prayers", "favorites", "attention", "scenes", "doors", "climate", "media"]],
               "tablet": [["date", "prayers"], ["favorites", "scenes"], ["climate", "doors", "attention"]],
               "wide": [["date", "prayers", "attention"], ["favorites", "scenes", "media"], ["climate", "doors", "weather"]]}},
@@ -31,7 +31,7 @@
           "hide": ["system"],
           "favorites": ["light.nursery_floor_lamp", "light.nursery_changing_table", "light.master_bedroom_mahams_lamp", "light.living_room_floor_lamp", "light.kitchen_ceiling", "light.outdoor_lights"],
           "pages": [
-            {"id": "today", "title": "Today", "icon": "page", "layout": {
+            {"id": "today", "title": "Today", "icon": "page", "added": ["favorites"], "layout": {
               "phone": [["date", "prayers", "favorites", "scenes", "nursery"]],
               "tablet": [["date", "prayers"], ["favorites", "scenes"], ["nursery", "weather"]],
               "wide": [["date", "prayers"], ["favorites", "scenes"], ["nursery", "weather"]]}},
@@ -49,11 +49,11 @@
           "hide_entities": ["switch.nursery_hatch_brown_noise"],
           "favorites": ["light.nursery_floor_lamp", "light.nursery_changing_table", "light.kitchen_ceiling", "light.living_room_lights", "light.master_bedroom_lights", "light.outdoor_lights"],
           "pages": [
-            {"id": "today", "title": "Today", "icon": "page", "layout": {
+            {"id": "today", "title": "Today", "icon": "page", "added": ["favorites"], "layout": {
               "phone": [["date", "prayers", "favorites", "scenes", "climate", "doors"]],
               "tablet": [["date", "prayers"], ["favorites", "scenes"], ["climate", "doors"]],
               "wide": [["date", "prayers"], ["favorites", "scenes"], ["climate", "doors"]]}},
-            {"id": "rooms", "title": "Rooms", "icon": "bulb", "layout": {
+            {"id": "rooms", "title": "Rooms", "icon": "bulb", "added": ["nursery"], "layout": {
               "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
               "tablet": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]],
               "wide": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]]}},

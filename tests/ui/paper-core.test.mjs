@@ -72,6 +72,14 @@ test('saved layouts: gone, forbidden and doubled modules are dropped', () => {
   assert.deepEqual(K.resolveLayout([['media']], [['media', 'ghost', 'media'], ['lights']], ['media', 'lights']), [['media'], ['lights']]);
   assert.deepEqual(K.resolveLayout([['media']], 'broken', ['media']), [['media']]);
 });
+test('a saved page gets a newly added card once, in its standard place', () => {
+  const std = [['a', 'b'], ['c', 'new']], all = ['a', 'b', 'c', 'new'];
+  assert.deepEqual(K.resolveLayout(std, [['b', 'a'], ['c']], all, ['new']), [['b', 'a'], ['c', 'new']]);
+  assert.deepEqual(K.resolveLayout(std, [['b', 'new'], ['c']], all, ['new']), [['b', 'new'], ['c']]);
+  assert.deepEqual(K.resolveLayout(std, [['b', 'a'], ['c']], all, []), [['b', 'a'], ['c']], 'removed after it was seen');
+  assert.deepEqual(K.resolveLayout(std, [['b', 'a']], ['a', 'b'], ['new']), [['b', 'a']], 'not allowed');
+  for (const p of who) for (const page of cfg.personas[p].pages) for (const id of page.added || []) assert.ok(Object.values(page.layout).every((c) => c.flat().includes(id)), `${p} ${page.id} ${id}`);
+});
 test('moving cards', () => {
   const l = [['a', 'b'], ['c']];
   assert.deepEqual(K.stepModule(l, 'a', 'down'), [['b', 'a'], ['c']]);

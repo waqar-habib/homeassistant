@@ -1,7 +1,7 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -119,9 +119,14 @@ export function stepSize(size, dir) {
 
 /** Saved layout if there is one, without modules that are gone, no longer allowed, or listed twice. The date always leads its page. */
 export const PINNED = 'date';
-export function resolveLayout(standard, saved, allowed) {
-  const seen = new Set();
-  let cols = Array.isArray(saved) && saved.length && saved.every(Array.isArray) ? saved : standard || [[]];
+/** `added`: cards that joined this page after the person saved it. Each is put in once, where the standard page has it. */
+export function resolveLayout(standard, saved, allowed, added = []) {
+  const seen = new Set(), own = Array.isArray(saved) && saved.length && saved.every(Array.isArray);
+  let cols = own ? saved : standard || [[]];
+  if (own) for (const id of added) {
+    const c = standard.findIndex((col) => col.includes(id));
+    if (c >= 0 && !cols.flat().includes(id)) cols = placeModule(cols, id, c, standard[c].indexOf(id));
+  }
   cols = cols.map((col) => col.flatMap((id) => (id === 'day' ? ['date', 'prayers'] : id)));           // 1.0 layouts had one card for both
   if (standard?.[0]?.[0] === PINNED) cols = cols.map((col, i) => [...(i ? [] : [PINNED]), ...col.filter((id) => id !== PINNED)]);
   return cols.map((col) => col.filter((id) => allowed.includes(id) && !seen.has(id) && seen.add(id)));

@@ -1,9 +1,9 @@
 // Paper: a modular control centre for Home Assistant. One Lovelace card (custom:habib-paper) in a panel view.
 // No build step. Bump VERSION in core.js, the ?v= below and the resource URL together: /local is cached for 31 days.
 import { LitElement, html, nothing, classMap, live, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.2.0';
-import { styles } from './styles.js?v=1.2.0';
-import { icon, skyIcon, skyWord } from './icons.js?v=1.2.0';
+import * as K from './core.js?v=1.2.1';
+import { styles } from './styles.js?v=1.2.1';
+import { icon, skyIcon, skyWord } from './icons.js?v=1.2.1';
 
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
 const ARM_MS = 4000, ARM_GAP_MS = 350, WAIT_MS = 10000, IDLE_MS = 120000, HOLD_MS = 500, LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
@@ -31,6 +31,7 @@ class HabibPaper extends LitElement {
     this.prefs = { look: 'light', solid: false, ...readPrefs() };
     this._w = 0;
     this._saved = {};
+    this._seen = {};
     this._todo = [];
     this._items = [];
     this._ticked = new Set();
@@ -166,13 +167,16 @@ class HabibPaper extends LitElement {
     try {
       const got = await this._hass.connection.sendMessagePromise({ type: 'frontend/get_user_data', key: DATA_KEY });
       this._saved = got?.value?.layouts || {};
+      this._seen = got?.value?.seen || {};
       this._chosen = got?.value?.favorites;
       this.requestUpdate();
     } catch { /* the standard layout is fine */ }
   }
   _save(key, cols) {
     this._saved = { ...this._saved, [key]: cols };
-    this._store((v) => { v.layouts = { ...v.layouts, [key]: cols }; if (!cols) delete v.layouts[key]; });
+    const seen = this.pages.find((p) => p.id === this.page).added || [];
+    this._seen = { ...this._seen, [key]: seen };                    // a card removed after this stays removed
+    this._store((v) => { v.layouts = { ...v.layouts, [key]: cols }; v.seen = { ...v.seen, [key]: seen }; if (!cols) { delete v.layouts[key]; delete v.seen[key]; } });
   }
   _store(change) {
     this._todo.push(change);
@@ -279,7 +283,8 @@ class HabibPaper extends LitElement {
   get _key() { return `${K.layoutKey(this.shell)}:${this.page}`; }
   _layout() {
     const page = this.pages.find((p) => p.id === this.page), key = K.layoutKey(this.shell);
-    return K.resolveLayout(page.layout[key], this._saved[`${key}:${this.page}`], this.allowed);
+    const name = `${key}:${this.page}`, seen = this._seen[name] || [];
+    return K.resolveLayout(page.layout[key], this._saved[name], this.allowed, (page.added || []).filter((id) => !seen.includes(id)));
   }
   _step(id, dir) { this._save(this._key, K.stepModule(this._layout(), id, dir)); }
   _grip(e, id) {

@@ -277,7 +277,10 @@ input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border: 1.5px
 }
 @container (max-width: 16.5em) { .steps { grid-template-columns: minmax(0, 1fr); gap: 6px; } .steps .stepper button { width: calc(56px * var(--s)); height: calc(41px * var(--s)); }
   .steps .stepper span { display: flex; align-items: baseline; gap: 8px; font-size: .92em; } .steps .stepper b { font-size: 1.5em; } .steps { margin-top: 0; } .therm { padding: 2px 10px 8px; } }
-@container (max-width: 14.5em) { .salah .caps { display: none; } }
+/* the kitchen tablet: Android enlarges its text by another 10% */
+@container (max-width: 15.6em) {
+  .salah .caps { display: none; } .salah li { gap: 10px; } .hijri { font-size: 1em; } .tile { padding: 7px 9px; row-gap: 2px; } .tile .txt b { font-size: .92em; } .taps button { font-size: .92em; padding: 6px 8px; gap: 5px; }
+}
 
 /* arranging */
 .paper.edit { outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; }

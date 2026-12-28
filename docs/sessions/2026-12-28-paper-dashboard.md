@@ -69,10 +69,17 @@ Owner request, overnight: design, build, test and deploy a modular dashboard lik
 | Front door lock | 6 | short tap does nothing; hold unlocks and locks. Unlocked for 7 s |
 | Garage door | 8 | first tap only asks; two taps open and close. Open for 37 s in all, closed state confirmed on camera |
 
-3. The two dimmed lamps were left at 100% (off). Their brightness before the test is not recorded anywhere, so it could not be put back.
+3. The two dimmed lamps were left at 100% (off). Their brightness before the test is not recorded anywhere, so it could not be put back. Owner confirmed: no issue, closed.
 4. Paper 1.4.0: Menu, Show or hide pages. House default `hidden_pages`, personal choice in the user data. 36 rule and data tests, full browser run and WebKit without findings, live suite 18 of 18, menu checked with live data for all four logins.
-5. Not verified: 1.4.0 on the real tablet (offline), the iPhones and the Mac.
+5. Not verified: 1.4.0 on the real tablet (see I164: the tablet is with the owner at 804, not on the house Wi-Fi), the iPhones and the Mac.
+
+## Progress at Paper 1.4.0 (end of session)
+
+- Live on `main`: Paper 1.4.0 (tag `paper-v1.4.0`), default dashboard, seven pages with Energy hidden by default (D173).
+- Done: the page switch in Menu; the device tests (31 of 31); the menu checked with live data for all four logins.
+- Open: owner review of 1.4.0 on both iPhones and the Mac; the tablet check once it is on the house Wi-Fi (I164).
+- Rollback point: tag `paper-v1.3.1` (steps in `docs/paper-dashboard.md`, section 12).
 
 ## Resume point
 
-Owner sends the next instructions. When the tablet is back: check that it runs 1.4.0 and take a screenshot (I164).
+Next session: **Paper v1.5.0**. Start from `main` at `paper-v1.4.0`. Owner's next instructions for 1.5.0 are not yet written down; take them from the owner at the start of the session.

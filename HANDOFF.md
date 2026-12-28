@@ -1,10 +1,10 @@
-# UPDATE (2026-12-28 17:20 CST, Pi 5 Terminal): Paper 1.4.0 live, device tests passed
+# UPDATE (2026-12-28 17:45 CST, Pi 5 Terminal): Paper 1.4.0 live, session closed
 
-**Done:** Menu, Show or hide pages; Energy hidden for everyone (D173). Real device tests 31 of 31 (lamps, thermostat, lock, garage), everything put back, house locked and closed. Suite `paper` 18/18, CI green. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.
+**Done:** Menu, Show or hide pages; Energy hidden for everyone (D173). Real device tests 31 of 31 (lamps, thermostat, lock, garage), everything put back. Suite `paper` 18/18, CI green on `main`. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-dashboard.md`.
 **Pi 5:** no restart. **networkpi:** not touched.
-**Next step (resume point):** owner sends the next instructions. When the tablet is back, confirm 1.4.0 there with a screenshot.
+**Next step (resume point):** Paper v1.5.0. Get the owner's instructions first. Owner reviews 1.4.0 on both iPhones and the Mac.
 **Rollback:** tag `paper-v1.3.1`, steps in `docs/paper-dashboard.md` section 12.
-**Blockers:** kitchen tablet unreachable since 16:07 (I164).
+**Blockers:** none. The kitchen tablet is with the owner at 804 and not on the house Wi-Fi (I164, explained). Check 1.4.0 there when it is home.
 **Still open:** v2.0 soak check and tag `v2.4.0`; I153 to I157; I160.
 
 # UPDATE (2026-12-28 16:15 CST, Pi 5 Terminal): Paper 1.3.1 live

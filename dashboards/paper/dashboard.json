@@ -55,7 +55,7 @@
                   "layout": {
                     "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
                     "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
-                    "wide": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]]
+                    "wide": [["room:living_room", "room:kitchen", "room:game_room"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:outdoor"]]
                   }
                 },
                 {
@@ -129,7 +129,7 @@
                   "layout": {
                     "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
                     "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
-                    "wide": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]]
+                    "wide": [["room:living_room", "room:kitchen", "room:game_room"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:outdoor"]]
                   }
                 },
                 {
@@ -201,7 +201,7 @@
                   "layout": {
                     "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
                     "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
-                    "wide": [["room:living_room", "room:kitchen"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:game_room", "room:outdoor"]]
+                    "wide": [["room:living_room", "room:kitchen", "room:game_room"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:outdoor"]]
                   }
                 },
                 {

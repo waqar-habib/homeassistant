@@ -1,49 +1,255 @@
-# Paper dashboard (`/paper-home`)
+# Paper dashboard, end to end (`/paper-home`, version 1.3)
 
-A modular control centre with a plain paper look (D169). One custom card, no build step, no third-party service.
+Paper is the household's default Home Assistant dashboard (D169 to D172). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
-| Part | Where |
+1. [What you see](#1-what-you-see)
+2. [How it is built](#2-how-it-is-built)
+3. [Settings file](#3-settings-file-dashboardjson)
+4. [People and permissions](#4-people-and-permissions)
+5. [Safety](#5-safety)
+6. [What is remembered, and where](#6-what-is-remembered-and-where)
+7. [Data behind the charts](#7-data-behind-the-charts)
+8. [Look and sizes](#8-look-and-sizes)
+9. [Home Assistant's bar and sidebar](#9-home-assistants-bar-and-sidebar)
+10. [Change something](#10-change-something)
+11. [Test](#11-test)
+12. [Release and rollback](#12-release-and-rollback)
+13. [When something is wrong](#13-when-something-is-wrong)
+14. [What differs from the 1.3 design guide](#14-what-differs-from-the-13-design-guide)
+
+## 1. What you see
+
+| Page (`id`) | Cards |
 |---|---|
-| Rooms, people, pages, default layouts, safety lists | `dashboards/paper/dashboard.json` (the only file with names and entity IDs) |
-| Safety rules, layout and date logic | `www/habib/paper/core.js` |
-| Cards and sheets | `www/habib/paper/habib-paper.js` |
-| Colours, type, glass | `www/habib/paper/styles.js`; icons in `icons.js` |
-| Lit 3.3.3 (BSD), Newsreader and Hanken Grotesk (OFL) | same folder, served from the Pi |
+| Home (`today`) | Date and weather, prayer times, favorites, one tap, climate, doors. Wide screens add the front door picture, weather and "Worth a look" |
+| Climate | House average and mode per floor; one card per floor with Heat and Cool; last 24 hours. The bronze button on a floor opens its own chart |
+| Lights (`rooms`) | One card per room, one tile per lamp, dimmer on the tile, a button for the whole room |
+| Energy | By the hour (yesterday or today), last 7 days (tap a day), today and this month |
+| Security | Cameras, recent activity, state of the house, doors, family |
+| Outside | Outdoor lamps, weather, garage door, garage camera, tonight's exceptions |
+| House | Shopping, litter box, appliances, listening, tonight, family, technical facts |
 
-## Design rules
+- **Header:** title, short facts (a tap opens their page), Home, Menu. It stays on top while scrolling.
+- **Menu:** pages, Find (also adds to shopping), Arrange, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
+- **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
+- **A long press** on a lamp opens Home Assistant's own details (colour, history).
+- **The kitchen tablet** goes back to Home after 2 minutes and shows the doorbell by itself.
 
-1. **Paper for content, glass for controls.** Cards are opaque. Only the dock, rail, sidebar and tool buttons are glass. No glass on glass.
-2. **Three shells.** Under 700 px: bottom dock. Tablet or touch: right rail. Desk: left sidebar. Up to 3 columns.
-3. **Amber means on, clay means now or selected, green means secure, red means act.** Always with a word next to it.
-4. **Safety:** Nursery and Tonight switches need a second tap within 4 seconds. Lock and garage open a sheet. 804 is blocked in code. An unknown user gets the guest view.
-5. The tablet shell has blur off, and it returns to Today after 2 minutes.
-6. **Top bar:** while Paper is on screen it sets Home Assistant's bar and page colours (`_chrome` in `habib-paper.js`), tells the phone app (`theme-update`), and restores everything on leaving. Dialogs keep Home Assistant's own colours.
-7. **Date card** always leads Today and cannot be moved or removed. The Hijri date uses the Umm al-Qura calendar and changes at midnight, like the Prayer Times page.
-8. **Cameras:** a camera with `"live_only": true` has no still picture. It plays by itself when its card opens, stops after 30 seconds, and its last frame is kept on that device only. The arrows button opens Home Assistant's full view.
+## 2. How it is built
 
-9. **Favorites:** one big button per lamp, room or scene. Edit on the card chooses them; saved per person in Home Assistant (`habib_paper`, `favorites`). The starting set is `favorites` under each person in `dashboard.json`. A favorite is only a shortcut: it gives no permission of its own, and Nursery lamps still ask twice.
-10. **Folding:** the chevron at the top right folds a card to its name and one line of news. Remembered per device and per page.
-11. **Text and buttons:** 90 to 160%, per device, under Paper and display. Tablets start at 120%. Android on the kitchen tablet enlarges text by another 10%. Everything scales with `--s`; the bar stops at 125%. Larger text can lower the number of columns.
-12. **Climate:** one card, one panel per floor, no scale and no mode sentence. A small line appears only when a change is being held or the mode is not automatic.
-13. **Nursery on the tablet:** lamps, Story time and bedtime, all asking twice. The Hatch switch is hidden there.
+```
+Lovelace dashboard "paper-home" (storage mode)          resource: /local/habib/paper/habib-paper.js?v=<version>
+ └ 1 view, type panel
+    └ custom:habib-paper + settings (dashboards/paper/dashboard.json)
+       ├ habib-paper.js     shell: HA connection, saved choices, pages, header, every service call
+       ├ core.js            rules without DOM: people, permissions, safety, layouts, prayer times
+       ├ data.js            history and statistics: loading and parsing
+       ├ kit.js             shared parts: head, tile, slider, segments, hold button
+       ├ modal-shell.js     dialogs: menu, find, display, favorites, doorbell, floor chart
+       ├ charts.js          <paper-chart> (drag to read) and sparklines
+       ├ styles.js, icons.js
+       └ cards/             overview, rooms, climate, energy, security, outside, house
+```
 
-## Change something
+A card is an object, not a separate web component:
 
-1. **On a device:** Arrange button, then drag, use the arrows, remove or add. Saved per person and per kind of screen.
-2. **For everyone:** edit `dashboard.json`, then save it to `paper-home` (`lovelace/config/save`). The suite checks that both match.
-3. **Code:** raise `VERSION` in `core.js`, the three `?v=` in `habib-paper.js` and the resource URL together. `/local` is cached for 31 days.
+```js
+name: { title, brief(p, arg), draw(p, arg), bare }
+```
 
-## Add a card to an existing page
+| Part | Meaning |
+|---|---|
+| `p` | the Paper element: `p.st(id)`, `p.do(...)`, `p.flip(...)`, `p.open(...)`, `p.fetch(...)`, `p.c` (settings this person may see) |
+| `arg` | what follows the colon in an id: `room:kitchen`, `cam:garage` |
+| `brief` | the one line shown when folded |
+| `bare` | the card draws several cards itself (floors, cameras) |
 
-Put it in the page's `layout` and also in that page's `added` list. People who have arranged that page then get it once; without `added` it stays in their tray.
+Lit 3.3.3 (BSD), Newsreader and Hanken Grotesk (OFL) are served from the Pi. **`/local` is public:** no name and no entity ID may be in `www/habib/paper/`. A test checks it.
 
-## Test
+| Around it | Purpose |
+|---|---|
+| `packages/paper_doorbell.yaml` | a ring ends the tablet's screensaver |
+| `packages/paper_outdoor.yaml` | `sensor.outdoor_temperature`, so the charts have an outside line |
+| `packages/paper_watch.yaml`, `tools/paper_check.py` | daily safety check at 09:43, quiet notice on failure only |
 
-- `node --test tests/ui/paper-core.test.mjs` (rules)
-- `tests/ui/paper/browser.mjs` (real browser, mock data; CI runs it in WebKit as `paper-ui`)
-- `python3 tests/ha/run.py paper` (live, read only)
-- On the tablet: `evalJs` through the kiosk gateway can press Paper's own tabs before a screenshot (`c._go('doors')`)
+## 3. Settings file (`dashboard.json`)
 
-## Rollback
+The only file with names and entity IDs. It is the complete Lovelace config: `views[0].cards[0]` holds everything below.
 
-Delete the `paper-home` dashboard and the `/local/habib/paper/` resource, revert the merge, reload automations and shell commands. Set the default page back to `homedeck` (`ha_config_set_dashboard(url_path="homedeck", set_default=true)` and `select.820kiosk_default_dashboard`).
+| Key | What it holds |
+|---|---|
+| `version` | must equal `VERSION` in `core.js` |
+| `never_show` | blocked for everyone, whatever else says (804 door) |
+| `isolated` | Nursery devices: always two taps, never inside a group or scene |
+| `personas` | per kind of person: `users`, `pages`, `favorites`, `hide`, `only`, `hide_entities`, `max_live` |
+| `rooms` | `group`, `lights`, `extras`, `icon`; `nursery: true` or `outdoor: true` where it applies |
+| `climate`, `climate_limits`, `outdoor_temp` | floors, allowed range, outside sensor |
+| `doors` | `safety`: `hold` or `double_tap`; `sensor` and `battery` are optional |
+| `cameras` | `id`; `live_only: true` when the camera has no still picture |
+| `energy.sources` | per meter: `today`, `month`, `last_month`, `color` (`green`, `bronze`, `slate`, `terra`), `icon` |
+| `activity` | what counts as an event, and its wording |
+| `litter`, `appliances`, `media`, `scenes`, `overrides`, `attention`, `system`, `people`, `prayers`, `doorbell` | one list per card |
+
+A page:
+
+```json
+{"id": "climate", "title": "Climate", "icon": "thermo", "pills": ["inside", "outside"], "widths": [1, 2.1],
+ "layout": {"phone": [["zones", "comfort"]], "tablet": [["comfort"], ["zones"]], "wide": [["comfort"], ["zones", "climate24"]]}}
+```
+
+- `layout`: columns, each a list of card ids. `widths` applies to wide screens while the page still has that many columns.
+- `pills`: `prayer family inside outside lights lights_in lights_out doors garage cameras energy shopping`.
+- `added`: cards that joined a page later. People who arranged that page get them once.
+- A wrong card id or safety word stops the card with a message that names it.
+
+## 4. People and permissions
+
+| Kind | Users | Sees | Live cameras at once |
+|---|---|---|---|
+| admin | Waqar, Macbook | everything | 4 (2 on a phone) |
+| family | Maham | everything except technical facts | 2 |
+| kiosk | 820 Kiosk | as family, without the Hatch switch | 1 |
+| guest | anyone else | date, prayers, 3 rooms, music, weather | 0 |
+
+Permission follows the cards. A device can be changed only if a card this person may see lists it as writable (`moduleEntities` in `core.js`). Everything else is refused, including unknown services and calls aimed at an area or a label. Favorites and Find are shortcuts and add no permission.
+
+## 5. Safety
+
+| Control | How it asks |
+|---|---|
+| Front door lock, both ways | press and hold for 0.9 seconds |
+| Garage door, both ways | second tap within 4 seconds |
+| Nursery lamps, dimmers, scenes, Hatch | second tap |
+| Thermostat mode; Tonight switches | second tap |
+| A lock or door without a `safety` setting | press and hold |
+| 804 door | never shown, never called |
+
+Two taps faster than 0.35 seconds count as one. Letting go early cancels a hold. There is no PIN: a PIN checked in the browser can be read by anyone who can open the page.
+
+> **These rules exist only inside Paper.** HomeDeck, the Home Assistant app, voice and other dashboards do not know them, and any signed-in user can still call the lock or garage there. To restrict a lock or door everywhere, do it in Home Assistant, at the entity and script level:
+>
+> 1. Do not expose the entity to voice assistants, and hide it so it does not appear in generated dashboards.
+> 2. On other dashboards, use a script with a condition (who is home, time of day, a confirmation) instead of the entity itself.
+> 3. Hiding is not a lock: Home Assistant has no per-person setting for a single entity. A person who must not open a door should not have a login that can.
+
+## 6. What is remembered, and where
+
+| What | Where | Belongs to |
+|---|---|---|
+| Arranged pages, favorites | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`) | the person, on every device |
+| Folded cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
+| Last picture of a camera without stills | browser storage `habib-paper-frame:<camera>` | this device, never sent |
+
+Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page. Pages arranged on the kitchen tablet before 1.3 are saved under `tablet:` and still used.
+
+## 7. Data behind the charts
+
+| Chart | Source | Kept |
+|---|---|---|
+| Climate, floor chart | recorder history of both thermostats and `sensor.outdoor_temperature` | 3 days (`purge_keep_days`) |
+| Energy | hourly statistics of `energy_today` of fridge, dryer and washer; the running hour is the live meter | long-term statistics |
+| Recent activity | history of doorbell, motion, lock, garage | last 24 hours shown |
+
+- Answers are reused for 5 minutes (climate), 10 minutes (energy) and 1 minute (activity). After a failure Paper asks again after a minute.
+- "Usual" is the average of the other days shown.
+- Only three appliances report energy. The house has no solar, battery, price or whole-house meter in Home Assistant.
+- The outside line is the met.no forecast for the home, not a thermometer.
+- Neither thermostat reports whether it is heating at the moment, so no chart shows run time.
+
+## 8. Look and sizes
+
+| Token | Light | Night |
+|---|---|---|
+| Page | `#eceae5` with a soft gradient | `#171412` |
+| Card | `#f7f5f0`, 82% | `#231f1c` |
+| On (icons) / on (buttons with text) | `#b0915f` / `#8a6a3c` | `#b98f52` / `#c39a5c` |
+| Main button | `#2d2823` | `#efe6d8` |
+| Heat, cool, good, alert | `#9c4322 #2f6480 #4c7a5e #a3301c` | lighter versions |
+
+- Radii: 22 card, 15 tile, 999 pill. Hanken Grotesk everywhere; the serif only for the large date. Numbers are tabular.
+- Buttons with white text use a darker bronze than the mockups: the lighter one is below the 4.5:1 contrast limit.
+- Bronze is on, green is secure, red asks or warns. There is always a word next to the colour.
+
+| Screen | Width | Columns |
+|---|---|---|
+| phone | under 768 | 1; dialogs come from the bottom |
+| tablet | 768 to 1023 | 2 |
+| wide | from 1024 | 3, or 4 from 1240 at normal text size |
+
+Text and buttons go from 90 to 160% per device. Tablets start at 120%. Android on the kitchen tablet adds another 10%. Larger text can lower the number of columns. Home fits the kitchen tablet (1138 x 711) without scrolling at 120%.
+
+## 9. Home Assistant's bar and sidebar
+
+While Paper is on screen it switches on Home Assistant's own kiosk mode (hides the sidebar) and hides the dashboard's top bar. Leaving Paper restores both. **Menu, Show the Home Assistant bar** brings them back on that device, for example to open HomeDeck or Settings. Any page is also reachable by address, such as `/homedeck`.
+
+## 10. Change something
+
+| Goal | Do |
+|---|---|
+| Move, add or remove a card for yourself | Menu, Arrange this page |
+| Change favorites | Edit on the Favorites card |
+| New lamp, room, meter, event | edit `dashboard.json`, deploy (section 12) |
+| New card | 1. draw it in `cards/`; 2. list its entities in `moduleEntities` and its id in `allModules` (`core.js`); 3. add it to a page and that page's `added`; 4. add it to `GUEST_NEVER` in `tools/paper_check.py` if guests must not see it; 5. new version |
+| Solar, battery or price later | add the meters to Home Assistant first, then extend `cards/energy.js` |
+
+Never edit files in `/config/www/habib/paper` directly: they are live. Work in a separate copy: `git worktree add -b <branch> <folder> main`.
+
+## 11. Test
+
+| Test | Covers |
+|---|---|
+| `node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs` | permissions, safety, layouts, prayer times, history parsing |
+| `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 60 interactions |
+| CI `paper-ui` | the same in WebKit, the iPhone's engine |
+| `python3 tests/ha/test_paper_check.py` | the daily check notices unsafe settings |
+| `python3 tests/ha/run.py paper` | live system, read only |
+| `sh tools/kiosk_screenshot.sh <file>` | what the kitchen tablet really shows |
+
+The browser tests use made-up data and never contact Home Assistant. On the tablet, `evalJs` through the kiosk gateway can change the page before a screenshot (`c.go('security')`).
+
+## 12. Release and rollback
+
+**Release**
+
+1. In a worktree: change, then `python3 tools/paper_version.py <new>`. Every version a device has loaded needs a new number, because `/local` is cached for 31 days.
+2. Run the tests, push the branch, wait for `paper-ui` and `validate`.
+3. Merge to `main` in `/config`. Run `ha core check`. If a package changed, reload its integration (template, automation).
+4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
+5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
+6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.2.1** (tag `paper-v1.2.1`)
+
+```bash
+git checkout paper-v1.2.1 -- www/habib/paper dashboards/paper tools/paper_check.py tests/ha/test_paper_check.py tests/ha/suites/paper.yaml tests/ui
+git rm -rq --ignore-unmatch www/habib/paper/cards www/habib/paper/{kit,data,charts,modal-shell}.js tests/ui/paper-data.test.mjs
+```
+
+Then set the resource to `?v=1.2.1`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Saved layouts and favorites work in both versions. `sensor.outdoor_temperature` can stay.
+
+**Without Paper:** open `/homedeck`, or set it as the default (`ha_config_set_dashboard(url_path="homedeck", set_default=true)` and `select.820kiosk_default_dashboard`).
+
+## 13. When something is wrong
+
+| You see | Likely cause | Do |
+|---|---|---|
+| "Configuration error" with a sentence | a wrong id in `dashboard.json` | read the sentence, fix that id |
+| Old look on one device | cached files | reload the app; check the resource `?v=` |
+| "Not connected, values may be old" | Home Assistant is restarting or Wi-Fi is down | wait; it reconnects by itself |
+| "The history could not be loaded" | recorder is starting or failing | look at the Home Assistant log for `recorder` |
+| No outside line in the charts | the sensor is new or the weather service is offline | it fills during the first 24 hours |
+| "did not answer" after a tap | the device did not report back within 10 seconds | check the device itself |
+| Sidebar is gone | Paper hides it | Menu, Show the Home Assistant bar |
+
+## 14. What differs from the 1.3 design guide
+
+| Guide or mockup | Paper 1.3 | Why |
+|---|---|---|
+| Solar, battery, price, self-powered | appliance energy only | none of these exist in Home Assistant here |
+| Vacuum page with floor plan | House page | there is no robot vacuum; the litter box is shown there |
+| Fans, pergola, 12 cameras, 8 zones | outdoor lamps, 2 cameras, 2 floors | the household's real devices |
+| Its `dashboard.json` structure and entity IDs | the existing Lovelace structure, extended | Home Assistant needs `views[].cards[]`, and IDs such as `lock.front_door` do not exist |
+| `pin` safety tier | not built | see section 5 |
+| Remember which cameras were live | not built | it would start the battery doorbell camera on its own |
+| `manifest.json` | `VERSION` and `tools/paper_version.py` | one number, checked by a test |
+| Pinch to zoom in charts | drag to read | two fingers belong to the page on phones |

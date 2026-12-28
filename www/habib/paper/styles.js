@@ -17,7 +17,7 @@ export const styles = css`
 :host([look='night']) {
   color-scheme: dark;
   --canvas: #171412; --bg: radial-gradient(90% 75% at 12% 0%, #221d19 0%, transparent 70%), radial-gradient(85% 80% at 100% 100%, #33291c 0%, transparent 62%), #171412;
-  --card: rgba(38, 33, 30, .88); --card-solid: #231f1c; --rim: rgba(255, 238, 214, .09); --tile: rgba(255, 244, 228, .055); --raised: #3b342d; --track: rgba(255, 240, 220, .08); --line: rgba(255, 238, 214, .13);
+  --card: rgba(38, 33, 30, .88); --card-solid: #231f1c; --rim: rgba(255, 238, 214, .09); --tile: rgba(255, 244, 228, .055); --raised: #4a4138; --track: rgba(255, 240, 220, .08); --line: rgba(255, 238, 214, .13);
   --ink: #f2ebe0; --ink-2: #bdb1a0; --ink-3: #7a6f61;
   --accent: #c39a5c; --accent-ink: #dcb67c; --on-accent: #1d1610; --bronze: #b98f52; --on-bronze: #1d1610; --glow: rgba(214, 170, 92, .2);
   --cta: #efe6d8; --on-cta: #211c17; --heat: #e9956f; --cool: #86b8d1; --good: #7fae90; --good-ink: #9fcbad; --good-well: #26352b; --terra: #dd8157; --alert: #f29c86; --alert-well: #48261d; --shade: 0, 0, 0;
@@ -96,7 +96,7 @@ h2 { font: 600 1.2em/1.25 var(--sans); letter-spacing: -.01em; } h3.caps { margi
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--track); border-radius: 999px; padding: 3px; }
 .seg button { min-height: var(--tap); padding: 0 6px; border-radius: 999px; font-weight: 500; text-align: center; font-size: .95em; color: var(--ink-2); white-space: nowrap; }
 .seg button[aria-pressed='true'] { background: var(--raised); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(var(--shade), .2); } .seg button.is-armed { background: var(--alert); color: var(--card-solid); font-size: .82em; font-weight: 600; }
-header > .seg { flex: 0 1 15em; }
+header > .seg { flex: 0 1 15em; } .mode + .quiet { margin-top: 10px; }
 
 /* tiles */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tiles + .tiles { margin-top: 10px; } .extra { border-top: 1px dashed var(--ink-3); padding-top: 10px; }

@@ -26,6 +26,16 @@ Owner request, overnight: design, build, test and deploy a modular dashboard lik
 4. No calendar (I155). The day page uses prayer times.
 5. The build notice was sent as quiet, not normal, because it was night.
 
+## Second round (01:05 to 01:30 CST): Paper 1.1.0
+
+1. Owner review: very positive, seven revisions, all built (D170). Paper is the default page for everyone and on the kitchen tablet.
+2. PG Dash leftovers removed; the doorbell still wakes the tablet.
+3. Cause of the dark bar and bottom strip: Home Assistant's own header and home-indicator padding use the phone's dark theme. Paper now sets those colours while it is open and restores them.
+4. Cause of the blank front door: the Ring entity is live only and has no recordings.
+5. Seen on the real tablet at 01:14: Today, Doors, front door live, both photos. 19 rule tests, 28 interaction checks, 28 layouts.
+6. Not verified: the iPhone app's status bar and bottom strip, and live video on an iPhone. The doorbell sheet was tested with mock data only.
+7. The tablet's remote API has `evalJs`; it was used only to change Paper's page.
+
 ## Resume point
 
-Owner reviews on both iPhones, the MacBook and the tablet. After 13:00 with approval: one lamp, one Nursery lamp, one thermostat step, lock and garage. Then decide if Paper replaces HomeDeck as the default (Tier 3).
+Owner reloads the app and checks the top and bottom edges, the front door video and the new cards on the iPhone. Device tests (one lamp, one Nursery lamp, one thermostat step, lock, garage) after 13:00 with approval.

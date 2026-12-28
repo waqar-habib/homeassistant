@@ -77,7 +77,7 @@ class HabibPaper extends LitElement {
   }
   connectedCallback() {
     super.connectedCallback();
-    this._size = new ResizeObserver(() => this._measure());
+    this._size = new ResizeObserver(() => requestAnimationFrame(() => this.isConnected && this._measure()));  // next frame: drawing inside the callback resizes the card again
     this._size.observe(this);
     this._minute();
     this._wake = () => { if (!document.hidden) this._minute(); };

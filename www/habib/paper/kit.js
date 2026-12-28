@@ -1,7 +1,7 @@
 // Shared pieces every card is built from. `p` is the Paper element (habib-paper.js).
 import { html, nothing, classMap, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.3.1';
-import { icon } from './icons.js?v=1.3.1';
+import * as K from './core.js?v=1.4.0';
+import { icon } from './icons.js?v=1.4.0';
 
 const HOLD_MS = 500, KEEP_MS = 900;
 export const deg = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');

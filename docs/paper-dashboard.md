@@ -1,6 +1,6 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.3)
+# Paper dashboard, end to end (`/paper-home`, version 1.4)
 
-Paper is the household's default Home Assistant dashboard (D169 to D172). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
+Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
 1. [What you see](#1-what-you-see)
 2. [How it is built](#2-how-it-is-built)
@@ -24,13 +24,14 @@ Paper is the household's default Home Assistant dashboard (D169 to D172). It is 
 | Home (`today`) | Date and weather, prayer times, favorites, one tap, climate, doors. Wide screens add the front door picture, weather and "Worth a look" |
 | Climate | House average and mode per floor; one card per floor with Heat and Cool; last 24 hours. The bronze button on a floor opens its own chart |
 | Lights (`rooms`) | One card per room, one tile per lamp, dimmer on the tile, a button for the whole room |
-| Energy | By the hour (yesterday or today), last 7 days (tap a day), today and this month |
+| Energy, **hidden** since 1.4 | By the hour (yesterday or today), last 7 days (tap a day), today and this month |
 | Security | Cameras, recent activity, state of the house, doors, family |
 | Outside | Outdoor lamps, weather, garage door, garage camera, tonight's exceptions |
 | House | Shopping, litter box, appliances, listening, tonight, family, technical facts |
 
 - **Header:** title, short facts (a tap opens their page), Home, Menu. It stays on top while scrolling.
-- **Menu:** pages, Find (also adds to shopping), Arrange, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
+- **Menu:** pages, Find (also adds to shopping), Arrange, Show or hide pages, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
+- **Menu, Show or hide pages** has a switch per page. Home always shows. A hidden page is gone from the menu, Find and every link; its cards keep their order and can still be added to other pages.
 - **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
 - **A long press** on a lamp opens Home Assistant's own details (colour, history).
 - **The kitchen tablet** goes back to Home after 2 minutes and shows the doorbell by itself.
@@ -81,6 +82,7 @@ The only file with names and entity IDs. It is the complete Lovelace config: `vi
 | `version` | must equal `VERSION` in `core.js` |
 | `never_show` | blocked for everyone, whatever else says (804 door) |
 | `isolated` | Nursery devices: always two taps, never inside a group or scene |
+| `hidden_pages` | page ids hidden until a person switches them on; now `["energy"]`. Home cannot be hidden |
 | `personas` | per kind of person: `users`, `pages`, `favorites`, `hide`, `only`, `hide_entities`, `max_live` |
 | `rooms` | `group`, `lights`, `extras`, `icon`; `nursery: true` or `outdoor: true` where it applies |
 | `climate`, `climate_limits`, `outdoor_temp` | floors, allowed range, outside sensor |
@@ -136,7 +138,7 @@ Two taps faster than 0.35 seconds count as one. Letting go early cancels a hold.
 
 | What | Where | Belongs to |
 |---|---|---|
-| Arranged pages, favorites | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`) | the person, on every device |
+| Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
 | Folded cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
 | Last picture of a camera without stills | browser storage `habib-paper-frame:<camera>` | this device, never sent |
 
@@ -187,6 +189,8 @@ While Paper is on screen it switches on Home Assistant's own kiosk mode (hides t
 | Goal | Do |
 |---|---|
 | Move, add or remove a card for yourself | Menu, Arrange this page |
+| Show or hide a page for yourself | Menu, Show or hide pages |
+| Show Energy for everyone again | remove `"energy"` from `hidden_pages`, deploy (section 12) |
 | Change favorites | Edit on the Favorites card |
 | New lamp, room, meter, event | edit `dashboard.json`, deploy (section 12) |
 | New card | 1. draw it in `cards/`; 2. list its entities in `moduleEntities` and its id in `allModules` (`core.js`); 3. add it to a page and that page's `added`; 4. add it to `GUEST_NEVER` in `tools/paper_check.py` if guests must not see it; 5. new version |
@@ -199,7 +203,7 @@ Never edit files in `/config/www/habib/paper` directly: they are live. Work in a
 | Test | Covers |
 |---|---|
 | `node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs` | permissions, safety, layouts, prayer times, history parsing |
-| `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 60 interactions |
+| `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 75 interactions |
 | CI `paper-ui` | the same in WebKit, the iPhone's engine |
 | `python3 tests/ha/test_paper_check.py` | the daily check notices unsafe settings |
 | `python3 tests/ha/run.py paper` | live system, read only |
@@ -217,6 +221,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.3.1** (tag `paper-v1.3.1`): `git checkout paper-v1.3.1 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui`, set the resource to `?v=1.3.1`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Energy shows again; other choices are ignored.
 
 **Rollback to 1.2.1** (tag `paper-v1.2.1`)
 

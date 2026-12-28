@@ -1,13 +1,13 @@
 // Everything that opens over the page: a centred card with a blurred page behind it, or a bottom sheet on phones.
 import { html, nothing, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.3.1';
-import { icon } from './icons.js?v=1.3.1';
-import { chart, line, tile, seg, waiting } from './kit.js?v=1.3.1';
-import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.3.1';
-import { shot } from './cards/security.js?v=1.3.1';
+import * as K from './core.js?v=1.4.0';
+import { icon } from './icons.js?v=1.4.0';
+import { chart, line, tile, seg, waiting } from './kit.js?v=1.4.0';
+import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.4.0';
+import { shot } from './cards/security.js?v=1.4.0';
 
 const closer = (p) => html`<button class="round x" aria-label="Close" @click=${() => p.close()}>${icon('close')}</button>`;
-const BODY = { menu, find, look, favorites, bell, zone };
+const BODY = { menu, find, look, favorites, choose, bell, zone };
 export function modal(p) {
   const s = p.sheet;
   return html`<dialog class=${s.kind} @close=${() => (p.sheet = null)} @click=${(e) => { if (e.target === e.currentTarget) p.close(); }}><div class="sheet">${BODY[s.kind](p, s)}</div></dialog>`;
@@ -18,6 +18,7 @@ function menu(p) {
   return html`<div class="shead"><h2>Menu</h2>${closer(p)}</div><nav class="pages" aria-label="Pages">${p.pages.map((g) => html`<button data-page=${g.id} aria-current=${g.id === p.page ? 'page' : 'false'} @click=${act(() => p.go(g.id))}><span class="mark">${icon(g.icon)}</span>${g.title}</button>`)}</nav>
     <div class="cmds"><button data-tool="find" @click=${() => p.open({ kind: 'find' })}>${icon('search')}${p.canShop ? 'Find a light, or add to shopping' : 'Find a light'}</button>
       <button data-tool="arrange" @click=${act(() => { p.editing = true; scrollTo(0, 0); })}>${icon('arrange')}Arrange this page</button>
+      ${p.allPages.length > 1 ? html`<button data-tool="pages" @click=${() => p.open({ kind: 'choose' })}>${icon('book')}Show or hide pages</button>` : nothing}
       <button data-tool="look" @click=${() => p.open({ kind: 'look' })}>${icon('look')}Paper and display</button>
       <button data-tool="habar" aria-pressed=${!!p.prefs.bar} @click=${act(() => p.setPref({ bar: !p.prefs.bar }))}>${icon('bar')}${p.prefs.bar ? 'Hide' : 'Show'} the Home Assistant bar</button></div>`;
 }
@@ -47,6 +48,14 @@ function favorites(p) {
   const ids = p.favorites().map((f) => f.entity);
   return html`<div class="shead"><h2>Favorites</h2>${closer(p)}</div><p class="quiet">Tap to add or remove. New ones go to the end.</p>
     ${p.choices.map((g) => html`<h3 class="caps">${g.title}</h3>${g.items.map((x) => { const on = ids.includes(x.entity); return html`<div class="row"><button class="hit pick" role="switch" aria-checked=${on} data-pick=${x.entity} @click=${() => p.pickFavorites(on ? ids.filter((i) => i !== x.entity) : [...ids, x.entity])}><span class="mark">${icon(x.icon)}</span><span class="txt"><b>${x.name}</b>${x.note === 'All lamps' ? html`<small>All lamps</small>` : nothing}</span>${icon('star')}</button></div>`; })}`)}
+    <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
+}
+function choose(p) {
+  const [first, ...rest] = p.allPages, on = (g) => p.pages.some((x) => x.id === g.id);
+  const row = (g, text, sw) => html`<span class="mark">${icon(g.icon)}</span><span class="txt"><b>${g.title}</b><small>${text}</small></span>${sw}`;
+  return html`<div class="shead"><h2>Show or hide pages</h2>${closer(p)}</div><p class="quiet">${p.who === 'kiosk' ? 'For this tablet.' : 'For you, on all your devices.'} A hidden page keeps its cards.</p>
+    <div class="row"><div class="hit">${row(first, 'Always shown', nothing)}</div></div>
+    ${rest.map((g) => html`<div class="row"><button class="hit toggle" role="switch" aria-checked=${on(g)} data-show=${g.id} @click=${() => p.showPage(g.id, !on(g))}>${row(g, on(g) ? 'Shown' : 'Hidden', html`<i class="sw"></i>`)}</button></div>`)}
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
 function bell(p) {

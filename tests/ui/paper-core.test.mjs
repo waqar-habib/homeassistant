@@ -133,6 +133,20 @@ test('the Nursery can be reached: a Rooms card for everyone in the house, and a 
     assert.ok(favorites.some((e) => NURSERY.lights.some((l) => l.entity === e)), p);
   }
 });
+test('pages: Energy is hidden by default, each person can change it, Home always shows', () => {
+  for (const p of ['admin', 'family', 'kiosk']) {
+    const ids = (chosen) => K.visiblePages(cfg, p, chosen).map((g) => g.id), all = cfg.personas[p].pages.map((g) => g.id);
+    assert.deepEqual(ids(), all.filter((x) => x !== 'energy'), p);
+    assert.deepEqual(ids({ energy: true }), all, p);
+    assert.deepEqual(ids({ house: false, today: false }), all.filter((x) => !['energy', 'house'].includes(x)), p);
+    assert.deepEqual(ids({ gone: true }), ids(), p);
+    assert.deepEqual(ids(Object.fromEntries(all.map((x) => [x, false]))), ['today'], p);
+  }
+  assert.deepEqual(K.visiblePages(cfg, 'guest', { today: false }).map((g) => g.id), ['today']);
+  const open = { ...cfg, hidden_pages: undefined };
+  assert.equal(K.visiblePages(open, 'admin').length, cfg.personas.admin.pages.length, 'an older settings file shows everything');
+  for (const id of ['ghost', 'today']) assert.match(K.problemsIn({ ...cfg, hidden_pages: [id] }).join(), new RegExp(id));
+});
 test('favorites are shortcuts only: nothing a person may not switch, nothing twice, nothing unknown', () => {
   for (const p of who) {
     const { writable } = policy(p), groups = K.favoriteOptions(K.viewConfig(cfg, p), writable), std = cfg.personas[p].favorites || [];

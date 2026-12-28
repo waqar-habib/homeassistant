@@ -36,7 +36,8 @@ const open = async (size, user, page, o = {}) => {
   const p = await ctx.newPage(), errors = [];
   p.on('pageerror', (e) => errors.push(String(e))); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errors.push(m.text()));
   if (o.at) await p.clock.setFixedTime(new Date(o.at));
-  await p.goto(`${base}user=${encodeURIComponent(user)}${o.query || ''}#${page}`);
+  const saved = page === 'energy' || o.energy ? `&saved=${encodeURIComponent(JSON.stringify({ habib_paper: { v: 1, pages: { energy: true } } }))}` : '';   // hidden for everyone unless switched on
+  await p.goto(`${base}user=${encodeURIComponent(user)}${saved}${o.query || ''}#${page}`);
   await p.waitForFunction(() => window.ready); await p.waitForTimeout(450);
   return { p, errors, close: () => ctx.close() };
 };
@@ -116,7 +117,19 @@ if (!only || /act/.test(only)) {
   const saved = await p.evaluate(() => window.userData.habib_paper?.layouts['phone:rooms']?.[0]); check(saved?.[0] === 'room:kitchen' && !saved.includes('room:study'), 'moving and removing cards is saved'); await pic('arrange-phone');
   await tap('[data-add="room:study"]'); await pause(900); check((await p.evaluate(() => window.userData.habib_paper.layouts['phone:rooms'][0])).includes('room:study'), 'a removed card can be added again'); await tap('[data-reset]'); await pause(900); check(!(await p.evaluate(() => window.userData.habib_paper.layouts['phone:rooms'])), 'the original can be put back'); await end();
 
-  await start(MAC, 'Macbook', 'climate'); await pause(500);
+  await start(PHONE, W, 'energy'); check(await p.evaluate(() => card.page) === 'energy', 'a page someone switched on opens by its address'); await end();
+  await start(PHONE, W, 'house'); await tap('[data-tool=menu]'); await pause(350);
+  const inMenu = () => p.locator('dialog [data-page]').evaluateAll((l) => l.map((e) => e.dataset.page).join()), box2 = (id) => p.locator(`dialog [data-show=${id}]`);
+  check(await inMenu() === 'today,climate,rooms,security,outside,house', 'Energy is not in the menu'); await tap('[data-tool=pages]'); await pause(350);
+  check(await box2('energy').getAttribute('aria-checked') === 'false' && await box2('climate').getAttribute('aria-checked') === 'true' && await box2('today').count() === 0, 'the list shows which pages are hidden; Home cannot be'); await pic('pages');
+  check((await p.evaluate(audit, 40)).length === 0, 'the list passes the layout checks');
+  await box2('energy').click(); check(await box2('energy').getAttribute('aria-checked') === 'true', 'a tap shows Energy'); await box2('house').click(); check(await p.evaluate(() => card.page === 'today' && location.hash === '#today') && await p.locator('dialog.choose').count() === 1, 'hiding the open page goes to Home and keeps the list open');
+  await pause(900); check(same(await p.evaluate(() => window.userData.habib_paper.pages), { energy: true, house: false }) && (await calls()).length === 0, 'both choices are saved and switch nothing'); await tap('dialog .btns .pill'); await pause(100);
+  await tap('[data-tool=menu]'); await pause(350); check(await inMenu() === 'today,climate,rooms,energy,security,outside', 'the menu follows'); await tap('[data-tool=find]'); await p.locator('dialog input').fill('house'); await pause(100); check(!/Open the page/.test(await p.locator('dialog .found').textContent()), 'Find does not offer a hidden page'); await end();
+  await start(PHONE, W, 'today', { query: `&saved=${encodeURIComponent(JSON.stringify({ habib_paper: { v: 1, pages: { security: false } } }))}` }); check(await p.locator('[data-module=doors]').count() === 1 && await p.locator('[data-module=doors] [data-go]').count() === 0 && await p.locator('.pills [data-pill=security]').count() === 0, 'nothing links to a hidden page, its cards elsewhere stay'); await end();
+  await start(PHONE, 'Visitor', 'today'); await tap('[data-tool=menu]'); await pause(300); check(await p.locator('[data-tool=pages]').count() === 0, 'guests have one page and no such choice'); await end();
+
+  await start(MAC, 'Macbook', 'climate', { energy: true }); await pause(500);
   await tap('[data-entity="climate.upstairs"] [data-opt="mode:heat"]'); check((await calls()).length === 0, 'changing the mode waits for a second tap'); await pause(500); await pic('mode'); await tap('[data-entity="climate.upstairs"] [data-opt="mode:cool"]'); check((await calls()).length === 0, 'a different mode starts again'); await pause(500);
   await tap('[data-entity="climate.upstairs"] [data-opt="mode:cool"]'); check((await p.evaluate(() => window.calls)).map((c) => `${c.service} ${c.hvac_mode}`).join() === 'set_hvac_mode cool', 'the same tap twice changes it'); await clear();
   await pause(200); check(await p.locator('[data-panel="zones/upstairs"] .stepper').count() === 1, 'one target is shown in a one-way mode'); await tap('[data-panel="zones/upstairs"] [data-step="high-"]'); await pause(1400); check((await p.evaluate(() => window.calls)).map((c) => `${c.service} ${c.temperature} ${c.target_temp_low}`).join() === 'set_temperature 69 undefined', 'and sent as one target'); await clear();

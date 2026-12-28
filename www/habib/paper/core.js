@@ -1,7 +1,7 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.3.1';
+export const VERSION = '1.4.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -171,6 +171,11 @@ export function stepModule(cols, id, dir) {
   return placeModule(cols, id, c + (dir === 'left' ? -1 : 1), i);
 }
 
+// ---------- which pages are shown ----------
+/** `hidden_pages` is the house default; `chosen` ({id: true or false}) is what this person set in Menu. The first page always shows. */
+export const pageShown = (c, page, first, chosen) => page.id === first || (chosen?.[page.id] ?? !(c.hidden_pages || []).includes(page.id));
+export const visiblePages = (c, persona, chosen) => { const all = c.personas[persona].pages; return all.filter((p) => pageShown(c, p, all[0].id, chosen)); };
+
 // ---------- favorites ----------
 /** Everything that can be a favorite, by room. Only what this person may already switch. */
 export function favoriteOptions(c, writable) {
@@ -292,6 +297,7 @@ export function problemsIn(c) {
   if (out.length) return out;
   if (!c.personas.guest?.only) out.push('the guest view must list its modules in "only"');
   for (const d of c.doors) if (d.safety && !SAFETY.includes(d.safety)) out.push(`"${d.safety}" is not a safety setting`);
+  for (const id of c.hidden_pages || []) if (!Object.values(c.personas).some((p) => (p.pages || []).slice(1).some((g) => g.id === id))) out.push(`"${id}" in hidden_pages is not a page that can be hidden`);
   const known = new Set(allModules(c));
   for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) for (const cols of Object.values(page.layout)) for (const id of cols.flat()) if (!known.has(id)) out.push(`${who}, ${page.id}: there is no card "${id}"`);
   return out;

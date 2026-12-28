@@ -2,19 +2,19 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.3.1';
-import { styles } from './styles.js?v=1.3.1';
-import { icon } from './icons.js?v=1.3.1';
-import { folded, deg, countOn } from './kit.js?v=1.3.1';
-import { modal } from './modal-shell.js?v=1.3.1';
-import { toKwh, sum } from './data.js?v=1.3.1';
-import overview from './cards/overview.js?v=1.3.1';
-import rooms from './cards/rooms.js?v=1.3.1';
-import climate from './cards/climate.js?v=1.3.1';
-import energy from './cards/energy.js?v=1.3.1';
-import security, { Cameras } from './cards/security.js?v=1.3.1';
-import outside from './cards/outside.js?v=1.3.1';
-import house from './cards/house.js?v=1.3.1';
+import * as K from './core.js?v=1.4.0';
+import { styles } from './styles.js?v=1.4.0';
+import { icon } from './icons.js?v=1.4.0';
+import { folded, deg, countOn } from './kit.js?v=1.4.0';
+import { modal } from './modal-shell.js?v=1.4.0';
+import { toKwh, sum } from './data.js?v=1.4.0';
+import overview from './cards/overview.js?v=1.4.0';
+import rooms from './cards/rooms.js?v=1.4.0';
+import climate from './cards/climate.js?v=1.4.0';
+import energy from './cards/energy.js?v=1.4.0';
+import security, { Cameras } from './cards/security.js?v=1.4.0';
+import outside from './cards/outside.js?v=1.4.0';
+import house from './cards/house.js?v=1.4.0';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
@@ -82,9 +82,18 @@ class HabibPaper extends LitElement {
     this.c = K.viewConfig(c, this.who);
     this.allowed = K.allowedModules(c, this.who);
     this.policy = K.policyFor(c, this.who);
-    this.pages = c.personas[this.who].pages;
-    if (!this.pages.some((p) => p.id === this.page)) this.page = this.pages[0].id;
+    this._pages();
     this._watched = [...new Set([...this.allowed.flatMap((id) => { const e = K.moduleEntities(id, this.c); return [...e.write, ...e.read]; }), c.doorbell?.event].filter(Boolean))];
+  }
+  /** The pages this person has switched on. A page opened by its address waits in `_want` until the saved choice is known. */
+  _pages() {
+    this.pages = K.visiblePages(this.config, this.who, this._shown);
+    const has = (id) => this.pages.some((p) => p.id === id);
+    if (this._want && has(this._want) && this.page === this.pages[0].id) this.page = this._want;
+    if (has(this.page)) return;
+    this._want = this.page;
+    this.cams.stopAll();
+    this.page = this.pages[0].id;
   }
   connectedCallback() {
     super.connectedCallback();
@@ -206,6 +215,9 @@ class HabibPaper extends LitElement {
       this._saved = got?.value?.layouts || {};
       this._seen = got?.value?.seen || {};
       this._chosen = got?.value?.favorites;
+      this._shown = got?.value?.pages;
+      if (this.config) this._pages();
+      this._want = null;
       this.requestUpdate();
     } catch { /* the standard layout is fine */ }
   }
@@ -301,6 +313,7 @@ class HabibPaper extends LitElement {
   addItem(text) { return this.do(this.c.shopping, 'todo.add_item', { data: { item: text.trim() }, name: 'The shopping list', wait: false }); }
   pickDay(d) { this.day = d; this.requestUpdate(); }
   go(id) {
+    this._want = null;
     if (this.page === id) return window.scrollTo({ top: 0, behavior: 'smooth' });
     this.cams.stopAll();
     this.page = id;
@@ -331,6 +344,15 @@ class HabibPaper extends LitElement {
   get choices() { return K.favoriteOptions(this.c, this.policy.writable); }
   favorites() { return K.pickFavorites(this._chosen, this.config.personas[this.who].favorites, this.choices); }
   pickFavorites(next) { this._chosen = next; this._store((v) => { v.favorites = next; }); }
+  // So do the pages that are switched on or off in Menu. Hiding a page changes no permission: its cards can still be added elsewhere.
+  get allPages() { return this.config.personas[this.who].pages; }
+  showPage(id, on) {
+    this._shown = { ...this._shown, [id]: on };
+    this._want = null;
+    this._store((v) => { v.pages = { ...v.pages, [id]: on }; });
+    this._pages();
+    if (this.who !== 'kiosk') history.replaceState(history.state, '', `#${this.page}`);
+  }
   // Folding is remembered on this device, per page.
   isFolded(id) { return (this.prefs.folded || []).includes(`${this.page}/${id}`); }
   fold(id) {

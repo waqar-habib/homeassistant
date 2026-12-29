@@ -5,7 +5,7 @@ export const styles = css`
 :host {
   display: block; margin: 0; color: var(--ink); background: var(--canvas);
   --canvas: #eceae5; --bg: radial-gradient(90% 75% at 12% 0%, #fbfaf7 0%, transparent 70%), radial-gradient(85% 80% at 100% 100%, #d3c4a6 0%, transparent 62%), linear-gradient(160deg, #eceae5, #d9d6cf);
-  --card: rgba(249, 247, 243, .82); --card-solid: #f7f5f0; --rim: rgba(255, 255, 255, .92); --tile: rgba(255, 255, 255, .62); --raised: #ffffff; --track: rgba(70, 60, 45, .085); --line: rgba(70, 58, 40, .14);
+  --card: rgba(249, 247, 243, .82); --card-solid: #f7f5f0; --rim: rgba(255, 255, 255, .92); --tile: rgba(255, 255, 255, .62); --raised: #ffffff; --glass: rgba(247, 245, 240, .8); --track: rgba(70, 60, 45, .085); --line: rgba(70, 58, 40, .14);
   --ink: #211e1a; --ink-2: #5d574e; --ink-3: #a59d90;
   --accent: #8a6a3c; --accent-ink: #7a5b2e; --on-accent: #ffffff; --bronze: #b0915f; --on-bronze: #ffffff; --glow: rgba(214, 170, 92, .38);
   --cta: #2d2823; --on-cta: #fbf8f2; --heat: #9c4322; --cool: #2f6480; --good: #4c7a5e; --good-ink: #2f6245; --good-well: #dfe9df; --terra: #b8582f; --alert: #a3301c; --alert-well: #f3dcd2;
@@ -17,7 +17,7 @@ export const styles = css`
 :host([look='night']) {
   color-scheme: dark;
   --canvas: #171412; --bg: radial-gradient(90% 75% at 12% 0%, #221d19 0%, transparent 70%), radial-gradient(85% 80% at 100% 100%, #33291c 0%, transparent 62%), #171412;
-  --card: rgba(38, 33, 30, .88); --card-solid: #231f1c; --rim: rgba(255, 238, 214, .09); --tile: rgba(255, 244, 228, .055); --raised: #4a4138; --track: rgba(255, 240, 220, .08); --line: rgba(255, 238, 214, .13);
+  --card: rgba(38, 33, 30, .88); --card-solid: #231f1c; --rim: rgba(255, 238, 214, .09); --tile: rgba(255, 244, 228, .055); --raised: #4a4138; --glass: rgba(35, 31, 28, .8); --track: rgba(255, 240, 220, .08); --line: rgba(255, 238, 214, .13);
   --ink: #f2ebe0; --ink-2: #bdb1a0; --ink-3: #7a6f61;
   --accent: #c39a5c; --accent-ink: #dcb67c; --on-accent: #1d1610; --bronze: #b98f52; --on-bronze: #1d1610; --glow: rgba(214, 170, 92, .2);
   --cta: #efe6d8; --on-cta: #211c17; --heat: #e9956f; --cool: #86b8d1; --good: #7fae90; --good-ink: #9fcbad; --good-well: #26352b; --terra: #dd8157; --alert: #f29c86; --alert-well: #48261d; --shade: 0, 0, 0;
@@ -180,6 +180,42 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 /* The kitchen tablet (1138 x 711 page pixels): the whole overview has to fit without scrolling. */
 :host([kiosk]) { --gap: 11px; --pad: 16px; } :host([kiosk]) .app { padding: 0 14px 12px; } :host([kiosk]) .top { padding: 8px 0; } :host([kiosk]) .top::before, .app[data-shell='phone'] .top::before { inset-inline: -14px; } :host([kiosk]) .title h1 { font-size: 1.45em; } :host([kiosk]) .paper:not(.photo) { padding-top: 12px; padding-bottom: 12px; } :host([kiosk]) .paper > header { margin-bottom: 7px; }
 @media (max-height: 740px) { :host([kiosk]) [data-page-id='today'] .title { display: flex; align-items: baseline; gap: 14px; } :host([kiosk]) .row, :host([kiosk]) .hit { min-height: calc(48px * var(--s)); } :host([kiosk]) .salah li { min-height: calc(37px * var(--s)); } :host([kiosk]) [data-page-id='today'] .tile .hit { min-height: calc(69px * var(--s)); padding: 7px 10px; gap: 3px 8px; } :host([kiosk]) [data-page-id='today'] .taps button { min-height: calc(50px * var(--s)); } :host([kiosk]) .therm { padding-bottom: 8px; } :host([kiosk]) .therm + .therm { margin-top: 7px; } :host([kiosk]) .therm .deg { font-size: 1.9em; } }
+
+/* folded scenes and doors: the actions stay in reach */
+.quick { flex: 1 1 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: calc(var(--tap) * 2 + 6px); margin: calc((1.5em - var(--tap)) / 2) 0; }
+.quick button { position: relative; z-index: 1; width: var(--tap); height: var(--tap); flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(var(--shade), .12); }
+.quick button .ico { width: 1.35em; height: 1.35em; } .quick button:active { transform: scale(.94); }
+.quick button.is-good { background: var(--good-well); color: var(--good-ink); box-shadow: none; } .quick button.is-bad { background: var(--alert-well); color: var(--alert); box-shadow: none; }
+.quick button.is-off, .quick button:disabled { color: var(--ink-3); } .quick button.is-wait { animation: wait 1s ease-in-out infinite alternate; }
+.quick button.is-armed { background: var(--alert); color: var(--card-solid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--alert) 25%, transparent); }
+.shut > header.quick-row { gap: 8px; } .shut > header.quick-row .ttl { flex: none; }
+.peek { cursor: pointer; }
+
+/* the floating dock: you steer with glass, you read from paper */
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(125%); backdrop-filter: blur(22px) saturate(125%); box-shadow: inset 0 0 0 1px var(--rim), var(--float); }
+:host([solid]) .glass, :host([kiosk]) .glass { background: var(--card-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .glass { background: var(--card-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.dock, .rail { --r: min(var(--s), 1.2); position: fixed; z-index: 6; }
+.tabs { display: grid; border-radius: 999px; padding: 4px; }
+.tabs button { min-width: 0; border-radius: 999px; display: grid; place-items: center; align-content: center; gap: 1px; color: var(--ink-2); font-weight: 600; font-size: calc(11px * var(--r)); line-height: 1.2; white-space: nowrap; }
+.tabs button[aria-current='page'] { color: var(--accent-ink); background: var(--raised); box-shadow: 0 1px 4px rgba(var(--shade), .18); }
+.tabs .ico { width: calc(21px * var(--r)); height: calc(21px * var(--r)); }
+.add { width: calc(56px * var(--r)); height: calc(56px * var(--r)); flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--float); } .add .ico { width: 1.6em; height: 1.6em; }
+.tabs button:active, .add:active, .tools button:active { transform: scale(.94); }
+.dock { left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.dock .tabs { flex: 1; max-width: 520px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.dock .tabs button { min-height: calc(50px * var(--r)); }
+@media (max-width: 359px) { .dock .tabs span { display: none; } .dock { left: 8px; right: 8px; gap: 6px; } .dock .add { width: 48px; height: 48px; } }
+.rail { top: var(--top, 0px); bottom: env(safe-area-inset-bottom, 0px); right: calc(6px + env(safe-area-inset-right, 0px)); width: calc(70px * var(--r)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.rail .clock { font: 500 calc(22px * var(--r))/1 var(--serif); text-align: center; font-variant-numeric: lining-nums tabular-nums; } .rail .clock small { display: block; margin-top: 3px; font: 600 calc(11px * var(--r))/1 var(--sans); }
+/* The tabs take what the clock, tools and add button leave free. */
+.rail .tabs { --tab: max(44px, min(calc(64px * var(--r)), calc((100dvh - var(--top, 0px) - 90px - 210px * var(--r)) / var(--n)))); width: calc(68px * var(--r)); grid-auto-rows: var(--tab); border-radius: 44px; padding: 4px; }
+.rail .tools { display: grid; justify-items: center; border-radius: 999px; padding: 3px; }
+.tools button { width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); } .tools button[aria-pressed='true'] { background: var(--cta); color: var(--on-cta); }
+/* Room for the dock, so nothing hides behind it. */
+.app.docked[data-shell='phone'] { padding-bottom: calc(92px * min(var(--s), 1.2) + env(safe-area-inset-bottom, 0px)); }
+.app.docked:not([data-shell='phone']) { padding-right: calc(82px * min(var(--s), 1.2) + env(safe-area-inset-right, 0px)); }
+.app.docked[data-shell='phone'] .note { bottom: calc(92px * min(var(--s), 1.2) + env(safe-area-inset-bottom, 0px)); }
 
 /* arranging */
 .paper.edit { outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; } .paper.edit > :not(.arr) { opacity: .45; pointer-events: none; } .paper.drag { opacity: .7; box-shadow: var(--float); }

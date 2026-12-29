@@ -1,9 +1,34 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
+
+// ---------- words ----------
+const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
+const UNITS = new Set(['min', 'h', 'kWh', 'am', 'pm']);
+const cap = (word) => word.replace(/^([^A-Za-z0-9]*)([a-z])/, (_, lead, c) => lead + c.toUpperCase());
+/** Every label reads in title case. A word that already has a capital (HomePod, iPhone) and units (min, kWh) are left alone. */
+export function titleCase(text) {
+  const words = String(text).split(' ');
+  return words.map((w, i) => (/[A-Z]/.test(w) || UNITS.has(w) || (i > 0 && i < words.length - 1 && SMALL.has(w)) ? w : w.split('-').map(cap).join('-'))).join(' ');
+}
+
+// ---------- folded cards ----------
+/** A phone starts with these folded to one line; larger screens start open. */
+export const PHONE_FOLDED = ['prayers', 'scenes', 'doors'];
+/** `folded` and `opened` are what this device chose; without a choice the screen decides. */
+export function isShut(prefs, page, id, shell) {
+  const key = `${page}/${id}`;
+  if ((prefs.folded || []).includes(key)) return true;
+  if ((prefs.opened || []).includes(key)) return false;
+  return shell === 'phone' && PHONE_FOLDED.includes(id);
+}
+export function toggleFold(prefs, page, id, shell) {
+  const key = `${page}/${id}`, without = (list) => (list || []).filter((k) => k !== key);
+  return isShut(prefs, page, id, shell) ? { folded: without(prefs.folded), opened: [...without(prefs.opened), key] } : { folded: [...without(prefs.folded), key], opened: without(prefs.opened) };
+}
 
 // ---------- who is looking ----------
 export function resolvePersona(config, userName) {
@@ -124,7 +149,9 @@ export const offline = (s) => !s || s.state === 'unavailable' || (s.state === 'u
 /** Phone under 768, tablet under 1024, wide above. The names are also the keys of saved layouts. */
 export const shellFor = (width) => (width < 768 ? 'phone' : width < 1024 ? 'tablet' : 'wide');
 /** Larger text needs wider columns, so it can lower the number of columns. */
-export const columnsFor = (shell, width, size = 1) => (shell === 'phone' ? 1 : shell === 'tablet' ? (width / size < 600 ? 1 : 2) : width / size < 800 ? 2 : width / size < 1240 ? 3 : 4);
+export const columnsFor = (shell, width, size = 1) => (shell === 'phone' ? 1 : shell === 'tablet' ? (width / size < 560 ? 1 : 2) : width / size < 800 ? 2 : width / size < 1240 ? 3 : 4);
+/** Room the dock takes on the right of a tablet or computer. It grows with the text, up to a point. */
+export const railWidth = (size) => Math.round(82 * Math.min(size, 1.2));
 /** Column widths apply only while the page has the columns they were made for. */
 export const columnWidths = (cols, widths) => cols.map((_, i) => `minmax(0, ${widths?.length === cols.length ? widths[i] : 1}fr)`).join(' ');
 export const SIZES = [0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
@@ -180,10 +207,10 @@ export const visiblePages = (c, persona, chosen) => { const all = c.personas[per
 /** Everything that can be a favorite, by room. Only what this person may already switch. */
 export function favoriteOptions(c, writable) {
   const groups = c.rooms.map((r) => ({ title: r.name, items: [
-    ...(r.lights.length > 1 ? [{ entity: r.group, name: r.name, note: 'All lamps', icon: r.icon }] : []),
+    ...(r.lights.length > 1 ? [{ entity: r.group, name: r.name, note: 'All Lamps', icon: r.icon }] : []),
     ...r.lights.map((l) => ({ entity: l.entity, name: l.name, note: r.name, icon: r.icon })),
     ...(r.extras || []).map((x) => ({ entity: x.entity, name: x.name, note: r.name, icon: x.icon }))] }));
-  groups.push({ title: 'One tap', items: c.scenes.map((s) => ({ ...s, note: 'One tap' })) });
+  groups.push({ title: 'Scenes', items: c.scenes.map((s) => ({ ...s, note: 'Scene' })) });
   return groups.map((g) => ({ ...g, items: g.items.filter((x) => writable.has(x.entity)) })).filter((g) => g.items.length);
 }
 export function pickFavorites(saved, standard, groups) {
@@ -233,8 +260,7 @@ export function span(minutes) {
 }
 export function human(state) {
   if (state === 'power_off') return 'Off';
-  const s = String(state).replace(/_/g, ' ').trim().toLowerCase();
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return titleCase(String(state).replace(/_/g, ' ').trim().toLowerCase());
 }
 export function doorView(d, states) {
   const s = states[d.entity], lock = domainOf(d.entity) === 'lock';
@@ -252,7 +278,7 @@ export function applianceView(a, states, now) {
   if (offline(s)) return { phase: 'offline', text: 'Offline' };
   const v = s.state, done = (a.done_states || []).includes(v);
   const active = !done && v !== 'unknown' && (a.idle_states ? !a.idle_states.includes(v) : (a.active_states || []).includes(v));
-  const bad = v === 'error', view = { phase: bad ? 'error' : active ? 'active' : done ? 'done' : 'idle', text: bad ? 'Needs a look' : done ? 'Done' : v === 'unknown' ? 'Idle' : human(v) };
+  const bad = v === 'error', view = { phase: bad ? 'error' : active ? 'active' : done ? 'done' : 'idle', text: bad ? 'Needs a Look' : done ? 'Done' : v === 'unknown' ? 'Idle' : human(v) };
   if (!active || !a.remaining) return view;
   const raw = states[a.remaining]?.state ?? '';
   const min = a.remaining_kind === 'timestamp' ? (Date.parse(raw) - now) / 6e4 : Number.parseFloat(raw) * (a.remaining_kind === 'hours' ? 60 : 1);
@@ -272,7 +298,7 @@ export function climateTargets(s) {
 }
 export const targetData = (b) => (b.low != null && b.high != null ? { target_temp_low: b.low, target_temp_high: b.high } : { temperature: b.low ?? b.high });
 export function average(list) { const n = list.filter(Number.isFinite); return n.length ? n.reduce((a, b) => a + b, 0) / n.length : null; }
-export function greeting(now) { const h = now.getHours(); return h < 4 || h >= 21 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+export function greeting(now) { const h = now.getHours(); return h < 4 || h >= 21 ? 'Good Night' : h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening'; }
 export const BAND_GAP = 3;
 /** New heat and cool targets after one step, or null when the step would leave the limits or close the gap. */
 export function stepBand(band, which, delta, limits) {

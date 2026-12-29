@@ -1,15 +1,15 @@
 // Security: doors, cameras (a still first, live on tap), the state of the house and what happened today.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.4.0';
-import { icon } from '../icons.js?v=1.4.0';
-import { head, folded, foldButton, line, doorButton, waiting, quiet } from '../kit.js?v=1.4.0';
-import { loadActivity } from '../data.js?v=1.4.0';
+import * as K from '../core.js?v=1.5.0';
+import { icon } from '../icons.js?v=1.5.0';
+import { head, folded, foldButton, quick, line, doorButton, waiting, quiet } from '../kit.js?v=1.5.0';
+import { loadActivity } from '../data.js?v=1.5.0';
 
 const LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
 const sameDate = (at) => new Date(at).toDateString() === new Date().toDateString();
 const openDoors = (p) => p.c.doors.map((d) => [d, K.doorView(d, p.hass.states)]).filter(([, v]) => !v.secure);
-const doorsBrief = (p) => { const open = openDoors(p); return { text: open.length ? open.map(([d, v]) => `${d.name} ${v.word.toLowerCase()}`).join(', ') : 'All secure', bad: open.length > 0 }; };
-const ago = (at, now) => { const m = Math.round((now - at) / 6e4); return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : `${sameDate(at) ? '' : 'Yesterday '}${K.clock(new Date(at))}`; };
+const doorsBrief = (p) => { const open = openDoors(p); return { text: open.length ? open.map(([d, v]) => `${d.name} ${v.word}`).join(', ') : 'All Secure', bad: open.length > 0 }; };
+const ago = (at, now) => { const m = Math.round((now - at) / 6e4); return m < 1 ? 'Just Now' : m < 60 ? `${m} min ago` : `${sameDate(at) ? '' : 'Yesterday '}${K.clock(new Date(at))}`; };
 const history = (p) => (p.c.activity?.length ? p.fetch('activity', 6e4, (conn, now) => loadActivity(conn, p.c.activity, now)) : []);
 
 /** Live pictures. A camera shows, in this order: live video, the newest still, the last frame seen on this device, or a line of text. */
@@ -76,22 +76,29 @@ export function shot(p, x) {
   const { cams } = p, l = cams.live.get(x.entity), off = K.offline(p.st(x.entity)), pic = cams.still(x), can = K.maxLive(p.c, p.who, p.shell) > 0;
   const seen = pic?.at ? `Seen ${sameDate(pic.at) ? '' : new Date(pic.at).toLocaleDateString('en-US', { weekday: 'short' }) + ' '}${K.clock(new Date(pic.at))}` : '';
   return html`<div class="shot" data-camera=${x.entity}><button class="view" ?disabled=${off || !can} aria-label=${l ? `Stop ${x.name} live view` : `Play ${x.name} live`} @click=${() => (l ? cams.stop(x.entity) : cams.play(x))}>
-      ${pic ? html`<img src=${pic.src} alt="Latest picture from ${x.name}" @error=${() => { if (!x.live_only) { cams.bad.add(x.entity); p.requestUpdate(); } }}>` : html`<span class="blank">${off ? 'Camera is offline' : l ? '' : 'Tap to see it live'}</span>`}
+      ${pic ? html`<img src=${pic.src} alt="Latest picture from ${x.name}" @error=${() => { if (!x.live_only) { cams.bad.add(x.entity); p.requestUpdate(); } }}>` : html`<span class="blank">${off ? 'Camera Is Offline' : l ? '' : 'Tap to See It Live'}</span>`}
       ${l?.card ? html`<span class="live ${l.on ? 'on' : ''}">${l.card}</span>` : nothing}
-      <span class="cap"><b>${x.name}</b><small>${off ? 'Offline' : l ? 'Tap to stop' : seen || 'Tap for live'}</small></span>${l ? html`<span class="tag ${l.on ? 'on' : ''}">${l.note}</span>` : nothing}</button>
+      <span class="cap"><b>${x.name}</b><small>${off ? 'Offline' : l ? 'Tap to Stop' : seen || 'Tap for Live'}</small></span>${l ? html`<span class="tag ${l.on ? 'on' : ''}">${l.note}</span>` : nothing}</button>
     <button class="round open" aria-label="Open ${x.name} full size" @click=${() => { cams.stop(x.entity); p.more(x.entity); }}>${icon('expand')}</button></div>`;
 }
 
 export default {
   doors: {
     title: 'Doors', brief: doorsBrief,
+    shut: (p) => quick(p, 'Doors', p.c.doors.map((d) => {
+      const v = K.doorView(d, p.hass.states), lock = d.entity.startsWith('lock.'), word = v.action ? K.human(v.action) : '';
+      return {
+        entity: d.entity, icon: lock ? (v.secure ? 'lock' : 'unlock') : v.secure ? 'garage' : 'garageopen', tone: v.offline ? 'off' : v.secure ? 'good' : 'bad',
+        label: `${d.name}: ${v.word}`, off: !v.action, tap: () => p.do(d.entity, K.DOOR_SERVICE[v.action], { name: d.name, quick: `${word.toLowerCase()} the ${d.name.toLowerCase()}` }),
+      };
+    })),
     draw: (p) => html`${head(p, 'Doors', nothing, { go: 'security' })}${p.c.doors.map((d) => {
       const v = K.doorView(d, p.hass.states), lock = d.entity.startsWith('lock.'), battery = p.st(d.battery)?.state;
-      return line(p, { entity: d.entity, name: d.name, mark: lock ? (v.secure ? 'lock' : 'unlock') : v.secure ? 'garage' : 'garageopen', tone: v.offline ? 'off' : v.secure ? 'good' : 'bad', detail: `${v.word}${battery > 0 && battery < 20 ? `, battery ${Math.round(battery)}%` : ''}`, side: doorButton(p, d, v) });
+      return line(p, { entity: d.entity, name: d.name, mark: lock ? (v.secure ? 'lock' : 'unlock') : v.secure ? 'garage' : 'garageopen', tone: v.offline ? 'off' : v.secure ? 'good' : 'bad', detail: `${v.word}${battery > 0 && battery < 20 ? `, Battery ${Math.round(battery)}%` : ''}`, side: doorButton(p, d, v) });
     })}`,
   },
   cameras: {
-    title: 'Cameras', brief: (p) => ({ text: `${p.c.cameras.filter((x) => !K.offline(p.st(x.entity))).length} of ${p.c.cameras.length} online` }), bare: true,
+    title: 'Cameras', brief: (p) => ({ text: `${p.c.cameras.filter((x) => !K.offline(p.st(x.entity))).length} of ${p.c.cameras.length} Online` }), bare: true,
     draw: (p) => html`<div class="group cams">${p.c.cameras.map((x) => { const id = `cameras/${x.id}`; p.at = id; return p.isFolded(id) ? html`<section class="paper shut">${folded(p, id, x.name, { text: 'Folded' })}</section>` : html`<section class="paper photo">${shot(p, x)}${foldButton(p, x.name)}</section>`; })}</div>`,
   },
   cam: {
@@ -99,17 +106,17 @@ export default {
     draw(p, id) { const x = p.c.cameras.find((c) => c.id === id); return html`${head(p, x.name, nothing, { go: 'security' })}${shot(p, x)}`; },
   },
   quiet: {
-    title: 'State of the house', brief: doorsBrief,
+    title: 'State of the House', brief: doorsBrief,
     draw(p) {
       const open = openDoors(p), cams = p.c.cameras, up = cams.filter((x) => !K.offline(p.st(x.entity))).length, got = history(p), hour = Array.isArray(got) ? got.filter((e) => e.at > +p.now - 36e5).length : null;
-      return html`<div class="calm ${open.length ? 'bad' : ''}"><span class="mark">${icon(open.length ? 'alert' : 'shield')}</span><div class="ttl"><h2>${open.length ? 'Not closed up' : 'All secure'}</h2><small>${open.length ? open.map(([d, v]) => `${d.name}: ${v.word.toLowerCase()}`).join(', ') : `${p.c.doors.map((d) => d.name).join(' and ')} ${p.c.doors.length > 1 ? 'are' : 'is'} closed up`}</small></div>${foldButton(p, 'State of the house')}</div>
-        <div class="fact"><b>Cameras</b><span>${up} of ${cams.length} online</span></div>${hour == null ? nothing : html`<div class="fact"><b>Last hour</b><span>${hour ? `${hour} event${hour > 1 ? 's' : ''}` : 'Nothing happened'}</span></div>`}`;
+      return html`<div class="calm ${open.length ? 'bad' : ''}"><span class="mark">${icon(open.length ? 'alert' : 'shield')}</span><div class="ttl"><h2>${open.length ? 'Not Closed Up' : 'All Secure'}</h2><small>${open.length ? open.map(([d, v]) => `${d.name}: ${v.word}`).join(', ') : `${p.c.doors.map((d) => d.name).join(' and ')} ${p.c.doors.length > 1 ? 'Are' : 'Is'} Closed Up`}</small></div>${foldButton(p, 'State of the House')}</div>
+        <div class="fact"><b>Cameras</b><span>${up} of ${cams.length} Online</span></div>${hour == null ? nothing : html`<div class="fact"><b>Last Hour</b><span>${hour ? `${hour} Event${hour > 1 ? 's' : ''}` : 'Nothing Happened'}</span></div>`}`;
     },
   },
   activity: {
-    title: 'Recent activity', brief(p) { const got = history(p), e = Array.isArray(got) && got[0]; return { text: e ? `${e.text}, ${ago(e.at, +p.now)}` : 'Nothing today' }; },
+    title: 'Recent Activity', brief(p) { const got = history(p), e = Array.isArray(got) && got[0]; return { text: e ? `${e.text}, ${ago(e.at, +p.now)}` : 'Nothing Today' }; },
     draw(p) {
-      const got = history(p), title = head(p, 'Recent activity', quiet('24 hours'));
+      const got = history(p), title = head(p, 'Recent Activity', quiet('24 Hours'));
       if (!Array.isArray(got)) return html`${title}${waiting(got)}`;
       return html`${title}${got.length ? html`<ul class="feed">${got.slice(0, 12).map((e) => html`<li><span class="mark">${icon(e.icon)}</span><b>${e.text}</b><time>${ago(e.at, +p.now)}</time></li>`)}</ul>` : html`<p class="quiet">Nothing happened in the last 24 hours.</p>`}`;
     },

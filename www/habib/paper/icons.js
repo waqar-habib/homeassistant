@@ -28,6 +28,6 @@ const P = {
 export const icon = (name) => html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${svg`<path d=${P[name] || P.page} />`}</svg>`;
 
 const SKY = { 'clear-night': 'moon', cloudy: 'cloud', exceptional: 'alert', fog: 'fog', hail: 'snow', lightning: 'storm', 'lightning-rainy': 'storm', partlycloudy: 'partly', pouring: 'rain', rainy: 'rain', snowy: 'snow', 'snowy-rainy': 'snow', sunny: 'sun', windy: 'wind', 'windy-variant': 'wind' };
-const WORD = { 'clear-night': 'Clear', partlycloudy: 'Partly cloudy', 'lightning-rainy': 'Thunderstorm', lightning: 'Lightning', pouring: 'Heavy rain', rainy: 'Rain', snowy: 'Snow', 'snowy-rainy': 'Sleet', 'windy-variant': 'Windy', exceptional: 'Unusual' };
+const WORD = { 'clear-night': 'Clear', partlycloudy: 'Partly Cloudy', 'lightning-rainy': 'Thunderstorm', lightning: 'Lightning', pouring: 'Heavy Rain', rainy: 'Rain', snowy: 'Snow', 'snowy-rainy': 'Sleet', 'windy-variant': 'Windy', exceptional: 'Unusual' };
 export const skyIcon = (s) => SKY[s] || 'cloud';
 export const skyWord = (s) => WORD[s] || (s ? s[0].toUpperCase() + s.slice(1) : '');

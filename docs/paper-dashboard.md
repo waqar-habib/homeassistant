@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.4)
+# Paper dashboard, end to end (`/paper-home`, version 1.5)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -21,7 +21,7 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 
 | Page (`id`) | Cards |
 |---|---|
-| Home (`today`) | Date and weather, prayer times, favorites, one tap, climate, doors. Wide screens add the front door picture, weather and "Worth a look" |
+| Home (`today`) | Date and weather, prayer times, favorites, scenes, climate, doors. Wide screens add the front door picture, weather and "Worth a look" |
 | Climate | House average and mode per floor; one card per floor with Heat and Cool; last 24 hours. The bronze button on a floor opens its own chart |
 | Lights (`rooms`) | One card per room, one tile per lamp, dimmer on the tile, a button for the whole room |
 | Energy, **hidden** since 1.4 | By the hour (yesterday or today), last 7 days (tap a day), today and this month |
@@ -30,9 +30,14 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 | House | Shopping, litter box, appliances, listening, tonight, family, technical facts |
 
 - **Header:** title, short facts (a tap opens their page), Home, Menu. It stays on top while scrolling.
+- **Floating dock** (1.5): every page that is switched on, one tap away, and a + button (Find, or add to shopping). Along the bottom on a phone; down the right edge on the tablet and computers, with the clock, Arrange and Display. Not shown to someone with one page (guests).
 - **Menu:** pages, Find (also adds to shopping), Arrange, Show or hide pages, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
 - **Menu, Show or hide pages** has a switch per page. Home always shows. A hidden page is gone from the menu, Find and every link; its cards keep their order and can still be added to other pages.
 - **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
+- **On a phone, Prayer Times, Scenes and Doors start folded** (1.5); on the tablet and computers they start open. Opening or folding one is remembered on that device.
+  - Folded Prayer Times is the next-prayer panel alone; a tap opens the card.
+  - Folded Scenes and Doors keep one round button per scene, lock and garage. **Tap twice** (any speed, within 4 seconds).
+- **Labels are in title case** (1.5): names, headings, buttons and states. Sentences (messages and hints) stay sentences. New names in `dashboard.json` must be written that way; a test checks it.
 - **A long press** on a lamp opens Home Assistant's own details (colour, history).
 - **The kitchen tablet** goes back to Home after 2 minutes and shows the doorbell by itself.
 
@@ -63,6 +68,7 @@ name: { title, brief(p, arg), draw(p, arg), bare }
 | `p` | the Paper element: `p.st(id)`, `p.do(...)`, `p.flip(...)`, `p.open(...)`, `p.fetch(...)`, `p.c` (settings this person may see) |
 | `arg` | what follows the colon in an id: `room:kitchen`, `cam:garage` |
 | `brief` | the one line shown when folded |
+| `shut` | optional: draws the whole folded card instead of that line (prayers, scenes, doors) |
 | `bare` | the card draws several cards itself (floors, cameras) |
 
 Lit 3.3.3 (BSD), Newsreader and Hanken Grotesk (OFL) are served from the Pi. **`/local` is public:** no name and no entity ID may be in `www/habib/paper/`. A test checks it.
@@ -120,13 +126,15 @@ Permission follows the cards. A device can be changed only if a card this person
 | Control | How it asks |
 |---|---|
 | Front door lock, both ways | press and hold for 0.9 seconds |
+| Front door and garage on the **folded** Doors card (1.5, owner) | second tap within 4 seconds, however fast |
+| Scenes on the **folded** Scenes card (1.5, owner) | second tap within 4 seconds, however fast |
 | Garage door, both ways | second tap within 4 seconds |
 | Nursery lamps, dimmers, scenes, Hatch | second tap |
 | Thermostat mode; Tonight switches | second tap |
 | A lock or door without a `safety` setting | press and hold |
 | 804 door | never shown, never called |
 
-Two taps faster than 0.35 seconds count as one. Letting go early cancels a hold. There is no PIN: a PIN checked in the browser can be read by anyone who can open the page.
+Two taps faster than 0.35 seconds count as one, except on the folded cards' buttons, where a quick double tap is the gesture. Letting go early cancels a hold. There is no PIN: a PIN checked in the browser can be read by anyone who can open the page.
 
 > **These rules exist only inside Paper.** HomeDeck, the Home Assistant app, voice and other dashboards do not know them, and any signed-in user can still call the lock or garage there. To restrict a lock or door everywhere, do it in Home Assistant, at the entity and script level:
 >
@@ -139,7 +147,7 @@ Two taps faster than 0.35 seconds count as one. Letting go early cancels a hold.
 | What | Where | Belongs to |
 |---|---|---|
 | Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
-| Folded cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
+| Folded and opened cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
 | Last picture of a camera without stills | browser storage `habib-paper-frame:<camera>` | this device, never sent |
 
 Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page. Pages arranged on the kitchen tablet before 1.3 are saved under `tablet:` and still used.
@@ -175,7 +183,7 @@ Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page. Pages
 | Screen | Width | Columns |
 |---|---|---|
 | phone | under 768 | 1; dialogs come from the bottom |
-| tablet | 768 to 1023 | 2 |
+| tablet | 768 to 1023 | 2 (the dock takes about 100 px) |
 | wide | from 1024 | 3, or 4 from 1240 at normal text size |
 
 Text and buttons go from 90 to 160% per device. Tablets start at 120%. Android on the kitchen tablet adds another 10%. Larger text can lower the number of columns. Home fits the kitchen tablet (1138 x 711) without scrolling at 120%.
@@ -221,6 +229,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.4.0** (tag `paper-v1.4.0`): `git checkout paper-v1.4.0 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui docs/paper-dashboard.md`, set the resource to `?v=1.4.0`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Saved layouts and favorites work in both.
 
 **Rollback to 1.3.1** (tag `paper-v1.3.1`): `git checkout paper-v1.3.1 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui`, set the resource to `?v=1.3.1`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Energy shows again; other choices are ignored.
 

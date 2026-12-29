@@ -53,9 +53,9 @@ b { font-weight: 600; } small { font-size: .86em; color: var(--ink-2); }
 .chip:active, .pill:active, .round:active, .power:active { transform: scale(.97); }
 .board { position: relative; display: grid; gap: var(--gap); }
 .col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
-/* Wide pages end on one line at the bottom of the screen: the last card of each column takes the space, and its content uses it. */
-.app[data-shell='wide'] { display: flex; flex-direction: column; } .app[data-shell='wide'] .board { flex: 1 0 auto; } .app:not([data-shell='phone']) .col > :last-child:not(.shut) { flex: 1 0 auto; }
-.app[data-shell='wide'] .col > :last-child:not(.shut, .bare, .edit) { display: flex; flex-direction: column; } .col > :last-child > :is(.salah, .taps, .chartbox) { flex: 1 0 auto; } .app[data-shell='wide'] .col > :last-child > .salah { display: flex; flex-direction: column; } .app[data-shell='wide'] .col > :last-child > .salah li { flex: 1 0 auto; max-height: calc(62px * var(--s)); } .app[data-shell='wide'] .col > :last-child > .taps { max-height: calc(210px * var(--s)); }
+/* A card is as tall as what it holds. Only a chart grows, so a chart page still fills the screen. */
+.app[data-shell='wide'] { display: flex; flex-direction: column; } .app[data-shell='wide'] .board { flex: 1 0 auto; }
+.app[data-shell='wide'] .col > :last-child:has(> paper-chart):not(.shut, .edit) { display: flex; flex-direction: column; flex: 1 0 auto; }
 .app[data-shell='phone'] { padding-left: 14px; padding-right: 14px; } .app[data-shell='phone'] .top { flex-wrap: wrap; gap: 8px; padding-top: 10px; }
 .app:not([data-shell='wide']) .top { flex-wrap: wrap; row-gap: 8px; } .app:not([data-shell='wide']) .title { flex: 1 1 0; } .app:not([data-shell='wide']) .nav { order: 1; } .app[data-shell='phone'] .nav [data-home] { padding: 0; width: var(--tap); justify-content: center; } .app[data-shell='phone'] .nav [data-home] span { display: none; }
 .app:not([data-shell='wide']) .pills { order: 2; flex: 1 0 100%; margin: 0 -14px -4px; padding: 2px 14px 8px; } .pills:empty { display: none; } .pills::-webkit-scrollbar { display: none; }
@@ -179,7 +179,7 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 @container (max-width: 15.6em) { .salah .caps { display: none; } .salah li { gap: 9px; } .tile .txt b, .taps button { font-size: .92em; } .hijri { font-size: .95em; } }
 /* The kitchen tablet (1138 x 711 page pixels): the whole overview has to fit without scrolling. */
 :host([kiosk]) { --gap: 11px; --pad: 16px; } :host([kiosk]) .app { padding: 0 14px 12px; } :host([kiosk]) .top { padding: 8px 0; } :host([kiosk]) .top::before, .app[data-shell='phone'] .top::before { inset-inline: -14px; } :host([kiosk]) .title h1 { font-size: 1.45em; } :host([kiosk]) .paper:not(.photo) { padding-top: 12px; padding-bottom: 12px; } :host([kiosk]) .paper > header { margin-bottom: 7px; }
-@media (max-height: 740px) { :host([kiosk]) [data-page-id='today'] .title { display: flex; align-items: baseline; gap: 14px; } :host([kiosk]) .row, :host([kiosk]) .hit { min-height: calc(48px * var(--s)); } :host([kiosk]) .salah li { min-height: calc(37px * var(--s)); } :host([kiosk]) [data-page-id='today'] .tile .hit { min-height: calc(69px * var(--s)); padding: 7px 10px; gap: 3px 8px; } :host([kiosk]) [data-page-id='today'] .taps button { min-height: calc(50px * var(--s)); } :host([kiosk]) .therm { padding-bottom: 8px; } :host([kiosk]) .therm + .therm { margin-top: 7px; } :host([kiosk]) .therm .deg { font-size: 1.9em; } }
+@media (max-height: 740px) { :host([kiosk]) [data-page-id='today'] .title { display: flex; align-items: baseline; gap: 14px; } :host([kiosk]) .row, :host([kiosk]) .hit { min-height: calc(48px * var(--s)); } :host([kiosk]) .salah li { min-height: calc(33px * var(--s)); } :host([kiosk]) [data-page-id='today'] .tile .hit { min-height: calc(69px * var(--s)); padding: 7px 10px; gap: 3px 8px; } :host([kiosk]) [data-page-id='today'] .taps button { min-height: calc(50px * var(--s)); } :host([kiosk]) .therm { padding-bottom: 8px; } :host([kiosk]) .therm + .therm { margin-top: 7px; } :host([kiosk]) .therm .deg { font-size: 1.9em; } }
 
 /* folded scenes and doors: the actions stay in reach */
 .quick { flex: 1 1 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: calc(var(--tap) * 2 + 6px); margin: calc((1.5em - var(--tap)) / 2) 0; }
@@ -199,6 +199,11 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .favs .is-armed { color: var(--alert); } .favs .is-armed .mark { background: var(--alert); color: var(--card-solid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--alert) 25%, transparent); }
 .favs button:active .mark { transform: scale(.94); }
 @container (max-width: 19.5em) { .favs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Tablets and computers: three to a row. Six crowd there, and a tablet that enlarges text does not tell the card. */
+.app:not([data-shell='phone']) .favs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+/* Tighter prayer times and scenes away from the phone. */
+.app:not([data-shell='phone']) .coming { padding: 9px 13px 11px; } .app:not([data-shell='phone']) .coming .line { margin: 0 0 8px; }
+.app:not([data-shell='phone']) .salah li { min-height: calc(34px * var(--s)); } .app:not([data-shell='phone']) .taps button { min-height: calc(50px * var(--s)); }
 
 /* the floating dock: you steer with glass, you read from paper */
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(125%); backdrop-filter: blur(22px) saturate(125%); box-shadow: inset 0 0 0 1px var(--rim), var(--float); }

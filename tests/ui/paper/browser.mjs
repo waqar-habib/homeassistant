@@ -25,7 +25,7 @@ const W = 'Waqar Habib', M = 'Maham Habib', T = '820 Kiosk', only = process.env.
 const every = (name, size, user, o) => PAGES.flatMap((p) => ['light', 'night'].map((look) => [`${name}-${p}${look === 'night' ? '-night' : ''}`, size, user, p, { ...o, look }]));
 const shots = [
   ...every('kiosk', PAD2, T, { full: true }), ...every('ipad', IPAD, M, { full: true, prefs: { size: 1.2 } }), ...every('phone', PHONE, W, { full: true }), ...every('mac', MAC, 'Macbook', { full: true }),
-  ...PAGES.map((p) => [`pad-${p}`, PAD, T, p, { query: '&zoom=1.1', full: p !== 'today' }]), ['pad-today-night', PAD, T, 'today', { look: 'night', query: '&zoom=1.1' }], ['pad-today-plain', PAD, T, 'today'], ['pad-today-maghrib', PAD, T, 'today', { query: '&zoom=1.1', at: '2026-12-28T16:20:00' }], ['pad-today-wed', PAD, T, 'today', { query: '&zoom=1.1', at: '2027-09-29T21:10:00' }],
+  ...PAGES.map((p) => [`pad-${p}`, PAD, T, p, { query: '&zoom=1.1', full: p !== 'today' }]), ['pad-favs', PAD, T, 'today', { prefs: { folded: ['today/favorites'] } }], ['mac-favs', MAC, 'Macbook', 'today', { prefs: { folded: ['today/favorites'] } }], ['pad-today-night', PAD, T, 'today', { look: 'night', query: '&zoom=1.1' }], ['pad-today-plain', PAD, T, 'today'], ['pad-today-maghrib', PAD, T, 'today', { query: '&zoom=1.1', at: '2026-12-28T16:20:00' }], ['pad-today-wed', PAD, T, 'today', { query: '&zoom=1.1', at: '2027-09-29T21:10:00' }],
   ['phone-opened', PHONE, W, 'today', { full: true, prefs: { opened: ['today/prayers', 'today/favorites', 'today/scenes', 'today/doors'] } }], ['phone-night-top', PHONE, W, 'today', { look: 'night' }], ['phone-quick-large', PHONE, W, 'today', { prefs: { size: 1.6 }, full: true }], ['mini-today', [320, 640], W, 'today', { full: true }], ['pad-large', PAD, T, 'today', { prefs: { size: 1.6 }, full: true }], ['pad-folded', PAD, T, 'today', { prefs: { folded: ['date', 'prayers', 'favorites', 'scenes', 'climate', 'doors'].map((x) => `today/${x}`) } }],
   ['phone-top', PHONE, W, 'today'], ['phone-small', [360, 740], W, 'today', { full: true }], ['phone-mini', [320, 640], W, 'climate', { full: true }], ['phone-large', PHONE, W, 'rooms', { prefs: { size: 1.6 }, full: true }], ['maham-today', MAX, M, 'today', { full: true }], ['guest', PHONE, 'Visitor', 'today', { full: true }], ['guest-wide', MAC, 'Visitor', 'today'],
   ['phone-longhijri', [375, 812], W, 'today', { at: '2026-11-25T12:40:00' }], ['phone-375', [375, 812], W, 'today', { full: true }], ['pro-max', [430, 932], W, 'today', { full: true }], ['big-today', BIG, 'Macbook', 'today'], ['big-energy', BIG, 'Macbook', 'energy'], ['solid', MAC, 'Macbook', 'today', { prefs: { solid: true } }], ['nohistory-climate', MAC, 'Macbook', 'climate', { query: '&nohistory=1' }], ['nohistory-energy', PHONE, W, 'energy', { query: '&nohistory=1' }], ['nohistory-security', PHONE, W, 'security', { query: '&nohistory=1', full: true }],
@@ -66,6 +66,15 @@ const audit = (tap) => {
   }
   return [...new Set(bad)];
 };
+/** A card is as tall as what it holds. Only a chart may grow to fill the screen. */
+const dead = () => [...card.shadowRoot.querySelectorAll('.board .paper')].flatMap((c) => {
+  if (c.querySelector('paper-chart, .shot') || c.matches('.photo')) return [];
+  const kids = [...c.children].filter((e) => getComputedStyle(e).position !== 'absolute' && e.getBoundingClientRect().height);
+  if (!kids.length) return [];
+  const spare = c.getBoundingClientRect().bottom - parseFloat(getComputedStyle(c).paddingBottom) - Math.max(...kids.map((e) => e.getBoundingClientRect().bottom));
+  const tall = [...c.querySelectorAll('.taps button, .salah li')].map((e) => e.getBoundingClientRect().height);
+  return [...(spare > 24 ? [`${c.dataset.module}: ${Math.round(spare)}px of empty card`] : []), ...(tall.some((h) => h > 54) ? [`${c.dataset.module}: rows ${Math.round(Math.max(...tall))}px tall`] : [])];
+});
 /** The dock floats over the page: it may cover nothing that cannot be scrolled clear of it. */
 const clear = () => {
   const r = card.shadowRoot, box = (s) => r.querySelector(s)?.getBoundingClientRect(), board = box('.board'), rail = box('.rail'), dock = box('.dock');
@@ -83,6 +92,9 @@ for (const [name, size, user, page, o = {}] of shots) {
   if (/^(pad-(today|folded)|kiosk-today)/.test(name) && over > 0) bad.push(`the tablet's first page scrolls by ${over}px`);
   if (await p.evaluate(() => [...card.shadowRoot.querySelectorAll('input[type=range]')].some((e) => e.getBoundingClientRect().height < 44))) bad.push('a dimmer is less than 44px high');
   const covered = await p.evaluate(clear); if (covered) bad.push(covered);
+  if (size[0] >= 768 && !o.prefs?.size && !o.look) bad.push(...await p.evaluate(dead));
+  if (size[0] >= 768 && await p.evaluate(() => { const f = card.shadowRoot.querySelectorAll('.favs button'); return f.length > 3 && new Set([...f].slice(0, 4).map((e) => e.offsetTop)).size === 1; })) bad.push('folded favorites are crowded: more than three in a row');
+  if (!o.prefs?.size && await p.evaluate(() => card.size) !== 1) bad.push('the text does not start at 100%');
   if (await p.evaluate(() => !!card.shadowRoot.querySelector('.dock, .rail')) !== (user !== 'Visitor')) bad.push('the dock is missing, or shown to a guest');
   await p.waitForTimeout(50);
   await p.screenshot({ path: `${out}/${name}.png`, fullPage: !!o.full });
@@ -209,7 +221,7 @@ if (!only || /act/.test(only)) {
   const old = { habib_paper: { v: 1, layouts: { 'tablet:rooms': [['room:kitchen'], ['room:master_bedroom', 'room:outdoor'], ['room:study']] } } };
   await start(PAD, T, 'rooms', { query: `&saved=${encodeURIComponent(JSON.stringify(old))}` }); check(await p.locator('[data-module=nursery]').count() === 1 && await p.locator('[data-module="room:living_room"]').count() === 0, "the tablet's page arranged before 1.3 is kept, with the Nursery card");
   await tap('[data-tool=menu]'); await tap('[data-tool=arrange]'); await tap('[data-module=nursery] [data-remove]'); await pause(900); check(await p.locator('[data-module=nursery]').count() === 0 && await p.evaluate(() => window.userData.habib_paper.seen['wide:rooms'].join()) === 'nursery', 'and it stays away once removed'); await tap('[data-reset]'); await pause(900); check(await p.evaluate(() => Object.keys(window.userData.habib_paper.layouts).length === 0) && await p.locator('[data-module="room:living_room"]').count() === 1, 'the original replaces old and new'); await end();
-  await start(PAD, T, 'today', { query: '&deaf=1' }); check(await p.evaluate(() => getComputedStyle(card).fontSize) === '18px', 'the tablet starts with larger text');
+  await start(PAD, T, 'today', { query: '&deaf=1' }); check(await p.evaluate(() => getComputedStyle(card).fontSize) === '15px', 'the tablet starts at 100% text');
   await p.evaluate(() => setState('event.outdoor_front_door_ding', new Date().toISOString())); await pause(1500); check(await p.locator('dialog.bell').count() === 1 && await p.evaluate(() => card.cams.live.size === 1), 'the doorbell shows on the tablet, live'); await pic('bell'); await p.keyboard.press('Escape'); await pause(100);
   await go('rooms'); check(await p.locator('[data-module=nursery] [data-entity="light.nursery_floor_lamp"]').count() === 1 && await p.locator('[data-entity="switch.nursery_hatch_brown_noise"]').count() === 0, 'the tablet has the Nursery lamps, not the Hatch'); await go('security'); await pause(400); await p.locator('[data-camera="camera.garage_door_camera"] .view').click(); await pause(300); check(await p.evaluate(() => card.cams.live.size === 1 && card.cams.live.has('camera.garage_door_camera')), 'the tablet plays one camera at a time');
   await tap('[data-home]'); await pause(400); await tap('.tile[data-entity="light.kitchen_ceiling"] .hit'); await pause(10400); check((await p.locator('.note').textContent()).includes('did not answer'), 'a silent device is reported'); await end();

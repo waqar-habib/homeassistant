@@ -1,3 +1,12 @@
+# UPDATE (2026-12-28 18:35 CST, Pi 5 Terminal): Paper 1.5.1 live
+
+**Done:** compact Favorites (design A, D175), folded by default on phones. Rule tests 42/42, browser checks 110 with no findings in Chromium and WebKit (CI), live suite 19/19. Note `docs/sessions/2026-12-28-paper-1.5.0.md`.
+**Pi 5:** no restart. Resource at `?v=1.5.1`, `paper-home` saved. **networkpi:** not touched.
+**Next step (resume point):** owner reloads the app on the phones and Mac and reviews 1.5.1.
+**Rollback:** tag `paper-v1.5.0` or `paper-v1.4.0`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none. Kitchen tablet still not on the house Wi-Fi (I164); screenshot check of 1.5.1 when it is home. Manual backup: permission classifier (I165).
+**Still open:** v2.0 soak check and tag `v2.4.0`; I153 to I157; I160.
+
 # UPDATE (2026-12-28 18:20 CST, Pi 5 Terminal): Paper 1.5.0 live; compact Favorites waiting on the owner
 
 **Done:** dock back on every screen size, folded prayer panel, "Scenes", two-tap icons on folded Scenes and Doors, title case, phone cards folded by default (D174). Rule tests 41/41, browser checks 105 with no findings in Chromium and WebKit (CI), live suite 19/19. How it works `docs/paper-dashboard.md`, note `docs/sessions/2026-12-28-paper-1.5.0.md`.

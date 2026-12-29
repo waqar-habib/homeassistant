@@ -1,7 +1,7 @@
 // Shared pieces every card is built from. `p` is the Paper element (habib-paper.js).
 import { html, nothing, classMap, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.5.0';
-import { icon } from './icons.js?v=1.5.0';
+import * as K from './core.js?v=1.5.1';
+import { icon } from './icons.js?v=1.5.1';
 
 const HOLD_MS = 500, KEEP_MS = 900;
 export const deg = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');
@@ -24,6 +24,15 @@ export function folded(p, id, title, brief = {}) {
 /** A folded card whose actions stay in reach: one round button each, run by two taps. */
 export function quick(p, title, items) {
   return html`<header class="quick-row"><div class="ttl"><h2>${title}</h2></div><div class="quick">${items.map((i) => html`<button class=${classMap({ 'is-armed': p.isArmed(i.entity), 'is-wait': p.waiting(i.entity), [`is-${i.tone}`]: !!i.tone })} data-quick=${i.entity} aria-label=${i.label} title=${i.label} ?disabled=${i.off} @click=${i.tap}>${icon(i.icon)}</button>`)}</div>${foldButton(p, title, true)}</header>`;
+}
+/** Folded favorites: a round button and a short name each, switched like their tiles (one tap, the Nursery two). */
+export function favRow(p, list) {
+  return html`<header><div class="ttl"><h2>Favorites</h2></div>${quiet(countOn(p, list).text)}${foldButton(p, 'Favorites', true)}</header>
+    <div class="favs">${list.map(({ entity, name, short, note, icon: mark }) => {
+      const s = p.st(entity), off = K.offline(s), scene = entity.startsWith('scene.'), on = !scene && s?.state === 'on', armed = p.isArmed(entity);
+      return button(p, classMap({ 'is-on': on, 'is-off': off, 'is-armed': armed, 'is-wait': p.waiting(entity) }), entity, off ? null : () => p.flip(entity, name),
+        html`<span class="mark">${icon(mark)}</span><span>${armed ? 'Tap Again' : short || name}</span>`, { on: scene ? null : on, label: `${name}, ${note}${off ? ', offline' : armed ? ', tap again' : ''}` });
+    })}</div>`;
 }
 /** A card inside a group of cards (one per floor, one per camera). It folds by itself. */
 export function panel(p, id, title, brief, draw, cls = '') {

@@ -190,6 +190,15 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .quick button.is-armed { background: var(--alert); color: var(--card-solid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--alert) 25%, transparent); }
 .shut > header.quick-row { gap: 8px; } .shut > header.quick-row .ttl { flex: none; }
 .peek { cursor: pointer; }
+/* folded favorites: six across on a phone, three in a narrow card or with large text */
+.paper.shut > header:has(+ .favs) { margin-bottom: 10px; }
+.favs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 4px; }
+.favs button { position: relative; z-index: 1; min-width: 0; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: .75em; font-weight: 600; line-height: 1.15; border-radius: 12px; }
+.favs .mark { width: var(--tap); height: var(--tap); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(var(--shade), .12); } .favs .mark .ico { width: calc(21px * var(--s)); height: calc(21px * var(--s)); }
+.favs .is-on .mark { background: var(--bronze); box-shadow: 0 0 0 4px var(--glow); } .favs .is-off { color: var(--ink-2); } .favs .is-off .mark { color: var(--ink-3); }
+.favs .is-armed { color: var(--alert); } .favs .is-armed .mark { background: var(--alert); color: var(--card-solid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--alert) 25%, transparent); }
+.favs button:active .mark { transform: scale(.94); }
+@container (max-width: 19.5em) { .favs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* the floating dock: you steer with glass, you read from paper */
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(125%); backdrop-filter: blur(22px) saturate(125%); box-shadow: inset 0 0 0 1px var(--rim), var(--float); }

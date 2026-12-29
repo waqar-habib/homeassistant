@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.5)
+# Paper dashboard, end to end (`/paper-home`, version 1.5.1)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -34,8 +34,9 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 - **Menu:** pages, Find (also adds to shopping), Arrange, Show or hide pages, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
 - **Menu, Show or hide pages** has a switch per page. Home always shows. A hidden page is gone from the menu, Find and every link; its cards keep their order and can still be added to other pages.
 - **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
-- **On a phone, Prayer Times, Scenes and Doors start folded** (1.5); on the tablet and computers they start open. Opening or folding one is remembered on that device.
+- **On a phone, Prayer Times, Favorites, Scenes and Doors start folded** (1.5, Favorites since 1.5.1); on the tablet and computers they start open. Opening or folding one is remembered on that device.
   - Folded Prayer Times is the next-prayer panel alone; a tap opens the card.
+  - Folded Favorites (1.5.1) is a row of round buttons with short names, six across (three with very large text). One tap switches, the Nursery takes two, a long press opens details. Tap the title to open the full card, for Edit and dimming.
   - Folded Scenes and Doors keep one round button per scene, lock and garage. **Tap twice** (any speed, within 4 seconds).
 - **Labels are in title case** (1.5): names, headings, buttons and states. Sentences (messages and hints) stay sentences. New names in `dashboard.json` must be written that way; a test checks it.
 - **A long press** on a lamp opens Home Assistant's own details (colour, history).
@@ -90,7 +91,7 @@ The only file with names and entity IDs. It is the complete Lovelace config: `vi
 | `isolated` | Nursery devices: always two taps, never inside a group or scene |
 | `hidden_pages` | page ids hidden until a person switches them on; now `["energy"]`. Home cannot be hidden |
 | `personas` | per kind of person: `users`, `pages`, `favorites`, `hide`, `only`, `hide_entities`, `max_live` |
-| `rooms` | `group`, `lights`, `extras`, `icon`; `nursery: true` or `outdoor: true` where it applies |
+| `rooms` | `group`, `lights`, `extras`, `icon`, `short` (optional, on a room, lamp or extra: the name under a folded favorite, at most two words of 8 letters); `nursery: true` or `outdoor: true` where it applies |
 | `climate`, `climate_limits`, `outdoor_temp` | floors, allowed range, outside sensor |
 | `doors` | `safety`: `hold` or `double_tap`; `sensor` and `battery` are optional |
 | `cameras` | `id`; `live_only: true` when the camera has no still picture |
@@ -229,6 +230,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.5.0** (tag `paper-v1.5.0`): the same steps as below with that tag and `?v=1.5.0`.
 
 **Rollback to 1.4.0** (tag `paper-v1.4.0`): `git checkout paper-v1.4.0 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui docs/paper-dashboard.md`, set the resource to `?v=1.4.0`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Saved layouts and favorites work in both.
 

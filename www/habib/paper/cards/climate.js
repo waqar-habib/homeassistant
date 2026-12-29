@@ -1,10 +1,10 @@
 // Climate: the short card for the overview, the mode rail, one card per floor, and the last 24 hours.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.2';
-import { icon } from '../icons.js?v=1.5.2';
-import { head, panel, line, seg, chart, legend, waiting, deg } from '../kit.js?v=1.5.2';
-import { spark, scale } from '../charts.js?v=1.5.2';
-import { loadClimate, valueAt, extent, HOUR, DAY } from '../data.js?v=1.5.2';
+import * as K from '../core.js?v=1.5.3';
+import { icon } from '../icons.js?v=1.5.3';
+import { head, panel, line, seg, chart, legend, waiting, deg } from '../kit.js?v=1.5.3';
+import { spark, scale } from '../charts.js?v=1.5.3';
+import { loadClimate, valueAt, extent, HOUR, DAY } from '../data.js?v=1.5.3';
 
 const MODES = { heat_cool: 'Auto', heat: 'Heat', cool: 'Cool', off: 'Off' }, COLORS = ['var(--bronze)', 'var(--cool)', 'var(--good)'], OUT = 'var(--terra)';
 const inside = (p) => K.average(p.c.climate.map((t) => p.st(t.entity)?.attributes?.current_temperature));
@@ -34,6 +34,7 @@ export function steppers(p, t) {
   const one = (which, label, cls) => band[which] == null ? nothing : html`<div class="stepper ${cls}"><button aria-label="${t.name} ${label.toLowerCase()} down" data-step="${which}-" @click=${() => step(which, -1)}>${icon('minus')}</button><span>${label}<b>${Math.round(band[which])}°</b></span><button aria-label="${t.name} ${label.toLowerCase()} up" data-step="${which}+" @click=${() => step(which, 1)}>${icon('plus')}</button></div>`;
   return html`<div class="steps">${one('low', 'Heat', 'heat')}${one('high', 'Cool', 'cool')}</div>`;
 }
+const floorOf = (p, id) => p.c.climate.find((t) => t.entity.endsWith(`.${id}`));
 const held = (p, t) => { const at = K.holdUntil(p.st(t.hold), p.now); return at ? `Held Until ${K.clock(at)}` : ''; };
 const brief = (p) => ({ text: p.c.climate.map((t) => deg(p.st(t.entity)?.attributes?.current_temperature)).join(' / ') });
 
@@ -67,6 +68,17 @@ export default {
           const s = p.st(t.entity), modes = Object.entries(MODES).filter(([m]) => s?.attributes?.hvac_modes?.includes(m)), armed = p.isArmed(t.entity) && p.armed.data?.hvac_mode;
           return html`<div class="mode" data-entity=${t.entity}><h3 class="caps">${t.name}${held(p, t) ? html`<span>${held(p, t)}</span>` : nothing}</h3>${K.offline(s) ? html`<p class="quiet">Offline</p>` : seg(modes, s.state, (m) => m !== s.state && p.do(t.entity, 'climate.set_hvac_mode', { data: { hvac_mode: m }, name: t.name }), { label: `${t.name} mode`, armed, key: 'mode' })}</div>`;
         })}<p class="quiet">Changing the mode asks for a second tap.</p>`;
+    },
+  },
+  /** One floor as a widget of its own. With room to spare it adds the last 24 hours. */
+  floor: {
+    title: (p, id) => { const t = floorOf(p, id); return t ? `${t.name} Climate` : 'Climate'; },
+    brief: (p, id) => ({ text: deg(p.st(floorOf(p, id)?.entity)?.attributes?.current_temperature) }),
+    draw(p, id) {
+      const t = floorOf(p, id), s = p.st(t.entity), roomy = p.box?.h >= 9, got = roomy ? history(p) : null, z = got?.zones?.[t.entity], e = z && extent(z.temp);
+      if (K.offline(s)) return html`${head(p, t.name)}<p class="quiet">Offline</p>`;
+      return html`${head(p, t.name, html`<button class="read" data-zone=${t.entity} aria-label="${t.name}, last 24 hours" @click=${() => p.open({ kind: 'zone', entity: t.entity })}>${deg(s.attributes.current_temperature)}</button>`, { go: 'climate', sub: held(p, t) || MODES[s.state] || K.human(s.state) })}${steppers(p, t)}
+        ${z ? html`<div class="trend">${spark(z.temp, got.from, got.to, [z.low, z.high])}<small>${e ? html`24 h<b>${deg(e[0])}${Math.round(e[0]) === Math.round(e[1]) ? '' : ` to ${deg(e[1])}`}</b>` : ''}</small></div>` : nothing}`;
     },
   },
   zones: {

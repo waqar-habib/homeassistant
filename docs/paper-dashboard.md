@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.5.2)
+# Paper dashboard, end to end (`/paper-home`, version 1.5.3)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -42,6 +42,19 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 - **A long press** on a lamp opens Home Assistant's own details (colour, history).
 - **The kitchen tablet** goes back to Home after 2 minutes and shows the doorbell by itself.
 
+### The kitchen tablet's pages (1.5.3)
+
+The tablet has its own page rules (`"fixed": true` in its settings). Phones, the iPad and computers are unchanged.
+
+- **Every page is exactly as tall as the screen and never scrolls.** Status pills, Menu and the dock are the same on every page, in the same place.
+- **Columns are banded:** light, darker, light, behind the cards. Night has its own shades.
+- **Favorites** is a page of its own, after Home, and starts blank. Add a Widget offers cards, whole rooms, and single lamps, rooms and scenes as one button each.
+- **Every card is a widget.** The Arrange button in the dock works on every page: drag to move, pull the bronze corner to resize, x to remove. A frame shows where it lands; red means there is no room. Dropped on one other widget, the two change places. With a keyboard: arrows move, Shift and arrows resize.
+- **Upstairs and Downstairs are two widgets.** From 9 rows tall they add the last 24 hours.
+- **A widget fits its box by itself**, in this order: larger or normal text, the same card set closer together, smaller text (never under 85%), its compact form (prayer times, favorites, scenes, doors). What still does not fit is behind **Show All**, which opens the whole card. The text size setting is the size to aim for; a page may use less so that it fits.
+- **Home keeps its columns** until someone moves a widget there. Put Back the Original undoes that; on Favorites it is Clear the Page.
+- A small Doors or Scenes widget has the folded card's buttons, so it takes two taps (section 5). The full Doors widget keeps press and hold.
+
 ## 2. How it is built
 
 ```
@@ -51,6 +64,8 @@ Lovelace dashboard "paper-home" (storage mode)          resource: /local/habib/p
        ├ habib-paper.js     shell: HA connection, saved choices, pages, header, every service call
        ├ core.js            rules without DOM: people, permissions, safety, layouts, prayer times
        ├ data.js            history and statistics: loading and parsing
+       ├ grid.js            the tablet's free pages: placing widgets, without DOM
+       ├ board.js           the tablet's free pages: drawing, dragging, text that fits
        ├ kit.js             shared parts: head, tile, slider, segments, hold button
        ├ modal-shell.js     dialogs: menu, find, display, favorites, doorbell, floor chart
        ├ charts.js          <paper-chart> (drag to read) and sparklines
@@ -106,6 +121,9 @@ A page:
  "layout": {"phone": [["zones", "comfort"]], "tablet": [["comfort"], ["zones"]], "wide": [["comfort"], ["zones", "climate24"]]}}
 ```
 
+- `canvas` (used where the person has `fixed`): a free page, 12 columns by 24 rows. Each widget is `[id, column, row, width, height]`, counted from 0. `[]` is a blank page; without `canvas` the page uses its `wide` columns. A widget that overlaps or leaves the page stops the card with a message.
+- `fixed` and `pills` on a person: pages that fill the screen, and the same status pills on all of them.
+- `floor:<name>` is one thermostat, `item:<entity>` one button. `item` works only for what may be a favorite.
 - `layout`: columns, each a list of card ids. `widths` applies to wide screens while the page still has that many columns.
 - `pills`: `prayer family inside outside lights lights_in lights_out doors garage cameras energy shopping`.
 - `added`: cards that joined a page later. People who arranged that page get them once.
@@ -148,6 +166,7 @@ Two taps faster than 0.35 seconds count as one, except on the folded cards' butt
 | What | Where | Belongs to |
 |---|---|---|
 | Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
+| Free pages of the tablet (1.5.3) | the same user data, `canvas`, per screen kind and page | the tablet's login |
 | Folded and opened cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
 | Last picture of a camera without stills | browser storage `habib-paper-frame:<camera>` | this device, never sent |
 
@@ -202,7 +221,7 @@ While Paper is on screen it switches on Home Assistant's own kiosk mode (hides t
 | Show Energy for everyone again | remove `"energy"` from `hidden_pages`, deploy (section 12) |
 | Change favorites | Edit on the Favorites card |
 | New lamp, room, meter, event | edit `dashboard.json`, deploy (section 12) |
-| New card | 1. draw it in `cards/`; 2. list its entities in `moduleEntities` and its id in `allModules` (`core.js`); 3. add it to a page and that page's `added`; 4. add it to `GUEST_NEVER` in `tools/paper_check.py` if guests must not see it; 5. new version |
+| New card | 1. draw it in `cards/`; 2. list its entities in `moduleEntities` and its id in `allModules` (`core.js`); 3. add it to a page and that page's `added`; give it a size in `SIZE` (`grid.js`); 4. add it to `GUEST_NEVER` in `tools/paper_check.py` if guests must not see it; 5. new version |
 | Solar, battery or price later | add the meters to Home Assistant first, then extend `cards/energy.js` |
 
 Never edit files in `/config/www/habib/paper` directly: they are live. Work in a separate copy: `git worktree add -b <branch> <folder> main`.
@@ -211,8 +230,8 @@ Never edit files in `/config/www/habib/paper` directly: they are live. Work in a
 
 | Test | Covers |
 |---|---|
-| `node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs` | permissions, safety, layouts, prayer times, history parsing |
-| `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 75 interactions |
+| `node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs tests/ui/paper-grid.test.mjs` | permissions, safety, layouts, prayer times, history parsing |
+| `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 140 interactions; on the tablet also: no page scrolls, nothing is cut off without Show All, no widget covers another, the columns are banded |
 | CI `paper-ui` | the same in WebKit, the iPhone's engine |
 | `python3 tests/ha/test_paper_check.py` | the daily check notices unsafe settings |
 | `python3 tests/ha/run.py paper` | live system, read only |
@@ -236,6 +255,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 **Rollback to 1.4.0** (tag `paper-v1.4.0`): `git checkout paper-v1.4.0 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui docs/paper-dashboard.md`, set the resource to `?v=1.4.0`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Saved layouts and favorites work in both.
 
 **Rollback to 1.3.1** (tag `paper-v1.3.1`): `git checkout paper-v1.3.1 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui`, set the resource to `?v=1.3.1`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Energy shows again; other choices are ignored.
+
+**Rollback to 1.5.2** (tag `paper-v1.5.2`): `git checkout paper-v1.5.2 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml tools/paper_check.py`, `git rm -q --cached --ignore-unmatch www/habib/paper/grid.js www/habib/paper/board.js tests/ui/paper-grid.test.mjs`, set the resource to `?v=1.5.2`, save that `dashboard.json` to `paper-home`, reload the devices and commit. Free pages stay stored and are ignored.
 
 **Rollback to 1.5.1** (tag `paper-v1.5.1`): `git checkout paper-v1.5.1 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml`, set the resource to `?v=1.5.1`, save that `dashboard.json` to `paper-home`, reload the devices and commit.
 

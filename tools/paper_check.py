@@ -32,7 +32,7 @@ def problems(cfg, known, nursery):
     if [d["name"] for d in card.get("doors", []) if d.get("safety") not in SAFETY]:
         out.append("a door or lock has no safety setting")
     guest = card["personas"]["guest"].get("only") or GUEST_NEVER
-    if GUEST_NEVER & set(guest) or any(x.startswith("cam:") for x in guest):
+    if GUEST_NEVER & set(guest) or any(x.startswith(("cam:", "floor:")) for x in guest):
         out.append("guests can see more than lights and music")
     gone = sorted(set(ENTITY.findall(json.dumps(card))) - known)
     if gone:

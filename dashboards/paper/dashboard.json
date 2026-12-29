@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.5.2",
+          "version": "1.5.3",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -173,6 +173,8 @@
             },
             "kiosk": {
               "users": ["820 Kiosk"],
+              "fixed": true,
+              "pills": ["prayer", "family", "lights", "outside"],
               "hide": ["system"],
               "hide_entities": ["switch.nursery_hatch_brown_noise"],
               "favorites": ["light.nursery_floor_lamp", "light.nursery_changing_table", "light.kitchen_ceiling", "light.living_room_lights", "light.master_bedroom_lights", "light.outdoor_lights"],
@@ -183,12 +185,20 @@
                   "icon": "home",
                   "pills": ["prayer", "family", "lights", "outside"],
                   "added": ["favorites"],
-                  "layout": {"phone": [["date", "prayers", "favorites", "scenes", "climate", "doors"]], "tablet": [["date", "prayers", "doors"], ["favorites", "scenes", "climate"]], "wide": [["date", "prayers"], ["favorites", "scenes"], ["climate", "doors"]]}
+                  "layout": {"phone": [["date", "prayers", "favorites", "scenes", "climate", "doors"]], "tablet": [["date", "prayers", "doors"], ["favorites", "scenes", "climate"]], "wide": [["date", "prayers", "doors"], ["favorites"], ["scenes", "floor:upstairs", "floor:downstairs"]]}
+                },
+                {
+                  "id": "favorites",
+                  "title": "Favorites",
+                  "icon": "star",
+                  "layout": {"phone": [[]], "tablet": [[]], "wide": [[]]},
+                  "canvas": []
                 },
                 {
                   "id": "climate",
                   "title": "Climate",
                   "icon": "thermo",
+                  "canvas": [["floor:upstairs", 0, 0, 4, 9], ["floor:downstairs", 0, 9, 4, 9], ["comfort", 4, 0, 4, 16], ["climate24", 8, 0, 4, 24]],
                   "pills": ["inside", "outside"],
                   "widths": [1, 2.1],
                   "layout": {"phone": [["zones", "comfort", "climate24"]], "tablet": [["comfort"], ["zones", "climate24"]], "wide": [["comfort"], ["zones", "climate24"]]}
@@ -197,6 +207,7 @@
                   "id": "rooms",
                   "title": "Lights",
                   "icon": "bulb",
+                  "canvas": [["room:living_room", 0, 0, 4, 10], ["room:kitchen", 0, 10, 4, 7], ["room:game_room", 0, 17, 4, 7], ["room:master_bedroom", 4, 0, 4, 10], ["nursery", 4, 10, 4, 14], ["room:study", 8, 0, 4, 8], ["room:guest_room", 8, 8, 4, 7], ["room:outdoor", 8, 15, 4, 7]],
                   "pills": ["lights_in", "lights_out"],
                   "added": ["nursery"],
                   "layout": {
@@ -209,6 +220,7 @@
                   "id": "energy",
                   "title": "Energy",
                   "icon": "bolt",
+                  "canvas": [["energy_day", 0, 0, 8, 13], ["energy_week", 0, 13, 8, 11], ["energy_now", 8, 0, 4, 15]],
                   "pills": ["energy"],
                   "widths": [2.6, 1],
                   "layout": {"phone": [["energy_now", "energy_week", "energy_day"]], "tablet": [["energy_day", "energy_week"], ["energy_now"]], "wide": [["energy_day", "energy_week"], ["energy_now"]]}
@@ -217,6 +229,7 @@
                   "id": "security",
                   "title": "Security",
                   "icon": "shield",
+                  "canvas": [["cam:front_door", 0, 0, 4, 12], ["cam:garage", 0, 12, 4, 12], ["quiet", 4, 0, 4, 8], ["doors", 4, 8, 4, 7], ["family", 4, 15, 4, 7], ["activity", 8, 0, 4, 24]],
                   "pills": ["cameras", "doors"],
                   "widths": [2, 1],
                   "layout": {"phone": [["quiet", "doors", "cameras", "activity", "family"]], "tablet": [["cameras", "family"], ["quiet", "doors", "activity"]], "wide": [["cameras", "activity"], ["quiet", "doors", "family"]]}
@@ -225,6 +238,7 @@
                   "id": "outside",
                   "title": "Outside",
                   "icon": "tree",
+                  "canvas": [["cam:garage", 0, 0, 4, 11], ["garage", 0, 11, 4, 9], ["room:outdoor", 4, 0, 4, 8], ["tonight", 4, 8, 4, 7], ["weather", 8, 0, 4, 13]],
                   "pills": ["outside", "lights_out", "garage"],
                   "widths": [1.7, 1],
                   "layout": {"phone": [["garage", "room:outdoor", "cam:garage", "tonight", "weather"]], "tablet": [["room:outdoor", "weather"], ["garage", "cam:garage", "tonight"]], "wide": [["room:outdoor", "weather"], ["garage", "cam:garage", "tonight"]]}
@@ -233,6 +247,7 @@
                   "id": "house",
                   "title": "House",
                   "icon": "washer",
+                  "canvas": [["shopping", 0, 0, 4, 13], ["litter", 0, 13, 4, 11], ["appliances", 4, 0, 4, 11], ["media", 4, 11, 4, 13], ["tonight", 8, 0, 4, 7], ["family", 8, 7, 4, 7]],
                   "pills": ["shopping"],
                   "layout": {
                     "phone": [["shopping", "litter", "appliances", "media", "tonight", "family"]],

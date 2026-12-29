@@ -1,8 +1,8 @@
 // Lights: one card per room with a tile per lamp, and the short list of all rooms.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.2';
-import { icon } from '../icons.js?v=1.5.2';
-import { head, line, tile, quiet, countOn } from '../kit.js?v=1.5.2';
+import * as K from '../core.js?v=1.5.3';
+import { icon } from '../icons.js?v=1.5.3';
+import { head, line, tile, quiet, countOn } from '../kit.js?v=1.5.3';
 
 const find = (p, id) => p.c.rooms.find((r) => r.id === id);
 const words = (p, r) => { const { n } = countOn(p, r.lights); return !n ? (r.lights.length > 1 ? 'All Off' : 'Off') : r.lights.length === 1 ? 'On' : `${n} of ${r.lights.length} On`; };

@@ -158,11 +158,8 @@ test('favorites are shortcuts only: nothing a person may not switch, nothing twi
   assert.equal(K.pickFavorites(['light.kitchen_ceiling', 'light.kitchen_ceiling'], [], g).length, 1);
   assert.deepEqual(K.pickFavorites([], ['light.kitchen_ceiling'], g), [], 'an emptied card stays empty');
 });
-test('text size: larger on tablets, steps stay in range, and larger text gives fewer columns', () => {
-  assert.equal(K.sizeFor('kiosk', false, 711), 1.2);
-  assert.equal(K.sizeFor('admin', true, 820), 1.2);
-  assert.equal(K.sizeFor('admin', true, 393), 1);
-  assert.equal(K.sizeFor('admin', false, 900), 1);
+test('text size: 100% on every screen until changed, steps stay in range, and larger text gives fewer columns', () => {
+  assert.equal(K.DEFAULT_SIZE, 1);
   assert.equal(K.stepSize(1.2, 1), 1.3);
   assert.equal(K.stepSize(1.6, 1), 1.6);
   assert.equal(K.stepSize(0.9, -1), 0.9);

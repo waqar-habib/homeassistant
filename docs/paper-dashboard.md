@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.5.1)
+# Paper dashboard, end to end (`/paper-home`, version 1.5.2)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -36,7 +36,7 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 - **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
 - **On a phone, Prayer Times, Favorites, Scenes and Doors start folded** (1.5, Favorites since 1.5.1); on the tablet and computers they start open. Opening or folding one is remembered on that device.
   - Folded Prayer Times is the next-prayer panel alone; a tap opens the card.
-  - Folded Favorites (1.5.1) is a row of round buttons with short names, six across (three with very large text). One tap switches, the Nursery takes two, a long press opens details. Tap the title to open the full card, for Edit and dimming.
+  - Folded Favorites (1.5.1) is round buttons with short names: six across on a phone, three to a row on the tablet and computers (1.5.2). One tap switches, the Nursery takes two, a long press opens details. Tap the title to open the full card, for Edit and dimming.
   - Folded Scenes and Doors keep one round button per scene, lock and garage. **Tap twice** (any speed, within 4 seconds).
 - **Labels are in title case** (1.5): names, headings, buttons and states. Sentences (messages and hints) stay sentences. New names in `dashboard.json` must be written that way; a test checks it.
 - **A long press** on a lamp opens Home Assistant's own details (colour, history).
@@ -187,7 +187,7 @@ Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page. Pages
 | tablet | 768 to 1023 | 2 (the dock takes about 100 px) |
 | wide | from 1024 | 3, or 4 from 1240 at normal text size |
 
-Text and buttons go from 90 to 160% per device. Tablets start at 120%. Android on the kitchen tablet adds another 10%. Larger text can lower the number of columns. Home fits the kitchen tablet (1138 x 711) without scrolling at 120%.
+Text and buttons go from 90 to 160% per device and start at 100% on every screen (1.5.2; tablets started at 120% before). A device that already chose a size keeps it. Android on the kitchen tablet adds another 10%, which enlarges text without telling the layout, so nothing that must fit there may rely on the card's width in `em`. Larger text can lower the number of columns. A card is as tall as what it holds; only a chart grows to fill the screen (1.5.2).
 
 ## 9. Home Assistant's bar and sidebar
 
@@ -236,6 +236,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 **Rollback to 1.4.0** (tag `paper-v1.4.0`): `git checkout paper-v1.4.0 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui docs/paper-dashboard.md`, set the resource to `?v=1.4.0`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Saved layouts and favorites work in both.
 
 **Rollback to 1.3.1** (tag `paper-v1.3.1`): `git checkout paper-v1.3.1 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui`, set the resource to `?v=1.3.1`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Energy shows again; other choices are ignored.
+
+**Rollback to 1.5.1** (tag `paper-v1.5.1`): `git checkout paper-v1.5.1 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml`, set the resource to `?v=1.5.1`, save that `dashboard.json` to `paper-home`, reload the devices and commit.
 
 **Rollback to 1.2.1** (tag `paper-v1.2.1`)
 

@@ -1,7 +1,7 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.5.1';
+export const VERSION = '1.5.2';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -155,8 +155,8 @@ export const railWidth = (size) => Math.round(82 * Math.min(size, 1.2));
 /** Column widths apply only while the page has the columns they were made for. */
 export const columnWidths = (cols, widths) => cols.map((_, i) => `minmax(0, ${widths?.length === cols.length ? widths[i] : 1}fr)`).join(' ');
 export const SIZES = [0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
-/** Text and button size before anyone changes it: larger on tablets, which are used at arm's length. */
-export const sizeFor = (persona, coarse, shortSide) => ((persona === 'kiosk' || coarse) && shortSide >= 600 ? 1.2 : 1);
+/** Text and button size before anyone changes it: the same on every screen (the owner found 120% on the tablet crowded). */
+export const DEFAULT_SIZE = 1;
 export function stepSize(size, dir) {
   const i = SIZES.reduce((best, s, k) => (Math.abs(s - size) < Math.abs(SIZES[best] - size) ? k : best), 0);
   return SIZES[Math.max(0, Math.min(SIZES.length - 1, i + dir))];

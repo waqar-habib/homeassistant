@@ -1,3 +1,11 @@
+# UPDATE (2026-12-28 21:15 CST, Pi 5 Terminal): Paper 1.5.2 live; Lights design and shopping sync waiting on the owner
+
+**Done:** tablet spacing (D176): 100% text, cards as tall as their content, folded Favorites three to a row. Rule tests 42/42, browser checks 110 with no findings in Chromium and WebKit (CI), live suite 19/19. Note `docs/sessions/2026-12-28-paper-1.5.2.md`.
+**Pi 5:** no restart. Resource at `?v=1.5.2`, `paper-home` saved. **networkpi:** not touched.
+**Next step (resume point):** owner picks Lights design A (room list, recommended), B (lamp buttons) or C (room tiles), then build as 1.6.0. Owner answers I166 (shopping sync) and the tablet's Wi-Fi (I164).
+**Rollback:** tag `paper-v1.5.1`, steps in `docs/paper-dashboard.md`.
+**Blockers:** tablet not reachable from the Pi (I164). Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-28 18:35 CST, Pi 5 Terminal): Paper 1.5.1 live
 
 **Done:** compact Favorites (design A, D175), folded by default on phones. Rule tests 42/42, browser checks 110 with no findings in Chromium and WebKit (CI), live suite 19/19. Note `docs/sessions/2026-12-28-paper-1.5.0.md`.

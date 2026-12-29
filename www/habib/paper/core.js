@@ -1,7 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.5.2';
+export const VERSION = '1.5.3';
+import * as G from './grid.js?v=1.5.3';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -43,6 +44,7 @@ export function moduleEntities(id, c) {
   const room = id.startsWith('room:') && c.rooms.find((r) => r.id === id.slice(5) && !r.nursery);
   if (room) return { write: lamps(room), read: [] };
   if (id.startsWith('cam:')) return { write: [], read: c.cameras.filter((x) => x.id === id.slice(4)).map((x) => x.entity) };
+  if (id.startsWith('floor:')) return { write: c.climate.filter((t) => G.floorId(t) === id).map((t) => t.entity), read: [...c.climate.filter((t) => G.floorId(t) === id).map((t) => t.hold), c.outdoor_temp] };
   const nursery = c.rooms.find((r) => r.nursery);
   switch (id) {
     case 'date': return { write: [], read: [c.weather] };
@@ -74,7 +76,7 @@ export function moduleEntities(id, c) {
 }
 export function allModules(c) {
   return ['date', 'prayers', 'favorites', 'attention', 'scenes', 'lights', 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
-    'comfort', 'zones', 'climate24', 'garage', 'quiet', 'activity', ...(energySources(c).length ? ['energy_day', 'energy_week', 'energy_now'] : []), ...(c.litter ? ['litter'] : []), ...c.cameras.map((x) => `cam:${x.id}`),
+    'comfort', 'zones', 'climate24', 'garage', 'quiet', 'activity', ...(energySources(c).length ? ['energy_day', 'energy_week', 'energy_now'] : []), ...(c.litter ? ['litter'] : []), ...c.cameras.map((x) => `cam:${x.id}`), ...c.climate.map(G.floorId),
     ...(c.rooms.some((r) => r.nursery) ? ['nursery'] : []), 'system', ...c.rooms.filter((r) => !r.nursery).map((r) => `room:${r.id}`)];
 }
 export function allowedModules(c, persona) {
@@ -326,5 +328,11 @@ export function problemsIn(c) {
   for (const id of c.hidden_pages || []) if (!Object.values(c.personas).some((p) => (p.pages || []).slice(1).some((g) => g.id === id))) out.push(`"${id}" in hidden_pages is not a page that can be hidden`);
   const known = new Set(allModules(c));
   for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) for (const cols of Object.values(page.layout)) for (const id of cols.flat()) if (!known.has(id)) out.push(`${who}, ${page.id}: there is no card "${id}"`);
+  // A free page: every widget exists, lies inside the page and covers no other.
+  for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) {
+    if (!page.canvas) continue;
+    const ids = page.canvas.map((b) => b[0]), kept = G.readCanvas(page.canvas, (id) => known.has(id)), flat = kept.map((b) => [b.id, b.x, b.y, b.w, b.h].join());
+    page.canvas.forEach((b, i) => { if (!known.has(ids[i])) out.push(`${who}, ${page.id}: there is no card "${ids[i]}"`); else if (!flat.includes(b.join())) out.push(`${who}, ${page.id}: "${ids[i]}" does not fit where it is placed`); });
+  }
   return out;
 }

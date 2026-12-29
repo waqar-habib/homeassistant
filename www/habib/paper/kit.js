@@ -1,7 +1,7 @@
 // Shared pieces every card is built from. `p` is the Paper element (habib-paper.js).
 import { html, nothing, classMap, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.5.2';
-import { icon } from './icons.js?v=1.5.2';
+import * as K from './core.js?v=1.5.3';
+import { icon } from './icons.js?v=1.5.3';
 
 const HOLD_MS = 500, KEEP_MS = 900;
 export const deg = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');
@@ -14,7 +14,7 @@ export function head(p, title, side, { go, sub, mark } = {}) {
 }
 export function foldButton(p, title, shut = false) {
   const id = p.at;
-  return p.editing ? nothing : html`<button class="fold" data-fold=${id} aria-expanded=${!shut} aria-label="${title}: ${shut ? 'open' : 'fold'} this card" @click=${() => p.fold(id)}>${icon('chev')}</button>`;
+  return p.editing || p.bare ? nothing : html`<button class="fold" data-fold=${id} aria-expanded=${!shut} aria-label="${title}: ${shut ? 'open' : 'fold'} this card" @click=${() => p.fold(id)}>${icon('chev')}</button>`;
 }
 /** A folded card keeps its name and one line of news. */
 export function folded(p, id, title, brief = {}) {

@@ -1,13 +1,13 @@
 // Everything that opens over the page: a centred card with a blurred page behind it, or a bottom sheet on phones.
 import { html, nothing, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.5.2';
-import { icon } from './icons.js?v=1.5.2';
-import { chart, line, tile, seg, waiting } from './kit.js?v=1.5.2';
-import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.5.2';
-import { shot } from './cards/security.js?v=1.5.2';
+import * as K from './core.js?v=1.5.3';
+import { icon } from './icons.js?v=1.5.3';
+import { chart, line, tile, seg, waiting } from './kit.js?v=1.5.3';
+import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.5.3';
+import { shot } from './cards/security.js?v=1.5.3';
 
 const closer = (p) => html`<button class="round x" aria-label="Close" @click=${() => p.close()}>${icon('close')}</button>`;
-const BODY = { menu, find, look, favorites, choose, bell, zone };
+const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget };
 export function modal(p) {
   const s = p.sheet;
   return html`<dialog class=${s.kind} @close=${() => (p.sheet = null)} @click=${(e) => { if (e.target === e.currentTarget) p.close(); }}><div class="sheet">${BODY[s.kind](p, s)}</div></dialog>`;
@@ -17,7 +17,7 @@ function menu(p) {
   const act = (f) => () => { p.close(); f(); };
   return html`<div class="shead"><h2>Menu</h2>${closer(p)}</div><nav class="pages" aria-label="Pages">${p.pages.map((g) => html`<button data-page=${g.id} aria-current=${g.id === p.page ? 'page' : 'false'} @click=${act(() => p.go(g.id))}><span class="mark">${icon(g.icon)}</span>${g.title}</button>`)}</nav>
     <div class="cmds"><button data-tool="find" @click=${() => p.open({ kind: 'find' })}>${icon('search')}${p.canShop ? 'Find a Light, or Add to Shopping' : 'Find a Light'}</button>
-      <button data-tool="arrange" @click=${act(() => { p.editing = true; scrollTo(0, 0); })}>${icon('arrange')}Arrange This Page</button>
+      <button data-tool="arrange" @click=${act(() => p.arrange(true))}>${icon('arrange')}Arrange This Page</button>
       ${p.allPages.length > 1 ? html`<button data-tool="pages" @click=${() => p.open({ kind: 'choose' })}>${icon('book')}Show or Hide Pages</button>` : nothing}
       <button data-tool="look" @click=${() => p.open({ kind: 'look' })}>${icon('look')}Paper and Display</button>
       <button data-tool="habar" aria-pressed=${!!p.prefs.bar} @click=${act(() => p.setPref({ bar: !p.prefs.bar }))}>${icon('bar')}${p.prefs.bar ? 'Hide' : 'Show'} the Home Assistant Bar</button></div>`;
@@ -50,6 +50,17 @@ function favorites(p) {
     ${p.choices.map((g) => html`<h3 class="caps">${g.title}</h3>${g.items.map((x) => { const on = ids.includes(x.entity); return html`<div class="row"><button class="hit pick" role="switch" aria-checked=${on} data-pick=${x.entity} @click=${() => p.pickFavorites(on ? ids.filter((i) => i !== x.entity) : [...ids, x.entity])}><span class="mark">${icon(x.icon)}</span><span class="txt"><b>${x.name}</b>${x.note === 'All Lamps' ? html`<small>All Lamps</small>` : nothing}</span>${icon('star')}</button></div>`; })}`)}
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
+/** Everything that can stand on a free page: whole cards first, then single lamps and scenes by room. */
+function gallery(p) {
+  const on = (id) => p.boxes?.some((b) => b.id === id), cards = p.allowed.filter((id) => p.mayPlace(id)), rooms = cards.filter((id) => id.startsWith('room:'));
+  const row = (id, name, mark, note) => html`<button class="hit pick" role="switch" aria-checked=${!!on(id)} data-widget=${id} @click=${() => (on(id) ? p.saveCanvas(p.boxes.filter((b) => b.id !== id)) : p.addWidget(id))}>${mark ? html`<span class="mark">${icon(mark)}</span>` : nothing}<span class="txt"><b>${name}</b>${note ? html`<small>${note}</small>` : nothing}</span><i class="sw"></i></button>`;
+  return html`<div class="shead"><h2>Add a Widget</h2>${closer(p)}</div><p class="quiet">Tap to put it on the page or take it off. Then drag it where you want it.</p>
+    <h3 class="caps">Cards</h3><div class="shelf">${cards.filter((id) => !id.startsWith('room:')).map((id) => row(id, p.nameOf(id)))}</div>
+    <h3 class="caps">Whole Rooms, with Dimmers</h3><div class="shelf">${rooms.map((id) => row(id, p.nameOf(id), p.c.rooms.find((r) => `room:${r.id}` === id).icon))}</div>
+    ${p.choices.map((g) => html`<h3 class="caps">${g.title === 'Scenes' ? 'Single Scenes' : `${g.title}, One Button Each`}</h3><div class="shelf">${g.items.map((x) => row(`item:${x.entity}`, x.name, x.icon, x.note === 'All Lamps' ? 'All Lamps' : ''))}</div>`)}
+    <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
+}
+function widget(p, { id }) { return html`<h2 class="sr">${p.nameOf(id)}</h2><div class="solo">${p.whole(id)}</div>${closer(p)}`; }
 function choose(p) {
   const [first, ...rest] = p.allPages, on = (g) => p.pages.some((x) => x.id === g.id);
   const row = (g, text, sw) => html`<span class="mark">${icon(g.icon)}</span><span class="txt"><b>${g.title}</b><small>${text}</small></span>${sw}`;

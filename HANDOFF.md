@@ -4,7 +4,7 @@
 **Pi 5:** no restart. Resource at `?v=1.5.2`, `paper-home` saved. **networkpi:** not touched.
 **Next step (resume point):** owner picks Lights design A (room list, recommended), B (lamp buttons) or C (room tiles), then build as 1.6.0. Owner answers I166 (shopping sync) and the tablet's Wi-Fi (I164).
 **Rollback:** tag `paper-v1.5.1`, steps in `docs/paper-dashboard.md`.
-**Blockers:** tablet not reachable from the Pi (I164). Manual backup: permission classifier (I165).
+**Blockers:** tablet is away with the owner; screenshots work only on the house Wi-Fi (I164). Kiosk Satellite now uses the external URL. Manual backup: permission classifier (I165).
 
 # UPDATE (2026-12-28 18:35 CST, Pi 5 Terminal): Paper 1.5.1 live
 

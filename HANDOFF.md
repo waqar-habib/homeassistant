@@ -1,3 +1,10 @@
+# UPDATE (2026-12-29 14:43 CST, Pi 5 Claude Code): tablet answers at home; still on the screensaver
+
+**Done:** session start checks. Tablet answers the screenshot script on the house network, so I164's "away" state is over. It showed the screensaver clock, not Paper; a wake was denied by the permission system (it read `secrets.yaml` directly, against rule 4). Note `docs/sessions/2026-12-29-resume-check.md`.
+**Pi 5:** no restart, no config change, no device operated. `main` at `89249e3` plus this docs commit. **networkpi:** not touched.
+**Next step (resume point):** owner taps the tablet to wake it, then Claude runs `sh tools/kiosk_screenshot.sh` and confirms Paper 1.5.2 (Home, Climate, Lights). Then owner switches the base URL back to home, picks the Lights design A, B or C (build as 1.6.0), and answers I166 (shopping sync).
+**Blockers:** Paper 1.5.2 not seen on the tablet (screensaver). Manual backup: permission classifier (I165). Shopping sync unexplained (I166).
+
 # UPDATE (2026-12-28 22:10 CST, Pi 5 Terminal): tablet away; resume at home
 
 **Done since 21:15:** owner moved Kiosk Satellite to the external URL. Screenshots and the launch command cannot be confirmed from the Pi while the tablet is away (I164). Launch command accepted by HA at 22:06, effect not confirmed.

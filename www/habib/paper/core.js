@@ -1,7 +1,7 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -17,7 +17,7 @@ export function titleCase(text) {
 
 // ---------- folded cards ----------
 /** A phone starts with these folded to one line; larger screens start open. */
-export const PHONE_FOLDED = ['prayers', 'scenes', 'doors'];
+export const PHONE_FOLDED = ['prayers', 'favorites', 'scenes', 'doors'];
 /** `folded` and `opened` are what this device chose; without a choice the screen decides. */
 export function isShut(prefs, page, id, shell) {
   const key = `${page}/${id}`;
@@ -207,9 +207,9 @@ export const visiblePages = (c, persona, chosen) => { const all = c.personas[per
 /** Everything that can be a favorite, by room. Only what this person may already switch. */
 export function favoriteOptions(c, writable) {
   const groups = c.rooms.map((r) => ({ title: r.name, items: [
-    ...(r.lights.length > 1 ? [{ entity: r.group, name: r.name, note: 'All Lamps', icon: r.icon }] : []),
-    ...r.lights.map((l) => ({ entity: l.entity, name: l.name, note: r.name, icon: r.icon })),
-    ...(r.extras || []).map((x) => ({ entity: x.entity, name: x.name, note: r.name, icon: x.icon }))] }));
+    ...(r.lights.length > 1 ? [{ entity: r.group, name: r.name, short: `${r.short || r.name} All`, note: 'All Lamps', icon: r.icon }] : []),
+    ...r.lights.map((l) => ({ entity: l.entity, name: l.name, short: l.short, note: r.name, icon: r.icon })),
+    ...(r.extras || []).map((x) => ({ entity: x.entity, name: x.name, short: x.short, note: r.name, icon: x.icon }))] }));
   groups.push({ title: 'Scenes', items: c.scenes.map((s) => ({ ...s, note: 'Scene' })) });
   return groups.map((g) => ({ ...g, items: g.items.filter((x) => writable.has(x.entity)) })).filter((g) => g.items.length);
 }

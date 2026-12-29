@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.5.0",
+          "version": "1.5.1",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -276,38 +276,38 @@
           "lights_off": "scene.turn_off_lights",
           "rooms": [
             {
-              "id": "living_room",
+              "id": "living_room", "short": "Living",
               "name": "Living Room",
               "icon": "sofa",
               "group": "light.living_room_lights",
               "lights": [
-                {"entity": "light.living_room_floor_lamp", "name": "Floor Lamp"},
-                {"entity": "light.living_room_side_table", "name": "Side Table"},
-                {"entity": "light.living_room_console_lamp", "name": "Console"},
-                {"entity": "light.living_room_buffet", "name": "Buffet"}
+                {"entity": "light.living_room_floor_lamp", "name": "Floor Lamp", "short": "Living Floor"},
+                {"entity": "light.living_room_side_table", "name": "Side Table", "short": "Living Side"},
+                {"entity": "light.living_room_console_lamp", "name": "Console", "short": "Living Console"},
+                {"entity": "light.living_room_buffet", "name": "Buffet", "short": "Living Buffet"}
               ]
             },
-            {"id": "kitchen", "name": "Kitchen", "icon": "pot", "group": "light.kitchen_lights", "lights": [{"entity": "light.kitchen_ceiling", "name": "Ceiling"}]},
+            {"id": "kitchen", "name": "Kitchen", "icon": "pot", "group": "light.kitchen_lights", "lights": [{"entity": "light.kitchen_ceiling", "name": "Ceiling", "short": "Kitchen Ceiling"}]},
             {
               "id": "master_bedroom",
               "name": "Bedroom",
               "icon": "bed",
               "group": "light.master_bedroom_lights",
-              "lights": [{"entity": "light.master_bedroom_waqars_lamp", "name": "Waqar's Lamp"}, {"entity": "light.master_bedroom_mahams_lamp", "name": "Maham's Lamp"}, {"entity": "light.master_bedroom_dresser", "name": "Dresser"}]
+              "lights": [{"entity": "light.master_bedroom_waqars_lamp", "name": "Waqar's Lamp", "short": "Waqar's Lamp"}, {"entity": "light.master_bedroom_mahams_lamp", "name": "Maham's Lamp", "short": "Maham's Lamp"}, {"entity": "light.master_bedroom_dresser", "name": "Dresser", "short": "Bedroom Dresser"}]
             },
-            {"id": "game_room", "name": "Game Room", "icon": "gamepad", "group": "light.game_room_lights", "lights": [{"entity": "light.game_room_lamp", "name": "Lamp"}]},
-            {"id": "guest_room", "name": "Guest Room", "icon": "suitcase", "group": "light.guest_room_lights", "lights": [{"entity": "light.guest_room_nightstand", "name": "Nightstand"}]},
-            {"id": "study", "name": "Study", "icon": "desk", "group": "light.study_lights", "lights": [{"entity": "light.study_nightstand", "name": "Nightstand"}, {"entity": "light.study_floor_lamp", "name": "Floor Lamp"}]},
-            {"id": "outdoor", "name": "Outdoor", "icon": "tree", "group": "light.outdoor_lights", "lights": [{"entity": "light.outdoor_porch", "name": "Porch"}, {"entity": "light.outdoor_driveway", "name": "Driveway"}], "outdoor": true},
+            {"id": "game_room", "short": "Game", "name": "Game Room", "icon": "gamepad", "group": "light.game_room_lights", "lights": [{"entity": "light.game_room_lamp", "name": "Lamp", "short": "Game Lamp"}]},
+            {"id": "guest_room", "short": "Guest", "name": "Guest Room", "icon": "suitcase", "group": "light.guest_room_lights", "lights": [{"entity": "light.guest_room_nightstand", "name": "Nightstand", "short": "Guest Lamp"}]},
+            {"id": "study", "name": "Study", "icon": "desk", "group": "light.study_lights", "lights": [{"entity": "light.study_nightstand", "name": "Nightstand", "short": "Study Lamp"}, {"entity": "light.study_floor_lamp", "name": "Floor Lamp", "short": "Study Floor"}]},
+            {"id": "outdoor", "name": "Outdoor", "icon": "tree", "group": "light.outdoor_lights", "lights": [{"entity": "light.outdoor_porch", "name": "Porch", "short": "Outdoor Porch"}, {"entity": "light.outdoor_driveway", "name": "Driveway", "short": "Outdoor Drive"}], "outdoor": true},
             {
               "id": "nursery",
               "name": "Nursery",
               "icon": "crib",
               "group": "light.nursery_lights",
               "nursery": true,
-              "lights": [{"entity": "light.nursery_floor_lamp", "name": "Floor Lamp"}, {"entity": "light.nursery_changing_table", "name": "Changing Table"}, {"entity": "light.nursery_bookshelf", "name": "Bookshelf"}],
+              "lights": [{"entity": "light.nursery_floor_lamp", "name": "Floor Lamp", "short": "Nursery Floor"}, {"entity": "light.nursery_changing_table", "name": "Changing Table", "short": "Nursery Table"}, {"entity": "light.nursery_bookshelf", "name": "Bookshelf", "short": "Nursery Shelf"}],
               "extras": [
-                {"entity": "switch.nursery_hatch_brown_noise", "name": "Hatch Brown Noise", "icon": "speaker"},
+                {"entity": "switch.nursery_hatch_brown_noise", "name": "Hatch Brown Noise", "short": "Hatch Noise", "icon": "speaker"},
                 {"entity": "scene.story_time", "name": "Story Time", "icon": "book"},
                 {"entity": "switch.noor_s_bedtime", "name": "Noor's Bedtime", "icon": "moon", "note": "Turns every Nursery lamp off"}
               ]

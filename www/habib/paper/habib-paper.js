@@ -2,19 +2,19 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.5.0';
-import { styles } from './styles.js?v=1.5.0';
-import { icon } from './icons.js?v=1.5.0';
-import { folded, deg, countOn } from './kit.js?v=1.5.0';
-import { modal } from './modal-shell.js?v=1.5.0';
-import { toKwh, sum } from './data.js?v=1.5.0';
-import overview from './cards/overview.js?v=1.5.0';
-import rooms from './cards/rooms.js?v=1.5.0';
-import climate from './cards/climate.js?v=1.5.0';
-import energy from './cards/energy.js?v=1.5.0';
-import security, { Cameras } from './cards/security.js?v=1.5.0';
-import outside from './cards/outside.js?v=1.5.0';
-import house from './cards/house.js?v=1.5.0';
+import * as K from './core.js?v=1.5.1';
+import { styles } from './styles.js?v=1.5.1';
+import { icon } from './icons.js?v=1.5.1';
+import { folded, deg, countOn } from './kit.js?v=1.5.1';
+import { modal } from './modal-shell.js?v=1.5.1';
+import { toKwh, sum } from './data.js?v=1.5.1';
+import overview from './cards/overview.js?v=1.5.1';
+import rooms from './cards/rooms.js?v=1.5.1';
+import climate from './cards/climate.js?v=1.5.1';
+import energy from './cards/energy.js?v=1.5.1';
+import security, { Cameras } from './cards/security.js?v=1.5.1';
+import outside from './cards/outside.js?v=1.5.1';
+import house from './cards/house.js?v=1.5.1';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';

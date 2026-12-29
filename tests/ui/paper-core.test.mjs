@@ -258,13 +258,13 @@ test('every name in the settings file is in title case', () => {
   walk(cfg, '');
   assert.deepEqual(bad, []);
 });
-test('a phone starts with prayer times, scenes and doors folded; larger screens do not', () => {
-  for (const id of ['prayers', 'scenes', 'doors']) {
+test('a phone starts with prayer times, favorites, scenes and doors folded; larger screens do not', () => {
+  for (const id of ['prayers', 'favorites', 'scenes', 'doors']) {
     assert.equal(K.isShut({}, 'today', id, 'phone'), true, id);
     assert.equal(K.isShut({}, 'today', id, 'tablet'), false, id);
     assert.equal(K.isShut({}, 'today', id, 'wide'), false, id);
   }
-  assert.equal(K.isShut({}, 'today', 'favorites', 'phone'), false);
+  assert.equal(K.isShut({}, 'today', 'climate', 'phone'), false);
 });
 test('a fold or an unfold is remembered over the default', () => {
   let prefs = {};
@@ -279,4 +279,14 @@ test('a fold or an unfold is remembered over the default', () => {
 });
 test('scenes are called Scenes', () => {
   assert.deepEqual(K.favoriteOptions(cfg, policy('admin').writable).at(-1).title, 'Scenes');
+});
+test('every possible favorite has a short name that fits under a round button', () => {
+  const items = K.favoriteOptions(cfg, policy('admin').writable).flatMap((g) => g.items);
+  assert.ok(items.length > 20);
+  for (const x of items) {
+    const words = (x.short || x.name).split(' ');
+    assert.ok(words.length <= 2 && words.every((w) => w.length <= 8), `${x.entity}: ${x.short || x.name}`);
+  }
+  const shorts = items.map((x) => x.short || x.name);
+  assert.equal(new Set(shorts).size, shorts.length, 'no two favorites read the same');
 });

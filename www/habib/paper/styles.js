@@ -231,16 +231,11 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .app.docked:not([data-shell='phone']) { padding-right: calc(82px * min(var(--s), 1.2) + env(safe-area-inset-right, 0px)); }
 .app.docked[data-shell='phone'] .note { bottom: calc(92px * min(var(--s), 1.2) + env(safe-area-inset-bottom, 0px)); }
 
-/* ---- pages that fill the screen (the kitchen tablet): banded columns, widgets, no scrolling ---- */
-:host { --band-a: rgba(255, 255, 255, .5); --band-b: rgba(112, 90, 56, .2); --band-line: rgba(255, 255, 255, .5); } :host([look='night']) { --band-a: rgba(255, 240, 220, .06); --band-b: rgba(0, 0, 0, .34); --band-line: rgba(255, 238, 214, .05); }
+/* ---- pages that fill the screen (the kitchen tablet): widgets in three shades, no scrolling ---- */
 .app.fixed { height: calc(100vh - var(--top, 0px)); height: calc(100dvh - var(--top, 0px)); min-height: 0; overflow: hidden; }
 .app.fixed .title { flex: 0 0 auto; display: flex; align-items: baseline; gap: 14px; } .app.fixed .pills { margin-left: auto; }
 .app.fixed .board { flex: 1 1 0; min-height: 0; margin: calc(var(--gap) / 2) calc(var(--gap) / 2) 2px; grid-template-rows: minmax(0, 1fr); font-size: calc(1em * var(--k, 1)); }
-.fixed .col { position: relative; isolation: isolate; min-height: 0; } .fixed .col > article { flex: none; }
-.fixed .col::before, .bands i { content: ''; background: var(--band-a); box-shadow: inset 0 0 0 1px var(--band-line); } .fixed .col::before { position: absolute; z-index: -1; inset: calc(var(--gap) / -2); }
-.fixed .col:nth-child(even)::before, .bands i:nth-child(even) { background: var(--band-b); }
-.fixed .col:first-child::before, .bands i:first-child { border-radius: 27px 0 0 27px; } .fixed .col:last-child::before, .bands i:last-child { border-radius: 0 27px 27px 0; }
-.bands { position: absolute; inset: calc(var(--gap) / -2); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.fixed .col { position: relative; min-height: 0; } .fixed .col > article { flex: none; }
 .app.fixed .board.canvas { grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); font-size: inherit; }
 /* more than the page can hold, even with the smallest text: every card gives up a little and offers the rest */
 .board.tight .col > article { flex: 0 1 auto; min-height: 84px; overflow: hidden; }
@@ -255,6 +250,16 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 :host([kiosk]) .fit.item { padding: 0; } .fit.item { padding: 0; background: none; box-shadow: none; border-radius: var(--radius-t); } .fit.item > .tile { flex: 1 0 auto; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .fit.item > .tile .hit { flex: 1; min-height: calc(62px * var(--s)); padding: 9px 12px; }
 .fit.item > .tile.is-on { background: var(--raised); } .fit.item > .tile.is-armed { box-shadow: inset 0 0 0 2px var(--alert), var(--lift); }
 .rest { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 74px; display: grid; justify-items: center; align-content: end; padding-bottom: 9px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--card-solid) 52%); color: var(--accent-ink); font-weight: 600; font-size: .95em; }
+/* light, medium, dark (grid.js, shades). Each shade brings the inks that stay readable on it. */
+.fixed article[data-shade] { background: var(--card); } .fixed article.item[data-shade] { background: none; } .fixed article[data-shade] .rest { background: linear-gradient(transparent, var(--card) 52%); }
+.board:not(.edits) .item > .tile { transition: box-shadow .2s; } .edits article[data-shade], .edits article[data-shade] > .tile { transition: background-color .25s; } @media (prefers-reduced-motion: reduce) { .edits article[data-shade], .edits article[data-shade] > .tile { transition: none; } }
+article[data-shade='0'] { --card: #fffefb; --tile: #f5f1e9; --rim: #ffffff; }
+article[data-shade='1'] { --card: #e4d8c3; --tile: rgba(255, 253, 248, .5); --rim: rgba(255, 255, 255, .5); --ink-2: #51493d; --ink-3: #857b6b; --accent-ink: #64481f; --cool: #245068; --heat: #86371a; --good: #356046; --good-ink: #28543a; --alert: #8c2817; }
+article[data-shade='2'] { --card: #c6b18d; --tile: rgba(255, 252, 244, .42); --rim: rgba(255, 255, 255, .34); --ink-2: #3d362b; --ink-3: #6f624d; --accent: #6a4c22; --accent-ink: #4a3212; --cool: #173f55; --heat: #6d2810; --good: #22482f; --good-ink: #1d432b; --alert: #741b0c; --line: rgba(60, 44, 20, .24); --track: rgba(60, 44, 20, .07); }
+:host([look='night']) article[data-shade='0'] { --card: #473d34; --tile: rgba(255, 244, 228, .08); --rim: rgba(255, 238, 214, .16); --raised: #5f5144; --ink-2: #d6cab9; --ink-3: #95897a; --accent-ink: #e6c48e; --good-ink: #abd6b9; --heat: #f7b89b; --cool: #99c6dd; --alert: #f7ad9a; --line: rgba(255, 238, 214, .17); }
+:host([look='night']) article[data-shade='1'] { --card: #2f2822; --tile: rgba(255, 244, 228, .06); --rim: rgba(255, 238, 214, .1); --raised: #54483d; --ink-2: #c4b8a7; --ink-3: #83786a; --accent-ink: #dcb67c; --good: #7fae90; --good-ink: #9fcbad; --heat: #e9956f; --cool: #86b8d1; --alert: #f29c86; }
+:host([look='night']) article[data-shade='2'] { --card: #0d0b09; --tile: rgba(255, 244, 228, .07); --rim: rgba(255, 238, 214, .12); --ink-2: #bdb1a0; --ink-3: #7a6f61; --accent: #c39a5c; --accent-ink: #dcb67c; --good: #7fae90; --good-ink: #9fcbad; --heat: #e9956f; --cool: #86b8d1; --alert: #f29c86; --line: rgba(255, 238, 214, .13); --track: rgba(255, 240, 220, .1); }
+@media (prefers-contrast: more) { .fixed article[data-shade] { --ink-2: var(--ink); --line: var(--ink-3); } }
 .read { font: 400 2.05em/1 var(--sans); letter-spacing: -.03em; min-width: var(--tap); min-height: var(--tap); text-align: right; margin: -6px 0; font-variant-numeric: tabular-nums; }
 /* the same card set closer together: a dimmer without its bulb, a tile with its words beside the icon */
 .dense .tiles { gap: 8px; } .dense .tiles + .tiles { margin-top: 8px; padding-top: 8px; } .dense .dims .mark { display: none; } .dense .tile.dims .hit { min-height: 40px; padding: 8px 12px 0; grid-template-columns: minmax(0, 1fr) auto; } .dense .dims .txt { grid-column: 1; grid-row: 1; } .dense .dims .word { grid-column: 2; } .dense .dims .slide { margin-top: -6px; }

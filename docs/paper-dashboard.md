@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.5.3)
+# Paper dashboard, end to end (`/paper-home`, version 1.5.4)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -47,7 +47,7 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 The tablet has its own page rules (`"fixed": true` in its settings). Phones, the iPad and computers are unchanged.
 
 - **Every page is exactly as tall as the screen and never scrolls.** Status pills, Menu and the dock are the same on every page, in the same place.
-- **Columns are banded:** light, darker, light, behind the cards. Night has its own shades.
+- **Widgets come in three shades** (1.5.4): light, medium and dark, so that widgets next to each other differ. The page behind them is one background. The place decides, not the widget, so shades are chosen again when a widget is dropped; while it is dragged they all stay. Cameras are pictures and have none. A single button that is on stays bright. Only a page that three shades cannot solve keeps one short edge with equal neighbours.
 - **Favorites** is a page of its own, after Home, and starts blank. Add a Widget offers cards, whole rooms, and single lamps, rooms and scenes as one button each.
 - **Every card is a widget.** The Arrange button in the dock works on every page: drag to move, pull the bronze corner to resize, x to remove. A frame shows where it lands; red means there is no room. Dropped on one other widget, the two change places. With a keyboard: arrows move, Shift and arrows resize.
 - **Upstairs and Downstairs are two widgets.** From 9 rows tall they add the last 24 hours.
@@ -64,7 +64,7 @@ Lovelace dashboard "paper-home" (storage mode)          resource: /local/habib/p
        ├ habib-paper.js     shell: HA connection, saved choices, pages, header, every service call
        ├ core.js            rules without DOM: people, permissions, safety, layouts, prayer times
        ├ data.js            history and statistics: loading and parsing
-       ├ grid.js            the tablet's free pages: placing widgets, without DOM
+       ├ grid.js            the tablet's free pages: placing widgets and choosing their shades, without DOM
        ├ board.js           the tablet's free pages: drawing, dragging, text that fits
        ├ kit.js             shared parts: head, tile, slider, segments, hold button
        ├ modal-shell.js     dialogs: menu, find, display, favorites, doorbell, floor chart
@@ -194,8 +194,10 @@ Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page. Pages
 | Card | `#f7f5f0`, 82% | `#231f1c` |
 | On (icons) / on (buttons with text) | `#b0915f` / `#8a6a3c` | `#b98f52` / `#c39a5c` |
 | Main button | `#2d2823` | `#efe6d8` |
+| Tablet widgets: light, medium, dark | `#fffefb` `#e4d8c3` `#c6b18d` | `#473d34` `#2f2822` `#0d0b09` |
 | Heat, cool, good, alert | `#9c4322 #2f6480 #4c7a5e #a3301c` | lighter versions |
 
+- Each tablet shade brings its own text, heat, cool, good and alert colours (`styles.js`, `data-shade`), so words stay above 4.5:1. The browser test measures it. Change a shade and its inks together.
 - Radii: 22 card, 15 tile, 999 pill. Hanken Grotesk everywhere; the serif only for the large date. Numbers are tabular.
 - Buttons with white text use a darker bronze than the mockups: the lighter one is below the 4.5:1 contrast limit.
 - Bronze is on, green is secure, red asks or warns. There is always a word next to the colour.
@@ -255,6 +257,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 **Rollback to 1.4.0** (tag `paper-v1.4.0`): `git checkout paper-v1.4.0 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui docs/paper-dashboard.md`, set the resource to `?v=1.4.0`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Saved layouts and favorites work in both.
 
 **Rollback to 1.3.1** (tag `paper-v1.3.1`): `git checkout paper-v1.3.1 -- www/habib/paper dashboards/paper tests/ha/suites/paper.yaml tests/ui`, set the resource to `?v=1.3.1`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Energy shows again; other choices are ignored.
+
+**Rollback to 1.5.3** (tag `paper-v1.5.3`, banded columns instead of shades): `git checkout paper-v1.5.3 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml`, set the resource to `?v=1.5.3`, save that `dashboard.json` to `paper-home`, reload the devices and commit. Arranged pages work in both.
 
 **Rollback to 1.5.2** (tag `paper-v1.5.2`): `git checkout paper-v1.5.2 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml tools/paper_check.py`, `git rm -q --cached --ignore-unmatch www/habib/paper/grid.js www/habib/paper/board.js tests/ui/paper-grid.test.mjs`, set the resource to `?v=1.5.2`, save that `dashboard.json` to `paper-home`, reload the devices and commit. Free pages stay stored and are ignored.
 

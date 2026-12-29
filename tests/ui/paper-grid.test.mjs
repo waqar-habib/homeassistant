@@ -72,6 +72,26 @@ test('a widget placed badly in the settings file is refused by name', () => {
   page.canvas = [['shopping', 0, 0, 4, 10], ['family', 0, 5, 4, 7], ['ghost', 8, 0, 4, 6]];
   assert.deepEqual(K.problemsIn(bad), ['kiosk, house: "family" does not fit where it is placed', 'kiosk, house: there is no card "ghost"']);
 });
+// ---------- shades (1.5.4) ----------
+const px = (list) => list.map((b) => ({ id: b.id, l: b.x * 88, t: b.y * 27, r: (b.x + b.w) * 88 - 11, b: (b.y + b.h) * 27 - 11 }));
+const clash = (list) => { const s = G.shades(px(list), 40); return list.flatMap((a, i) => list.slice(i + 1).filter((b) => { const x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return ((x > 0 && y === 0) || (y > 0 && x === 0)) && s[a.id] === s[b.id]; }).map((b) => `${a.id}/${b.id}`)); };
+test('Home has the shades the owner chose: light, medium, light; dark; light, medium, light', () => {
+  const home = [box('date', 0, 0, 4, 6), box('prayers', 0, 6, 4, 12), box('doors', 0, 18, 4, 6), box('favorites', 4, 0, 4, 14), box('scenes', 8, 0, 4, 7), box('floor:upstairs', 8, 7, 4, 5), box('floor:downstairs', 8, 12, 4, 5)];
+  assert.deepEqual(G.shades(px(home), 40), { date: 0, prayers: 1, doors: 0, favorites: 2, scenes: 0, 'floor:upstairs': 1, 'floor:downstairs': 0 });
+  assert.deepEqual(G.shades(px([...home].reverse()), 40), G.shades(px(home), 40), 'the order in the list does not matter');
+  assert.deepEqual(G.shades([], 40), {});
+});
+test('no two widgets that touch share a shade on any standard page of the tablet', () => {
+  for (const g of cfg.personas.kiosk.pages.filter((x) => x.canvas?.length)) assert.deepEqual(clash(G.readCanvas(g.canvas, any).filter((b) => !b.id.startsWith('cam:'))), [], g.id);
+});
+test('where three shades cannot do it, only the shortest shared edge keeps one shade, and a full page stays quick', () => {
+  const four = [box('a', 0, 0, 12, 6), box('b', 0, 6, 6, 12), box('c', 6, 6, 6, 12), box('d', 0, 18, 12, 6)], wheel = [box('n', 0, 0, 9, 4), box('e', 9, 0, 3, 20), box('s', 3, 20, 9, 4), box('w', 0, 4, 3, 20), box('m', 3, 4, 6, 16)];
+  assert.deepEqual(clash(four), []); assert.deepEqual(clash(wheel), []);
+  const tight = [box('top', 0, 0, 12, 4), box('left', 0, 4, 4, 20), box('mid', 4, 4, 4, 4), box('right', 8, 4, 4, 20), box('low', 4, 8, 4, 16)];
+  assert.ok(clash(tight).length <= 1);
+  const full = Array.from({ length: 48 }, (_, i) => box(`i${i}`, (i % 6) * 2, Math.floor(i / 6) * 3, 2, 3)), t = performance.now();
+  assert.deepEqual(clash(full), []); assert.ok(performance.now() - t < 500);
+});
 test('text sizes run from large to the smallest that can be read', () => {
   assert.deepEqual(G.scales(1, 1.1), [1.1, 1.05, 1, .95, .9, .85]);
   assert.equal(G.scales(1.6, 1).at(-1), .85);

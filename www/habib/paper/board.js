@@ -1,9 +1,9 @@
 // The tablet's page: it always fills the screen and never scrolls. Widgets on a free canvas, moving and resizing them, and text that fits its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.5.3';
-import { icon } from './icons.js?v=1.5.3';
+import * as G from './grid.js?v=1.5.4';
+import { icon } from './icons.js?v=1.5.4';
 
-const GROW = { item: 1.35 }, GROW_CARD = 1.1;
+const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const kind = (id) => id.split(':')[0];
 const area = (b) => `grid-area:${b.y + 1}/${b.x + 1}/span ${b.h}/span ${b.w}`;
 const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -11,7 +11,6 @@ const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDo
 export function canvas(p, boxes, turn) {
   const { lift } = p, edit = p.editing;
   return html`<main class="board canvas ${turn ? 'turn' : ''} ${edit ? 'edits' : ''}" style="--cols:${G.COLS};--rows:${G.ROWS}">
-    <div class="bands" aria-hidden="true">${Array.from({ length: G.BANDS }, () => html`<i></i>`)}</div>
     ${edit && lift ? html`<div class="ghost ${lift.ok ? '' : 'bad'}" style=${area(lift.cell)}></div>` : nothing}
     ${repeat(boxes, (b) => b.id, (b) => {
       const on = edit && lift?.id === b.id, title = p.nameOf(b.id);
@@ -66,6 +65,14 @@ export function snapshot(p) {
   if (!board) return [];
   const gap = parseFloat(getComputedStyle(board).columnGap) || 0;
   return G.fromColumns([...board.querySelectorAll('.col')].map((col) => [...col.querySelectorAll('[data-module]')].map((a) => ({ id: a.dataset.module, height: a.getBoundingClientRect().height }))), board.clientHeight, gap);
+}
+
+/** Gives every widget its shade, on a free page and on a page of columns. While one is dragged they all keep theirs. A camera is a picture and has none. */
+export function shade(p) {
+  if (!p.fixed || p.lift) return;
+  const all = [...p.renderRoot.querySelectorAll('.board article[data-module]:not([data-module^="cam:"])')], boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left), t: p1(r.top), r: p1(r.right), b: p1(r.bottom) }; }), key = JSON.stringify(boxes);
+  if (p._shadeKey !== key) { p._shadeKey = key; p._shades = G.shades(boxes, NEAR); }
+  for (const el of all) { const s = String(p._shades[el.dataset.module]); if (el.dataset.shade !== s) el.dataset.shade = s; }
 }
 
 /** Finds the largest text that fits. On a canvas every widget has its own size; a page of columns shares one, so it reads as one page. */

@@ -2,21 +2,21 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.5.3';
-import { styles } from './styles.js?v=1.5.3';
-import { icon } from './icons.js?v=1.5.3';
-import { folded, deg, countOn } from './kit.js?v=1.5.3';
-import { modal } from './modal-shell.js?v=1.5.3';
-import { canvas, snapshot, Fit } from './board.js?v=1.5.3';
-import * as G from './grid.js?v=1.5.3';
-import { toKwh, sum } from './data.js?v=1.5.3';
-import overview from './cards/overview.js?v=1.5.3';
-import rooms from './cards/rooms.js?v=1.5.3';
-import climate from './cards/climate.js?v=1.5.3';
-import energy from './cards/energy.js?v=1.5.3';
-import security, { Cameras } from './cards/security.js?v=1.5.3';
-import outside from './cards/outside.js?v=1.5.3';
-import house from './cards/house.js?v=1.5.3';
+import * as K from './core.js?v=1.5.4';
+import { styles } from './styles.js?v=1.5.4';
+import { icon } from './icons.js?v=1.5.4';
+import { folded, deg, countOn } from './kit.js?v=1.5.4';
+import { modal } from './modal-shell.js?v=1.5.4';
+import { canvas, snapshot, shade, Fit } from './board.js?v=1.5.4';
+import * as G from './grid.js?v=1.5.4';
+import { toKwh, sum } from './data.js?v=1.5.4';
+import overview from './cards/overview.js?v=1.5.4';
+import rooms from './cards/rooms.js?v=1.5.4';
+import climate from './cards/climate.js?v=1.5.4';
+import energy from './cards/energy.js?v=1.5.4';
+import security, { Cameras } from './cards/security.js?v=1.5.4';
+import outside from './cards/outside.js?v=1.5.4';
+import house from './cards/house.js?v=1.5.4';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
@@ -350,7 +350,7 @@ class HabibPaper extends LitElement {
     }
     this._frame(this.isConnected);
     this._chrome(this.isConnected);
-    if (this.isConnected) this.fit.run();
+    if (this.isConnected) { this.fit.run(); shade(this); }
     // A camera without still pictures starts by itself when the Security page or the doorbell opens, once per visit.
     const bell = this.sheet?.kind === 'bell', cams = bell ? [this.bellCamera] : this.page === 'security' && !this.editing ? this.c?.cameras.filter((x) => x.live_only && this.renderRoot.querySelector(`[data-camera="${x.entity}"]`)) || [] : [], visit = cams.length ? `${this.page}|${bell}` : null;
     if (visit !== this._visit) { this._visit = visit; cams.forEach((x) => this.cams.play(x)); }

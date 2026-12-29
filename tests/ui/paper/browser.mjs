@@ -81,7 +81,7 @@ const dead = () => [...card.shadowRoot.querySelectorAll('.board .paper:not(.fit)
   const tall = [...c.querySelectorAll('.taps button, .salah li')].map((e) => e.getBoundingClientRect().height);
   return [...(spare > 24 ? [`${c.dataset.module}: ${Math.round(spare)}px of empty card`] : []), ...(tall.some((h) => h > 54) ? [`${c.dataset.module}: rows ${Math.round(Math.max(...tall))}px tall`] : [])];
 });
-/** The tablet: the page is as tall as the screen, columns are banded, and a widget ends inside its box or says that there is more. */
+/** The tablet: the page is as tall as the screen, neighbouring widgets differ in shade, and a widget ends inside its box or says that there is more. */
 const filled = () => {
   const r = card.shadowRoot, app = r.querySelector('.app.fixed'), bad = [];
   if (!app) return ['the page does not fill the screen'];
@@ -93,8 +93,20 @@ const filled = () => {
     if (!more && low > b.bottom + 1) bad.push(`${id}: ${Math.round(low - b.bottom)}px is cut off without a word`);
   }
   for (const [i, a] of cards.entries()) for (const z of cards.slice(i + 1)) { const p = a.getBoundingClientRect(), q = z.getBoundingClientRect(); if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) bad.push(`${a.dataset.module} covers ${z.dataset.module}`); }
-  const shades = board.matches('.canvas') ? [...r.querySelectorAll('.bands i')].map((e) => getComputedStyle(e).backgroundColor) : [...r.querySelectorAll('.col')].map((e) => getComputedStyle(e, '::before').backgroundColor);
-  if (shades.length < 2 || shades.some((s, i) => i && s === shades[i - 1]) || (shades[2] && shades[2] !== shades[0])) bad.push(`the columns are not banded: ${shades.join(' ')}`);
+  // Neighbours have different shades, the page behind them is one background, and the text stays readable on every shade.
+  const own = cards.filter((c) => !c.dataset.module.startsWith('cam:')), fill = (c) => getComputedStyle(c.matches('.item') ? c.querySelector('.tile') : c).backgroundColor, tones = new Map();
+  for (const c of own) { if (!/^[012]$/.test(c.dataset.shade || '')) bad.push(`${c.dataset.module} has no shade`); if (!c.querySelector(':scope > .tile.is-on')) tones.set(c.dataset.shade, (tones.get(c.dataset.shade) || new Set()).add(fill(c))); }
+  if ([...tones.values()].some((t) => t.size > 1) || new Set([...tones.values()].flatMap((t) => [...t])).size !== tones.size) bad.push(`shades are mixed up: ${[...tones].map(([k, t]) => `${k}=${[...t]}`)}`);
+  for (const [i, a] of own.entries()) for (const z of own.slice(i + 1)) { const p = a.getBoundingClientRect(), q = z.getBoundingClientRect(), x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (((x > 5 && y > -20) || (y > 5 && x > -20)) && a.dataset.shade === z.dataset.shade) bad.push(`${a.dataset.module} and ${z.dataset.module} touch in the same shade`); }
+  if (r.querySelector('.bands') || [...r.querySelectorAll('.col')].some((e) => getComputedStyle(e, '::before').content !== 'none')) bad.push('the page still has banded columns');
+  const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  for (const c of own) for (const e of c.querySelectorAll('*')) {      // see-through layers are added up here, the general check looks at solid ones only
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !e.getBoundingClientRect().width || e.closest('.sr, svg, .is-wait')) continue;
+    const layers = []; for (let n = e; n; n = n === c ? null : n.parentElement) { const v = rgb(getComputedStyle(n).backgroundColor); if (v[3] !== 0) layers.unshift(v); if (v.length === 3) break; }
+    if (!layers.length || layers[0].length !== 3) continue;
+    const bg = layers.reduce((was, v) => was.map((x, i) => x * (1 - (v[3] ?? 1)) + v[i] * (v[3] ?? 1)), [0, 0, 0]), k = lum(rgb(getComputedStyle(e).color)), l = lum(bg), ratio = (Math.max(k, l) + .05) / (Math.min(k, l) + .05);
+    if (ratio < 4.5) bad.push(`contrast ${ratio.toFixed(2)} on shade ${c.dataset.shade}: ${e.textContent.trim().slice(0, 24)}`);
+  }
   return bad;
 };
 /** The dock floats over the page: it may cover nothing that cannot be scrolled clear of it. */
@@ -111,7 +123,7 @@ for (const [name, size, user, page, o = {}] of shots) {
   const { p, errors, close } = await open(size, user, page, o);
   const bad = await p.evaluate(audit, 40);
   const over = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-  if (user === T) bad.push(...await p.evaluate(filled)); else if (await p.evaluate(() => !!card.shadowRoot.querySelector('.fixed, .bands, .slot'))) bad.push('the tablet layout reached another device');
+  if (user === T) bad.push(...await p.evaluate(filled)); else if (await p.evaluate(() => !!card.shadowRoot.querySelector('.fixed, .slot, [data-shade]'))) bad.push('the tablet layout reached another device');
   if (await p.evaluate(() => [...card.shadowRoot.querySelectorAll('input[type=range]')].some((e) => e.getBoundingClientRect().height < 44))) bad.push('a dimmer is less than 44px high');
   const covered = await p.evaluate(clear); if (covered) bad.push(covered);
   if (size[0] >= 768 && !o.prefs?.size && !o.look) bad.push(...await p.evaluate(dead));
@@ -254,6 +266,7 @@ if (!only || /act/.test(only)) {
   await start(PAD, T, 'today', { query: '&zoom=1.1' });
   check(await count('[data-module="floor:upstairs"]') === 1 && await count('[data-module="floor:downstairs"]') === 1 && await count('[data-module=climate]') === 0, 'Upstairs and Downstairs are widgets of their own on Home');
   await tap('[data-module="floor:upstairs"] [data-step="low+"]'); await pause(1400); check((await p.evaluate(() => window.calls)).map((c) => `${c.entity_id} ${c.target_temp_low}`).join() === 'climate.upstairs 68', 'and each steers its own floor only'); await clear();
+  const left = 60 - new Date().getSeconds(); if (left < 15) await pause(left * 1000 + 500);   // the pills hold the clock: a new minute halfway would look like a difference
   const bars = {}; for (const id of ['today', 'favorites', 'climate', 'rooms', 'security', 'outside', 'house']) { await tap(`.rail [data-tab=${id}]`); await pause(350); bars[id] = await p.evaluate(() => { const at = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(); }, r = card.shadowRoot; return [...r.querySelectorAll('.pills .chip, .nav .chip, .rail, .rail .tabs, .rail .add')].map((e) => `${e.textContent.replace(/\s+/g, ' ').trim()} ${at(e)}`).join('|'); }); }
   check(new Set(Object.values(bars)).size === 1, 'the status pills and the dock are the same, in the same place, on every page');
   await tap('.rail [data-tab=favorites]'); await pause(350); check(await count('.slot') === 0 && await count('[data-start]') === 1, 'Favorites starts as a blank page');
@@ -275,11 +288,14 @@ if (!only || /act/.test(only)) {
   await tap('[data-rest=shopping]'); await pause(300); check(await p.locator('dialog.widget .tick').count() === 3 && await p.locator('dialog.widget .entry input').count() === 1, 'Show All opens the whole card'); await pic('show-all'); check((await p.evaluate(audit, 40)).length === 0, 'and it passes the layout checks'); await p.keyboard.press('Escape'); await pause(100);
   await p.locator('[data-module=prayers] time').first().click(); await pause(300); check(await p.locator('dialog.widget .salah li').count() === 5, 'a tap on the small prayer widget opens all five'); await p.keyboard.press('Escape'); await pause(100);
   const LOCK2 = '[data-module=doors] [data-hold="lock.living_room_front_door"]'; await press(LOCK2, 120); check((await calls()).length === 0, 'the lock on a widget still has to be held'); await press(LOCK2, 1150); check(same(await calls(), ['lock.unlock lock.living_room_front_door']), 'and unlocks when it is'); await clear();
-  await p.evaluate(() => card.arrange(true)); await pause(100); await tap('.rail [data-tab=climate]'); await pause(400); check(await count('.cover') === 0, 'changing page ends arranging'); await end();
+  await p.evaluate(() => card.arrange(true)); await pause(100); await tap('.rail [data-tab=climate]'); await pause(400); check(await count('.cover') === 0, 'changing page ends arranging'); check(await p.evaluate(() => [...card.shadowRoot.querySelectorAll('.board article:not([data-module^="cam:"])')].every((e) => e.dataset.shade)), 'and the next page has its shades'); await end();
 
   await start(PAD, T, 'today', { query: `&zoom=1.1${HOME10}` }); const order = () => p.evaluate(() => [...card.shadowRoot.querySelectorAll('[data-module]')].map((e) => e.dataset.module).sort().join()), home0 = await order();
   await tap('[data-dock=arrange]'); await pause(300); check(await order() === home0 && !(await stored('today')), 'arranging Home starts from what is there and saves nothing yet'); await pic('arrange-home'); await tap('[data-done]'); await pause(200); check(await count('.col') === 3, 'Done without a change leaves Home as it was');
-  await tap('[data-dock=arrange]'); await pause(200); await drag('[data-move="floor:downstairs"]', 0, 3); await pause(900); check((await stored('today'))?.length === 7, 'a move on Home is saved'); await tap('[data-reset]'); await pause(900); check(await count('.col') === 3 && !(await stored('today')), 'and Home can be put back'); await end();
+  const tones = () => p.evaluate(() => Object.fromEntries([...card.shadowRoot.querySelectorAll('[data-shade]')].map((e) => [e.dataset.module, e.dataset.shade])));
+  check(same(await tones(), { date: '0', prayers: '1', doors: '0', favorites: '2', scenes: '0', 'floor:upstairs': '1', 'floor:downstairs': '0' }), 'Home has the shades the owner chose');
+  await tap('[data-dock=arrange]'); await pause(200); const held = await p.locator('[data-move="floor:upstairs"]').boundingBox(), [, step] = await cell(), first = await tones(); await p.mouse.move(held.x + 90, held.y + 40); await p.mouse.down(); await p.mouse.move(held.x + 90, held.y + 40 + 3 * step, { steps: 4 }); await pause(80); check(same(await tones(), first), 'shades stay while a widget is dragged'); await p.mouse.move(held.x + 90, held.y + 40, { steps: 3 }); await p.mouse.up(); await pause(80);
+  await drag('[data-move="floor:downstairs"]', 0, 3); await pause(900); check((await stored('today'))?.length === 7, 'a move on Home is saved'); await tap('[data-reset]'); await pause(900); check(await count('.col') === 3 && !(await stored('today')), 'and Home can be put back'); await end();
 }
 await browser.close(); server.close();
 await writeFile(`${out}/findings.txt`, findings.join('\n'));

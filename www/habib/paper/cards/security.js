@@ -1,9 +1,9 @@
 // Security: doors, cameras (a still first, live on tap), the state of the house and what happened today.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.3';
-import { icon } from '../icons.js?v=1.5.3';
-import { head, folded, foldButton, quick, line, doorButton, waiting, quiet } from '../kit.js?v=1.5.3';
-import { loadActivity } from '../data.js?v=1.5.3';
+import * as K from '../core.js?v=1.5.4';
+import { icon } from '../icons.js?v=1.5.4';
+import { head, folded, foldButton, quick, line, doorButton, waiting, quiet } from '../kit.js?v=1.5.4';
+import { loadActivity } from '../data.js?v=1.5.4';
 
 const LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
 const sameDate = (at) => new Date(at).toDateString() === new Date().toDateString();

@@ -1,7 +1,7 @@
 // The free canvas: a page of 12 columns and 24 rows that always fills the screen. Placement rules only, without DOM or Lit (tests/ui/paper-grid.test.mjs).
 // A widget is {id, x, y, w, h}. In dashboard.json it is written short: ["scenes", 0, 0, 4, 6].
 
-export const COLS = 12, ROWS = 24, BANDS = 3;
+export const COLS = 12, ROWS = 24;
 
 // ---------- sizes: [width, height, smallest width, smallest height] ----------
 const SIZE = {
@@ -68,6 +68,23 @@ export function fromColumns(cols, height, gap) {
     col.forEach((c, k) => { if (y + rows[k] <= ROWS) out.push({ id: c.id, x, y, w, h: rows[k] }); y += rows[k]; });
   });
   return out;
+}
+
+// ---------- shades ----------
+/** Light, medium or dark (0, 1, 2) for every widget, so that neighbours differ. The place decides, not the widget: read column by column, each takes the first shade its neighbours leave.
+    `boxes`: [{id, l, t, r, b}] in pixels, `near`: the widest gap that still makes two widgets neighbours. Where three shades cannot do it, the shortest shared edge keeps one shade. */
+export function shades(boxes, near) {
+  const list = [...boxes].sort((a, b) => a.l - b.l || a.t - b.t), n = list.length, pick = [];
+  const edge = (a, b) => { const x = Math.min(a.r, b.r) - Math.max(a.l, b.l), y = Math.min(a.b, b.b) - Math.max(a.t, b.t); return x > 4 && y >= -near ? x : y > 4 && x >= -near ? y : 0; };
+  const shared = list.map((a, i) => list.slice(0, i).map((b) => edge(a, b)));
+  let best = [], cost = Infinity, steps = 0;
+  const go = (i, sum) => {
+    if (sum >= cost || steps++ > 60000) return;                    // the limit keeps an odd page quick; a first answer is there after n steps
+    if (i === n) { best = pick.slice(0, n); cost = sum; return; }
+    for (let s = 0; s < 3 && cost > 0; s++) { pick[i] = s; go(i + 1, shared[i].reduce((c, e, j) => (pick[j] === s ? c + e : c), sum)); }
+  };
+  go(0, 0);
+  return Object.fromEntries(list.map((b, i) => [b.id, best[i]]));
 }
 
 // ---------- text that fits ----------

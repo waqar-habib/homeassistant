@@ -1,10 +1,10 @@
 // Climate: the short card for the overview, the mode rail, one card per floor, and the last 24 hours.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.3';
-import { icon } from '../icons.js?v=1.5.3';
-import { head, panel, line, seg, chart, legend, waiting, deg } from '../kit.js?v=1.5.3';
-import { spark, scale } from '../charts.js?v=1.5.3';
-import { loadClimate, valueAt, extent, HOUR, DAY } from '../data.js?v=1.5.3';
+import * as K from '../core.js?v=1.5.4';
+import { icon } from '../icons.js?v=1.5.4';
+import { head, panel, line, seg, chart, legend, waiting, deg } from '../kit.js?v=1.5.4';
+import { spark, scale } from '../charts.js?v=1.5.4';
+import { loadClimate, valueAt, extent, HOUR, DAY } from '../data.js?v=1.5.4';
 
 const MODES = { heat_cool: 'Auto', heat: 'Heat', cool: 'Cool', off: 'Off' }, COLORS = ['var(--bronze)', 'var(--cool)', 'var(--good)'], OUT = 'var(--terra)';
 const inside = (p) => K.average(p.c.climate.map((t) => p.st(t.entity)?.attributes?.current_temperature));

@@ -231,3 +231,52 @@ test('public files hold no names or entity IDs, and versions agree', () => {
   }
   assert.equal(cfg.version, K.VERSION);
 });
+
+// ---------- 1.5.0 ----------
+test('title case: words get capitals, small words and units stay low, brand spellings are kept', () => {
+  assert.equal(K.titleCase('floor lamp'), 'Floor Lamp');
+  assert.equal(K.titleCase('state of the house'), 'State of the House');
+  assert.equal(K.titleCase('heat to'), 'Heat To');
+  assert.equal(K.titleCase('HomePod and TV in the iPhone'), 'HomePod and TV in the iPhone');
+  assert.equal(K.titleCase('16 min'), '16 min');
+  assert.equal(K.titleCase('see-through'), 'See-Through');
+  assert.equal(K.titleCase("noor's bedtime"), "Noor's Bedtime");
+  assert.equal(K.greeting(new Date('2026-12-28T18:00:00')), 'Good Evening');
+  assert.equal(K.human('heat_cool'), 'Heat Cool');
+});
+test('every name in the settings file is in title case', () => {
+  const bad = [];
+  const walk = (x, path) => {
+    if (Array.isArray(x)) return x.forEach((v, i) => walk(v, `${path}.${i}`));
+    if (!x || typeof x !== 'object') return;
+    const sentence = path.startsWith('.attention.') || path.includes('.extras.');   // messages and descriptions stay sentences
+    for (const [k, v] of Object.entries(x)) {
+      if (typeof v === 'string' && (k === 'name' || k === 'title' || (k === 'text' && !sentence) || /\.states$/.test(path)) && K.titleCase(v) !== v) bad.push(v);
+      walk(v, `${path}.${k}`);
+    }
+  };
+  walk(cfg, '');
+  assert.deepEqual(bad, []);
+});
+test('a phone starts with prayer times, scenes and doors folded; larger screens do not', () => {
+  for (const id of ['prayers', 'scenes', 'doors']) {
+    assert.equal(K.isShut({}, 'today', id, 'phone'), true, id);
+    assert.equal(K.isShut({}, 'today', id, 'tablet'), false, id);
+    assert.equal(K.isShut({}, 'today', id, 'wide'), false, id);
+  }
+  assert.equal(K.isShut({}, 'today', 'favorites', 'phone'), false);
+});
+test('a fold or an unfold is remembered over the default', () => {
+  let prefs = {};
+  const toggle = (id, shell) => { prefs = { ...prefs, ...K.toggleFold(prefs, 'today', id, shell) }; };
+  toggle('doors', 'phone');
+  assert.equal(K.isShut(prefs, 'today', 'doors', 'phone'), false, 'opened stays open');
+  toggle('doors', 'phone');
+  assert.equal(K.isShut(prefs, 'today', 'doors', 'phone'), true);
+  toggle('climate', 'wide');
+  assert.equal(K.isShut(prefs, 'today', 'climate', 'wide'), true);
+  assert.equal(K.isShut({ folded: ['today/climate'] }, 'today', 'climate', 'phone'), true, 'choices saved before 1.5 still count');
+});
+test('scenes are called Scenes', () => {
+  assert.deepEqual(K.favoriteOptions(cfg, policy('admin').writable).at(-1).title, 'Scenes');
+});

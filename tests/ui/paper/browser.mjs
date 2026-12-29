@@ -26,9 +26,9 @@ const every = (name, size, user, o) => PAGES.flatMap((p) => ['light', 'night'].m
 const shots = [
   ...every('kiosk', PAD2, T, { full: true }), ...every('ipad', IPAD, M, { full: true, prefs: { size: 1.2 } }), ...every('phone', PHONE, W, { full: true }), ...every('mac', MAC, 'Macbook', { full: true }),
   ...PAGES.map((p) => [`pad-${p}`, PAD, T, p, { query: '&zoom=1.1', full: p !== 'today' }]), ['pad-today-night', PAD, T, 'today', { look: 'night', query: '&zoom=1.1' }], ['pad-today-plain', PAD, T, 'today'], ['pad-today-maghrib', PAD, T, 'today', { query: '&zoom=1.1', at: '2026-12-28T16:20:00' }], ['pad-today-wed', PAD, T, 'today', { query: '&zoom=1.1', at: '2027-09-29T21:10:00' }],
-  ['pad-large', PAD, T, 'today', { prefs: { size: 1.6 }, full: true }], ['pad-folded', PAD, T, 'today', { prefs: { folded: ['date', 'prayers', 'favorites', 'scenes', 'climate', 'doors'].map((x) => `today/${x}`) } }],
+  ['phone-opened', PHONE, W, 'today', { full: true, prefs: { opened: ['today/prayers', 'today/scenes', 'today/doors'] } }], ['phone-night-top', PHONE, W, 'today', { look: 'night' }], ['phone-quick-large', PHONE, W, 'today', { prefs: { size: 1.6 }, full: true }], ['mini-today', [320, 640], W, 'today', { full: true }], ['pad-large', PAD, T, 'today', { prefs: { size: 1.6 }, full: true }], ['pad-folded', PAD, T, 'today', { prefs: { folded: ['date', 'prayers', 'favorites', 'scenes', 'climate', 'doors'].map((x) => `today/${x}`) } }],
   ['phone-top', PHONE, W, 'today'], ['phone-small', [360, 740], W, 'today', { full: true }], ['phone-mini', [320, 640], W, 'climate', { full: true }], ['phone-large', PHONE, W, 'rooms', { prefs: { size: 1.6 }, full: true }], ['maham-today', MAX, M, 'today', { full: true }], ['guest', PHONE, 'Visitor', 'today', { full: true }], ['guest-wide', MAC, 'Visitor', 'today'],
-  ['phone-longhijri', [375, 812], W, 'today', { at: '2026-11-25T12:40:00' }], ['big-today', BIG, 'Macbook', 'today'], ['big-energy', BIG, 'Macbook', 'energy'], ['solid', MAC, 'Macbook', 'today', { prefs: { solid: true } }], ['nohistory-climate', MAC, 'Macbook', 'climate', { query: '&nohistory=1' }], ['nohistory-energy', PHONE, W, 'energy', { query: '&nohistory=1' }], ['nohistory-security', PHONE, W, 'security', { query: '&nohistory=1', full: true }],
+  ['phone-longhijri', [375, 812], W, 'today', { at: '2026-11-25T12:40:00' }], ['phone-375', [375, 812], W, 'today', { full: true }], ['pro-max', [430, 932], W, 'today', { full: true }], ['big-today', BIG, 'Macbook', 'today'], ['big-energy', BIG, 'Macbook', 'energy'], ['solid', MAC, 'Macbook', 'today', { prefs: { solid: true } }], ['nohistory-climate', MAC, 'Macbook', 'climate', { query: '&nohistory=1' }], ['nohistory-energy', PHONE, W, 'energy', { query: '&nohistory=1' }], ['nohistory-security', PHONE, W, 'security', { query: '&nohistory=1', full: true }],
 ].filter(([n]) => !only || new RegExp(only).test(n));
 const findings = [];
 const open = async (size, user, page, o = {}) => {
@@ -55,7 +55,26 @@ const audit = (tap) => {
     const fg = rgb(getComputedStyle(e).color), a = lum(fg), b = lum(bg || [255, 255, 255]), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     if (ratio < 4.5) bad.push(`contrast ${ratio.toFixed(2)}: ${e.textContent.trim().slice(0, 24)}`);
   }
+  // Small words may stay low inside a label; units are units. CSS capitals need no check.
+  const small = /^(a|an|and|as|at|but|by|for|in|of|on|or|the|to|with)$/, unit = /^(min|h|kWh|am|pm|mph|lb|ago|left)$/;
+  for (const e of r.querySelectorAll('*')) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !seen(e) || e.closest('svg, [data-module=attention] .hit, .extra small, .note, style') || getComputedStyle(e).textTransform === 'uppercase') continue;
+    const t = e.textContent.replace(/\s+/g, ' ').trim();
+    if (/[.?!]$|[.?!] /.test(t)) continue;
+    const words = t.split(/[ -]/).map((w) => w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''));
+    if (words.some((w, i) => /^[a-z]/.test(w) && !/\d/.test(w) && w !== 'al' && !unit.test(w) && !(i > 0 && small.test(w)))) bad.push(`not title case: ${t.slice(0, 40)}`);
+  }
   return [...new Set(bad)];
+};
+/** The dock floats over the page: it may cover nothing that cannot be scrolled clear of it. */
+const clear = () => {
+  const r = card.shadowRoot, box = (s) => r.querySelector(s)?.getBoundingClientRect(), board = box('.board'), rail = box('.rail'), dock = box('.dock');
+  if (rail && (board.right > rail.left + 1 || rail.bottom > innerHeight + 1 || rail.top < -1)) return 'the rail covers the page or leaves the screen';
+  if (!dock) return '';
+  scrollTo(0, document.documentElement.scrollHeight);
+  const last = Math.max(...[...r.querySelectorAll('.board .paper')].map((e) => e.getBoundingClientRect().bottom)), top = box('.dock').top;
+  scrollTo(0, 0);
+  return last > top + 1 ? `the dock covers the last card by ${Math.round(last - top)}px` : '';
 };
 for (const [name, size, user, page, o = {}] of shots) {
   const { p, errors, close } = await open(size, user, page, o);
@@ -63,6 +82,9 @@ for (const [name, size, user, page, o = {}] of shots) {
   const over = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   if (/^(pad-(today|folded)|kiosk-today)/.test(name) && over > 0) bad.push(`the tablet's first page scrolls by ${over}px`);
   if (await p.evaluate(() => [...card.shadowRoot.querySelectorAll('input[type=range]')].some((e) => e.getBoundingClientRect().height < 44))) bad.push('a dimmer is less than 44px high');
+  const covered = await p.evaluate(clear); if (covered) bad.push(covered);
+  if (await p.evaluate(() => !!card.shadowRoot.querySelector('.dock, .rail')) !== (user !== 'Visitor')) bad.push('the dock is missing, or shown to a guest');
+  await p.waitForTimeout(50);
   await p.screenshot({ path: `${out}/${name}.png`, fullPage: !!o.full });
   if (!(await p.evaluate(() => card.shadowRoot.querySelector('.paper')))) bad.push('nothing was drawn');
   if (await p.evaluate(() => /heats and cools/i.test(card.shadowRoot.textContent))) bad.push('the removed thermostat sentence is back');
@@ -87,8 +109,25 @@ if (!only || /act/.test(only)) {
   await tap('[data-favorites]'); await pause(350); await pic('favorites'); await tap('[data-pick="light.living_room_buffet"]'); await tap('[data-pick="light.kitchen_ceiling"]'); await pause(900);
   const favs = await p.evaluate(() => window.userData.habib_paper.favorites); check(favs.at(-1) === 'light.living_room_buffet' && !favs.includes('light.kitchen_ceiling') && (await calls()).length === 0, 'choosing favorites is saved and switches nothing');
   await p.keyboard.press('Escape'); await pause(100); check(await p.locator('[data-module=favorites] .tile').count() === 6, 'the card shows the new choice');
-  await tap('[data-fold=prayers]'); check(await p.locator('.salah').count() === 0 && /\d:\d\d [AP]M/.test(await p.locator('[data-module=prayers]').textContent()), 'a folded prayer card still names the next prayer');
-  check(await p.evaluate(() => JSON.parse(localStorage.getItem('habib-paper')).folded.join()) === 'today/prayers', 'folding is remembered'); await p.locator('[data-module=prayers] h2').click({ force: true }); check(await p.locator('.salah').count() === 1, 'a tap anywhere on a folded card opens it');
+  const count = (sel) => p.locator(sel).count(), q = (id) => `[data-quick="${id}"]`, DOOR = q('lock.living_room_front_door'), GARAGE = q('cover.garage_door'), SCENE = q('scene.turn_off_lights');
+  check(await count('.coming') === 1 && await count('.salah') === 0 && await count('.taps') === 0 && await count('[data-module=doors] .row') === 0 && await count('[data-module=scenes] [data-quick]') === 4 && await count('[data-module=doors] [data-quick]') === 2, 'a phone starts with prayers, scenes and doors folded'); await pic('folded');
+  await tap(SCENE); check((await calls()).length === 0 && /Tap again to run Lights Off/.test(await p.locator('.note').textContent()), 'one tap on a folded scene only asks'); await pic('armed'); await tap(SCENE); check(same(await calls(), ['scene.turn_on scene.turn_off_lights']), 'the second tap runs it'); await clear();
+  await p.locator(q('scene.i_m_home')).dblclick(); check(same(await calls(), ['scene.turn_on scene.i_m_home']), 'a quick double tap runs a scene'); await clear();
+  await tap(DOOR); check((await calls()).length === 0 && /Tap again to unlock the front door/.test(await p.locator('.note').textContent()), 'one tap on the folded lock only asks');
+  await pause(4300); await tap(DOOR); check((await calls()).length === 0, 'and the question expires'); await pause(4300);
+  await p.locator(DOOR).dblclick(); check(same(await calls(), ['lock.unlock lock.living_room_front_door']), 'a double tap unlocks from the folded card'); await clear(); await pause(200);
+  await p.locator(DOOR).dblclick(); check(same(await calls(), ['lock.lock lock.living_room_front_door']), 'and locks again'); await clear();
+  await tap(GARAGE); await tap(DOOR); check((await calls()).length === 0, 'a tap on one door does not confirm the other'); await pause(4300);
+  await p.locator(GARAGE).dblclick(); check(/^cover\.(open|close)_cover cover\.garage_door$/.test((await calls()).join()), 'a double tap moves the garage'); await clear(); await p.evaluate(() => setState('cover.garage_door', 'closed'));
+  check(await count('[data-module=scenes] .taps') === 0 && await count('[data-module=doors] .row') === 0, 'using a folded card does not open it');
+  await p.locator('[data-module=prayers] time').first().click(); check(await count('.salah') === 1, 'a tap on the folded prayer card opens it');
+  await tap('[data-fold=prayers]'); check(await count('.salah') === 0 && /\d:\d\d [AP]M/.test(await p.locator('[data-module=prayers]').textContent()), 'and it folds back to the next prayer');
+  await tap('[data-fold=prayers]'); await tap('[data-fold=scenes]'); await tap('[data-fold=doors]');
+  check(await count('.salah') === 1 && await count('.taps') === 1 && await count('[data-module=doors] .row') === 2 && await count('[data-quick]') === 0, 'the arrow opens the full cards');
+  check(await p.evaluate(() => JSON.parse(localStorage.getItem('habib-paper')).opened.sort().join()) === 'today/doors,today/prayers,today/scenes', 'and the choice is remembered');
+  const tabs = () => p.locator('.dock [data-tab]').evaluateAll((l) => l.map((e) => e.dataset.tab).join());
+  check(await tabs() === 'today,climate,rooms,security,outside,house', 'the dock lists the pages that are switched on'); await tap('.dock [data-tab=climate]'); await pause(400);
+  check(await p.evaluate(() => card.page) === 'climate' && await p.locator('.dock [data-tab=climate]').getAttribute('aria-current') === 'page', 'a tap on the dock changes page'); await tap('[data-dock=find]'); await pause(300); check(await count('dialog.find') === 1, 'the + button opens Find'); await p.keyboard.press('Escape'); await pause(100); await tap('.dock [data-tab=today]'); await pause(400);
   const LOCK = '[data-module=doors] [data-hold="lock.living_room_front_door"]';
   await press(LOCK, 120); check((await calls()).length === 0 && /press and hold/i.test(await p.locator('.note').textContent()), 'a short tap on the lock does nothing and says why');
   await press(LOCK, 500); check((await calls()).length === 0, 'letting go early leaves the door locked');
@@ -125,7 +164,7 @@ if (!only || /act/.test(only)) {
   check((await p.evaluate(audit, 40)).length === 0, 'the list passes the layout checks');
   await box2('energy').click(); check(await box2('energy').getAttribute('aria-checked') === 'true', 'a tap shows Energy'); await box2('house').click(); check(await p.evaluate(() => card.page === 'today' && location.hash === '#today') && await p.locator('dialog.choose').count() === 1, 'hiding the open page goes to Home and keeps the list open');
   await pause(900); check(same(await p.evaluate(() => window.userData.habib_paper.pages), { energy: true, house: false }) && (await calls()).length === 0, 'both choices are saved and switch nothing'); await tap('dialog .btns .pill'); await pause(100);
-  await tap('[data-tool=menu]'); await pause(350); check(await inMenu() === 'today,climate,rooms,energy,security,outside', 'the menu follows'); await tap('[data-tool=find]'); await p.locator('dialog input').fill('house'); await pause(100); check(!/Open the page/.test(await p.locator('dialog .found').textContent()), 'Find does not offer a hidden page'); await end();
+  await tap('[data-tool=menu]'); await pause(350); check(await inMenu() === 'today,climate,rooms,energy,security,outside', 'the menu follows'); await tap('[data-tool=find]'); await p.locator('dialog input').fill('house'); await pause(100); check(!/Open the Page/i.test(await p.locator('dialog .found').textContent()), 'Find does not offer a hidden page'); await end();
   await start(PHONE, W, 'today', { query: `&saved=${encodeURIComponent(JSON.stringify({ habib_paper: { v: 1, pages: { security: false } } }))}` }); check(await p.locator('[data-module=doors]').count() === 1 && await p.locator('[data-module=doors] [data-go]').count() === 0 && await p.locator('.pills [data-pill=security]').count() === 0, 'nothing links to a hidden page, its cards elsewhere stay'); await end();
   await start(PHONE, 'Visitor', 'today'); await tap('[data-tool=menu]'); await pause(300); check(await p.locator('[data-tool=pages]').count() === 0, 'guests have one page and no such choice'); await end();
 
@@ -135,8 +174,8 @@ if (!only || /act/.test(only)) {
   await pause(200); check(await p.locator('[data-panel="zones/upstairs"] .stepper').count() === 1, 'one target is shown in a one-way mode'); await tap('[data-panel="zones/upstairs"] [data-step="high-"]'); await pause(1400); check((await p.evaluate(() => window.calls)).map((c) => `${c.service} ${c.temperature} ${c.target_temp_low}`).join() === 'set_temperature 69 undefined', 'and sent as one target'); await clear();
   await tap('[data-fold="zones/upstairs"]'); check(await p.locator('[data-panel="zones/upstairs"] .now').count() === 0 && await p.locator('[data-panel="zones/downstairs"] .now').count() === 1, 'one floor folds without the other'); await tap('[data-fold="zones/upstairs"]');
   await tap('[data-zone="climate.downstairs"]'); await pause(600); const box = await p.locator('dialog paper-chart').boundingBox(); await p.mouse.move(box.x + 200, box.y + 80); await p.mouse.down(); await p.mouse.move(box.x + box.width * .4, box.y + 90, { steps: 6 }); await p.mouse.up(); await pause(150); await pic('zone');
-  const tip = async (s) => p.locator(s).evaluate((e) => e.shadowRoot.querySelector('.tip')?.textContent || ''); const one = await tip('dialog paper-chart'); check(/Room/.test(one) && /Heat to/.test(one) && /Outside/.test(one), 'dragging across the 24 hour chart reads the values'); await p.mouse.move(box.x + box.width * .8, box.y + 90, { steps: 4 }); check(await tip('dialog paper-chart') !== one, 'and follows the pointer'); await p.mouse.move(box.x + 100, box.y - 60, { steps: 4 }); await pause(100); check(await tip('dialog paper-chart') === '', 'and goes away with it'); await p.keyboard.press('Escape');
-  await go('energy'); const e = await p.locator('[data-module=energy_day] paper-chart').boundingBox(); await p.mouse.move(e.x + e.width * .3, e.y + 90, { steps: 4 }); await pause(150); await pic('energy'); check(/Fridge.*Wh/.test(await tip('[data-module=energy_day] paper-chart')), 'the energy chart reads out hours'); await tap('[data-day="2"]'); await pause(200); check(await p.locator('[data-day="2"]').getAttribute('aria-pressed') === 'true' && !/By the hour/.test(await p.locator('[data-module=energy_day] h2').textContent()), 'a tap on a day opens that day');
+  const tip = async (s) => p.locator(s).evaluate((e) => e.shadowRoot.querySelector('.tip')?.textContent || ''); const one = await tip('dialog paper-chart'); check(/Room/.test(one) && /Heat To/.test(one) && /Outside/.test(one), 'dragging across the 24 hour chart reads the values'); await p.mouse.move(box.x + box.width * .8, box.y + 90, { steps: 4 }); check(await tip('dialog paper-chart') !== one, 'and follows the pointer'); await p.mouse.move(box.x + 100, box.y - 60, { steps: 4 }); await pause(100); check(await tip('dialog paper-chart') === '', 'and goes away with it'); await p.keyboard.press('Escape');
+  await go('energy'); const e = await p.locator('[data-module=energy_day] paper-chart').boundingBox(); await p.mouse.move(e.x + e.width * .3, e.y + 90, { steps: 4 }); await pause(150); await pic('energy'); check(/Fridge.*Wh/.test(await tip('[data-module=energy_day] paper-chart')), 'the energy chart reads out hours'); await tap('[data-day="2"]'); await pause(200); check(await p.locator('[data-day="2"]').getAttribute('aria-pressed') === 'true' && !/By the Hour/.test(await p.locator('[data-module=energy_day] h2').textContent()), 'a tap on a day opens that day');
   check(await p.evaluate(() => asked.filter((x) => x.startsWith('recorder')).length) === 1, 'history is asked for once, not on every redraw'); await end();
 
   await start(MAC, 'Macbook', 'today'); await tap('[data-tool=menu]'); await tap('[data-tool=arrange]'); await pause(300);
@@ -144,16 +183,19 @@ if (!only || /act/.test(only)) {
   await p.mouse.move(g.x + 10, g.y + 10); await p.mouse.down(); await p.mouse.move(to.x + 60, to.y + 60, { steps: 12 }); await p.mouse.move(to.x + 60, to.y + 40, { steps: 3 }); await pic('arrange-mac'); await p.mouse.up(); await pause(900);
   check((await p.evaluate(() => window.userData.habib_paper?.layouts['wide:today']?.[0]))?.includes('weather'), 'dragging a card to another column is saved'); check(await p.locator('[data-module=date] [data-remove]').count() === 0, 'the date card stays on top while arranging'); await end();
 
+  await start(PAD, T, 'today', { query: '&zoom=1.1' }); check(await p.locator('.salah').count() === 1 && await p.locator('.rail [data-tab]').count() === 6 && await p.locator('.dock').count() === 0, 'the tablet starts with the full cards and has the rail'); await pic('rail');
+  await tap('.rail [data-tab=rooms]'); await pause(450); check(await p.evaluate(() => card.page) === 'rooms', 'the rail changes page'); await tap('[data-dock=arrange]'); await pause(200); check(await p.locator('.arr').count() > 0, 'and arranges it'); await tap('[data-dock=arrange]'); await tap('[data-dock=look]'); await pause(300); check(await p.locator('dialog.look').count() === 1, 'and opens the display settings'); await p.keyboard.press('Escape'); await end();
+
   await start(PHONE, W, 'security');
   const bar = () => p.evaluate(() => ['--app-header-background-color', '--app-header-text-color', '--primary-background-color'].map((k) => document.documentElement.style.getPropertyValue(k)).join('|'));
   const frame = () => p.evaluate(() => { const f = document.querySelector('hui-root'); return `${getComputedStyle(f.shadowRoot.querySelector('.header')).display} ${f.style.getPropertyValue('--header-height')} ${window.kiosk}`; });
   check(await frame() === 'none 0px true', "Home Assistant's bar and sidebar step aside"); check((await bar()).startsWith('#eceae5|#211e1a|#eceae5') && await p.evaluate(() => messages.at(-1) === 'theme-update'), 'the strips around the page are paper');
   check(await p.evaluate(() => played.join()) === 'camera.outdoor_front_door_live_view', 'on Security the front door plays by itself, the garage does not'); await pause(1500); const live = await p.locator('.live.on').count(); if (live || process.env.ENGINE !== 'webkit') check(live === 1, 'and shows live video'); await pic('live');
-  check(await p.locator('.feed li').count() === 7 && /unlocked/.test(await p.locator('.feed').textContent()), 'recent activity lists real changes only');
+  check(await p.locator('.feed li').count() === 7 && /Unlocked/.test(await p.locator('.feed').textContent()), 'recent activity lists real changes only');
   await tap('[data-home]'); await pause(500); check(await p.evaluate(() => card.cams.live.size === 0 && played.length === 1), 'leaving stops it, and the overview does not start a camera'); if (live) check(await p.evaluate(() => localStorage.getItem('habib-paper-frame:camera.outdoor_front_door_live_view')?.includes('data:image/jpeg')), 'the last frame stays on the device');
   await tap('[data-camera] .view'); await pause(300); check(await p.evaluate(() => played.length === 2), 'a tap plays it there');
   await tap('[data-tool=menu]'); await tap('[data-tool=habar]'); await pause(300); check((await frame()).startsWith('block  false'), 'Menu brings the Home Assistant bar back'); await tap('[data-tool=menu]'); await tap('[data-tool=habar]'); await pause(300); check(await frame() === 'none 0px true', 'and hides it again');
-  await p.evaluate(() => setHass({ connected: false })); await pause(100); check(/Not connected/.test(await p.locator('.pills').textContent()), 'a lost connection is shown'); await p.evaluate(() => { setHass({ connected: true }); setState('camera.garage_door_camera', 'unavailable'); setState('light.kitchen_ceiling', 'unavailable'); }); await go('security'); check(/1 of 2 online/.test(await p.locator('.pills').textContent()), 'an offline camera is counted'); await go('rooms'); check(/Offline/.test(await p.locator('[data-module="room:kitchen"]').textContent()), 'an offline lamp says so');
+  await p.evaluate(() => setHass({ connected: false })); await pause(100); check(/Not Connected/.test(await p.locator('.pills').textContent()), 'a lost connection is shown'); await p.evaluate(() => { setHass({ connected: true }); setState('camera.garage_door_camera', 'unavailable'); setState('light.kitchen_ceiling', 'unavailable'); }); await go('security'); check(/1 of 2 Online/.test(await p.locator('.pills').textContent()), 'an offline camera is counted'); await go('rooms'); check(/Offline/.test(await p.locator('[data-module="room:kitchen"]').textContent()), 'an offline lamp says so');
   await p.evaluate(() => { card.setPref({ look: 'night' }); }); await pause(200); check((await bar()).startsWith('#171412|'), 'night paper recolours the strips'); await p.evaluate(() => card.remove()); check((await bar()) === '||' && (await frame()).startsWith('block  false'), 'leaving Paper gives Home Assistant everything back'); await end();
 
   const old = { habib_paper: { v: 1, layouts: { 'tablet:rooms': [['room:kitchen'], ['room:master_bedroom', 'room:outdoor'], ['room:study']] } } };

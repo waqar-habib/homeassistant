@@ -2,19 +2,19 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.4.0';
-import { styles } from './styles.js?v=1.4.0';
-import { icon } from './icons.js?v=1.4.0';
-import { folded, deg, countOn } from './kit.js?v=1.4.0';
-import { modal } from './modal-shell.js?v=1.4.0';
-import { toKwh, sum } from './data.js?v=1.4.0';
-import overview from './cards/overview.js?v=1.4.0';
-import rooms from './cards/rooms.js?v=1.4.0';
-import climate from './cards/climate.js?v=1.4.0';
-import energy from './cards/energy.js?v=1.4.0';
-import security, { Cameras } from './cards/security.js?v=1.4.0';
-import outside from './cards/outside.js?v=1.4.0';
-import house from './cards/house.js?v=1.4.0';
+import * as K from './core.js?v=1.5.0';
+import { styles } from './styles.js?v=1.5.0';
+import { icon } from './icons.js?v=1.5.0';
+import { folded, deg, countOn } from './kit.js?v=1.5.0';
+import { modal } from './modal-shell.js?v=1.5.0';
+import { toKwh, sum } from './data.js?v=1.5.0';
+import overview from './cards/overview.js?v=1.5.0';
+import rooms from './cards/rooms.js?v=1.5.0';
+import climate from './cards/climate.js?v=1.5.0';
+import energy from './cards/energy.js?v=1.5.0';
+import security, { Cameras } from './cards/security.js?v=1.5.0';
+import outside from './cards/outside.js?v=1.5.0';
+import house from './cards/house.js?v=1.5.0';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
@@ -256,7 +256,7 @@ class HabibPaper extends LitElement {
     clearTimeout(this._bell);
     this._bell = setTimeout(() => this.sheet?.kind === 'bell' && this.close(), 60000);
   }
-  get bellCamera() { const b = this.config.doorbell; return this.config.cameras.find((x) => x.entity === b.camera) || { entity: b.camera, name: 'Front door', live_only: true }; }
+  get bellCamera() { const b = this.config.doorbell; return this.config.cameras.find((x) => x.entity === b.camera) || { entity: b.camera, name: 'Front Door', live_only: true }; }
 
   // ---------- doing things ----------
   st(id) { return this._hass.states[id]; }
@@ -268,9 +268,9 @@ class HabibPaper extends LitElement {
   _settle(id) { clearTimeout(this._wait.get(id)?.timer); this._wait.delete(id); this.drag.delete(id); }
 
   /** Every control ends here. What needs confirming asks for a second tap, or is held (kit.js, holdButton). */
-  async do(entity, service, { data, name, confirmed = false, wait = true } = {}) {
+  async do(entity, service, { data, name, confirmed = false, wait = true, quick } = {}) {
     const no = K.refusal({ entity, service, data, confirmed }, this._hass.states, this.policy);
-    if (no === 'needs_confirm') return this._ask(entity, service, data, name);
+    if (no === 'needs_confirm' || (quick && !confirmed && !no)) return this._ask(entity, service, data, name, quick);
     if (no) { this.drag.delete(entity); return this.say(`${name || 'That'} ${REASON[no] || 'cannot be changed here'}.`); }
     this.armed = null;
     this.fire('haptic', 'light');
@@ -290,13 +290,16 @@ class HabibPaper extends LitElement {
       return false;
     }
   }
-  _ask(entity, service, data, name) {
-    const now = Date.now(), key = `${entity}|${service}|${JSON.stringify(data) || ''}`, a = this.armed;
-    if (K.safetyFor(entity, this.policy) === 'hold') return this.say(`Press and hold to change ${name || 'this'}.`);
+  /** `quick` is what a folded card's button is about to do: it always takes two taps, however fast, instead of a hold. */
+  _ask(entity, service, data, name, quick) {
+    const now = Date.now(), key = `${entity}|${service}|${JSON.stringify(data) || ''}|${quick ? 'quick' : ''}`, a = this.armed;
+    if (!quick && K.safetyFor(entity, this.policy) === 'hold') return this.say(`Press and hold to change ${name || 'this'}.`);
     if (a?.key === key && now - a.at < ARM_MS) {
-      if (now - a.at < ARM_GAP_MS) return;                         // a double tap is one tap
+      if (!quick && now - a.at < ARM_GAP_MS) return;               // a double tap is one tap
+      if (quick) this.note = null;
       return this.do(entity, service, { data, name, confirmed: true });
     }
+    if (quick) this.say(`Tap again to ${quick}.`);
     if (a && a.entity !== entity) this.drag.delete(a.entity);
     this.armed = { key, entity, service, data, name, at: now };
     this.fire('haptic', 'warning');
@@ -354,12 +357,12 @@ class HabibPaper extends LitElement {
     if (this.who !== 'kiosk') history.replaceState(history.state, '', `#${this.page}`);
   }
   // Folding is remembered on this device, per page.
-  isFolded(id) { return (this.prefs.folded || []).includes(`${this.page}/${id}`); }
+  isFolded(id) { return K.isShut(this.prefs, this.page, id, this.shell); }
   fold(id) {
-    const key = `${this.page}/${id}`, was = this.prefs.folded || [], shut = was.includes(key);
     if (id.startsWith('cam')) this.cams.stopAll();
     this.fire('haptic', 'selection');
-    this.setPref({ folded: shut ? was.filter((k) => k !== key) : [...was, key] });
+    this.armed = null;                                              // a half-made tap does not survive the card changing shape
+    this.setPref(K.toggleFold(this.prefs, this.page, id, this.shell));
   }
 
   // ---------- layout ----------
@@ -401,21 +404,33 @@ class HabibPaper extends LitElement {
     this.toggleAttribute('solid', !!this.prefs.solid);
     this.toggleAttribute('kiosk', this.who === 'kiosk');
     this.now = new Date(this.tick || Date.now());
-    const { shell } = this, page = this.pages.find((p) => p.id === this.page), full = this._layout(), cols = K.fitColumns(full, this.editing ? 9 : K.columnsFor(shell, this._w, this.size));
+    const { shell } = this, page = this.pages.find((p) => p.id === this.page), full = this._layout(), docked = this.pages.length > 1, rail = docked && shell !== 'phone' ? K.railWidth(this.size) : 0, cols = K.fitColumns(full, this.editing ? 9 : K.columnsFor(shell, this._w - rail, this.size));
     const turn = this._turned; this._turned = false;
-    return html`<div class="bg"></div><div class="app" data-shell=${shell} data-page-id=${page.id}>${this._header(page)}
+    return html`<div class="bg"></div><div class="app ${docked ? 'docked' : ''}" data-shell=${shell} data-page-id=${page.id}>${this._header(page)}
       <main class="board ${turn ? 'turn' : ''}" style="grid-template-columns:${K.columnWidths(cols, shell === 'wide' ? page.widths : null)}">
-        ${cols.map((ids, i) => html`<div class="col" data-col=${i}>${repeat(ids, (id) => id, (id) => this._module(id, cols, i))}${this.editing && !ids.length ? html`<div class="empty">Drop a card here</div>` : nothing}</div>`)}</main>
+        ${cols.map((ids, i) => html`<div class="col" data-col=${i}>${repeat(ids, (id) => id, (id) => this._module(id, cols, i))}${this.editing && !ids.length ? html`<div class="empty">Drop a Card Here</div>` : nothing}</div>`)}</main>
       ${this.editing ? this._tray(cols) : nothing}
+      ${docked ? this._dock(shell) : nothing}
       ${this.sheet ? modal(this) : nothing}
       <div role="status" aria-live="polite">${this.note ? html`<div class="note">${this.note}</div>` : nothing}</div>
     </div>`;
   }
+  /** The floating page switcher: along the bottom of a phone, down the right edge of anything larger. */
+  _dock(shell) {
+    const tabs = html`<nav class="tabs glass" style="--n:${this.pages.length}" aria-label="Pages">${this.pages.map((g) => html`<button data-tab=${g.id} aria-current=${g.id === this.page ? 'page' : 'false'} @click=${() => this.go(g.id)}>${icon(g.icon)}<span>${g.title}</span></button>`)}</nav>`;
+    const find = this.canShop ? 'Find or Add' : 'Find';
+    const add = html`<button class="add" data-dock="find" aria-label=${find} aria-haspopup="dialog" @click=${() => this.open({ kind: 'find' })}>${icon(this.canShop ? 'plus' : 'search')}</button>`;
+    if (shell === 'phone') return html`<div class="dock">${tabs}${add}</div>`;
+    const [time, half] = K.clock(this.now).split(' ');
+    return html`<div class="rail"><div class="clock">${time}<small>${half}</small></div>${tabs}<div class="tools glass">
+      <button data-dock="arrange" aria-label="Arrange this page" aria-pressed=${this.editing} @click=${() => { this.editing = !this.editing; scrollTo(0, 0); }}>${icon('arrange')}</button>
+      <button data-dock="look" aria-label="Paper and display" aria-haspopup="dialog" @click=${() => this.open({ kind: 'look' })}>${icon('look')}</button></div>${add}</div>`;
+  }
   _header(page) {
     const first = page.id === this.pages[0].id, { now } = this, time = K.clock(now), greet = first && page.title === 'Home';
-    if (this.editing) return html`<header class="top"><div class="title"><h1>Arrange ${page.title}</h1><p>Drag, use the arrows, or remove</p></div><button class="pill strong" data-done @click=${() => (this.editing = false)}>Done</button></header>`;
+    if (this.editing) return html`<header class="top"><div class="title"><h1>Arrange ${page.title}</h1><p>Drag, use the arrows, or remove.</p></div><button class="pill strong" data-done @click=${() => (this.editing = false)}>Done</button></header>`;
     const pills = (page.pills || []).map((k) => this._pill(k)).filter(Boolean);
-    if (this._hass.connected === false) pills.unshift({ label: 'Not connected', value: 'values may be old', tone: 'bad' });
+    if (this._hass.connected === false) pills.unshift({ label: 'Not Connected', value: 'Values May Be Old', tone: 'bad' });
     return html`<header class="top"><div class="title"><h1>${greet ? K.greeting(now) : page.title}</h1><p>${first ? time : html`${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · ${time}`}</p></div>
       <div class="pills">${pills.map((x) => { const inner = html`${x.label} · <b class=${x.tone || ''}>${x.value}</b>`; return x.go && x.go !== this.page && this.pages.some((g) => g.id === x.go) ? html`<button class="chip" data-pill=${x.go} @click=${() => this.go(x.go)}>${inner}</button>` : html`<span class="chip">${inner}</span>`; })}</div>
       <nav class="nav" aria-label="Main">${first ? nothing : html`<button class="chip" data-home aria-label="Home" @click=${() => this.go(this.pages[0].id)}>${icon('home')}<span>Home</span></button>`}
@@ -426,17 +441,17 @@ class HabibPaper extends LitElement {
     const { c } = this, may = (id) => this.allowed.includes(id), lit = (list) => countOn(this, list.flatMap((r) => r.lights)).n;
     switch (kind) {
       case 'prayer': { const { next } = this.prayers(); return next && { label: next.name, value: K.span(next.minutes), go: 'today' }; }
-      case 'family': { const n = c.people.filter((x) => this.st(x.entity)?.state === 'home').length; return may('family') && { label: 'Family', value: n === c.people.length ? 'all home' : n ? `${n} home` : 'away' }; }
+      case 'family': { const n = c.people.filter((x) => this.st(x.entity)?.state === 'home').length; return may('family') && { label: 'Family', value: n === c.people.length ? 'All Home' : n ? `${n} Home` : 'Away' }; }
       case 'inside': { const v = K.average(c.climate.map((t) => this.st(t.entity)?.attributes?.current_temperature)); return may('climate') && v != null && { label: 'Inside', value: deg(v), go: 'climate' }; }
       case 'outside': { const s = this.st(c.weather); return !K.offline(s) && { label: 'Outside', value: deg(s.attributes.temperature), go: 'outside' }; }
-      case 'lights': { const n = lit(this.lightRooms()); return may('lights') && { label: 'Lights', value: n ? `${n} on` : 'all off', go: 'rooms' }; }
-      case 'lights_in': { const n = lit(this.lightRooms().filter((r) => !r.outdoor)); return may('lights') && { label: 'Inside', value: n ? `${n} on` : 'all off' }; }
-      case 'lights_out': { const n = lit(c.rooms.filter((r) => r.outdoor)); return may('lights') && { label: this.page === 'outside' ? 'Lights' : 'Outside', value: n ? `${n} on` : 'all off', go: 'outside' }; }
-      case 'doors': { const open = c.doors.filter((d) => !K.doorView(d, this._hass.states).secure); return may('doors') && { label: 'Doors', value: open.length ? `${open.length} open` : 'secure', tone: open.length ? 'bad' : 'good', go: 'security' }; }
-      case 'garage': { const v = K.doorView(c.doors.find((d) => d.entity.startsWith('cover.')), this._hass.states); return may('garage') && { label: 'Garage', value: v.word.toLowerCase(), tone: v.secure ? 'good' : 'bad' }; }
-      case 'cameras': { const n = c.cameras.filter((x) => !K.offline(this.st(x.entity))).length; return may('cameras') && { label: 'Cameras', value: `${n} of ${c.cameras.length} online`, tone: n < c.cameras.length ? 'bad' : '' }; }
-      case 'energy': return may('energy_now') && { label: 'Used today', value: `${sum(K.energySources(c).map((s) => toKwh(this.st(s.today)) ?? 0)).toFixed(1)} kWh`, go: 'energy' };
-      case 'shopping': { const n = this.items.filter((i) => i.status === 'needs_action').length; return may('shopping') && { label: 'To buy', value: n || 'nothing' }; }
+      case 'lights': { const n = lit(this.lightRooms()); return may('lights') && { label: 'Lights', value: n ? `${n} On` : 'All Off', go: 'rooms' }; }
+      case 'lights_in': { const n = lit(this.lightRooms().filter((r) => !r.outdoor)); return may('lights') && { label: 'Inside', value: n ? `${n} On` : 'All Off' }; }
+      case 'lights_out': { const n = lit(c.rooms.filter((r) => r.outdoor)); return may('lights') && { label: this.page === 'outside' ? 'Lights' : 'Outside', value: n ? `${n} On` : 'All Off', go: 'outside' }; }
+      case 'doors': { const open = c.doors.filter((d) => !K.doorView(d, this._hass.states).secure); return may('doors') && { label: 'Doors', value: open.length ? `${open.length} Open` : 'Secure', tone: open.length ? 'bad' : 'good', go: 'security' }; }
+      case 'garage': { const v = K.doorView(c.doors.find((d) => d.entity.startsWith('cover.')), this._hass.states); return may('garage') && { label: 'Garage', value: v.word, tone: v.secure ? 'good' : 'bad' }; }
+      case 'cameras': { const n = c.cameras.filter((x) => !K.offline(this.st(x.entity))).length; return may('cameras') && { label: 'Cameras', value: `${n} of ${c.cameras.length} Online`, tone: n < c.cameras.length ? 'bad' : '' }; }
+      case 'energy': return may('energy_now') && { label: 'Used Today', value: `${sum(K.energySources(c).map((s) => toKwh(this.st(s.today)) ?? 0)).toFixed(1)} kWh`, go: 'energy' };
+      case 'shopping': { const n = this.items.filter((i) => i.status === 'needs_action').length; return may('shopping') && { label: 'To Buy', value: n || 'Nothing' }; }
       default: return null;
     }
   }
@@ -446,10 +461,10 @@ class HabibPaper extends LitElement {
   _module(id, cols, c) {
     const [card, arg] = this._card(id), shut = !card.bare && this.isFolded(id), title = this._titleOf(id), i = cols[c].indexOf(id);
     this.at = id;                                                  // head() and foldButton() draw for this card
-    const body = shut ? folded(this, id, title, card.brief(this, arg)) : card.draw(this, arg);
+    const body = shut ? card.shut?.(this, id) || folded(this, id, title, card.brief(this, arg)) : card.draw(this, arg);
     const home = this.page === 'today' && c === 0, pinned = id === K.PINNED && home, lead = cols[c][0] === K.PINNED && home;
     return html`<article class=${classMap({ paper: !card.bare || this.editing, bare: !!card.bare, shut, edit: this.editing, drag: this._dragging === id })} data-module=${id} aria-label=${title}>
-      ${this.editing && pinned ? html`<div class="arr"><b>${title}</b><span class="quiet">Stays on top</span></div>` : this.editing ? html`<div class="arr"><button class="grip" aria-label="Drag ${title}" @pointerdown=${(e) => this._grip(e, id)}>${icon('grip')}</button><b>${title}</b>
+      ${this.editing && pinned ? html`<div class="arr"><b>${title}</b><span class="quiet">Stays on Top</span></div>` : this.editing ? html`<div class="arr"><button class="grip" aria-label="Drag ${title}" @pointerdown=${(e) => this._grip(e, id)}>${icon('grip')}</button><b>${title}</b>
         ${[['up', i === (lead ? 1 : 0)], ['down', i === cols[c].length - 1], ...(cols.length > 1 ? [['left', c === 0], ['right', c === cols.length - 1]] : [])].map(([d, off]) => html`<button aria-label="Move ${title} ${d}" ?disabled=${off} @click=${() => this._save(K.stepModule(this._layout(), id, d))}>${icon(d)}</button>`)}
         <button aria-label="Remove ${title}" data-remove @click=${() => this._save(K.removeModule(this._layout(), id))}>${icon('close')}</button></div>` : nothing}
       ${body}</article>`;
@@ -458,7 +473,7 @@ class HabibPaper extends LitElement {
     const spare = this.allowed.filter((id) => !cols.flat().includes(id));
     return html`<div class="tray"><p>${spare.length ? 'Tap a card to add it to this page.' : 'Every card is on this page.'}</p>
       <div>${spare.map((id) => html`<button class="pill" data-add=${id} @click=${() => { const l = this._layout(), s = l.reduce((a, x, i) => (x.length < l[a].length ? i : a), 0); this._save(K.placeModule(l, id, s, l[s].length)); }}>${icon('plus')}${this._titleOf(id)}</button>`)}
-      ${this._saved[this._key] || this._saved[this._oldKey] ? html`<button class="pill" data-reset @click=${() => this._save(undefined)}>Put back the original</button>` : nothing}</div></div>`;
+      ${this._saved[this._key] || this._saved[this._oldKey] ? html`<button class="pill" data-reset @click=${() => this._save(undefined)}>Put Back the Original</button>` : nothing}</div></div>`;
   }
 }
 

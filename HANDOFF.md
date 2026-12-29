@@ -1,4 +1,10 @@
-# UPDATE (2026-12-28 21:15 CST, Pi 5 Terminal): Paper 1.5.2 live; Lights design and shopping sync waiting on the owner
+# UPDATE (2026-12-28 22:10 CST, Pi 5 Terminal): tablet away; resume at home
+
+**Done since 21:15:** owner moved Kiosk Satellite to the external URL. Screenshots and the launch command cannot be confirmed from the Pi while the tablet is away (I164). Launch command accepted by HA at 22:06, effect not confirmed.
+**Pi 5:** no restart, no config change in this stretch. `main` at `4211fda`; tag `paper-v1.5.2`. Note `docs/sessions/2026-12-28-paper-1.5.2.md`.
+**Next step (resume point, at home):** (1) run the tablet screenshot and review Home, Climate and Lights; (2) owner switches the base URL back to home; (3) owner picks Lights design A, B or C, then build as 1.6.0; (4) owner answers I166 (shopping sync).
+**Blockers:** tablet away with the owner (I164). Manual backup: permission classifier (I165). Shopping sync unexplained (I166).
+
 
 **Done:** tablet spacing (D176): 100% text, cards as tall as their content, folded Favorites three to a row. Rule tests 42/42, browser checks 110 with no findings in Chromium and WebKit (CI), live suite 19/19. Note `docs/sessions/2026-12-28-paper-1.5.2.md`.
 **Pi 5:** no restart. Resource at `?v=1.5.2`, `paper-home` saved. **networkpi:** not touched.

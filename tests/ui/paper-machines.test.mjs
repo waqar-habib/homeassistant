@@ -36,4 +36,5 @@ test('fridge, microwave and litter box', () => {
   const mw = see('microwave', { 'sensor.kitchen_microwave_state_status': 'On', 'sensor.kitchen_microwave_cook_timer': '2', 'sensor.kitchen_microwave_state_cook_mode': 'Popcorn' }).m; assert.deepEqual([mw.title, mw.minutes, mw.mode], ['Cooking', 2, 'Popcorn']);
   const box = see('litter', { 'vacuum.laundry_milos_poop_can_litter_box': 'docked' }); assert.deepEqual([box.m.title, M.short(box.m)], ['Ready', '19% Full']); assert.deepEqual(M.gauges(box.a, box.st).map((g) => [g.name, g.bad]), [['Drawer', false], ['Litter', false]]);
 });
+test("the litter box counts today's visits, not every cleaning since it was bought (1.8.1)", () => { const { a } = see('litter'); assert.deepEqual(a.facts.map((f) => [f.entity, f.name]), [['sensor.laundry_milos_poop_can_pet_weight', 'Weight'], ['sensor.milo_visits_today', 'Visits Today']]); });
 test('a machine that does not answer says so and offers nothing', () => { for (const a of cfg.appliances) { const m = M.machine(a, {}, NOW); assert.equal(m.phase, 'offline', a.id); assert.deepEqual(M.controls(a, m, {}), []); assert.equal(M.short(m), 'Offline'); } });

@@ -1,8 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.8.0';
-import * as G from './grid.js?v=1.8.0';
+export const VERSION = '1.8.1';
+import * as G from './grid.js?v=1.8.1';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 

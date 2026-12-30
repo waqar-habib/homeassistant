@@ -127,7 +127,7 @@
 {"entity_id": "sensor.kitchen_refrigerator_energy_yesterday", "state": "1157.0", "attributes": {"unit_of_measurement": "Wh", "device_class": "energy"}},
 {"entity_id": "sensor.laundry_dryer_energy_yesterday", "state": "8314.0", "attributes": {"unit_of_measurement": "Wh", "device_class": "energy"}},
 {"entity_id": "sensor.laundry_dryer_total_time", "state": "unknown", "attributes": {"unit_of_measurement": "min", "device_class": "duration"}},
-{"entity_id": "sensor.laundry_milos_poop_can_total_cycles", "state": "1432", "attributes": {"unit_of_measurement": "cycles"}},
+{"entity_id": "sensor.milo_visits_today", "state": "3", "attributes": {"unit_of_measurement": "visits"}},
 {"entity_id": "sensor.laundry_washer_cycles", "state": "16", "attributes": {}},
 {"entity_id": "sensor.laundry_washer_energy_yesterday", "state": "172.0", "attributes": {"unit_of_measurement": "Wh", "device_class": "energy"}},
 {"entity_id": "sensor.laundry_washer_total_time", "state": "unknown", "attributes": {"unit_of_measurement": "min", "device_class": "duration"}},

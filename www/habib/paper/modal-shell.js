@@ -1,11 +1,11 @@
 // Everything that opens over the page: a centred card with a blurred page behind it, or a bottom sheet on phones.
 import { html, nothing, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.8.0';
-import { icon } from './icons.js?v=1.8.0';
-import { chart, line, tile, seg, waiting } from './kit.js?v=1.8.0';
-import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.8.0';
-import { shot } from './cards/security.js?v=1.8.0';
-import { rowOptions, chosenRows } from './cards/state.js?v=1.8.0';
+import * as K from './core.js?v=1.8.1';
+import { icon } from './icons.js?v=1.8.1';
+import { chart, line, tile, seg, waiting } from './kit.js?v=1.8.1';
+import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.8.1';
+import { shot } from './cards/security.js?v=1.8.1';
+import { rowOptions, chosenRows } from './cards/state.js?v=1.8.1';
 
 const closer = (p) => html`<button class="round x" aria-label="Close" @click=${() => p.close()}>${icon('close')}</button>`;
 const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget, rows };

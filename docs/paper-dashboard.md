@@ -275,6 +275,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
 
+**Rollback to 1.8.0** (tag `paper-v1.8.0`): `git checkout paper-v1.8.0 -- www/habib/paper dashboards/paper tests/ui`, set the resource to `?v=1.8.0`, save that `dashboard.json` to `paper-home`, reload the devices and commit. The litter box shows its cleanings again.
+
 **Rollback to 1.7.2** (tag `paper-v1.7.2`): `git checkout paper-v1.7.2 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml tests/ha/test_paper_check.py tools/paper_check.py .github/workflows/paper-ui.yml`, `git rm -q --cached --ignore-unmatch www/habib/paper/{machines,art}.js www/habib/paper/cards/{machines,state}.js tests/ui/paper-machines.test.mjs`, set the resource to `?v=1.7.2`, save that `dashboard.json` to `paper-home`, reload the devices and commit. An earlier arrangement of the Lights page comes back; new widgets on arranged pages and chosen rows are ignored, not deleted.
 
 **Rollback to 1.7.1** (tag `paper-v1.7.1`): as for 1.6.0 below, with that tag and `?v=1.7.1`. Separators on arranged pages are ignored, not deleted; the Hatch is back in Nursery with two taps.
@@ -599,7 +601,7 @@ The room cards (`room:kitchen`) of 1.7 are still in Add a Widget. On a phone: su
 | Widget | Place | Content |
 |---|---|---|
 | `shopping` | 0, 0, 8, 26 | `n to Buy`, tick rows, add field, Show All when long |
-| `litter` | 0, 26, 8, 22 | picture and state; Clean Now; Drawer and Litter side by side; weight, cleanings |
+| `litter` | 0, 26, 8, 22 | picture and state; Clean Now; Drawer and Litter side by side; weight, today's visits (1.8.1) |
 | `appliances` | 8, 0, 8, 26 | running, done and stopped machines first, one line each; the idle ones as small pictures; warnings in red |
 | `media` | 8, 26, 8, 22 | `Listening`: per speaker a row, play or pause, volume slider |
 | `tonight` | 16, 0, 8, 14 | as on Outside |
@@ -1225,8 +1227,8 @@ export function scales(size, most) {
 ```js
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.8.0';
-import { icon } from './icons.js?v=1.8.0';
+import * as G from './grid.js?v=1.8.1';
+import { icon } from './icons.js?v=1.8.1';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls

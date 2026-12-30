@@ -1,12 +1,12 @@
 # Test report: Paper dashboard (`paper`)
 
-Run 2026-12-30 05:21 CST. 22 of 22 passed.
+Run 2026-12-30 08:00 CST. 22 of 22 passed. Build: Paper 1.8.1.
 
 | # | Case | Result | Got |
 |---|---|---|---|
 | 1 | safety settings hold and no device is missing | pass | {"problems": []} |
-| 2 | the check catches unsafe settings | pass | ..... ---------------------------------------------------------------------- Ran 5 tests in 0.054s  OK |
-| 3 | card rules hold: Nursery, doors, 804, guests, layouts | pass | # pass 80 # fail 0 |
+| 2 | the check catches unsafe settings | pass | ..... ---------------------------------------------------------------------- Ran 5 tests in 0.056s  OK |
+| 3 | card rules hold: Nursery, doors, 804, guests, layouts | pass | # pass 81 # fail 0 |
 | 4 | Paper page exists | pass | True |
 | 5 | live page matches the saved file | pass | True |
 | 6 | Energy is the only page hidden for the house | pass | ['energy'] |

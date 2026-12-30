@@ -1,3 +1,13 @@
+# UPDATE (2026-12-30 08:05 CST, Pi 5): Paper 1.8.1 live, tunnel token waits for the owner
+
+**Done (D188):** Milo's litter box shows "Visits Today" instead of "Cleanings"; live suite 22/22, seen on the kitchen tablet. I179 prepared: helper script, steps and tests. Note `docs/sessions/2026-12-30-paper-1.8.1.md`.
+**Pi 5:** no restart. Resource at `?v=1.8.1`, `paper-home` saved. Tunnel and its token unchanged. Backup `3430e614` (full, 07:37). **networkpi:** not touched.
+**Next step (resume point):**
+1. **Owner, I179 (GREEN LIGHT given):** rotate the token in Cloudflare, then run `python3 /config/tools/cloudflare_tunnel_token.py` in a terminal, not in the chat (`docs/tunnel-token.md`). Then Claude runs suite `tunnel` and closes I179.
+2. Owner: reload the iPhones and Mac once; tablet review; I168 (My Spectrum app); I28 (remove HomeDeck or keep it disabled).
+**Rollback:** tag `paper-v1.8.0`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** I179 and I168 need the owner's accounts.
+
 # UPDATE (2026-12-30 07:34 CST, Pi 5): owner review notes, no build
 
 **Notes only (owner's request).** Note `docs/sessions/2026-12-30-owner-review-notes.md`. No config, device or integration change.

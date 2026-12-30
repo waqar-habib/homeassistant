@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.6.0",
+          "version": "1.7.0",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -41,7 +41,7 @@
                 },
                 {
                   "id": "favorites", "title": "Favorites", "icon": "star",
-                  "canvas": [["date", 0, 1, 6, 6], ["nursery", 0, 7, 6, 14], ["item:light.kitchen_ceiling", 6, 1, 2, 6], ["item:light.master_bedroom_lights", 8, 1, 2, 6], ["item:light.game_room_lamp", 10, 1, 2, 6], ["item:light.living_room_lights", 6, 7, 2, 6], ["floor:downstairs", 8, 7, 4, 6], ["scenes", 6, 13, 6, 8]],
+                  "canvas": [["date", 0, 2, 12, 12], ["nursery", 0, 14, 12, 28], ["item:light.kitchen_ceiling", 12, 2, 4, 12], ["item:light.master_bedroom_lights", 16, 2, 4, 12], ["item:light.game_room_lamp", 20, 2, 4, 12], ["item:light.living_room_lights", 12, 14, 4, 12], ["floor:downstairs", 16, 14, 8, 12], ["scenes", 12, 26, 12, 16]],
                   "layout": {
                     "phone": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs", "scenes", "nursery"]],
                     "tablet": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs"], ["scenes", "nursery"]],
@@ -59,7 +59,7 @@
                 },
                 {
                   "id": "rooms", "title": "Lights", "icon": "bulb",
-                  "canvas": [["room:living_room", 0, 0, 4, 10], ["room:kitchen", 0, 10, 4, 7], ["room:game_room", 0, 17, 4, 7], ["room:master_bedroom", 4, 0, 4, 10], ["nursery", 4, 10, 4, 14], ["room:study", 8, 0, 4, 8], ["room:guest_room", 8, 8, 4, 7], ["room:outdoor", 8, 15, 4, 7]],
+                  "canvas": [["room:living_room", 0, 0, 8, 20], ["room:kitchen", 0, 20, 8, 14], ["room:game_room", 0, 34, 8, 14], ["room:master_bedroom", 8, 0, 8, 20], ["nursery", 8, 20, 8, 28], ["room:study", 16, 0, 8, 16], ["room:guest_room", 16, 16, 8, 14], ["room:outdoor", 16, 30, 8, 14]],
                   "layout": {
                     "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
                     "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
@@ -68,7 +68,7 @@
                 },
                 {
                   "id": "energy", "title": "Energy", "icon": "bolt",
-                  "canvas": [["energy_day", 0, 0, 8, 13], ["energy_week", 0, 13, 8, 11], ["energy_now", 8, 0, 4, 15]],
+                  "canvas": [["energy_day", 0, 0, 16, 26], ["energy_week", 0, 26, 16, 22], ["energy_now", 16, 0, 8, 30]],
                   "widths": [2.6, 1],
                   "layout": {
                     "phone": [["energy_now", "energy_week", "energy_day"]],
@@ -78,7 +78,7 @@
                 },
                 {
                   "id": "security", "title": "Security", "icon": "shield",
-                  "canvas": [["cam:front_door", 0, 0, 4, 12], ["cam:garage", 0, 12, 4, 12], ["quiet", 4, 0, 4, 8], ["doors", 4, 8, 4, 7], ["family", 4, 15, 4, 7], ["activity", 8, 0, 4, 24]],
+                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 16], ["doors", 8, 16, 8, 14], ["family", 8, 30, 8, 14], ["activity", 16, 0, 8, 48]],
                   "layout": {
                     "phone": [["quiet", "doors", "cameras", "activity", "family"]],
                     "tablet": [["cameras", "family"], ["quiet", "doors", "activity"]],
@@ -87,7 +87,7 @@
                 },
                 {
                   "id": "outside", "title": "Outside", "icon": "tree",
-                  "canvas": [["cam:garage", 0, 0, 4, 11], ["garage", 0, 11, 4, 9], ["room:outdoor", 4, 0, 4, 8], ["tonight", 4, 8, 4, 7], ["weather", 8, 0, 4, 13]],
+                  "canvas": [["cam:garage", 0, 0, 8, 22], ["garage", 0, 22, 8, 18], ["room:outdoor", 8, 0, 8, 16], ["tonight", 8, 16, 8, 14], ["weather", 16, 0, 8, 26]],
                   "layout": {
                     "phone": [["garage", "room:outdoor", "cam:garage", "tonight", "weather"]],
                     "tablet": [["room:outdoor", "weather"], ["garage", "cam:garage", "tonight"]],
@@ -96,7 +96,7 @@
                 },
                 {
                   "id": "house", "title": "House", "icon": "washer",
-                  "canvas": [["shopping", 0, 0, 4, 13], ["litter", 0, 13, 4, 11], ["appliances", 4, 0, 4, 11], ["media", 4, 11, 4, 13], ["tonight", 8, 0, 4, 7], ["family", 8, 7, 4, 7], ["system", 8, 14, 4, 10]],
+                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 22], ["media", 8, 22, 8, 26], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14], ["system", 16, 28, 8, 20]],
                   "layout": {
                     "phone": [["shopping", "litter", "appliances", "media", "tonight", "family", "system"]],
                     "tablet": [["shopping", "litter", "tonight", "family", "system"], ["appliances", "media"]],
@@ -124,7 +124,7 @@
                 },
                 {
                   "id": "favorites", "title": "Favorites", "icon": "star",
-                  "canvas": [["date", 0, 1, 6, 6], ["nursery", 0, 7, 6, 14], ["item:light.kitchen_ceiling", 6, 1, 2, 6], ["item:light.master_bedroom_lights", 8, 1, 2, 6], ["item:light.game_room_lamp", 10, 1, 2, 6], ["item:light.living_room_lights", 6, 7, 2, 6], ["floor:downstairs", 8, 7, 4, 6], ["scenes", 6, 13, 6, 8]],
+                  "canvas": [["date", 0, 2, 12, 12], ["nursery", 0, 14, 12, 28], ["item:light.kitchen_ceiling", 12, 2, 4, 12], ["item:light.master_bedroom_lights", 16, 2, 4, 12], ["item:light.game_room_lamp", 20, 2, 4, 12], ["item:light.living_room_lights", 12, 14, 4, 12], ["floor:downstairs", 16, 14, 8, 12], ["scenes", 12, 26, 12, 16]],
                   "layout": {
                     "phone": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs", "scenes", "nursery"]],
                     "tablet": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs"], ["scenes", "nursery"]],
@@ -142,7 +142,7 @@
                 },
                 {
                   "id": "rooms", "title": "Lights", "icon": "bulb",
-                  "canvas": [["room:living_room", 0, 0, 4, 10], ["room:kitchen", 0, 10, 4, 7], ["room:game_room", 0, 17, 4, 7], ["room:master_bedroom", 4, 0, 4, 10], ["nursery", 4, 10, 4, 14], ["room:study", 8, 0, 4, 8], ["room:guest_room", 8, 8, 4, 7], ["room:outdoor", 8, 15, 4, 7]],
+                  "canvas": [["room:living_room", 0, 0, 8, 20], ["room:kitchen", 0, 20, 8, 14], ["room:game_room", 0, 34, 8, 14], ["room:master_bedroom", 8, 0, 8, 20], ["nursery", 8, 20, 8, 28], ["room:study", 16, 0, 8, 16], ["room:guest_room", 16, 16, 8, 14], ["room:outdoor", 16, 30, 8, 14]],
                   "layout": {
                     "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
                     "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
@@ -151,7 +151,7 @@
                 },
                 {
                   "id": "energy", "title": "Energy", "icon": "bolt",
-                  "canvas": [["energy_day", 0, 0, 8, 13], ["energy_week", 0, 13, 8, 11], ["energy_now", 8, 0, 4, 15]],
+                  "canvas": [["energy_day", 0, 0, 16, 26], ["energy_week", 0, 26, 16, 22], ["energy_now", 16, 0, 8, 30]],
                   "widths": [2.6, 1],
                   "layout": {
                     "phone": [["energy_now", "energy_week", "energy_day"]],
@@ -161,7 +161,7 @@
                 },
                 {
                   "id": "security", "title": "Security", "icon": "shield",
-                  "canvas": [["cam:front_door", 0, 0, 4, 12], ["cam:garage", 0, 12, 4, 12], ["quiet", 4, 0, 4, 8], ["doors", 4, 8, 4, 7], ["family", 4, 15, 4, 7], ["activity", 8, 0, 4, 24]],
+                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 16], ["doors", 8, 16, 8, 14], ["family", 8, 30, 8, 14], ["activity", 16, 0, 8, 48]],
                   "layout": {
                     "phone": [["quiet", "doors", "cameras", "activity", "family"]],
                     "tablet": [["cameras", "family"], ["quiet", "doors", "activity"]],
@@ -170,7 +170,7 @@
                 },
                 {
                   "id": "outside", "title": "Outside", "icon": "tree",
-                  "canvas": [["cam:garage", 0, 0, 4, 11], ["garage", 0, 11, 4, 9], ["room:outdoor", 4, 0, 4, 8], ["tonight", 4, 8, 4, 7], ["weather", 8, 0, 4, 13]],
+                  "canvas": [["cam:garage", 0, 0, 8, 22], ["garage", 0, 22, 8, 18], ["room:outdoor", 8, 0, 8, 16], ["tonight", 8, 16, 8, 14], ["weather", 16, 0, 8, 26]],
                   "layout": {
                     "phone": [["garage", "room:outdoor", "cam:garage", "tonight", "weather"]],
                     "tablet": [["room:outdoor", "weather"], ["garage", "cam:garage", "tonight"]],
@@ -179,7 +179,7 @@
                 },
                 {
                   "id": "house", "title": "House", "icon": "washer",
-                  "canvas": [["shopping", 0, 0, 4, 13], ["litter", 0, 13, 4, 11], ["appliances", 4, 0, 4, 11], ["media", 4, 11, 4, 13], ["tonight", 8, 0, 4, 7], ["family", 8, 7, 4, 7]],
+                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 22], ["media", 8, 22, 8, 26], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14]],
                   "layout": {
                     "phone": [["shopping", "litter", "appliances", "media", "tonight", "family"]],
                     "tablet": [["shopping", "litter", "tonight", "family"], ["appliances", "media"]],
@@ -208,7 +208,7 @@
                 },
                 {
                   "id": "favorites", "title": "Favorites", "icon": "star",
-                  "canvas": [["date", 0, 1, 6, 6], ["nursery", 0, 7, 6, 14], ["item:light.kitchen_ceiling", 6, 1, 2, 6], ["item:light.master_bedroom_lights", 8, 1, 2, 6], ["item:light.game_room_lamp", 10, 1, 2, 6], ["item:light.living_room_lights", 6, 7, 2, 6], ["floor:downstairs", 8, 7, 4, 6], ["scenes", 6, 13, 6, 8]],
+                  "canvas": [["date", 0, 2, 12, 12], ["nursery", 0, 14, 12, 28], ["item:light.kitchen_ceiling", 12, 2, 4, 12], ["item:light.master_bedroom_lights", 16, 2, 4, 12], ["item:light.game_room_lamp", 20, 2, 4, 12], ["item:light.living_room_lights", 12, 14, 4, 12], ["floor:downstairs", 16, 14, 8, 12], ["scenes", 12, 26, 12, 16]],
                   "layout": {
                     "phone": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs", "scenes", "nursery"]],
                     "tablet": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs"], ["scenes", "nursery"]],
@@ -226,7 +226,7 @@
                 },
                 {
                   "id": "rooms", "title": "Lights", "icon": "bulb",
-                  "canvas": [["room:living_room", 0, 0, 4, 10], ["room:kitchen", 0, 10, 4, 7], ["room:game_room", 0, 17, 4, 7], ["room:master_bedroom", 4, 0, 4, 10], ["nursery", 4, 10, 4, 14], ["room:study", 8, 0, 4, 8], ["room:guest_room", 8, 8, 4, 7], ["room:outdoor", 8, 15, 4, 7]],
+                  "canvas": [["room:living_room", 0, 0, 8, 20], ["room:kitchen", 0, 20, 8, 14], ["room:game_room", 0, 34, 8, 14], ["room:master_bedroom", 8, 0, 8, 20], ["nursery", 8, 20, 8, 28], ["room:study", 16, 0, 8, 16], ["room:guest_room", 16, 16, 8, 14], ["room:outdoor", 16, 30, 8, 14]],
                   "added": ["nursery"],
                   "layout": {
                     "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
@@ -236,7 +236,7 @@
                 },
                 {
                   "id": "energy", "title": "Energy", "icon": "bolt",
-                  "canvas": [["energy_day", 0, 0, 8, 13], ["energy_week", 0, 13, 8, 11], ["energy_now", 8, 0, 4, 15]],
+                  "canvas": [["energy_day", 0, 0, 16, 26], ["energy_week", 0, 26, 16, 22], ["energy_now", 16, 0, 8, 30]],
                   "widths": [2.6, 1],
                   "layout": {
                     "phone": [["energy_now", "energy_week", "energy_day"]],
@@ -246,7 +246,7 @@
                 },
                 {
                   "id": "security", "title": "Security", "icon": "shield",
-                  "canvas": [["cam:front_door", 0, 0, 4, 12], ["cam:garage", 0, 12, 4, 12], ["quiet", 4, 0, 4, 8], ["doors", 4, 8, 4, 7], ["family", 4, 15, 4, 7], ["activity", 8, 0, 4, 24]],
+                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 16], ["doors", 8, 16, 8, 14], ["family", 8, 30, 8, 14], ["activity", 16, 0, 8, 48]],
                   "layout": {
                     "phone": [["quiet", "doors", "cameras", "activity", "family"]],
                     "tablet": [["cameras", "family"], ["quiet", "doors", "activity"]],
@@ -255,7 +255,7 @@
                 },
                 {
                   "id": "outside", "title": "Outside", "icon": "tree",
-                  "canvas": [["cam:garage", 0, 0, 4, 11], ["garage", 0, 11, 4, 9], ["room:outdoor", 4, 0, 4, 8], ["tonight", 4, 8, 4, 7], ["weather", 8, 0, 4, 13]],
+                  "canvas": [["cam:garage", 0, 0, 8, 22], ["garage", 0, 22, 8, 18], ["room:outdoor", 8, 0, 8, 16], ["tonight", 8, 16, 8, 14], ["weather", 16, 0, 8, 26]],
                   "layout": {
                     "phone": [["garage", "room:outdoor", "cam:garage", "tonight", "weather"]],
                     "tablet": [["room:outdoor", "weather"], ["garage", "cam:garage", "tonight"]],
@@ -264,7 +264,7 @@
                 },
                 {
                   "id": "house", "title": "House", "icon": "washer",
-                  "canvas": [["shopping", 0, 0, 4, 13], ["litter", 0, 13, 4, 11], ["appliances", 4, 0, 4, 11], ["media", 4, 11, 4, 13], ["tonight", 8, 0, 4, 7], ["family", 8, 7, 4, 7]],
+                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 22], ["media", 8, 22, 8, 26], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14]],
                   "layout": {
                     "phone": [["shopping", "litter", "appliances", "media", "tonight", "family"]],
                     "tablet": [["shopping", "litter", "tonight", "family"], ["appliances", "media"]],

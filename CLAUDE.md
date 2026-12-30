@@ -14,7 +14,7 @@ A second host, **networkpi** (Raspberry Pi 3B+), is the always-on support backen
 | Device source | Apple Home (HomeKit) devices already exposed to HA |
 | Speakers | HomePods (entity IDs: see `docs/entities.md`) |
 | Live access | `ha-mcp` add-on (MCP server) + `ha` CLI |
-| Dashboard | **Paper** (`/paper-home`, `custom:habib-paper`, `www/habib/paper/`). The kitchen tablet's look at 1.5.4 is the design standard (D179) and applies to every screen since 1.6.0 (D180): `docs/paper-dashboard.md` section 15 and appendices, layout `docs/design/paper/tablet-standard.json`. The Habib Glass guides under `docs/design/` are history. Nuvio is no longer used |
+| Dashboard | **Paper** (`/paper-home`, `custom:habib-paper`, `www/habib/paper/`). The kitchen tablet's look at 1.5.4 is the design standard (D179) and applies to every screen since 1.6.0 (D180); widgets drag and resize on every screen since 1.7.0 (D181): `docs/paper-dashboard.md` section 15 and appendices, layout `docs/design/paper/tablet-standard.json`. The Habib Glass guides under `docs/design/` are history. Nuvio is no longer used |
 | Support host | networkpi, Raspberry Pi 3B+, 192.168.1.39 (wired). Planned: AdGuard Home, Samba backup share, uptime monitoring, Claude Code CLI |
 | Remote access | Planned: Cloudflare Tunnel for HA. Raspberry Pi Connect for networkpi (break-glass, iPhone-capable) |
 

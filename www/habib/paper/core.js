@@ -1,8 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.6.0';
-import * as G from './grid.js?v=1.6.0';
+export const VERSION = '1.7.0';
+import * as G from './grid.js?v=1.7.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -191,13 +191,6 @@ export function placeModule(cols, id, col, index) {
   const target = out[Math.max(0, Math.min(out.length - 1, col))];
   target.splice(Math.max(0, Math.min(target.length, index)), 0, id);
   return out;
-}
-export const removeModule = (cols, id) => cols.map((c) => c.filter((x) => x !== id));
-export function stepModule(cols, id, dir) {
-  const c = cols.findIndex((x) => x.includes(id)), i = cols[c]?.indexOf(id);
-  if (c < 0) return cols;
-  if (dir === 'up' || dir === 'down') return placeModule(cols, id, c, i + (dir === 'up' ? -1 : 1));
-  return placeModule(cols, id, c + (dir === 'left' ? -1 : 1), i);
 }
 
 // ---------- which pages are shown ----------

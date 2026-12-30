@@ -1,8 +1,8 @@
 // Overview: date and weather, prayer times, favorites, scenes, and the smaller household cards.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.7.2';
-import { icon, skyIcon, skyWord } from '../icons.js?v=1.7.2';
-import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.7.2';
+import * as K from '../core.js?v=1.8.0';
+import { icon, skyIcon, skyWord } from '../icons.js?v=1.8.0';
+import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.8.0';
 
 const sun = (p, key) => { const at = new Date(p.st('sun.sun')?.attributes?.[key]); return Number.isNaN(+at) ? null : K.clock(at); };
 
@@ -18,8 +18,8 @@ export default {
     draw(p) {
       const { now } = p, sky = p.st(p.c.weather), day = p.forecast?.[0], h = K.hijri(now);
       return html`<div class="date"><span class="num">${now.getDate()}</span>
-        <span class="wk"><b>${now.toLocaleDateString('en-US', { weekday: 'long' })}</b><span>${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>${h ? html`<span class="hijri">${h}</span>` : nothing}</span>${foldButton(p, 'Date and Weather')}</div>
-        ${K.offline(sky) ? nothing : html`<p class="under"><span class="sky"><b>${icon(skyIcon(sky.state))}${deg(sky.attributes.temperature)}</b>${skyWord(sky.state)}</span>${day ? html`<span class="quiet" aria-label="High ${deg(day.temperature)}${day.templow == null ? '' : `, Low ${deg(day.templow)}`}">${deg(day.temperature)}${day.templow == null ? '' : ` / ${deg(day.templow)}`}</span>` : nothing}</p>`}`;
+        <span class="wk"><b>${now.toLocaleDateString('en-US', { weekday: 'long' })}</b><span>${now.toLocaleDateString('en-US', { month: 'long' })}<span class="year"> ${now.getFullYear()}</span></span>${h ? html`<span class="hijri">${h}</span>` : nothing}</span>${foldButton(p, 'Date and Weather')}</div>
+        ${K.offline(sky) ? nothing : html`<p class="under"><span class="sky"><b>${icon(skyIcon(sky.state))}${deg(sky.attributes.temperature)}</b><span>${skyWord(sky.state)}</span></span>${day ? html`<span class="quiet range" aria-label="High ${deg(day.temperature)}${day.templow == null ? '' : `, Low ${deg(day.templow)}`}">${deg(day.temperature)}${day.templow == null ? '' : ` / ${deg(day.templow)}`}</span>` : nothing}</p>`}`;
     },
   },
   prayers: {
@@ -63,14 +63,6 @@ export default {
   },
   /** A thin line between sections of a free page. */
   line: { title: 'Separator Line', brief: () => ({ text: '' }), draw: () => html`<hr>` },
-  attention: {
-    title: 'Worth a Look',
-    brief(p) { const n = K.attentionItems(p.c, p.hass.states).length; return { text: n ? `${n} to Check` : 'All Fine', bad: n > 0 }; },
-    draw(p) {
-      const all = K.attentionItems(p.c, p.hass.states), few = p.fixed && !p.bare && all.length > 2, items = few ? all.slice(0, 2) : all;   // a long list may not shrink the whole page
-      return html`${head(p, 'Worth a Look', few ? html`<button class="link" data-all="attention" @click=${() => p.open({ kind: 'widget', id: 'attention' })}>All ${all.length}</button>` : nothing)}${items.length ? items.map((i) => html`<div class="row is-bad"><button class="hit" @click=${() => p.more(i.entity)}><span class="mark">${icon('alert')}</span><span class="txt"><b>${i.text}</b></span></button></div>`) : html`<p class="quiet">Nothing needs you right now.</p>`}`;
-    },
-  },
   weather: {
     title: 'Weather',
     brief(p) { const s = p.st(p.c.weather); return { text: K.offline(s) ? 'Offline' : `${deg(s.attributes.temperature)} ${skyWord(s.state)}` }; },

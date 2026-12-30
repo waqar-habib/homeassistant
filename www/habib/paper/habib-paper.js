@@ -2,27 +2,29 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.2';
-import { styles } from './styles.js?v=1.7.2';
-import { icon } from './icons.js?v=1.7.2';
-import { folded, deg, countOn } from './kit.js?v=1.7.2';
-import { modal } from './modal-shell.js?v=1.7.2';
-import { tabs as dockTabs } from './dock.js?v=1.7.2';
-import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.7.2';
-import * as G from './grid.js?v=1.7.2';
-import { toKwh, sum } from './data.js?v=1.7.2';
-import overview from './cards/overview.js?v=1.7.2';
-import rooms from './cards/rooms.js?v=1.7.2';
-import climate from './cards/climate.js?v=1.7.2';
-import energy from './cards/energy.js?v=1.7.2';
-import security, { Cameras } from './cards/security.js?v=1.7.2';
-import outside from './cards/outside.js?v=1.7.2';
-import house from './cards/house.js?v=1.7.2';
+import * as K from './core.js?v=1.8.0';
+import { styles } from './styles.js?v=1.8.0';
+import { icon } from './icons.js?v=1.8.0';
+import { folded, deg, countOn } from './kit.js?v=1.8.0';
+import { modal } from './modal-shell.js?v=1.8.0';
+import { tabs as dockTabs } from './dock.js?v=1.8.0';
+import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.8.0';
+import * as G from './grid.js?v=1.8.0';
+import { toKwh, sum } from './data.js?v=1.8.0';
+import overview from './cards/overview.js?v=1.8.0';
+import rooms from './cards/rooms.js?v=1.8.0';
+import climate from './cards/climate.js?v=1.8.0';
+import energy from './cards/energy.js?v=1.8.0';
+import security, { Cameras } from './cards/security.js?v=1.8.0';
+import outside from './cards/outside.js?v=1.8.0';
+import house from './cards/house.js?v=1.8.0';
+import machines from './cards/machines.js?v=1.8.0';
+import state from './cards/state.js?v=1.8.0';
 
-const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
+const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house, ...machines, ...state };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
 const ARM_MS = 4000, ARM_GAP_MS = 350, WAIT_MS = 10000, IDLE_MS = 120000;
-const REASON = { offline: 'is offline', nursery_inside: 'includes the Nursery, so it is blocked' };
+const REASON = { offline: 'is offline', nursery_inside: 'includes the Nursery, so it is blocked', not_ready: 'is not ready. Switch on Remote Start at the machine first' };
 
 // Fonts have to be declared on the document: @font-face is ignored inside a shadow root.
 if (!document.getElementById('habib-paper-fonts')) {
@@ -52,6 +54,7 @@ class HabibPaper extends LitElement {
     this._subs = new Map(); this._got = new Map();
     this.noPicture = new Set();
     this.query = ''; this.held = 0;
+    this.drafts = {}; this.openRooms = new Set();                  // temperatures not sent yet, rooms whose lamps are shown
     this.cams = new Cameras(this);
     this._boards = {}; this._canvases = {}; this.fit = new Fit(this);                 // the tablet's pages that fill the screen (board.js)
   }
@@ -73,6 +76,7 @@ class HabibPaper extends LitElement {
     // Home Assistant sends every state change in the house; only redraw for the entities on these pages.
     if (old && old.themes === hass.themes && old.connected === hass.connected && !this._watched.some((id) => old.states[id] !== hass.states[id])) return;
     for (const [id, w] of this._wait) if (hass.states[id] !== w.was) this._settle(id);
+    for (const id of Object.keys(this.drafts)) if (old && old.states[id]?.state !== hass.states[id]?.state) delete this.drafts[id];
     for (const l of this.cams.live.values()) if (l.card) l.card.hass = hass;
     this._ring(old, hass);
     this.requestUpdate();
@@ -118,12 +122,16 @@ class HabibPaper extends LitElement {
     window.addEventListener('scroll', this._scroll = () => this.toggleAttribute('scrolled', window.scrollY > 4), { passive: true });
     this.addEventListener('pointerdown', this._busy = () => this._idle());
     this._idle();
-    document.fonts?.ready.then(() => { this.fit.reset(); this.requestUpdate(); });
+    // Until our fonts are in use the words are wider than they will be. Safari's font events come too early, so a hidden word is watched instead: when its width changes, everything is measured again.
+    this._probe ??= Object.assign(document.createElement('span'), { className: 'probe', innerHTML: 'Wednesday<i>30</i>', ariaHidden: 'true' });
+    this.renderRoot?.append(this._probe);
+    this._swap = new ResizeObserver(() => { this.fit.reset(); this.requestUpdate(); });
+    this._swap.observe(this._probe);
     if (this._hass) this._subscribe(true);
   }
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._ro.disconnect(); this._grown.disconnect();
+    this._ro.disconnect(); this._grown.disconnect(); this._swap.disconnect();
     clearTimeout(this._timer); clearTimeout(this._idleTimer); clearTimeout(this._bell);
     document.removeEventListener('visibilitychange', this._wake);
     window.removeEventListener('keydown', this._keys);
@@ -231,6 +239,7 @@ class HabibPaper extends LitElement {
       this._chosen = got?.value?.favorites;
       this._shown = got?.value?.pages;
       this._places = got?.value?.dock;
+      this.rows = got?.value?.house;
       this._boards = got?.value?.boards || {};
       this._canvases = got?.value?.canvas || {};                     // up to 1.6, on the coarser grid
       if (this.config) this._pages();
@@ -260,6 +269,10 @@ class HabibPaper extends LitElement {
       } catch { this.say('That change could not be saved.'); }
     }, 700);
   }
+  /** Rows of State of the House, for this person on every device. Without a list: the house's own six. */
+  setRows(list) { this.rows = list; this._store((v) => { if (list) v.house = list; else delete v.house; }); }
+  /** A temperature that is shown but not sent. It is forgotten after a while. */
+  setDraft(id, value) { this.drafts[id] = value; this.fire('haptic', 'selection'); clearTimeout(this._drafting); this._drafting = setTimeout(() => { this.drafts = {}; this.requestUpdate(); }, 45000); this.requestUpdate(); }
   setPref(patch) {
     this.prefs = { ...this.prefs, ...patch };
     try { localStorage.setItem(PREF_KEY, JSON.stringify(this.prefs)); } catch { /* private window */ }
@@ -286,9 +299,10 @@ class HabibPaper extends LitElement {
   _settle(id) { clearTimeout(this._wait.get(id)?.timer); this._wait.delete(id); this.drag.delete(id); }
 
   /** Every control ends here. What needs confirming asks for a second tap, or is held (kit.js, holdButton). */
-  async do(entity, service, { data, name, confirmed = false, wait = true, quick } = {}) {
-    const no = K.refusal({ entity, service, data, confirmed }, this._hass.states, this.policy);
-    if (no === 'needs_confirm' || (quick && !confirmed && !no)) return this._ask(entity, service, data, name, quick);
+  async do(entity, service, { data, name, confirmed = false, wait = true, quick, many } = {}) {
+    // `many`: a room's slider reaches only the lamps that are on. Each of them has to pass the gate too.
+    const test = (e, sure) => K.refusal({ entity: e, service, data, confirmed: sure }, this._hass.states, this.policy), no = test(entity, confirmed) || (many || []).map((e) => test(e, true)).find(Boolean) || null;
+    if (no === 'needs_confirm' || (quick && !confirmed && !no)) return this._ask(entity, service, data, name, quick, many);
     if (no) { this.drag.delete(entity); return this.say(`${name || 'That'} ${REASON[no] || 'cannot be changed here'}.`); }
     this.armed = null;
     this.fire('haptic', 'light');
@@ -299,7 +313,7 @@ class HabibPaper extends LitElement {
     this.requestUpdate();
     try {
       const [domain, action] = service.split('.');
-      await this._hass.callService(domain, action, { ...data, entity_id: entity });
+      await this._hass.callService(domain, action, { ...data, entity_id: many || entity });
       return true;
     } catch {
       this._settle(entity);
@@ -309,17 +323,17 @@ class HabibPaper extends LitElement {
     }
   }
   /** `quick` is what a folded card's button is about to do: it always takes two taps, however fast, instead of a hold. */
-  _ask(entity, service, data, name, quick) {
+  _ask(entity, service, data, name, quick, many) {
     const now = Date.now(), key = `${entity}|${service}|${JSON.stringify(data) || ''}|${quick ? 'quick' : ''}`, a = this.armed;
     if (!quick && K.safetyFor(entity, this.policy) === 'hold') return this.say(`Press and hold to change ${name || 'this'}.`);
     if (a?.key === key && now - a.at < ARM_MS) {
       if (!quick && now - a.at < ARM_GAP_MS) return;               // a double tap is one tap
       if (quick) this.note = null;
-      return this.do(entity, service, { data, name, confirmed: true });
+      return this.do(entity, service, { data, name, confirmed: true, many });
     }
     if (quick) this.say(`Tap again to ${quick}.`);
     if (a && a.entity !== entity) this.drag.delete(a.entity);
-    this.armed = { key, entity, service, data, name, at: now };
+    this.armed = { key, entity, service, data, name, many, at: now };
     this.fire('haptic', 'warning');
     clearTimeout(this._disarm);
     this._disarm = setTimeout(() => { this.drag.delete(this.armed?.entity); this.armed = null; this.requestUpdate(); }, ARM_MS);
@@ -328,7 +342,7 @@ class HabibPaper extends LitElement {
   isArmed(entity) { return this.armed?.entity === entity; }
   flip(entity, name) {
     const s = this.st(entity), dom = entity.split('.')[0], a = this.armed;
-    if (a?.entity === entity && a.data) return this.do(entity, a.service, { data: a.data, name });   // the second tap after a Nursery dimmer
+    if (a?.entity === entity && a.data) return this.do(entity, a.service, { data: a.data, name, many: a.many });   // the second tap after a Nursery dimmer
     return this.do(entity, dom === 'scene' ? 'scene.turn_on' : `${dom}.turn_${s?.state === 'on' ? 'off' : 'on'}`, { name });
   }
   addItem(text) { return this.do(this.c.shopping, 'todo.add_item', { data: { item: text.trim() }, name: 'The shopping list', wait: false }); }
@@ -408,9 +422,11 @@ class HabibPaper extends LitElement {
   get size() { return this.prefs.size || K.DEFAULT_SIZE; }
   get shell() { return K.shellFor(this._w); }
   /** `arranged` starts a person's saved pages anew when the standard changes. What was saved before stays stored, for a rollback. */
-  get _key() { const { arranged } = this.config.personas[this.who]; return `${this.shell}:${this.page}${arranged ? `@${arranged}` : ''}`; }
+  get _key() { const arranged = this._fresh || this.config.personas[this.who].arranged; return `${this.shell}:${this.page}${arranged ? `@${arranged}` : ''}`; }
+  /** A page whose standard changed altogether starts anew by itself (`arranged` on the page). */
+  get _fresh() { return this.config.personas[this.who].pages.find((g) => g.id === this.page)?.arranged; }
   /** Up to 1.2 the kitchen tablet counted as a tablet; pages arranged then are still used on its now wider screen. */
-  get _oldKey() { return this.who === 'kiosk' && this.shell === 'wide' ? `tablet:${this.page}` : null; }
+  get _oldKey() { return this.who === 'kiosk' && this.shell === 'wide' && !this._fresh ? `tablet:${this.page}` : null; }
   /** Pages fill the screen and never scroll: tablets lying down, computers and larger. A very low window scrolls instead. */
   get fixed() { return !!this.config.personas[this.who].fixed && this.shell === 'wide' && this._h >= G.LOWEST; }
   /** What everything is drawn at: the person's text size, times how much larger the screen is than the standard one. */
@@ -423,7 +439,7 @@ class HabibPaper extends LitElement {
     const { grid } = this;
     if (!grid) return null;
     const own = this._boards[this._key] || (this.fixed && G.doubled(this._canvases[this._key])), columns = this._saved[this._key] || this._saved[this._oldKey], list = own || this._draft || (columns || !this.fixed ? null : page.canvas);
-    return list ? G.readCanvas(list, (id) => this.mayPlace(id), grid) : null;
+    return list ? G.readCanvas(G.renamed(list, grid), (id) => this.mayPlace(id), grid) : null;
   }
   /** The size at which this widget's content is right (board.js). */
   reference(box) { return reference(box, this.pages.find((x) => x.id === this.page), this.grid, this.fixed); }
@@ -443,7 +459,7 @@ class HabibPaper extends LitElement {
     if (next) this.saveCanvas(next); else this.say('This page is full. Make a widget smaller, or remove one first.');
   }
   hasSmall(id) { return !!this._card(id)[0].shut; }
-  nameOf(id) { const title = this._titleOf(id); return { comfort: 'Climate Modes', climate24: 'Climate, Last 24 Hours' }[id] || (id.startsWith('room:') ? `${title} Lights` : id.startsWith('cam:') ? `${title} Camera` : title); }
+  nameOf(id) { const title = this._titleOf(id); return { comfort: 'Climate Modes', climate24: 'Climate, Last 24 Hours', lights: 'All Rooms' }[id] || (/^(room|level):/.test(id) ? `${title} Lights` : id.startsWith('cam:') ? `${title} Camera` : title); }
   _layout() {
     const page = this.pages.find((p) => p.id === this.page), split = (cols) => (Array.isArray(cols) && cols.every(Array.isArray) ? G.splitGroups(cols, this.c) : cols), key = this._saved[this._key] || !this._saved[this._oldKey] ? this._key : this._oldKey, seen = this._seen[key] || [];
     return K.resolveLayout(split(page.layout[this.shell]), split(this._saved[key]), [...this.allowed, ...K.itemIds(this.choices)], (page.added || []).filter((id) => !seen.includes(id)));

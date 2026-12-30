@@ -1,7 +1,7 @@
 // The dock: six pages, one tap away. Hold an icon and drag it to another place; the first one is the page that opens.
-import { html } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.2';
-import { icon } from './icons.js?v=1.7.2';
+import { html, nothing } from './lit-3.3.3.js';
+import * as K from './core.js?v=1.8.0';
+import { icon } from './icons.js?v=1.8.0';
 
 const HOLD_MS = 350, SLOP = 6;
 
@@ -10,8 +10,8 @@ export function tabs(p) {
   const shift = (i) => (!l ? 0 : i === l.from ? l.by : i > l.from && i <= l.to ? -l.size : i < l.from && i >= l.to ? l.size : 0);
   // While one is held the page may not scroll or swipe under it.
   p._dockStill ??= { handleEvent: (e) => { if (p.dockLift) e.preventDefault(); }, passive: false };
-  return html`<nav class="tabs glass ${l ? 'sorting' : ''}" style="--n:${list.length}" aria-label="Pages" @touchmove=${p._dockStill}>${list.map((g, i) => html`<button data-tab=${g.id} class=${l?.from === i ? 'held' : ''} style=${l ? `transform:translate${along}(${shift(i)}px)` : ''}
-    aria-current=${g.id === p.page ? 'page' : 'false'} @pointerdown=${(e) => grab(p, e, g.id, i, list.length)} @contextmenu=${(e) => e.preventDefault()} @click=${() => { if (Date.now() - (p._dropped || 0) > 400) p.go(g.id); }}>${icon(g.icon)}<span>${g.title}</span></button>`)}</nav>`;
+  return html`<nav class="tabs glass ${l ? 'sorting' : ''}" style="--n:${list.length}" aria-label="Pages" @touchmove=${p._dockStill}>${list.map((g, i) => html`<button data-tab=${g.id} aria-label=${g.short ? g.title : nothing} class=${l?.from === i ? 'held' : ''} style=${l ? `transform:translate${along}(${shift(i)}px)` : ''}
+    aria-current=${g.id === p.page ? 'page' : 'false'} @pointerdown=${(e) => grab(p, e, g.id, i, list.length)} @contextmenu=${(e) => e.preventDefault()} @click=${() => { if (Date.now() - (p._dropped || 0) > 400) p.go(g.id); }}>${icon(g.icon)}<span>${g.short || g.title}</span></button>`)}</nav>`;
 }
 /** A finger rests on the icon first, so a tap stays a tap. A mouse only has to move. */
 function grab(p, e, id, from, count) {

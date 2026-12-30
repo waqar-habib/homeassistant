@@ -1,13 +1,14 @@
 // Everything that opens over the page: a centred card with a blurred page behind it, or a bottom sheet on phones.
 import { html, nothing, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.2';
-import { icon } from './icons.js?v=1.7.2';
-import { chart, line, tile, seg, waiting } from './kit.js?v=1.7.2';
-import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.7.2';
-import { shot } from './cards/security.js?v=1.7.2';
+import * as K from './core.js?v=1.8.0';
+import { icon } from './icons.js?v=1.8.0';
+import { chart, line, tile, seg, waiting } from './kit.js?v=1.8.0';
+import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.8.0';
+import { shot } from './cards/security.js?v=1.8.0';
+import { rowOptions, chosenRows } from './cards/state.js?v=1.8.0';
 
 const closer = (p) => html`<button class="round x" aria-label="Close" @click=${() => p.close()}>${icon('close')}</button>`;
-const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget };
+const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget, rows };
 export function modal(p) {
   const s = p.sheet;
   return html`<dialog class=${s.kind} @close=${() => (p.sheet = null)} @click=${(e) => { if (e.target === e.currentTarget) p.close(); }}><div class="sheet">${BODY[s.kind](p, s)}</div></dialog>`;
@@ -51,13 +52,13 @@ function favorites(p) {
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
 /** Everything that can stand on a free page, one group at a time. */
-const SHELVES = [['home', 'Home', /^(date|prayers|favorites|attention)$/], ['rooms', 'Rooms and Lights', /^(lights|scenes|nursery|room:.*)$/], ['climate', 'Climate', /^(floor:.*|comfort|climate24)$/], ['security', 'Security', /^(doors|quiet|activity|cam:.*)$/], ['outside', 'Outside', /^(garage|weather)$/], ['house', 'House', null], ['listening', 'Listening', /^media$/], ['layout', 'Layout', /^line$/]];
-export const shelfOf = (id) => (SHELVES.find(([, , ids]) => ids?.test(id)) || SHELVES[5])[0];
-const MARKS = { date: 'page', prayers: 'moon', favorites: 'star', attention: 'alert', lights: 'bulb', scenes: 'sunset', nursery: 'crib', comfort: 'home', climate24: 'bars', floor: 'thermo', doors: 'lock', quiet: 'shield', activity: 'walk', cam: 'camera', garage: 'garage', weather: 'partly', shopping: 'basket', appliances: 'washer', litter: 'paw', family: 'person', tonight: 'bell', system: 'grid', media: 'speaker', energy_day: 'bolt', energy_week: 'bolt', energy_now: 'bolt' };
+const SHELVES = [['home', 'Home', /^(date|prayers|favorites|quiet)$/], ['rooms', 'Rooms and Lights', /^(level:.*|lightsum|lights|scenes|nursery|room:.*)$/], ['climate', 'Climate', /^(floor:.*|comfort|climate24)$/], ['security', 'Security', /^(doors|activity|cam:.*)$/], ['outside', 'Outside', /^(garage|weather)$/], ['machines', 'Appliances', /^(appliances|appliance:.*|litter)$/], ['house', 'Household', null], ['listening', 'Listening', /^media$/], ['layout', 'Layout', /^line$/]];
+export const shelfOf = (id) => (SHELVES.find(([, , ids]) => ids?.test(id)) || SHELVES.find(([, , ids]) => !ids))[0];
+const MARKS = { date: 'page', prayers: 'moon', favorites: 'star', lights: 'bulb', level: 'bulb', lightsum: 'bulb', appliance: 'washer', scenes: 'sunset', nursery: 'crib', comfort: 'home', climate24: 'bars', floor: 'thermo', doors: 'lock', quiet: 'shield', activity: 'walk', cam: 'camera', garage: 'garage', weather: 'partly', shopping: 'basket', appliances: 'washer', litter: 'paw', family: 'person', tonight: 'bell', system: 'grid', media: 'speaker', energy_day: 'bolt', energy_week: 'bolt', energy_now: 'bolt' };
 function gallery(p) {
   const now = p.shelf || 'home', on = (id) => p.boxes?.some((b) => b.id === id), cards = p.allowed.filter((id) => p.mayPlace(id)), lines = (p.boxes || []).filter((b) => /^line:/.test(b.id)).length;
   const row = (id, name, mark, note) => html`<button class="hit pick" role="switch" aria-checked=${!!on(id)} data-widget=${id} @click=${() => (on(id) ? p.saveCanvas(p.boxes.filter((b) => b.id !== id)) : p.addWidget(id))}><span class="mark">${icon(mark)}</span><span class="txt"><b>${name}</b>${note ? html`<small>${note}</small>` : nothing}</span><i class="sw"></i></button>`;
-  const card = (id) => row(id, p.nameOf(id), id.startsWith('room:') ? p.c.rooms.find((r) => `room:${r.id}` === id).icon : MARKS[id.split(':')[0]] || 'page', id.startsWith('room:') ? 'Whole Room, with Dimmers' : '');
+  const card = (id) => row(id, p.nameOf(id), id.startsWith('room:') ? p.c.rooms.find((r) => `room:${r.id}` === id).icon : id.startsWith('appliance:') ? p.c.appliances.find((a) => `appliance:${a.id}` === id).icon : MARKS[id.split(':')[0]] || 'page', id.startsWith('room:') ? 'Whole Room, with Dimmers' : id.startsWith('level:') ? 'A Line for Each Room' : '');
   const here = cards.filter((id) => shelfOf(id) === now), singles = now === 'rooms' ? p.choices : [];
   const shelves = SHELVES.filter(([key]) => key === 'layout' || cards.some((id) => shelfOf(id) === key));
   return html`<div class="shead"><h2>Add a Widget</h2>${closer(p)}</div><p class="quiet">Tap to put it on the page or take it off. Then drag it where you want it.</p>
@@ -76,6 +77,17 @@ function choose(p) {
   return html`<div class="shead"><h2>Dock and Pages</h2>${closer(p)}</div><p class="quiet">${p.who === 'kiosk' ? 'For this tablet.' : 'For you, on all your devices.'} The first page is the one that opens. The dock holds ${K.DOCK}; you can also hold an icon there and drag it.</p>
     ${p.pages.map(row)}${off.map((g) => row(g, -1))}
     ${p._places ? html`<button class="link" data-dockreset @click=${() => p.movePage(null)}>Put Back the Original Order</button>` : nothing}
+    <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
+}
+/** The rows of State of the House: which ones, and in what order. */
+function rows(p) {
+  const all = rowOptions(p), mine = chosenRows(p), off = all.filter((r) => !mine.includes(r.id)), move = (id, to) => { const rest = mine.filter((x) => x !== id); rest.splice(to, 0, id); p.setRows(rest); };
+  const one = (r, i) => html`<div class="row" data-choice=${r.id}><div class="hit"><span class="mark">${icon(r.icon)}</span><span class="txt"><b>${r.name}</b><small>${r.value}${r.long || ''}</small></span></div>
+      ${i >= 0 ? html`<button class="round" data-up=${r.id} aria-label="Move ${r.name} up" ?disabled=${i === 0} @click=${() => move(r.id, i - 1)}>${icon('up')}</button><button class="round" data-down=${r.id} aria-label="Move ${r.name} down" ?disabled=${i === mine.length - 1} @click=${() => move(r.id, i + 1)}>${icon('down')}</button>` : nothing}
+      <button class="toggle" role="switch" aria-checked=${i >= 0} aria-label="Show ${r.name}" data-show=${r.id} @click=${() => p.setRows(i >= 0 ? mine.filter((x) => x !== r.id) : [...mine, r.id])}><i class="sw"></i></button></div>`;
+  return html`<div class="shead"><h2>State of the House</h2>${closer(p)}</div><p class="quiet">${p.who === 'kiosk' ? 'For this tablet.' : 'For you, on all your devices.'} Anything that needs a look is shown first, also when its row is switched off.</p>
+    ${mine.map((id, i) => one(all.find((r) => r.id === id), i))}${off.map((r) => one(r, -1))}
+    ${Array.isArray(p.rows) ? html`<button class="link" data-rowsreset @click=${() => p.setRows(undefined)}>Put Back the Original Rows</button>` : nothing}
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
 function bell(p) {

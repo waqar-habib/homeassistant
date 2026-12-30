@@ -102,7 +102,7 @@ test('the standard is the same for everyone in the house: pages, places, pills',
     assert.equal(got.length, g.canvas.length, g.id); assert.ok(sound(got), g.id);
     assert.deepEqual(got.map((b) => b.id).sort(), G.splitGroups(g.layout.wide, cfg).flat().sort(), `${g.id} shows the same cards when a low window scrolls`);
   }
-  for (const [who, p, more] of [['admin', admin, { house: 'system', today: 'attention' }], ['family', family, {}]]) {
+  for (const [who, p, more] of [['admin', admin, { house: 'system', today: 'quiet' }], ['family', family, {}]]) {
     assert.ok(p.fixed && p.arranged, who); assert.deepEqual(p.pills, kiosk.pills, who); assert.deepEqual(p.pages.map((g) => [g.id, g.title, g.icon]), kiosk.pages.map((g) => [g.id, g.title, g.icon]), who);
     p.pages.forEach((g, i) => {
       const own = (list) => list?.filter((b) => b[0] !== more[g.id]);
@@ -151,4 +151,11 @@ test('another screen shows the standard in proportion; the tablet itself stays a
 test('text sizes run from large to the smallest that can be read', () => {
   assert.deepEqual(G.scales(1, 1.1), [1.1, 1.05, 1, .95, .9, .85]);
   assert.equal(G.scales(1.6, 1).at(-1), .85);
+});
+
+test('the old warnings card on a saved page becomes State of the House: same place, tall enough on a phone', () => {
+  const old = [['date', 0, 0, 12, 11], ['attention', 0, 11, 12, 8]];
+  assert.deepEqual(G.renamed(old, G.WIDE)[1], { id: 'quiet', x: 0, y: 11, w: 12, h: 8 });
+  assert.equal(G.renamed(old, G.PHONE)[1].h, G.sizeOf('quiet', G.PHONE).h);
+  assert.deepEqual(G.renamed([...old, ['quiet', 0, 19, 12, 20]], G.PHONE).map((b) => b[0]), ['date', 'quiet']); assert.equal(G.renamed(undefined), undefined);
 });

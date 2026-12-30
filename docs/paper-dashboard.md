@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.7.2)
+# Paper dashboard, end to end (`/paper-home`, version 1.8.0)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -24,14 +24,15 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 
 | Page (`id`) | Cards |
 |---|---|
-| Home (`today`) | Date and weather, prayer times, doors, favorites, scenes, both floors. Waqar also has "Worth a Look", and the front door picture on the phone |
+| Home (`today`) | Date and weather, prayer times, doors, favorites, scenes, both floors. Waqar also has State of the House, and the front door picture on the phone |
 | Favorites | Nursery, Downstairs, four single lamps or rooms, scenes, date |
 | Climate | One card per floor with Heat and Cool, weather. Phones and an upright iPad add mode per floor and the last 24 hours; elsewhere both are behind the temperature (its chart, then All Settings) |
-| Lights (`rooms`) | One card per room, one tile per lamp, dimmer on the tile, a button for the whole room |
+| Lights (`rooms`) | Since 1.8 one line per room in three cards (Downstairs, Upstairs, Outside): the mark or name switches the room, the slider dims the lamps that are on, the arrow shows every lamp. A summary with Turn Off Indoors; scenes on larger screens |
 | Energy, **hidden** since 1.4 | By the hour (yesterday or today), last 7 days (tap a day), today and this month |
-| Security | Cameras, recent activity, state of the house, doors, family |
-| Outside | Outdoor lamps, weather, garage door, garage camera, tonight's exceptions |
-| House | Shopping, litter box, appliances, listening, tonight, family, technical facts |
+| Cameras (`security`) | Cameras, recent activity, State of the House, doors, family |
+| Outdoor (`outside`) | Outdoor lamps, weather, garage door, garage camera, tonight's exceptions |
+| Household (`house`) | Shopping, litter box, appliances, listening, tonight, family, technical facts |
+| Appliances (`appliances`, `Machines` in the dock) | Since 1.8 a card per machine: a moving picture of what it does, time left, levels, energy, buttons. In the Menu until someone gives it a place in the dock |
 
 - **Header:** title and time, the same four short facts on every page (a tap opens their page), Menu. It stays on top while scrolling.
 - **Floating dock** (1.5): up to six pages (seven until 1.7.1), one tap away, and a + button (Find, or add to shopping). Along the bottom on a phone; down the right edge on the tablet and computers, with the clock, Arrange and Display. Not shown to someone with one page (guests).
@@ -76,7 +77,9 @@ Lovelace dashboard "paper-home" (storage mode)          resource: /local/habib/p
        ├ modal-shell.js     dialogs: menu, find, display, favorites, doorbell, floor chart
        ├ charts.js          <paper-chart> (drag to read) and sparklines
        ├ styles.js, icons.js
-       └ cards/             overview, rooms, climate, energy, security, outside, house
+       ├ machines.js        what each machine is doing, without DOM (1.8)
+       ├ art.js             the machines' pictures (1.8)
+       └ cards/             overview, rooms, climate, energy, security, outside, house, machines, state
 ```
 
 A card is an object, not a separate web component:
@@ -113,13 +116,15 @@ The only file with names and entity IDs. It is the complete Lovelace config: `vi
 | `hidden_pages` | page ids hidden until a person switches them on; now `["energy"]`. Home cannot be hidden |
 | `dock` | the house's order of the pages; the first one opens (1.7.1). A person's own order goes before it |
 | `personas` | per kind of person: `users`, `pages`, `favorites`, `hide`, `only`, `hide_entities`, `max_live` |
-| `rooms` | `group`, `lights`, `extras` (switches or scenes shown beside the lamps), `icon`, `short` (optional, on a room, lamp or extra: the name under a folded favorite, at most two words of 8 letters); `nursery: true` or `outdoor: true` where it applies |
+| `rooms` | `group`, `lights`, `extras` (switches or scenes shown beside the lamps), `icon`, `short` (optional, on a room, lamp or extra: the name under a folded favorite, at most two words of 8 letters); `level` (the card on the Lights page); `nursery: true` or `outdoor: true` where it applies |
 | `climate`, `climate_limits`, `outdoor_temp` | floors, allowed range, outside sensor |
 | `doors` | `safety`: `hold` or `double_tap`; `sensor` and `battery` are optional |
 | `cameras` | `id`; `live_only: true` when the camera has no still picture |
 | `energy.sources` | per meter: `today`, `month`, `last_month`, `color` (`green`, `bronze`, `slate`, `terra`), `icon` |
 | `activity` | what counts as an event, and its wording |
-| `litter`, `appliances`, `media`, `scenes`, `overrides`, `attention`, `system`, `people`, `prayers`, `doorbell` | one list per card |
+| `appliances` | per machine `id`, `kind` (its picture), `status` with its states, and what it has of `remaining`, `total`, `door`, `clean`, `steps`, `temp`, `heater`, `timer`, `gauges` (`below` or `above` is the limit), `checks`, `facts`, `energy`, `light`, `settings`, `controls`. **Only what stands in `controls`, `light` and `settings` can ever be sent**; `ready` names the machine's Remote Start |
+| `attention` | what State of the House watches besides doors, cameras and lamps: `entity` or `entities`, `states`, `below` or `offline`, `name`, `say`, `battery: true` for the Batteries row |
+| `media`, `scenes`, `overrides`, `system`, `people`, `prayers`, `doorbell` | one list per card |
 
 A page:
 
@@ -130,10 +135,11 @@ A page:
 
 - `canvas` (used where the person has `fixed`): a free page, 24 columns by 48 rows (12 by 24 up to 1.6). Each widget is `[id, column, row, width, height]`, counted from 0. `[]` is a blank page; without `canvas`, or in a very low window, the page uses its `wide` columns. A widget that overlaps or leaves the page stops the card with a message.
 - `fixed` and `pills` on a person: pages that fill the screen, and the same status pills on all of them.
-- `arranged` on a person: a name for the current standard, now `1.6`. Pages are saved under that name, so changing it starts everybody on the new standard; what was saved before stays stored but is not used. The kitchen tablet has none: its arrangement is the standard.
+- `arranged` on a person: a name for the current standard, now `1.6`. Pages are saved under that name, so changing it starts everybody on the new standard; what was saved before stays stored but is not used. The kitchen tablet has none: its arrangement is the standard. `arranged` on a page does the same for that page only, for everyone (Lights, `1.8`).
 - `floor:<name>` is one thermostat, `item:<entity>` one button. `item` works only for what may be a favorite.
 - `layout`: columns, each a list of card ids. `widths` applies to wide screens while the page still has that many columns.
 - `pills` (on a page only when the person has none): `prayer family inside outside lights lights_in lights_out doors garage cameras energy shopping`.
+- `short`: the word in the dock when the title is longer than 9 letters.
 - `added`: cards that joined a page later. People who arranged that page get them once.
 - A wrong card id or safety word stops the card with a message that names it.
 
@@ -158,13 +164,17 @@ Permission follows the cards. A device can be changed only if a card this person
 | Garage door, both ways | second tap within 4 seconds |
 | Nursery lamps, dimmers, scenes | second tap |
 | Hatch Brown Noise (Bedroom, since 1.7.2) | one tap |
+| A room's slider (1.8) | at once; the Nursery's second tap. It reaches only lamps that are on |
+| Washer and dryer start and stop, dishwasher start, pause and cancel, litter box Clean Now (1.8) | second tap; a start only while Remote Start is on at the machine |
+| Oven (1.8) | light one tap, Turn Off second tap. **It cannot be heated from here** |
+| Fridge and freezer temperature (1.8) | plus and minus change only the number shown; Set sends it. Whole degrees within the fridge's own limits |
 | Thermostat mode; Tonight switches | second tap |
 | A lock or door without a `safety` setting | press and hold |
 | 804 door | never shown, never called |
 
 Two taps faster than 0.35 seconds count as one, except on the folded cards' buttons, where a quick double tap is the gesture. Letting go early cancels a hold. There is no PIN: a PIN checked in the browser can be read by anyone who can open the page.
 
-> **These rules exist only inside Paper.** HomeDeck, the Home Assistant app, voice and other dashboards do not know them, and any signed-in user can still call the lock or garage there. To restrict a lock or door everywhere, do it in Home Assistant, at the entity and script level:
+> **These rules exist only inside Paper.** The Home Assistant app, voice and other dashboards do not know them, and any signed-in user can still call the lock or garage there. To restrict a lock or door everywhere, do it in Home Assistant, at the entity and script level:
 >
 > 1. Do not expose the entity to voice assistants, and hide it so it does not appear in generated dashboards.
 > 2. On other dashboards, use a script with a condition (who is home, time of day, a confirmation) instead of the entity itself.
@@ -174,7 +184,7 @@ Two taps faster than 0.35 seconds count as one, except on the folded cards' butt
 
 | What | Where | Belongs to |
 |---|---|---|
-| Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`, `dock`) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
+| Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`, `dock`, `house` for the rows of State of the House) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
 | Free pages | the same user data, `boards`, per screen kind and page, since 1.7 on the finer grid. `canvas` holds pages saved up to 1.6; they are read and doubled until the page is saved again | the login |
 | Folded and opened cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
 | Last picture of a camera without stills | browser storage `habib-paper-frame:<camera>` | this device, never sent |
@@ -223,7 +233,7 @@ Text and buttons go from 90 to 160% per device and start at 100% on every screen
 
 ## 9. Home Assistant's bar and sidebar
 
-While Paper is on screen it switches on Home Assistant's own kiosk mode (hides the sidebar) and hides the dashboard's top bar. Leaving Paper restores both. **Menu, Show the Home Assistant bar** brings them back on that device, for example to open HomeDeck or Settings. Any page is also reachable by address, such as `/homedeck`.
+While Paper is on screen it switches on Home Assistant's own kiosk mode (hides the sidebar) and hides the dashboard's top bar. Leaving Paper restores both. **Menu, Show the Home Assistant bar** brings them back on that device, for example to open Settings. Any page is also reachable by address, such as `/homedeck`.
 
 ## 10. Change something
 
@@ -243,7 +253,7 @@ Never edit files in `/config/www/habib/paper` directly: they are live. Work in a
 
 | Test | Covers |
 |---|---|
-| `node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs tests/ui/paper-grid.test.mjs` | permissions, safety, layouts, prayer times, history parsing |
+| `node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs tests/ui/paper-grid.test.mjs tests/ui/paper-machines.test.mjs` | permissions, machine states, safety, layouts, prayer times, history parsing |
 | `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 140 interactions; eleven more sizes from 1024 x 768 to 2560 x 1440; everywhere: neighbours differ in shade, contrast on every shade; where pages fill the screen: nothing scrolls, nothing is cut off without Show All, no widget covers another; the computer has the tablet's cards on every page; content follows while a corner is pulled, widgets at very different sizes, dragging with real touches on a phone |
 | CI `paper-ui` | the same in WebKit, the iPhone's engine |
 | `python3 tests/ha/test_paper_check.py` | the daily check notices unsafe settings |
@@ -264,6 +274,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.7.2** (tag `paper-v1.7.2`): `git checkout paper-v1.7.2 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml tests/ha/test_paper_check.py tools/paper_check.py .github/workflows/paper-ui.yml`, `git rm -q --cached --ignore-unmatch www/habib/paper/{machines,art}.js www/habib/paper/cards/{machines,state}.js tests/ui/paper-machines.test.mjs`, set the resource to `?v=1.7.2`, save that `dashboard.json` to `paper-home`, reload the devices and commit. An earlier arrangement of the Lights page comes back; new widgets on arranged pages and chosen rows are ignored, not deleted.
 
 **Rollback to 1.7.1** (tag `paper-v1.7.1`): as for 1.6.0 below, with that tag and `?v=1.7.1`. Separators on arranged pages are ignored, not deleted; the Hatch is back in Nursery with two taps.
 
@@ -294,7 +306,7 @@ git rm -rq --ignore-unmatch www/habib/paper/cards www/habib/paper/{kit,data,char
 
 Then set the resource to `?v=1.2.1`, save the old `dashboard.json` to `paper-home`, reload the devices and commit. Saved layouts and favorites work in both versions. `sensor.outdoor_temperature` can stay.
 
-**Without Paper:** open `/homedeck`, or set it as the default (`ha_config_set_dashboard(url_path="homedeck", set_default=true)` and `select.820kiosk_default_dashboard`).
+**Without Paper:** choose another default dashboard in Home Assistant (Settings, Dashboards) and in `select.820kiosk_default_dashboard`. HomeDeck (`/homedeck`) still opens while its integration is installed, but nothing checks it any more (D185).
 
 ## 13. When something is wrong
 
@@ -313,7 +325,7 @@ Then set the resource to `?v=1.2.1`, save the old `dashboard.json` to `paper-hom
 | Guide or mockup | Paper 1.3 | Why |
 |---|---|---|
 | Solar, battery, price, self-powered | appliance energy only | none of these exist in Home Assistant here |
-| Vacuum page with floor plan | House page | there is no robot vacuum; the litter box is shown there |
+| Vacuum page with floor plan | Household page | there is no robot vacuum; the litter box is shown there |
 | Fans, pergola, 12 cameras, 8 zones | outdoor lamps, 2 cameras, 2 floors | the household's real devices |
 | Its `dashboard.json` structure and entity IDs | the existing Lovelace structure, extended | Home Assistant needs `views[].cards[]`, and IDs such as `lock.front_door` do not exist |
 | `pin` safety tier | not built | see section 5 |
@@ -464,6 +476,8 @@ Text, icons and buttons follow `--s`; gaps, padding and slider tracks follow `--
 
 Inside a widget, tile grids, scene buttons and the prayer list stretch to use the height; steppers sit in the middle; a chart takes the rest (at least 150 px).
 
+**When it is measured** (1.8): when a widget's size or content changes, and again as soon as the page's own fonts are in use. A hidden word (`.probe`) shows that by changing its width; Safari's font events come too early.
+
 ### 15.7 Parts
 
 | Part | Build |
@@ -482,7 +496,11 @@ Inside a widget, tile grids, scene buttons and the prayer list stretch to use th
 | Camera | picture to the card edge, radius 22 (no padding, no shade): bottom gradient with name and `Tap for Live` / `Tap to Stop`, expand button bottom right, `Connecting` / `Live` tag top left |
 | Tick row | 22 px ring, item name; bought items struck through; an `Add an Item` field under a line. **The list has a fixed height of five rows**: with more items it shows four and ends with `Show All n`; as a widget it shows what its height holds, ending the same way |
 | Separator (`line:1`, `line:2`, ...) | a 1.5 px line in the text color at 22%, across its own width; one column wide when added (8 of 24, a phone's whole width), 2 rows high; only its width changes; it may stand anywhere on an arranged page and has no shade |
-| Meter | 6 px bar, green, terra over its warning level |
+| Meter | 6 px bar, green, terra beyond its limit (then its words are red too) |
+| State of the House (`quiet`, 1.8) | title and `Edit`; a 2.8em shield, `No Issues Detected` over `Six Items Validated`, or a red triangle, `2 Issues Detected` over their names. Then rows of icon, name, value, 44 px high: what needs a look first and in red, also without a row of its own. Two columns from 34em wide or when the widget is low; half a phone wide: `House`, `No Issues`, no icons. A tap opens the page behind the row, never a lock |
+| Room line (1.8) | mark, name over `2 of 4 On`, percent, arrow; under it the slider while a dimmable lamp is on. In a widget the arrow opens the room over the page, in a column it opens in place |
+| Machine picture (`art.js`, 1.8) | 100 x 100 line drawing, 6.6em on its card, 3.9em on a line, 3.4em when idle. **Washer, dryer:** turning drum, water or warm air, progress as a ring. **Dishwasher:** plates, moving spray arm and drops, stars when clean; its stages as three bars. **Oven:** the window glows with the heat, rising waves, light. **Microwave:** turning plate. **Fridge:** both temperatures, a door that stands open. **Litter box:** litter in the drum, fill of the drawer, turning while it cleans. A red triangle when it needs a look. Reduced motion stops the movement |
+| Energy bars (1.8) | two bars, today and yesterday; a tap changes to this and last month |
 
 Icons are one hand-drawn set of 24 px line icons, 1.6 stroke, round ends (appendix D). Motion: a new page lets cards rise 8 px over .3 s; dialogs rise 24 px over .28 s; reduced motion turns all of it off.
 
@@ -498,7 +516,7 @@ Widget places are `[column, row, w, h]`. "Columns" pages are laid out as section
 |---|---|---|
 | `date`, `prayers`, `doors` | `favorites` | `scenes`, `floor:upstairs`, `floor:downstairs` |
 
-- **date:** day of month as the large serif numeral; weekday (600, 1.4em), month and year, Hijri date in bronze; a line; sky icon, temperature, sky word; high / low on the right. Its content sits 5 px lower than in other cards, because the numeral is taller than its line: the space above and below looks the same.
+- **date** (half a phone wide, 1.8: smaller numeral beside weekday and month, the Hijri date on its own line, temperature and range on one line, the sky under it; nothing wraps): day of month as the large serif numeral; weekday (600, 1.4em), month and year, Hijri date in bronze; a line; sky icon, temperature, sky word; high / low on the right. Its content sits 5 px lower than in other cards, because the numeral is taller than its line: the space above and below looks the same.
 - **prayers:** inset panel with an eight-pointed star lattice: `NEXT PRAYER` (`, TOMORROW` after Isha), name, time, time left, a bronze progress bar. Under it the five prayers, 34 px rows: icon, name, time; passed ones quiet; the next one bronze with a `NEXT` outline pill. A column too narrow for name, time and countdown puts the countdown on its own line with `left`; the tablet shows it on one line, the reference picture wraps it.
 - **favorites:** title, `Edit`, then tiles two per row, 69 px or more. The tablet's ten, in order: Living Room All, Console, Bedroom All, Dresser, Kitchen Ceiling, Nursery All, Bookshelf, Game Room Lamp, Story Time, Noor's Bedtime.
 - **scenes:** Lights On, Lights Off, I'm Home, I'm Leaving, two by two.
@@ -539,15 +557,17 @@ Rows 0, 1 and 42 to 47 are empty. A page emptied of every widget shows a centred
 
 ![Lights](design/paper/lights.jpg)
 
-| Column 0 to 7 | Column 8 to 15 | Column 16 to 23 |
+| Widget | Place | Content |
 |---|---|---|
-| `room:living_room` 0,0,8,20 | `room:master_bedroom` 8,0,8,20 | `room:study` 16,0,8,16 |
-| `room:kitchen` 0,20,8,14 | `nursery` 8,20,8,28 | `room:guest_room` 16,16,8,14 |
-| `room:game_room` 0,34,8,14 | | `room:outdoor` 16,30,8,14 |
+| `level:downstairs` | 0, 0, 9, 40 | Living Room, Kitchen, Bedroom, Nursery (asks twice) |
+| `level:upstairs` | 9, 0, 8, 27 | Game Room, Guest Room, Study |
+| `level:outside` | 9, 27, 8, 13 | Outdoor |
+| `lightsum` | 17, 0, 7, 10 | `6 Lights On`, `4 Indoors, 2 Outside`, Turn Off Indoors |
+| `scenes` | 17, 10, 7, 20 | as on Home |
 
-- **room:** room mark, name, `2 of 4 On` (or `On`, `Off`, `All Off`), power button when the room has two or more lamps; dimmer tiles two per row. A half-empty row stays half empty.
+The room cards (`room:kitchen`) of 1.7 are still in Add a Widget. On a phone: summary, Downstairs, Upstairs, Outside.
 
-#### Security (free, standard places)
+#### Cameras (`security`, free, standard places)
 
 ![Security](design/paper/security.jpg)
 
@@ -555,12 +575,12 @@ Rows 0, 1 and 42 to 47 are empty. A page emptied of every widget shows a centred
 |---|---|---|
 | `cam:front_door` | 0, 0, 8, 24 | live only; starts for 30 s when the page opens |
 | `cam:garage` | 0, 24, 8, 24 | still picture, tap for live |
-| `quiet` | 8, 0, 8, 16 | large shield, `All Secure` or `Not Closed Up`, Cameras `2 of 2 Online`, Last Hour |
-| `doors` | 8, 16, 8, 14 | as on Home |
-| `family` | 8, 30, 8, 14 | picture, name, where |
+| `quiet` | 8, 0, 8, 20 | State of the House, see 15.7; in this height its rows stand in two columns |
+| `doors` | 8, 20, 8, 14 | as on Home |
+| `family` | 8, 34, 8, 14 | picture, name, where |
 | `activity` | 16, 0, 8, 48 | `Recent Activity`, `24 Hours`; icon, event, time; up to 12 |
 
-#### Outside (free, standard places)
+#### Outdoor (`outside`, free, standard places)
 
 ![Outside](design/paper/outside.jpg)
 
@@ -572,18 +592,30 @@ Rows 0, 1 and 42 to 47 are empty. A page emptied of every widget shows a centred
 | `tonight` | 8, 16, 8, 14 | `Asks Twice`; Pause Prayer Calls, Skip Evening Lights |
 | `weather` | 16, 0, 8, 26 | as on Climate |
 
-#### House (free, standard places)
+#### Household (`house`, free, standard places)
 
 ![House](design/paper/house.jpg)
 
 | Widget | Place | Content |
 |---|---|---|
 | `shopping` | 0, 0, 8, 26 | `n to Buy`, tick rows, add field, Show All when long |
-| `litter` | 0, 26, 8, 22 | paw mark, state word; Waste Drawer and Litter Level with meters; weight |
-| `appliances` | 8, 0, 8, 22 | six tiles: Washer, Dryer, Dishwasher, Oven, Microwave, Litter Box |
-| `media` | 8, 22, 8, 26 | `Listening`: per speaker a row, play or pause, volume slider |
+| `litter` | 0, 26, 8, 22 | picture and state; Clean Now; Drawer and Litter side by side; weight, cleanings |
+| `appliances` | 8, 0, 8, 26 | running, done and stopped machines first, one line each; the idle ones as small pictures; warnings in red |
+| `media` | 8, 26, 8, 22 | `Listening`: per speaker a row, play or pause, volume slider |
 | `tonight` | 16, 0, 8, 14 | as on Outside |
 | `family` | 16, 14, 8, 14 | as on Security |
+
+#### Appliances (free, standard places)
+
+![Appliances](design/paper/appliances.jpg)
+
+| Column 0 to 7 | Column 8 to 15 | Column 16 to 23 |
+|---|---|---|
+| `appliance:washer` 0,0,8,17 | `appliance:dishwasher` 8,0,8,26 | `appliance:fridge` 16,0,8,26 |
+| `appliance:dryer` 0,17,8,17 | `appliance:oven` 8,26,8,22 | `litter` 16,26,8,22 |
+| `appliance:microwave` 0,34,8,14 | | |
+
+Picture with the most useful number beside it, buttons, levels, energy and facts. Under 20 rows a widget leaves out energy and facts; a tap on the picture shows all.
 
 #### Energy (hidden, standard places)
 
@@ -637,7 +669,7 @@ Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius
 
 | Person | Differs from the tablet in |
 |---|---|
-| Waqar | `attention` under Downstairs on Home (two warnings, then `All n`); `system` 16,28,8,20 on House; the Hatch switch in Bedroom (not on the tablet); own favorites |
+| Waqar | `quiet` (State of the House) under Downstairs on Home: the top line and at most two issues, then Show All; `system` 16,28,8,20 on House; the Hatch switch in Bedroom (not on the tablet); own favorites |
 | Maham | Nursery card on the phone's Home; the Hatch switch in Bedroom (not on the tablet); own favorites |
 | Guests | one page, no dock, pills prayer and outside |
 
@@ -683,6 +715,7 @@ b { font-weight: 600; } small { font-size: .86em; color: var(--ink-2); }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .ico { width: 1.45em; height: 1.45em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; display: block; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.probe { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; white-space: nowrap; font: 600 20px var(--sans); } .probe i { font: 300 20px var(--serif); }
 .caps { font-size: .76em; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 .quiet { color: var(--ink-2); font-size: .92em; } .quiet.bad, b.bad { color: var(--alert); font-weight: 600; } .quiet.good, b.good { color: var(--good-ink); } .mid { text-align: center; }
 .date, .under, .coming, .salah, .top, .big, .now, .deg, .facts2, .days, .wx, .fact, .week, .trend, .stepper, .word, .feed time { font-variant-numeric: lining-nums tabular-nums; }
@@ -949,6 +982,49 @@ dialog.gallery { width: min(calc(680px * var(--s)), calc(100vw - 24px)); } .shel
 dialog.widget .sheet { position: relative; } dialog.widget .x { position: absolute; top: 14px; right: 16px; margin: 0; background: var(--raised); box-shadow: var(--lift); } .solo { container-type: inline-size; } .solo > header { padding-right: calc(var(--tap) + 8px); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .solo > .coming { margin-right: calc(var(--tap) + 8px); }
 
 
+/* the Lights page: one line per room */
+.lr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: calc(10px * var(--z)); min-height: calc(58px * var(--s)); } .lr + .lr, .lamps + .lr { border-top: 1px solid var(--line); }
+.lr .tap { min-height: max(var(--tap), calc(56px * var(--s))); display: flex; align-items: center; gap: calc(12px * var(--z)); min-width: 0; border-radius: 12px; } .lr .pct { font-weight: 600; font-size: .92em; font-variant-numeric: tabular-nums; }
+.lr .open { width: 40px; height: var(--tap); display: grid; place-items: center; color: var(--ink-2); margin-right: -10px; } .lr .open .ico { width: 1.15em; height: 1.15em; stroke-width: 1.9; transition: transform .2s; } .lr .open[aria-expanded='false'] .ico { transform: rotate(180deg); }
+.lr .slide { grid-column: 1 / 3; margin: calc(-9px * var(--z)) 0 calc(-3px * var(--z)) 3.6em; } .lr.is-armed small { color: var(--alert); font-weight: 600; } .lamps { padding: 2px 0 calc(12px * var(--z)); }
+.sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(10px * var(--z)); } button.mach { width: 100%; border-radius: 14px; } .pill.idle { opacity: .55; } .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.2em), 1fr)); column-gap: calc(20px * var(--z)); } .pairs .fact { border-top: 1px solid var(--line); min-height: calc(38px * var(--s)); }
+.sum .fold { order: 3; } .sum .txt { flex: 1 1 8em; } .sum .txt > b { font-size: 1.2em; } .sum .pill { flex: 0 1 auto; }
+/* State of the House */
+.top1 { display: flex; align-items: center; gap: calc(12px * var(--z)); margin-bottom: calc(5px * var(--z)); } .top1 .mark { width: 2.8em; height: 2.8em; background: var(--good-well); color: var(--good-ink); } .top1.bad .mark { background: var(--alert-well); color: var(--alert); } .top1 .mark .ico { width: 1.55em; height: 1.55em; } .top1 b { font-size: 1.1em; }
+.stats .fact { width: 100%; min-height: max(44px, calc(42px * var(--s))); font: inherit; } .stats .fact b { min-width: 0; text-align: left; } .fact b .ico { width: 1.3em; height: 1.3em; } .fact .good { color: var(--good-ink); } .fact .bad, .fact.hot b, .fact.hot b .ico { color: var(--alert); } .fact.hot b { font-weight: 600; } .stats .fact:active { transform: scale(.99); }
+@container (min-width: 34em) { .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(28px * var(--z)); } .stats .fact:nth-child(2) { border-top: 0; } }
+.fit.dense .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(16px * var(--z)); } .fit.dense .stats .fact:nth-child(2) { border-top: 0; } .fit.dense .stats .ico, .fit.dense .stats .long { display: none; } .fit.dense .stats .fact { min-height: 40px; gap: calc(6px * var(--z)); }
+@container (max-width: 15.6em) { .top1 .long, .stats .long, header .long, .stats .ico { display: none; } .top1 { gap: calc(9px * var(--z)); } .top1 .mark { width: 2.2em; height: 2.2em; } .fit.dense .stats, .stats { grid-template-columns: minmax(0, 1fr); } .fit.dense .stats .fact:nth-child(2) { border-top: 1px solid var(--line); } .stats .fact { gap: calc(6px * var(--z)); } .lr .pct { display: none; } .lr { column-gap: calc(6px * var(--z)); } .lr .slide { margin-left: 0; grid-column: 1 / -1; } }
+/* appliances: a picture says what the machine does */
+.art { display: block; flex: none; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; } .art * { vector-effect: non-scaling-stroke; } .art .body { fill: var(--raised); stroke: var(--ink-2); stroke-width: 1.5; } .art .ln { stroke: var(--ink-2); stroke-width: 1.4; } .art .soft { opacity: .55; } .art .dot { fill: var(--ink-2); }
+.art .pane { fill: var(--track); stroke: var(--ink-2); stroke-width: 1.3; } .art .warm { fill: color-mix(in srgb, var(--bronze) 34%, var(--raised)); } .art .lamp { fill: var(--bronze); } .art .none { fill: none; } .art .r0 { stroke: var(--track); stroke-width: 4.5; } .art .r1 { stroke: var(--bronze); stroke-width: 4.5; }
+.art .water { fill: color-mix(in srgb, var(--cool) 45%, transparent); } .art .drops { stroke: var(--cool); stroke-width: 2; } .art .c1 { fill: var(--bronze); } .art .c2 { fill: var(--cool); } .art .c3 { fill: var(--good); } .art .heat { stroke: var(--terra); stroke-width: 1.7; } .art .tick { stroke: var(--good); stroke-width: 3; }
+.art .dish { fill: var(--raised); stroke: var(--ink-2); stroke-width: 1.3; } .art .dish.clean { stroke: var(--good); } .art .arm { fill: var(--cool); } .art .shine { fill: var(--bronze); } .art .fire { fill: var(--terra); } .art .light { fill: var(--glow); } .art .cold { fill: color-mix(in srgb, var(--cool) 13%, transparent); } .art .glow { fill: color-mix(in srgb, var(--bronze) 42%, transparent); }
+.art .deg { fill: var(--ink); stroke: none; font: 600 15px var(--sans); text-anchor: middle; font-variant-numeric: tabular-nums; } .art .sand { fill: color-mix(in srgb, var(--bronze) 60%, transparent); } .art .waste { fill: var(--good); } .art .full { fill: var(--terra); } .art .warn { fill: var(--alert-well); stroke: var(--alert); stroke-width: 2; } .art.is-offline { opacity: .45; }
+.art :is(.spin, .turn, .sway) { transform-box: fill-box; transform-origin: center; } .art .spin { animation: spin 3.6s linear infinite; } .art .spin.slow { animation-duration: 9s; } @keyframes spin { to { transform: rotate(360deg); } } .art .sway { animation: sway 1.3s ease-in-out infinite alternate; } @keyframes sway { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
+.art .turn { animation: turn 3s ease-in-out infinite alternate; } @keyframes turn { from { transform: translateX(-5px); } to { transform: translateX(5px); } } .art .rise { animation: wait 1.1s ease-in-out infinite alternate; } .art .drops { animation: wait .7s ease-in-out infinite alternate; } .art .drops.late { animation-delay: -.7s; }
+.ap { width: 100%; display: flex; align-items: center; gap: calc(13px * var(--z)); padding: calc(7px * var(--z)) 0; min-height: var(--tap); } .ap + .ap { border-top: 1px solid var(--line); } .ap .art { width: 3.9em; height: 3.9em; } .ap .txt { flex: 1; } .ap .bar { display: block; margin-top: calc(5px * var(--z)); } .ap .time { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.park { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.2em, 1fr)); gap: calc(8px * var(--z)) calc(6px * var(--z)); } .ap + .park { border-top: 1px solid var(--line); padding-top: calc(9px * var(--z)); margin-top: calc(2px * var(--z)); } .park button { display: grid; justify-items: center; align-content: start; gap: 1px; text-align: center; min-width: 0; min-height: var(--tap); border-radius: 12px; } .park .art { width: 3.4em; height: 3.4em; margin-bottom: 3px; } .park b { font-size: .88em; } .park small { font-size: .8em; }
+.dense .ap { padding: calc(3px * var(--z)) 0; } .dense .ap .art { width: 3em; height: 3em; } .dense .park { grid-template-columns: repeat(auto-fit, minmax(4.4em, 1fr)); } .dense .park .art { width: 2.7em; height: 2.7em; }
+small.good { color: var(--good-ink); font-weight: 600; } small.bad { color: var(--alert); font-weight: 600; } .ap:active, .park button:active { transform: scale(.98); }
+.warnline { width: 100%; min-height: var(--tap); display: flex; align-items: center; gap: calc(9px * var(--z)); color: var(--alert); font-weight: 600; font-size: .92em; }
+.mach { display: flex; align-items: center; gap: calc(18px * var(--z)); margin-bottom: calc(8px * var(--z)); } .mach .art { width: 6.6em; height: 6.6em; } .says { min-width: 0; display: grid; gap: 2px; } .says b { font: 600 1.35em/1.15 var(--sans); letter-spacing: -.015em; } .says b.num { font-size: 1.9em; font-weight: 500; font-variant-numeric: tabular-nums; } .says small { font-size: .92em; }
+.stages { list-style: none; margin: 0 0 calc(8px * var(--z)); padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(6px * var(--z)); font-size: .86em; color: var(--ink-2); } .stages i { display: block; height: calc(6px * var(--z)); border-radius: 3px; margin-bottom: 4px; background: color-mix(in srgb, var(--ink-3) 40%, transparent); } .stages .past i { background: var(--bronze); } .stages .here { color: var(--ink); font-weight: 600; } .stages .here i { background: var(--bronze); animation: wait 1.2s ease-in-out infinite alternate; }
+.acts { display: flex; flex-wrap: wrap; gap: calc(8px * var(--z)); margin: calc(8px * var(--z)) 0; } .acts .pill { flex: 1 1 auto; } .acts .pill[aria-pressed='true'] { background: var(--bronze); color: var(--on-bronze); box-shadow: 0 0 0 4px var(--glow); } .hint { margin-bottom: calc(6px * var(--z)); }
+.sets { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8px * var(--z)); margin-bottom: calc(8px * var(--z)); } .set { display: grid; gap: calc(6px * var(--z)); align-content: start; min-width: 0; } .set .pill { width: 100%; } .set.is-new .stepper b { color: var(--accent-ink); } @container (max-width: 17em) { .sets { grid-template-columns: minmax(0, 1fr); } }
+.lvls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6em), 1fr)); column-gap: calc(20px * var(--z)); margin-bottom: calc(4px * var(--z)); }
+.lvl { display: grid; grid-template-columns: 1fr auto; align-items: baseline; min-height: calc(36px * var(--s)); align-content: center; row-gap: calc(4px * var(--z)); } .lvl b { font-weight: 500; } .lvl span { font-weight: 600; font-variant-numeric: tabular-nums; } .lvl .meter { grid-column: 1 / -1; margin: 0; } .lvl.bad :is(b, span) { color: var(--alert); }
+.use { width: 100%; min-height: var(--tap); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(3px * var(--z)) calc(10px * var(--z)); padding: calc(6px * var(--z)) 0; font-size: .9em; } .use span { color: var(--ink-2); } .use i { height: calc(9px * var(--z)); border-radius: 5px; background: linear-gradient(to right, var(--bronze) var(--w), var(--track) var(--w)); } .use i.was { background: linear-gradient(to right, var(--ink-3) var(--w), var(--track) var(--w)); } .use b { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+@container (max-width: 14em) { .mach { gap: calc(10px * var(--z)); flex-direction: column; align-items: flex-start; } .mach .art { width: 5.2em; height: 5.2em; } .ap .time { display: none; } .ap .art { width: 3em; height: 3em; } }
+/* half a phone wide, the date is its own drawing: number and weekday, the Hijri date on a line, the weather on two */
+.year, .range { white-space: nowrap; }
+@container (max-width: 15.6em) {
+  article > .date { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 min(calc(12px * var(--z)), 6cqi); } .date .num { grid-row: 1 / 3; font-size: min(4em, 30cqi); } .date .wk { display: contents; } .date .wk > b { font-size: 1.2em; align-self: end; padding: 0; } .date .wk > span:not(.hijri) { color: var(--ink-2); align-self: start; } .date .year { display: none; } .date .hijri { grid-column: 1 / -1; margin-top: calc(8px * var(--z)); }
+  .under { flex-wrap: wrap; row-gap: 2px; margin-top: calc(8px * var(--z)); } .under .sky { display: contents; } .under .sky > span { order: 3; flex: 1 0 100%; } .under .range { margin-left: auto; }
+  .fit.split .under .sky > span { display: none; } .fit.split .date .hijri { margin-top: 3px; }   /* very low: the icon says the sky */
+  .fit > .date { margin-top: auto; } .fit > .under { margin-bottom: auto !important; }
+}
+
 /* dialogs */
 dialog { border: 0; padding: 0; color: var(--ink); background: var(--card-solid); box-shadow: inset 0 0 0 1.5px var(--rim), var(--float); width: min(calc(460px * var(--s)), calc(100vw - 24px)); max-height: min(90vh, 860px); border-radius: var(--radius); overflow: auto; overscroll-behavior: contain; } dialog.zone { width: min(980px, calc(100vw - 48px)); } dialog.menu { width: min(calc(560px * var(--s)), calc(100vw - 24px)); }
 dialog::backdrop { background: rgba(58, 48, 36, .34); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } :host([kiosk]) dialog::backdrop { background: rgba(58, 48, 36, .6); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -980,9 +1056,9 @@ export const STEP = 13;
 
 // ---------- sizes on a wide page: [width, height, smallest width, smallest height] ----------
 const SIZE = {
-  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], attention: [8, 12, 6, 7], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
-  shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
-  quiet: [8, 16, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 18, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
+  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], lightsum: [8, 8, 6, 6], level: [8, 30, 6, 9], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
+  shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], appliance: [8, 18, 6, 11], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
+  quiet: [8, 29, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 24, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
   line: [8, 2, 2, 2], cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
 };
 /** A phone has 12 columns: a widget starts across the whole page and may shrink to half of it, a chart to two thirds, a single button to a quarter. */
@@ -990,6 +1066,7 @@ export function sizeOf(id, grid = WIDE) {
   const kind = id.split(':')[0], [w, h, minW, minH] = SIZE[kind] || [8, 16, 6, 8];
   if (grid !== PHONE) return { w, h, minW, minH };
   if (kind === 'line') return { w: 12, h, minW: 3, minH };
+  if (kind === 'date') return { w: 12, h, minW: 6, minH: 10 };        // at half the width its lines need this
   return kind === 'item' ? { w: 6, h: 8, minW: 3, minH } : { w: 12, h, minW: /^(comfort|climate24|energy_)/.test(kind) ? 8 : 6, minH };
 }
 
@@ -1028,6 +1105,16 @@ export function readCanvas(list, may, grid = WIDE) {
     if (grid.rows === Infinity || !out.some((o) => overlaps(o, box))) out.push(box);
   }
   return grid.rows === Infinity ? settle(out.sort(reading)) : out;
+}
+/** Up to 1.7 the warnings had a widget of their own. State of the House took it over, and its place on saved pages. */
+export function renamed(list, grid = WIDE) {
+  if (!Array.isArray(list)) return list;
+  const id = (b) => (Array.isArray(b) ? b[0] : b?.id), has = list.some((b) => id(b) === 'quiet');
+  return list.filter((b) => !has || id(b) !== 'attention').map((b) => {
+    if (id(b) !== 'attention') return b;
+    const [, x, y, w, h] = Array.isArray(b) ? b : [0, b.x, b.y, b.w, b.h];
+    return { id: 'quiet', x, y, w, h: grid.rows === Infinity ? Math.max(h, sizeOf('quiet', grid).h) : h };
+  });
 }
 /** Up to 1.6 a page had 12 columns and 24 rows. The same places on today's grid, which is twice as fine. */
 export const doubled = (list) => (Array.isArray(list) ? list.map((b) => (Array.isArray(b) ? [b[0], ...b.slice(1).map((n) => n * 2)] : { ...b, x: b.x * 2, y: b.y * 2, w: b.w * 2, h: b.h * 2 })) : list);
@@ -1138,8 +1225,8 @@ export function scales(size, most) {
 ```js
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.7.2';
-import { icon } from './icons.js?v=1.7.2';
+import * as G from './grid.js?v=1.8.0';
+import { icon } from './icons.js?v=1.8.0';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls

@@ -1,5 +1,7 @@
 # HomeDeck setup plan (draft v0.1, 2026-12-08)
 
+> **Deprecated (D185, 2026-12-30).** Paper replaced HomeDeck. Its daily check, notices and tests are removed.
+
 Status: **approved 2026-12-08 (D108).** Pro bought and full design applied the same day (D109); the design in `tools/homedeck_design.py` supersedes section 4.
 Sources: https://homedeck.pro/en/ (and `/en/legal/`, `/desktop/`), https://github.com/rodrigo-wa/homedeck at `7f3d55a` (v0.19.3, 2026-12-04).
 

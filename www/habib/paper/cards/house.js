@@ -1,8 +1,8 @@
-// House: machines, the litter box, the shopping list and the technical facts.
+// Household: the shopping list and the technical facts. The machines are in machines.js.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.7.2';
-import { icon } from '../icons.js?v=1.7.2';
-import { head, quiet } from '../kit.js?v=1.7.2';
+import * as K from '../core.js?v=1.8.0';
+import { icon } from '../icons.js?v=1.8.0';
+import { head, quiet } from '../kit.js?v=1.8.0';
 
 const toBuy = (p) => p.items.filter((i) => i.status === 'needs_action').length;
 const value = (p, x) => { const s = p.st(x.entity), n = Number.parseFloat(s?.state); return K.offline(s) || s.state === 'unknown' ? 'Not Known' : x[s.state] ?? (Number.isFinite(n) ? `${x.exact ? Math.round(n * 10) / 10 : Math.round(n)}${/^\W/.test(s.attributes.unit_of_measurement ?? '%') ? '' : ' '}${s.attributes.unit_of_measurement ?? ''}` : K.human(s.state)); };
@@ -20,18 +20,6 @@ export function shoppingList(p) {
       <input name="shopping" placeholder="Add an Item" aria-label="Add an item to the shopping list" autocomplete="off" enterkeyhint="done"><button class="round" aria-label="Add item">${icon('plus')}</button></form>`;
 }
 export default {
-  appliances: {
-    title: 'Appliances',
-    brief(p) { const v = p.c.appliances.map((a) => [a.name, K.applianceView(a, p.hass.states, +p.now)]).filter(([, x]) => ['active', 'done', 'error'].includes(x.phase)); return { text: v.length ? v.map(([n, x]) => `${n} ${{ active: 'On', done: 'Done', error: 'Needs a Look' }[x.phase]}`).join(', ') : 'All Idle', bad: v.some(([, x]) => x.phase === 'error') }; },
-    draw: (p) => html`${head(p, 'Appliances')}<div class="tiles">${p.c.appliances.map((a) => { const v = K.applianceView(a, p.hass.states, +p.now); return html`<div class="tile still ${v.phase === 'active' || v.phase === 'done' ? 'is-on' : v.phase === 'error' ? 'is-armed' : v.phase === 'offline' ? 'is-off' : ''}"><button class="hit" @click=${() => p.more(a.status)}><span class="mark">${icon(a.icon || 'home')}</span><span class="txt"><b>${a.name}</b><small>${v.text}</small></span></button></div>`; })}</div>`,
-  },
-  litter: {
-    title: 'Litter Box', brief: (p) => ({ text: K.human(p.st(p.c.litter.entity)?.state ?? 'offline') }),
-    draw(p) {
-      const l = p.c.litter, s = p.st(l.entity), off = K.offline(s), word = off ? 'Offline' : { docked: 'Ready', cleaning: 'Cleaning', error: 'Needs a Look', paused: 'Paused' }[s.state] || K.human(s.state);
-      return html`${head(p, l.name, html`<span class="quiet ${off || s.state === 'error' ? 'bad' : ''}">${word}</span>`, { mark: 'paw' })}${l.facts.map((f) => html`<div class="fact"><b>${f.name}</b><span>${value(p, f)}</span></div>${f.meter ? html`<div class="meter ${Number.parseFloat(p.st(f.entity)?.state) > (f.warn ?? 101) ? 'bad' : ''}"><i style="width:${Math.max(0, Math.min(100, Number.parseFloat(p.st(f.entity)?.state) || 0))}%"></i></div>` : nothing}`)}`;
-    },
-  },
   shopping: {
     title: 'Shopping', brief(p) { const n = toBuy(p); return { text: n ? `${n} to Buy` : 'Nothing to Buy' }; },
     draw(p) { const n = toBuy(p); return html`${head(p, 'Shopping', n ? quiet(`${n} to Buy`) : nothing)}${shoppingList(p)}`; },

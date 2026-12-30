@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs tests/ui/paper-grid.test.mjs
+      - run: node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs tests/ui/paper-grid.test.mjs tests/ui/paper-machines.test.mjs
       - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright@1.55.0 && npx playwright install --with-deps webkit
       - run: ENGINE=webkit PW=/tmp/pw node tests/ui/paper/browser.mjs screens
       - uses: actions/upload-artifact@v4

@@ -1,6 +1,6 @@
 # State of the House widget, redesign (I176), for Paper 1.8.0
 
-Status: **proposed, waiting for the owner's approval.** Nothing is built.
+Status: **approved by the owner on 2026-12-30 (D186), built as Paper 1.8.0.** Changes by the owner: "No Issues Detected", "Six Items Validated", "Batteries" instead of "Low Batteries"; it replaces Worth a Look. As built, what needs a look is counted as "2 Issues Detected".
 
 ## Intent
 

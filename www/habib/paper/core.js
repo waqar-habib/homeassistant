@@ -1,8 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.7.2';
-import * as G from './grid.js?v=1.7.2';
+export const VERSION = '1.8.0';
+import * as G from './grid.js?v=1.8.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -40,16 +40,27 @@ export function resolvePersona(config, userName) {
 // ---------- modules: what each one reads and may change ----------
 export const energySources = (c) => c.energy?.sources || [];
 const lamps = (room) => [room.group, ...(room.lights || []).map((l) => l.entity)];
+/** Every entity named anywhere in a piece of the config. */
+const named = (x) => (typeof x === 'string' ? (/^[a-z_]+\.[a-z0-9_]+$/.test(x) ? [x] : []) : x && typeof x === 'object' ? Object.values(x).flatMap(named) : []);
+/** The parts of the house on the Lights page (`level` of a room), in the order of the rooms. */
+export const levelId = (r) => `level:${r.level.toLowerCase()}`;
+export const levels = (c) => uniq(c.rooms.map((r) => r.level && levelId(r)));
+/** A machine is `appliance:washer`. The litter box keeps the name its card always had. */
+export const machineId = (a) => (a.kind === 'litter' ? 'litter' : `appliance:${a.id}`);
 export function moduleEntities(id, c) {
   const room = id.startsWith('room:') && c.rooms.find((r) => r.id === id.slice(5) && !r.nursery);
   if (room) return { write: [...lamps(room), ...(room.extras || []).map((e) => e.entity)], read: [] };
   if (id.startsWith('cam:')) return { write: [], read: c.cameras.filter((x) => x.id === id.slice(4)).map((x) => x.entity) };
   if (id.startsWith('floor:')) return { write: c.climate.filter((t) => G.floorId(t) === id).map((t) => t.entity), read: [...c.climate.filter((t) => G.floorId(t) === id).map((t) => t.hold), c.outdoor_temp] };
+  if (id.startsWith('level:')) { const rooms = c.rooms.filter((r) => r.level && levelId(r) === id && !r.nursery); return { write: rooms.flatMap((r) => [...lamps(r), ...(r.extras || []).map((e) => e.entity)]), read: [] }; }   // the Nursery's own card brings its permissions
+  const mach = c.appliances.find((a) => machineId(a) === id);
+  if (mach) return { write: machineRules([mach]).map((r) => r.entity), read: named(mach) };
   const nursery = c.rooms.find((r) => r.nursery);
   switch (id) {
     case 'date': return { write: [], read: [c.weather] };
     case 'prayers': return { write: [], read: [...c.prayers.map((p) => p.entity), c.next_prayer] };
     case 'favorites': return { write: [], read: [] };                // only shortcuts: adds no permission of its own
+    case 'lightsum': return { write: [c.lights_off], read: c.rooms.flatMap(lamps) };
     case 'lights': return { write: [...c.rooms.filter((r) => !r.nursery).map((r) => r.group), c.lights_off], read: c.rooms.filter((r) => !r.nursery).flatMap(lamps) };
     case 'scenes': return { write: c.scenes.map((s) => s.entity), read: [] };
     case 'comfort': case 'zones': case 'climate24':
@@ -57,26 +68,24 @@ export function moduleEntities(id, c) {
     case 'doors': return { write: c.doors.map((d) => d.entity), read: c.doors.flatMap((d) => [d.sensor, d.battery]) };
     case 'garage': { const g = c.doors.find((d) => domainOf(d.entity) === 'cover'); return { write: g ? [g.entity] : [], read: g ? [g.sensor] : [] }; }
     case 'cameras': return { write: [], read: c.cameras.map((x) => x.entity) };
-    case 'quiet': return { write: [], read: [...c.doors.flatMap((d) => [d.entity, d.sensor]), ...c.cameras.map((x) => x.entity)] };
+    case 'quiet': return { write: [], read: [...c.doors.flatMap((d) => [d.entity, d.sensor]), ...c.cameras.map((x) => x.entity), ...named(c.attention), ...c.rooms.flatMap(lamps), ...c.climate.map((t) => t.entity), ...c.people.map((x) => x.entity), ...named(c.appliances)] };
     case 'activity': return { write: [], read: (c.activity || []).map((a) => a.entity) };
     case 'media': return { write: c.media.map((m) => m.entity), read: [] };
     case 'shopping': return { write: [c.shopping], read: [] };
-    case 'appliances': return { write: [], read: c.appliances.flatMap((a) => [a.status, a.remaining]) };
+    case 'appliances': return { write: [], read: named(c.appliances) };
     case 'energy_day': case 'energy_week':
     case 'energy_now': return { write: [], read: energySources(c).flatMap((s) => [s.today, s.month, s.last_month]) };
-    case 'litter': return { write: [], read: c.litter ? [c.litter.entity, ...c.litter.facts.map((f) => f.entity)] : [] };
     case 'weather': return { write: [], read: [c.weather] };
     case 'family': return { write: [], read: c.people.map((p) => p.entity) };
     case 'tonight': return { write: c.overrides.map((o) => o.entity), read: [] };
     case 'nursery': return nursery ? { write: [...lamps(nursery), ...(nursery.extras || []).map((e) => e.entity)], read: [] } : { write: [], read: [] };
-    case 'attention': return { write: [], read: c.attention.map((a) => a.entity) };
     case 'system': return { write: [], read: c.system.map((s) => s.entity) };
     default: return { write: [], read: [] };
   }
 }
 export function allModules(c) {
-  return ['date', 'prayers', 'favorites', 'attention', 'scenes', 'lights', 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
-    'comfort', 'zones', 'climate24', 'garage', 'quiet', 'activity', ...(energySources(c).length ? ['energy_day', 'energy_week', 'energy_now'] : []), ...(c.litter ? ['litter'] : []), ...c.cameras.map((x) => `cam:${x.id}`), ...c.climate.map(G.floorId),
+  return ['date', 'prayers', 'favorites', 'scenes', 'lights', 'lightsum', ...levels(c), 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
+    'comfort', 'zones', 'climate24', 'garage', 'quiet', 'activity', ...(energySources(c).length ? ['energy_day', 'energy_week', 'energy_now'] : []),  ...c.appliances.map(machineId), ...c.cameras.map((x) => `cam:${x.id}`), ...c.climate.map(G.floorId),
     ...(c.rooms.some((r) => r.nursery) ? ['nursery'] : []), 'system', ...c.rooms.filter((r) => !r.nursery).map((r) => `room:${r.id}`)];
 }
 export function allowedModules(c, persona) {
@@ -89,12 +98,22 @@ export function viewConfig(c, persona) {
   const keep = (list) => (list || []).filter((x) => !out.has(x.entity) && !out.has(x.status));
   return { ...c, rooms: c.rooms.filter((r) => !out.has(r.group)).map((r) => ({ ...r, lights: keep(r.lights), extras: keep(r.extras) })),
     scenes: keep(c.scenes), climate: keep(c.climate), doors: keep(c.doors), cameras: keep(c.cameras), media: keep(c.media), appliances: keep(c.appliances),
-    overrides: keep(c.overrides), attention: keep(c.attention), system: keep(c.system), people: keep(c.people), activity: keep(c.activity) };
+    overrides: keep(c.overrides), attention: (c.attention || []).filter((a) => !named(a).some((e) => out.has(e))), system: keep(c.system), people: keep(c.people), activity: keep(c.activity) };
 }
 
 // ---------- the only gate for service calls (rules carried over from ui-v2/src/core/actions.ts) ----------
 const SERVICES = new Set(['light.turn_on', 'light.turn_off', 'switch.turn_on', 'switch.turn_off', 'scene.turn_on', 'script.turn_on', 'lock.lock', 'lock.unlock',
   'cover.open_cover', 'cover.close_cover', 'climate.set_temperature', 'climate.set_hvac_mode', 'media_player.media_play_pause', 'media_player.volume_set', 'todo.add_item', 'todo.update_item']);
+/** What a machine may be told to do is listed one by one in the config (`controls`, `light`, `settings`), never more than that. */
+const MACHINE = { select: 'select.select_option', button: 'button.press', vacuum: 'vacuum.start', water_heater: 'water_heater.set_operation_mode', number: 'number.set_value' };
+const MACHINE_SERVICES = new Set(Object.values(MACHINE));
+export function machineRules(list) {
+  return (list || []).flatMap((a) => [...(a.controls || []), ...(a.light ? [{ entity: a.light.entity, option: a.light.on, asks: false }, { entity: a.light.entity, option: a.light.off, asks: false }] : []), ...(a.settings || [])]
+    .map((r) => ({ ...r, service: MACHINE[domainOf(r.entity)] })).filter((r) => r.service));
+}
+/** The data one control sends. */
+export const machineData = (r, value) => (r.service === MACHINE.select ? { option: r.option } : r.service === MACHINE.water_heater ? { operation_mode: r.option } : r.service === MACHINE.number ? { value } : undefined);
+const sameData = (a = {}, b = {}) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
 const TARGETS = ['entity_id', 'area_id', 'device_id', 'floor_id', 'label_id'];
 
 /** The entity and everything inside it: groups and scenes list their members in `entity_id`. */
@@ -117,6 +136,7 @@ export function policyFor(c, persona) {
     neverShow: new Set(c.never_show || []),
     isolated: new Set(uniq([...(c.isolated || []), ...nursery.flatMap((r) => [...lamps(r), ...(r.extras || []).map((e) => e.entity)])])),
     confirm: new Set((c.overrides || []).map((o) => o.entity)),
+    machines: machineRules(view.appliances),
     safety: new Map((c.doors || []).filter((d) => d.safety).map((d) => [d.entity, d.safety])),
   };
 }
@@ -124,7 +144,7 @@ export function policyFor(c, persona) {
 export function refusal(req, states, policy) {
   const { service, entity, data = {}, confirmed } = req;
   if (!/^[a-z_]+\.[a-z0-9_]+$/.test(entity || '') || TARGETS.some((k) => k in data)) return 'bad_target';
-  if (!SERVICES.has(service)) return 'unknown_service';
+  if (!SERVICES.has(service) && !MACHINE_SERVICES.has(service)) return 'unknown_service';
   if (domainOf(entity) !== domainOf(service)) return 'bad_target';
   const members = expand(entity, states);
   if (members.some((e) => policy.neverShow.has(e))) return 'never_show';
@@ -133,6 +153,14 @@ export function refusal(req, states, policy) {
   const isolated = policy.isolated.has(entity);
   if (!isolated && members.some((e) => policy.isolated.has(e))) return 'nursery_inside';
   const dom = domainOf(entity);
+  if (MACHINE_SERVICES.has(service)) {
+    const rule = (policy.machines || []).find((r) => r.entity === entity && r.service === service && sameData(data, machineData(r, data.value)));
+    if (!rule) return 'not_allowed';
+    const { min, max } = states[entity].attributes || {};
+    if (dom === 'number' && !(Number.isInteger(data.value) && data.value >= min && data.value <= max)) return 'bad_target';
+    if (rule.ready && states[rule.ready]?.state !== 'on') return 'not_ready';
+    return rule.asks === false || confirmed ? null : 'needs_confirm';
+  }
   if (service === 'climate.set_hvac_mode' && !(states[entity].attributes.hvac_modes || []).includes(data.hvac_mode)) return 'bad_target';
   if ((isolated || dom === 'lock' || dom === 'cover' || service === 'climate.set_hvac_mode' || policy.confirm.has(entity)) && !confirmed) return 'needs_confirm';
   return null;
@@ -174,7 +202,7 @@ export function resolveLayout(standard, saved, allowed, added = []) {
     const c = standard.findIndex((col) => col.includes(id));
     if (c >= 0 && !cols.flat().includes(id)) cols = placeModule(cols, id, c, standard[c].indexOf(id));
   }
-  cols = cols.map((col) => col.flatMap((id) => (id === 'day' ? ['date', 'prayers'] : id)));           // 1.0 layouts had one card for both
+  cols = cols.map((col) => col.flatMap((id) => (id === 'attention' ? (cols.flat().includes('quiet') ? [] : ['quiet']) : id === 'day' ? ['date', 'prayers'] : id)));           // 1.0 layouts had one card for both
   if (standard?.[0]?.[0] === PINNED) cols = cols.map((col, i) => [...(i ? [] : [PINNED]), ...col.filter((id) => id !== PINNED)]);
   return cols.map((col) => col.filter((id) => allowed.includes(id) && !seen.has(id) && seen.add(id)));
 }
@@ -282,11 +310,11 @@ export function applianceView(a, states, now) {
   if (offline(s)) return { phase: 'offline', text: 'Offline' };
   const v = s.state, done = (a.done_states || []).includes(v);
   const active = !done && v !== 'unknown' && (a.idle_states ? !a.idle_states.includes(v) : (a.active_states || []).includes(v));
-  const bad = v === 'error', view = { phase: bad ? 'error' : active ? 'active' : done ? 'done' : 'idle', text: bad ? 'Needs a Look' : done ? 'Done' : v === 'unknown' ? 'Idle' : human(v) };
+  const bad = v === 'error', view = { active, word: human(v), phase: bad ? 'error' : active ? 'active' : done ? 'done' : 'idle', text: bad ? 'Needs a Look' : done ? 'Done' : v === 'unknown' ? 'Idle' : human(v) };
   if (!active || !a.remaining) return view;
   const raw = states[a.remaining]?.state ?? '';
   const min = a.remaining_kind === 'timestamp' ? (Date.parse(raw) - now) / 6e4 : Number.parseFloat(raw) * (a.remaining_kind === 'hours' ? 60 : 1);
-  return Number.isFinite(min) && min > 0 ? { ...view, text: `${view.text}, ${span(min)} left` } : view;
+  return Number.isFinite(min) && min > 0 ? { ...view, minutes: min, text: `${view.text}, ${span(min)} left` } : view;
 }
 export function holdUntil(state, now) {
   const at = Number(state?.attributes?.timestamp) * 1000;
@@ -310,15 +338,16 @@ export function stepBand(band, which, delta, limits) {
   if (next.low < limits[0] || next.high > limits[1] || next.high - next.low < BAND_GAP) return null;
   return next;
 }
-export function attentionItems(c, states) {
-  const out = [];
+/** Everything that is not as it should be, as {entity, name, value, icon}. A device is listed once. `attention` in the config says what else to watch. */
+export function houseIssues(c, states) {
+  const out = [], add = (x) => { if (!out.some((o) => o.entity === x.entity)) out.push(x); };
+  for (const d of c.doors) { const v = doorView(d, states), lock = domainOf(d.entity) === 'lock'; if (!v.secure) add({ entity: d.entity, name: d.name, value: v.word, icon: lock ? 'unlock' : 'garageopen' }); }
   for (const a of c.attention) {
-    const s = states[a.entity];
-    if (a.offline ? offline(s) : s && (a.states ? a.states.includes(s.state) : a.below != null && Number.parseFloat(s.state) < a.below)) out.push({ entity: a.entity, text: a.text.replace('{state}', s?.state ?? '') });
+    const ids = a.entities || [a.entity], low = ids.filter((id) => a.offline ? offline(states[id]) : states[id] && (a.states ? a.states.includes(states[id].state) : a.below != null && Number.parseFloat(states[id].state) < a.below));
+    if (low.length) add({ entity: low[0], name: a.name, icon: a.icon, value: a.say.replace('{state}', Math.min(...low.map((id) => Math.round(Number.parseFloat(states[id]?.state))))) });
   }
-  for (const r of c.rooms) for (const l of r.lights || []) {
-    if (offline(states[l.entity])) out.push({ entity: l.entity, text: `${l.name} in ${r.name} is offline` });
-  }
+  for (const x of c.cameras) if (offline(states[x.entity])) add({ entity: x.entity, name: `${x.name} Camera`, value: 'Offline', icon: 'camera' });
+  for (const r of c.rooms) for (const l of r.lights || []) if (offline(states[l.entity])) add({ entity: l.entity, name: `${r.name} ${l.name}`, value: 'Offline', icon: 'bulb' });
   return out;
 }
 export function problemsIn(c) {
@@ -329,6 +358,8 @@ export function problemsIn(c) {
   for (const d of c.doors) if (d.safety && !SAFETY.includes(d.safety)) out.push(`"${d.safety}" is not a safety setting`);
   for (const id of c.hidden_pages || []) if (!Object.values(c.personas).some((p) => (p.pages || []).slice(1).some((g) => g.id === id))) out.push(`"${id}" in hidden_pages is not a page that can be hidden`);
   for (const id of c.dock || []) if (!Object.values(c.personas).some((p) => (p.pages || []).some((g) => g.id === id))) out.push(`"${id}" in dock is not a page`);
+  for (const a of c.attention) if (!a.name || !a.say || !(a.entity || a.entities?.length)) out.push('a warning in "attention" needs an entity, a name and words');
+  for (const a of c.appliances) if (!a.id || !a.kind) out.push(`the machine "${a.name}" needs an id and a kind`);
   const known = new Set([...allModules(c), ...itemIds(favoriteOptions(c, { has: () => true }))]);
   for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) for (const cols of Object.values(page.layout)) for (const id of cols.flat()) if (!known.has(id)) out.push(`${who}, ${page.id}: there is no card "${id}"`);
   // A free page: every widget exists, lies inside the page and covers no other.

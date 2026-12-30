@@ -1,9 +1,9 @@
-// Security: doors, cameras (a still first, live on tap), the state of the house and what happened today.
+// Cameras: doors, cameras (a still first, live on tap) and what happened today.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.7.2';
-import { icon } from '../icons.js?v=1.7.2';
-import { head, folded, foldButton, quick, line, doorButton, waiting, quiet } from '../kit.js?v=1.7.2';
-import { loadActivity } from '../data.js?v=1.7.2';
+import * as K from '../core.js?v=1.8.0';
+import { icon } from '../icons.js?v=1.8.0';
+import { head, folded, foldButton, quick, line, doorButton, waiting, quiet } from '../kit.js?v=1.8.0';
+import { loadActivity } from '../data.js?v=1.8.0';
 
 const LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
 const sameDate = (at) => new Date(at).toDateString() === new Date().toDateString();
@@ -104,14 +104,6 @@ export default {
   cam: {
     title: (p, id) => p.c.cameras.find((x) => x.id === id)?.name, brief: (p, id) => ({ text: K.offline(p.st(p.c.cameras.find((x) => x.id === id).entity)) ? 'Offline' : 'Online' }),
     draw(p, id) { const x = p.c.cameras.find((c) => c.id === id); return p.box ? shot(p, x) : p.bare ? html`${head(p, x.name)}${shot(p, x)}` : html`${shot(p, x)}${foldButton(p, x.name)}`; },
-  },
-  quiet: {
-    title: 'State of the House', brief: doorsBrief,
-    draw(p) {
-      const open = openDoors(p), cams = p.c.cameras, up = cams.filter((x) => !K.offline(p.st(x.entity))).length, got = history(p), hour = Array.isArray(got) ? got.filter((e) => e.at > +p.now - 36e5).length : null;
-      return html`<div class="calm ${open.length ? 'bad' : ''}"><span class="mark">${icon(open.length ? 'alert' : 'shield')}</span><div class="ttl"><h2>${open.length ? 'Not Closed Up' : 'All Secure'}</h2><small>${open.length ? open.map(([d, v]) => `${d.name}: ${v.word}`).join(', ') : `${p.c.doors.map((d) => d.name).join(' and ')} ${p.c.doors.length > 1 ? 'Are' : 'Is'} Closed Up`}</small></div>${foldButton(p, 'State of the House')}</div>
-        <div class="fact"><b>Cameras</b><span>${up} of ${cams.length} Online</span></div>${hour == null ? nothing : html`<div class="fact"><b>Last Hour</b><span>${hour ? `${hour} Event${hour > 1 ? 's' : ''}` : 'Nothing Happened'}</span></div>`}`;
-    },
   },
   activity: {
     title: 'Recent Activity', brief(p) { const got = history(p), e = Array.isArray(got) && got[0]; return { text: e ? `${e.text}, ${ago(e.at, +p.now)}` : 'Nothing Today' }; },

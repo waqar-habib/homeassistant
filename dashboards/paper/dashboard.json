@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.7.2",
+          "version": "1.8.0",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -22,7 +22,7 @@
             "media_player.nursery_hatch_media_player"
           ],
           "hidden_pages": ["energy"],
-          "dock": ["favorites", "today", "climate", "rooms", "security", "house", "outside", "energy"],
+          "dock": ["favorites", "today", "climate", "rooms", "security", "house", "outside", "appliances", "energy"],
           "personas": {
             "admin": {
               "users": ["Waqar Habib", "Macbook"],
@@ -34,9 +34,9 @@
                 {
                   "id": "today", "title": "Home", "icon": "home",
                   "layout": {
-                    "phone": [["date", "prayers", "favorites", "scenes", "doors", "floor:upstairs", "floor:downstairs", "attention", "cam:front_door"]],
-                    "tablet": [["date", "prayers", "doors", "attention"], ["favorites", "scenes", "floor:upstairs", "floor:downstairs"]],
-                    "wide": [["date", "prayers", "doors"], ["favorites"], ["scenes", "floor:upstairs", "floor:downstairs", "attention"]]
+                    "phone": [["date", "prayers", "favorites", "scenes", "doors", "floor:upstairs", "floor:downstairs", "quiet", "cam:front_door"]],
+                    "tablet": [["date", "prayers", "doors", "quiet"], ["favorites", "scenes", "floor:upstairs", "floor:downstairs"]],
+                    "wide": [["date", "prayers", "doors"], ["favorites"], ["scenes", "floor:upstairs", "floor:downstairs", "quiet"]]
                   }
                 },
                 {
@@ -58,12 +58,12 @@
                   }
                 },
                 {
-                  "id": "rooms", "title": "Lights", "icon": "bulb",
-                  "canvas": [["room:living_room", 0, 0, 8, 20], ["room:kitchen", 0, 20, 8, 14], ["room:game_room", 0, 34, 8, 14], ["room:master_bedroom", 8, 0, 8, 20], ["nursery", 8, 20, 8, 28], ["room:study", 16, 0, 8, 16], ["room:guest_room", 16, 16, 8, 14], ["room:outdoor", 16, 30, 8, 14]],
+                  "id": "rooms", "title": "Lights", "icon": "bulb", "arranged": "1.8",
+                  "canvas": [["level:downstairs", 0, 0, 9, 40], ["level:upstairs", 9, 0, 8, 27], ["level:outside", 9, 27, 8, 13], ["lightsum", 17, 0, 7, 10], ["scenes", 17, 10, 7, 20]],
                   "layout": {
-                    "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
-                    "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
-                    "wide": [["room:living_room", "room:kitchen", "room:game_room"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:outdoor"]]
+                    "phone": [["lightsum", "level:downstairs", "level:upstairs", "level:outside"]],
+                    "tablet": [["lightsum", "level:downstairs"], ["level:upstairs", "level:outside", "scenes"]],
+                    "wide": [["level:downstairs"], ["level:upstairs", "level:outside"], ["lightsum", "scenes"]]
                   }
                 },
                 {
@@ -77,8 +77,8 @@
                   }
                 },
                 {
-                  "id": "security", "title": "Security", "icon": "shield",
-                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 16], ["doors", 8, 16, 8, 14], ["family", 8, 30, 8, 14], ["activity", 16, 0, 8, 48]],
+                  "id": "security", "title": "Cameras", "icon": "camera",
+                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 20], ["doors", 8, 20, 8, 14], ["family", 8, 34, 8, 14], ["activity", 16, 0, 8, 48]],
                   "layout": {
                     "phone": [["quiet", "doors", "cameras", "activity", "family"]],
                     "tablet": [["cameras", "family"], ["quiet", "doors", "activity"]],
@@ -86,7 +86,7 @@
                   }
                 },
                 {
-                  "id": "outside", "title": "Outside", "icon": "tree",
+                  "id": "outside", "title": "Outdoor", "icon": "tree",
                   "canvas": [["cam:garage", 0, 0, 8, 22], ["garage", 0, 22, 8, 18], ["room:outdoor", 8, 0, 8, 16], ["tonight", 8, 16, 8, 14], ["weather", 16, 0, 8, 26]],
                   "layout": {
                     "phone": [["garage", "room:outdoor", "cam:garage", "tonight", "weather"]],
@@ -95,12 +95,21 @@
                   }
                 },
                 {
-                  "id": "house", "title": "House", "icon": "washer",
-                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 22], ["media", 8, 22, 8, 26], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14], ["system", 16, 28, 8, 20]],
+                  "id": "house", "title": "Household", "icon": "basket",
+                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 26], ["media", 8, 26, 8, 22], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14], ["system", 16, 28, 8, 20]],
                   "layout": {
                     "phone": [["shopping", "litter", "appliances", "media", "tonight", "family", "system"]],
                     "tablet": [["shopping", "litter", "tonight", "family", "system"], ["appliances", "media"]],
                     "wide": [["shopping", "litter"], ["appliances", "media"], ["tonight", "family", "system"]]
+                  }
+                },
+                {
+                  "id": "appliances", "title": "Appliances", "short": "Machines", "icon": "washer",
+                  "canvas": [["appliance:washer", 0, 0, 8, 17], ["appliance:dryer", 0, 17, 8, 17], ["appliance:microwave", 0, 34, 8, 14], ["appliance:dishwasher", 8, 0, 8, 26], ["appliance:oven", 8, 26, 8, 22], ["appliance:fridge", 16, 0, 8, 26], ["litter", 16, 26, 8, 22]],
+                  "layout": {
+                    "phone": [["appliance:washer", "appliance:dryer", "appliance:dishwasher", "appliance:fridge", "appliance:oven", "appliance:microwave", "litter"]],
+                    "tablet": [["appliance:washer", "appliance:dryer", "appliance:microwave", "litter"], ["appliance:dishwasher", "appliance:fridge", "appliance:oven"]],
+                    "wide": [["appliance:washer", "appliance:dryer", "appliance:microwave"], ["appliance:dishwasher", "appliance:oven"], ["appliance:fridge", "litter"]]
                   }
                 }
               ],
@@ -141,12 +150,12 @@
                   }
                 },
                 {
-                  "id": "rooms", "title": "Lights", "icon": "bulb",
-                  "canvas": [["room:living_room", 0, 0, 8, 20], ["room:kitchen", 0, 20, 8, 14], ["room:game_room", 0, 34, 8, 14], ["room:master_bedroom", 8, 0, 8, 20], ["nursery", 8, 20, 8, 28], ["room:study", 16, 0, 8, 16], ["room:guest_room", 16, 16, 8, 14], ["room:outdoor", 16, 30, 8, 14]],
+                  "id": "rooms", "title": "Lights", "icon": "bulb", "arranged": "1.8",
+                  "canvas": [["level:downstairs", 0, 0, 9, 40], ["level:upstairs", 9, 0, 8, 27], ["level:outside", 9, 27, 8, 13], ["lightsum", 17, 0, 7, 10], ["scenes", 17, 10, 7, 20]],
                   "layout": {
-                    "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
-                    "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
-                    "wide": [["room:living_room", "room:kitchen", "room:game_room"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:outdoor"]]
+                    "phone": [["lightsum", "level:downstairs", "level:upstairs", "level:outside"]],
+                    "tablet": [["lightsum", "level:downstairs"], ["level:upstairs", "level:outside", "scenes"]],
+                    "wide": [["level:downstairs"], ["level:upstairs", "level:outside"], ["lightsum", "scenes"]]
                   }
                 },
                 {
@@ -160,8 +169,8 @@
                   }
                 },
                 {
-                  "id": "security", "title": "Security", "icon": "shield",
-                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 16], ["doors", 8, 16, 8, 14], ["family", 8, 30, 8, 14], ["activity", 16, 0, 8, 48]],
+                  "id": "security", "title": "Cameras", "icon": "camera",
+                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 20], ["doors", 8, 20, 8, 14], ["family", 8, 34, 8, 14], ["activity", 16, 0, 8, 48]],
                   "layout": {
                     "phone": [["quiet", "doors", "cameras", "activity", "family"]],
                     "tablet": [["cameras", "family"], ["quiet", "doors", "activity"]],
@@ -169,7 +178,7 @@
                   }
                 },
                 {
-                  "id": "outside", "title": "Outside", "icon": "tree",
+                  "id": "outside", "title": "Outdoor", "icon": "tree",
                   "canvas": [["cam:garage", 0, 0, 8, 22], ["garage", 0, 22, 8, 18], ["room:outdoor", 8, 0, 8, 16], ["tonight", 8, 16, 8, 14], ["weather", 16, 0, 8, 26]],
                   "layout": {
                     "phone": [["garage", "room:outdoor", "cam:garage", "tonight", "weather"]],
@@ -178,12 +187,21 @@
                   }
                 },
                 {
-                  "id": "house", "title": "House", "icon": "washer",
-                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 22], ["media", 8, 22, 8, 26], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14]],
+                  "id": "house", "title": "Household", "icon": "basket",
+                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 26], ["media", 8, 26, 8, 22], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14]],
                   "layout": {
                     "phone": [["shopping", "litter", "appliances", "media", "tonight", "family"]],
                     "tablet": [["shopping", "litter", "tonight", "family"], ["appliances", "media"]],
                     "wide": [["shopping", "litter"], ["appliances", "media"], ["tonight", "family"]]
+                  }
+                },
+                {
+                  "id": "appliances", "title": "Appliances", "short": "Machines", "icon": "washer",
+                  "canvas": [["appliance:washer", 0, 0, 8, 17], ["appliance:dryer", 0, 17, 8, 17], ["appliance:microwave", 0, 34, 8, 14], ["appliance:dishwasher", 8, 0, 8, 26], ["appliance:oven", 8, 26, 8, 22], ["appliance:fridge", 16, 0, 8, 26], ["litter", 16, 26, 8, 22]],
+                  "layout": {
+                    "phone": [["appliance:washer", "appliance:dryer", "appliance:dishwasher", "appliance:fridge", "appliance:oven", "appliance:microwave", "litter"]],
+                    "tablet": [["appliance:washer", "appliance:dryer", "appliance:microwave", "litter"], ["appliance:dishwasher", "appliance:fridge", "appliance:oven"]],
+                    "wide": [["appliance:washer", "appliance:dryer", "appliance:microwave"], ["appliance:dishwasher", "appliance:oven"], ["appliance:fridge", "litter"]]
                   }
                 }
               ],
@@ -225,13 +243,12 @@
                   }
                 },
                 {
-                  "id": "rooms", "title": "Lights", "icon": "bulb",
-                  "canvas": [["room:living_room", 0, 0, 8, 20], ["room:kitchen", 0, 20, 8, 14], ["room:game_room", 0, 34, 8, 14], ["room:master_bedroom", 8, 0, 8, 20], ["nursery", 8, 20, 8, 28], ["room:study", 16, 0, 8, 16], ["room:guest_room", 16, 16, 8, 14], ["room:outdoor", 16, 30, 8, 14]],
-                  "added": ["nursery"],
+                  "id": "rooms", "title": "Lights", "icon": "bulb", "arranged": "1.8",
+                  "canvas": [["level:downstairs", 0, 0, 9, 40], ["level:upstairs", 9, 0, 8, 27], ["level:outside", 9, 27, 8, 13], ["lightsum", 17, 0, 7, 10], ["scenes", 17, 10, 7, 20]],
                   "layout": {
-                    "phone": [["room:living_room", "room:kitchen", "room:master_bedroom", "nursery", "room:game_room", "room:guest_room", "room:study", "room:outdoor"]],
-                    "tablet": [["room:living_room", "room:kitchen", "room:game_room", "room:outdoor"], ["room:master_bedroom", "nursery", "room:study", "room:guest_room"]],
-                    "wide": [["room:living_room", "room:kitchen", "room:game_room"], ["room:master_bedroom", "nursery"], ["room:study", "room:guest_room", "room:outdoor"]]
+                    "phone": [["lightsum", "level:downstairs", "level:upstairs", "level:outside"]],
+                    "tablet": [["lightsum", "level:downstairs"], ["level:upstairs", "level:outside", "scenes"]],
+                    "wide": [["level:downstairs"], ["level:upstairs", "level:outside"], ["lightsum", "scenes"]]
                   }
                 },
                 {
@@ -245,8 +262,8 @@
                   }
                 },
                 {
-                  "id": "security", "title": "Security", "icon": "shield",
-                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 16], ["doors", 8, 16, 8, 14], ["family", 8, 30, 8, 14], ["activity", 16, 0, 8, 48]],
+                  "id": "security", "title": "Cameras", "icon": "camera",
+                  "canvas": [["cam:front_door", 0, 0, 8, 24], ["cam:garage", 0, 24, 8, 24], ["quiet", 8, 0, 8, 20], ["doors", 8, 20, 8, 14], ["family", 8, 34, 8, 14], ["activity", 16, 0, 8, 48]],
                   "layout": {
                     "phone": [["quiet", "doors", "cameras", "activity", "family"]],
                     "tablet": [["cameras", "family"], ["quiet", "doors", "activity"]],
@@ -254,7 +271,7 @@
                   }
                 },
                 {
-                  "id": "outside", "title": "Outside", "icon": "tree",
+                  "id": "outside", "title": "Outdoor", "icon": "tree",
                   "canvas": [["cam:garage", 0, 0, 8, 22], ["garage", 0, 22, 8, 18], ["room:outdoor", 8, 0, 8, 16], ["tonight", 8, 16, 8, 14], ["weather", 16, 0, 8, 26]],
                   "layout": {
                     "phone": [["garage", "room:outdoor", "cam:garage", "tonight", "weather"]],
@@ -263,12 +280,21 @@
                   }
                 },
                 {
-                  "id": "house", "title": "House", "icon": "washer",
-                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 22], ["media", 8, 22, 8, 26], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14]],
+                  "id": "house", "title": "Household", "icon": "basket",
+                  "canvas": [["shopping", 0, 0, 8, 26], ["litter", 0, 26, 8, 22], ["appliances", 8, 0, 8, 26], ["media", 8, 26, 8, 22], ["tonight", 16, 0, 8, 14], ["family", 16, 14, 8, 14]],
                   "layout": {
                     "phone": [["shopping", "litter", "appliances", "media", "tonight", "family"]],
                     "tablet": [["shopping", "litter", "tonight", "family"], ["appliances", "media"]],
                     "wide": [["shopping", "litter"], ["appliances", "media"], ["tonight", "family"]]
+                  }
+                },
+                {
+                  "id": "appliances", "title": "Appliances", "short": "Machines", "icon": "washer",
+                  "canvas": [["appliance:washer", 0, 0, 8, 17], ["appliance:dryer", 0, 17, 8, 17], ["appliance:microwave", 0, 34, 8, 14], ["appliance:dishwasher", 8, 0, 8, 26], ["appliance:oven", 8, 26, 8, 22], ["appliance:fridge", 16, 0, 8, 26], ["litter", 16, 26, 8, 22]],
+                  "layout": {
+                    "phone": [["appliance:washer", "appliance:dryer", "appliance:dishwasher", "appliance:fridge", "appliance:oven", "appliance:microwave", "litter"]],
+                    "tablet": [["appliance:washer", "appliance:dryer", "appliance:microwave", "litter"], ["appliance:dishwasher", "appliance:fridge", "appliance:oven"]],
+                    "wide": [["appliance:washer", "appliance:dryer", "appliance:microwave"], ["appliance:dishwasher", "appliance:oven"], ["appliance:fridge", "litter"]]
                   }
                 }
               ],
@@ -309,7 +335,7 @@
           "lights_off": "scene.turn_off_lights",
           "rooms": [
             {
-              "id": "living_room", "short": "Living",
+              "id": "living_room", "level": "Downstairs", "short": "Living",
               "name": "Living Room",
               "icon": "sofa",
               "group": "light.living_room_lights",
@@ -320,21 +346,21 @@
                 {"entity": "light.living_room_buffet", "name": "Buffet", "short": "Living Buffet"}
               ]
             },
-            {"id": "kitchen", "name": "Kitchen", "icon": "pot", "group": "light.kitchen_lights", "lights": [{"entity": "light.kitchen_ceiling", "name": "Ceiling", "short": "Kitchen Ceiling"}]},
+            {"id": "kitchen", "level": "Downstairs", "name": "Kitchen", "icon": "pot", "group": "light.kitchen_lights", "lights": [{"entity": "light.kitchen_ceiling", "name": "Ceiling", "short": "Kitchen Ceiling"}]},
             {
-              "id": "master_bedroom",
+              "id": "master_bedroom", "level": "Downstairs",
               "name": "Bedroom",
               "icon": "bed",
               "group": "light.master_bedroom_lights",
               "lights": [{"entity": "light.master_bedroom_waqars_lamp", "name": "Waqar's Lamp", "short": "Waqar's Lamp"}, {"entity": "light.master_bedroom_mahams_lamp", "name": "Maham's Lamp", "short": "Maham's Lamp"}, {"entity": "light.master_bedroom_dresser", "name": "Dresser", "short": "Bedroom Dresser"}],
               "extras": [{"entity": "switch.nursery_hatch_brown_noise", "name": "Hatch Brown Noise", "short": "Hatch Noise", "icon": "speaker"}]
             },
-            {"id": "game_room", "short": "Game", "name": "Game Room", "icon": "gamepad", "group": "light.game_room_lights", "lights": [{"entity": "light.game_room_lamp", "name": "Lamp", "short": "Game Lamp"}]},
-            {"id": "guest_room", "short": "Guest", "name": "Guest Room", "icon": "suitcase", "group": "light.guest_room_lights", "lights": [{"entity": "light.guest_room_nightstand", "name": "Nightstand", "short": "Guest Lamp"}]},
-            {"id": "study", "name": "Study", "icon": "desk", "group": "light.study_lights", "lights": [{"entity": "light.study_nightstand", "name": "Nightstand", "short": "Study Lamp"}, {"entity": "light.study_floor_lamp", "name": "Floor Lamp", "short": "Study Floor"}]},
-            {"id": "outdoor", "name": "Outdoor", "icon": "tree", "group": "light.outdoor_lights", "lights": [{"entity": "light.outdoor_porch", "name": "Porch", "short": "Outdoor Porch"}, {"entity": "light.outdoor_driveway", "name": "Driveway", "short": "Outdoor Drive"}], "outdoor": true},
+            {"id": "game_room", "level": "Upstairs", "short": "Game", "name": "Game Room", "icon": "gamepad", "group": "light.game_room_lights", "lights": [{"entity": "light.game_room_lamp", "name": "Lamp", "short": "Game Lamp"}]},
+            {"id": "guest_room", "level": "Upstairs", "short": "Guest", "name": "Guest Room", "icon": "suitcase", "group": "light.guest_room_lights", "lights": [{"entity": "light.guest_room_nightstand", "name": "Nightstand", "short": "Guest Lamp"}]},
+            {"id": "study", "level": "Upstairs", "name": "Study", "icon": "desk", "group": "light.study_lights", "lights": [{"entity": "light.study_nightstand", "name": "Nightstand", "short": "Study Lamp"}, {"entity": "light.study_floor_lamp", "name": "Floor Lamp", "short": "Study Floor"}]},
+            {"id": "outdoor", "level": "Outside", "name": "Outdoor", "icon": "tree", "group": "light.outdoor_lights", "lights": [{"entity": "light.outdoor_porch", "name": "Porch", "short": "Outdoor Porch"}, {"entity": "light.outdoor_driveway", "name": "Driveway", "short": "Outdoor Drive"}], "outdoor": true},
             {
-              "id": "nursery",
+              "id": "nursery", "level": "Downstairs",
               "name": "Nursery",
               "icon": "crib",
               "group": "light.nursery_lights",
@@ -363,67 +389,147 @@
           "media": [{"entity": "media_player.living_room_homepod", "name": "Living Room"}, {"entity": "media_player.master_bedroom_homepod", "name": "Bedroom"}, {"entity": "media_player.living_room_tv_box", "name": "TV", "icon": "tv"}],
           "appliances": [
             {
+              "id": "washer",
+              "kind": "washer",
               "name": "Washer",
               "status": "sensor.laundry_washer_current_status",
-              "active_states": [
-                "running",
-                "rinsing",
-                "spinning",
-                "drying",
-                "prewash",
-                "detecting",
-                "dispensing",
-                "soaking",
-                "steam_softening",
-                "add_drain",
-                "detergent_amount",
-                "refreshing",
-                "rinse_hold",
-                "pause",
-                "frozen_prevent_running",
-                "frozen_prevent_pause",
-                "frozen_prevent_initial"
-              ],
+              "active_states": ["running", "rinsing", "spinning", "drying", "prewash", "detecting", "dispensing", "soaking", "steam_softening", "add_drain", "detergent_amount", "refreshing", "rinse_hold", "pause", "frozen_prevent_running", "frozen_prevent_pause", "frozen_prevent_initial"],
               "done_states": ["end"],
               "remaining": "sensor.laundry_washer_remaining_time",
               "remaining_kind": "timestamp",
-              "icon": "washer"
+              "icon": "washer",
+              "total": "sensor.laundry_washer_total_time",
+              "facts": [
+                {"entity": "sensor.laundry_washer_cycles", "name": "Loads So Far"}
+              ],
+              "energy": {"today": "sensor.laundry_washer_energy_today", "yesterday": "sensor.laundry_washer_energy_yesterday", "month": "sensor.laundry_washer_energy_this_month", "last_month": "sensor.laundry_washer_energy_last_month"},
+              "controls": [
+                {"entity": "select.laundry_washer_operation", "option": "start", "name": "Start", "when": ["idle", "done", "paused"], "ready": "binary_sensor.laundry_washer_remote_start"},
+                {"entity": "select.laundry_washer_operation", "option": "stop", "name": "Stop", "when": ["active"]}
+              ]
             },
             {
+              "id": "dryer",
+              "kind": "dryer",
               "name": "Dryer",
               "status": "sensor.laundry_dryer_current_status",
               "active_states": ["running", "cooling", "detecting", "wrinkle_care", "pause"],
               "done_states": ["end"],
               "remaining": "sensor.laundry_dryer_remaining_time",
               "remaining_kind": "timestamp",
-              "icon": "sun"
+              "icon": "sun",
+              "total": "sensor.laundry_dryer_total_time",
+              "energy": {"today": "sensor.laundry_dryer_energy_today", "yesterday": "sensor.laundry_dryer_energy_yesterday", "month": "sensor.laundry_dryer_energy_this_month", "last_month": "sensor.laundry_dryer_energy_last_month"},
+              "controls": [
+                {"entity": "select.laundry_dryer_operation", "option": "start", "name": "Start", "when": ["idle", "done", "paused"], "ready": "binary_sensor.laundry_dryer_remote_start"},
+                {"entity": "select.laundry_dryer_operation", "option": "stop", "name": "Stop", "when": ["active"]}
+              ]
             },
             {
+              "id": "dishwasher",
+              "kind": "dishwasher",
               "name": "Dishwasher",
               "status": "sensor.kitchen_dishwasher_operating_mode",
               "active_states": ["Cycle Active", "Delay", "Paused"],
               "done_states": ["Cycle Complete"],
               "remaining": "sensor.kitchen_dishwasher_time_remaining",
               "remaining_kind": "hours",
-              "icon": "dish"
+              "icon": "dish",
+              "clean": "binary_sensor.kitchen_dishwasher_is_clean",
+              "door": "binary_sensor.kitchen_dishwasher_door_status",
+              "steps": {"entity": "sensor.kitchen_dishwasher_cycle_state", "list": [["Wash", ["Pre Wash", "Sensing", "Main Wash"]], ["Rinse", ["Rinsing", "Sanitizing"]], ["Dry", ["Drying"]]]},
+              "checks": [
+                {"entity": "binary_sensor.kitchen_dishwasher_leak_detected", "name": "Leak", "bad": "on", "words": {"on": "Found", "off": "None"}},
+                {"entity": "sensor.kitchen_dishwasher_reminders_add_rinse_aid", "name": "Rinse Aid", "bad": "True", "words": {"True": "Refill", "False": "Fine"}},
+                {"entity": "sensor.kitchen_dishwasher_reminders_clean_filter", "name": "Filter", "bad": "True", "words": {"True": "Clean It", "False": "Fine"}}
+              ],
+              "controls": [
+                {"entity": "button.kitchen_dishwasher_remote_start_command_start_resume", "name": "Start", "when": ["idle", "done"], "ready": "binary_sensor.kitchen_dishwasher_remote_start_enable"},
+                {"entity": "button.kitchen_dishwasher_remote_start_command_start_resume", "name": "Resume", "when": ["paused"], "ready": "binary_sensor.kitchen_dishwasher_remote_start_enable"},
+                {"entity": "button.kitchen_dishwasher_remote_start_command_pause", "name": "Pause", "when": ["active"]},
+                {"entity": "button.kitchen_dishwasher_remote_start_command_cancel", "name": "Cancel", "when": ["active", "paused"]}
+              ]
             },
-            {"name": "Oven", "status": "sensor.kitchen_oven_current_state", "idle_states": ["Off"], "remaining": "sensor.kitchen_oven_cook_time_remaining", "remaining_kind": "hours", "icon": "oven"},
-            {"name": "Microwave", "status": "sensor.kitchen_microwave_state_status", "active_states": ["On", "Paused"], "done_states": ["Completed"], "icon": "microwave"},
-            {"name": "Litter Box", "status": "vacuum.laundry_milos_poop_can_litter_box", "active_states": ["cleaning"], "icon": "paw"}
+            {
+              "id": "oven",
+              "kind": "oven",
+              "name": "Oven",
+              "status": "sensor.kitchen_oven_current_state",
+              "idle_states": ["Off"],
+              "remaining": "sensor.kitchen_oven_cook_time_remaining",
+              "remaining_kind": "hours",
+              "icon": "oven",
+              "temp": "sensor.kitchen_oven_raw_temperature",
+              "heater": "water_heater.kitchen_oven_oven",
+              "timer": "sensor.kitchen_oven_kitchen_timer",
+              "light": {"entity": "select.kitchen_oven_light", "on": "High", "off": "Off"},
+              "controls": [
+                {"entity": "water_heater.kitchen_oven_oven", "option": "off", "name": "Turn Off", "when": ["active", "paused"]}
+              ]
+            },
+            {
+              "id": "microwave",
+              "kind": "microwave",
+              "name": "Microwave",
+              "status": "sensor.kitchen_microwave_state_status",
+              "active_states": ["On", "Paused"],
+              "done_states": ["Completed"],
+              "icon": "microwave",
+              "remaining": "sensor.kitchen_microwave_cook_timer",
+              "remaining_kind": "minutes",
+              "mode": "sensor.kitchen_microwave_state_cook_mode",
+              "door": "binary_sensor.kitchen_microwave_state_door_status"
+            },
+            {
+              "id": "fridge",
+              "kind": "fridge",
+              "name": "Fridge",
+              "status": "binary_sensor.kitchen_refrigerator_door",
+              "door": "binary_sensor.kitchen_refrigerator_door",
+              "icon": "fridge",
+              "settings": [
+                {"entity": "number.kitchen_refrigerator_fridge_temperature", "name": "Fridge"},
+                {"entity": "number.kitchen_refrigerator_freezer_temperature", "name": "Freezer"}
+              ],
+              "gauges": [
+                {"entity": "sensor.kitchen_refrigerator_water_filter", "name": "Water Filter", "below": 20},
+                {"entity": "sensor.kitchen_refrigerator_fresh_air_filter", "name": "Air Filter", "below": 20}
+              ],
+              "energy": {"today": "sensor.kitchen_refrigerator_energy_today", "yesterday": "sensor.kitchen_refrigerator_energy_yesterday", "month": "sensor.kitchen_refrigerator_energy_this_month", "last_month": "sensor.kitchen_refrigerator_energy_last_month"}
+            },
+            {
+              "id": "litter",
+              "kind": "litter",
+              "name": "Litter Box",
+              "status": "vacuum.laundry_milos_poop_can_litter_box",
+              "active_states": ["cleaning"],
+              "icon": "paw",
+              "title": "Milo's Litter Box",
+              "gauges": [
+                {"entity": "sensor.laundry_milos_poop_can_waste_drawer", "name": "Drawer", "above": 80},
+                {"entity": "sensor.laundry_milos_poop_can_litter_level", "name": "Litter", "below": 30}
+              ],
+              "facts": [
+                {"entity": "sensor.laundry_milos_poop_can_pet_weight", "name": "Weight", "exact": true},
+                {"entity": "sensor.laundry_milos_poop_can_total_cycles", "name": "Cleanings"}
+              ],
+              "controls": [
+                {"entity": "vacuum.laundry_milos_poop_can_litter_box", "name": "Clean Now", "when": ["idle"]}
+              ]
+            }
           ],
           "overrides": [{"entity": "switch.adhan_pause", "name": "Pause Prayer Calls", "icon": "bell"}, {"entity": "switch.skip_evening_lights_tonight", "name": "Skip Evening Lights", "icon": "bulb"}],
           "attention": [
-            {"entity": "lock.living_room_front_door", "states": ["jammed"], "text": "The front door lock is jammed"},
-            {"entity": "sensor.living_room_front_door_battery_level", "below": 20, "text": "Front door lock battery is at {state}%"},
-            {"entity": "vacuum.laundry_milos_poop_can_litter_box", "states": ["error"], "text": "Milo's litter box has stopped"},
-            {"entity": "binary_sensor.kitchen_dishwasher_leak_detected", "states": ["on"], "text": "The dishwasher found a leak"},
-            {"entity": "binary_sensor.kitchen_refrigerator_door", "states": ["on"], "text": "The fridge door is open"},
-            {"entity": "sensor.820kiosk_battery", "below": 25, "text": "Kitchen tablet battery is at {state}%"},
-            {"entity": "binary_sensor.system_networkpi", "states": ["off"], "text": "networkpi is not answering"},
-            {"entity": "climate.downstairs", "offline": true, "text": "The downstairs thermostat is offline"},
-            {"entity": "climate.upstairs", "offline": true, "text": "The upstairs thermostat is offline"},
-            {"entity": "cover.garage_door", "offline": true, "text": "The garage door is offline"},
-            {"entity": "lock.living_room_front_door", "offline": true, "text": "The front door lock is offline"}
+            {"entity": "binary_sensor.kitchen_dishwasher_leak_detected", "states": ["on"], "name": "Leak", "say": "Dishwasher", "icon": "dish"},
+            {"entity": "binary_sensor.kitchen_refrigerator_door", "states": ["on"], "name": "Fridge Door", "say": "Open", "icon": "fridge"},
+            {"entity": "vacuum.laundry_milos_poop_can_litter_box", "states": ["error"], "name": "Litter Box", "say": "Stopped", "icon": "paw"},
+            {"entities": ["sensor.kitchen_refrigerator_water_filter", "sensor.kitchen_refrigerator_fresh_air_filter"], "below": 20, "name": "Fridge Filters", "say": "{state}% Left", "icon": "fridge"},
+            {"entity": "sensor.living_room_front_door_battery_level", "battery": true, "below": 20, "name": "Front Door Battery", "say": "{state}%", "icon": "bolt"},
+            {"entity": "sensor.outdoor_front_door_battery", "battery": true, "below": 20, "name": "Doorbell Battery", "say": "{state}%", "icon": "bolt"},
+            {"entity": "sensor.820kiosk_battery", "battery": true, "below": 25, "name": "Tablet Battery", "say": "{state}%", "icon": "bolt"},
+            {"entity": "climate.downstairs", "offline": true, "name": "Downstairs", "say": "Offline", "icon": "thermo"},
+            {"entity": "climate.upstairs", "offline": true, "name": "Upstairs", "say": "Offline", "icon": "thermo"},
+            {"entity": "binary_sensor.system_networkpi", "states": ["off"], "name": "NetworkPi", "say": "Not Answering", "icon": "grid"}
           ],
           "system": [
             {"entity": "sensor.820kiosk_battery", "name": "Tablet Battery"},
@@ -440,15 +546,6 @@
               {"name": "Fridge", "today": "sensor.kitchen_refrigerator_energy_today", "month": "sensor.kitchen_refrigerator_energy_this_month", "last_month": "sensor.kitchen_refrigerator_energy_last_month", "color": "green", "icon": "fridge"},
               {"name": "Dryer", "today": "sensor.laundry_dryer_energy_today", "month": "sensor.laundry_dryer_energy_this_month", "last_month": "sensor.laundry_dryer_energy_last_month", "color": "bronze", "icon": "sun"},
               {"name": "Washer", "today": "sensor.laundry_washer_energy_today", "month": "sensor.laundry_washer_energy_this_month", "last_month": "sensor.laundry_washer_energy_last_month", "color": "slate", "icon": "washer"}
-            ]
-          },
-          "litter": {
-            "entity": "vacuum.laundry_milos_poop_can_litter_box",
-            "name": "Milo's Litter Box",
-            "facts": [
-              {"entity": "sensor.laundry_milos_poop_can_waste_drawer", "name": "Waste Drawer", "meter": true, "warn": 80},
-              {"entity": "sensor.laundry_milos_poop_can_litter_level", "name": "Litter Level", "meter": true},
-              {"entity": "sensor.laundry_milos_poop_can_pet_weight", "name": "Milo's Weight", "exact": true}
             ]
           },
           "activity": [

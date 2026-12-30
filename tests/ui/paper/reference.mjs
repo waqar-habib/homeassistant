@@ -18,7 +18,7 @@ const url = `http://localhost:${server.address().port}/tests/ui/paper/harness.ht
 const browser = await pw.chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ['--no-sandbox', '--disable-gpu'] } : {});
 await mkdir(out, { recursive: true });
 const geometry = {};
-for (const [name, id] of [['home', 'today'], ['favorites', 'favorites'], ['climate', 'climate'], ['lights', 'rooms'], ['security', 'security'], ['outside', 'outside'], ['house', 'house'], ['arrange', 'favorites']]) {
+for (const [name, id] of [['home', 'today'], ['favorites', 'favorites'], ['climate', 'climate'], ['lights', 'rooms'], ['security', 'security'], ['outside', 'outside'], ['house', 'house'], ['appliances', 'appliances'], ['arrange', 'favorites']]) {
   const page = await (await browser.newContext({ viewport: { width: 1138, height: 711 }, deviceScaleFactor: 1.25 })).newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.clock.setFixedTime(new Date('2026-12-29T20:40:00'));

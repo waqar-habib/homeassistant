@@ -126,13 +126,13 @@ test('requests of 2026-12-28: no battery in Family, a room icon per room', () =>
 test('the Nursery can be reached: a Rooms card for everyone in the house, and a favorite on every first page', () => {
   for (const p of ['admin', 'family', 'kiosk']) {
     const { pages, favorites } = cfg.personas[p];
-    for (const cols of Object.values(pages.find((x) => x.id === 'rooms').layout)) assert.ok(cols.flat().includes('nursery'), p);
+    for (const cols of Object.values(pages.find((x) => x.id === 'rooms').layout)) assert.ok(cols.flat().includes(K.levelId(NURSERY)), p);
     for (const cols of Object.values(pages[0].layout)) assert.ok(cols.flat().includes('favorites') && !cols.flat().includes('lights'), p);
     assert.ok(favorites.some((e) => NURSERY.lights.some((l) => l.entity === e)), p);
   }
 });
 test('the dock: Favorites first for everyone, own order kept, new pages at the end', () => {
-  for (const p of ['admin', 'family', 'kiosk']) assert.deepEqual(K.orderPages(K.visiblePages(cfg, p), cfg.dock).map((g) => g.id), ['favorites', 'today', 'climate', 'rooms', 'security', 'house', 'outside'], p);
+  for (const p of ['admin', 'family', 'kiosk']) assert.deepEqual(K.orderPages(K.visiblePages(cfg, p), cfg.dock).map((g) => g.id), ['favorites', 'today', 'climate', 'rooms', 'security', 'house', 'outside', 'appliances'], p);
   assert.equal(K.DOCK, 6);
   const g = ['a', 'b', 'c'].map((id) => ({ id })), ids = (...x) => K.orderPages(g, ...x).map((y) => y.id).join('');
   assert.equal(ids(['c', 'a']), 'cab'); assert.equal(ids(['c', 'a'], ['b', 'gone']), 'bac'); assert.equal(ids(undefined, 'broken'), 'abc');
@@ -232,7 +232,7 @@ test('every page has a phone, a tablet and a wide layout with the same cards for
 });
 test('public files hold no names or entity IDs, and versions agree', () => {
   const dir = 'www/habib/paper/', js = (d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js') && !f.startsWith('lit-')), own = [...js(dir), ...js(`${dir}cards/`).map((f) => `cards/${f}`)];
-  const ids = [...new Set(JSON.stringify(cfg).match(/\b(?:light|lock|cover|climate|person|media_player|camera|todo|weather|binary_sensor|sensor|vacuum|event)\.[a-z0-9_]+/g))];
+  const ids = [...new Set(JSON.stringify(cfg).match(/\b(?:light|lock|cover|climate|person|media_player|camera|todo|weather|binary_sensor|sensor|vacuum|event|select|button|number|water_heater)\.[a-z0-9_]+/g))];
   assert.ok(own.length > 12);
   for (const f of own) {
     const t = read(dir + f); assert.ok(!/waqar|maham|noor|purmela|milo/i.test(t), f); assert.deepEqual(ids.filter((i) => t.includes(i)), [], f);
@@ -259,9 +259,9 @@ test('every name in the settings file is in title case', () => {
   const walk = (x, path) => {
     if (Array.isArray(x)) return x.forEach((v, i) => walk(v, `${path}.${i}`));
     if (!x || typeof x !== 'object') return;
-    const sentence = path.startsWith('.attention.') || path.includes('.extras.');   // messages and descriptions stay sentences
+    const sentence = path.includes('.extras.');   // messages and descriptions stay sentences
     for (const [k, v] of Object.entries(x)) {
-      if (typeof v === 'string' && (k === 'name' || k === 'title' || (k === 'text' && !sentence) || /\.states$/.test(path)) && K.titleCase(v) !== v) bad.push(v);
+      if (typeof v === 'string' && (k === 'name' || k === 'title' || k === 'say' || (k === 'text' && !sentence) || /\.states$/.test(path)) && K.titleCase(v.replace('{state}%', '9')) !== v.replace('{state}%', '9')) bad.push(v);
       walk(v, `${path}.${k}`);
     }
   };
@@ -300,3 +300,51 @@ test('every possible favorite has a short name that fits under a round button', 
   const shorts = items.map((x) => x.short || x.name);
   assert.equal(new Set(shorts).size, shorts.length, 'no two favorites read the same');
 });
+
+// ---------- 1.8.0 ----------
+const ready = (id, extra = {}) => ({ ...states, [id]: { ...states[id], entity_id: id, state: 'on' }, ...extra });
+test('machines: only what the settings file lists, two taps, and a start waits for Remote Start', () => {
+  const START = ['select.laundry_washer_operation', 'select.select_option', { data: { option: 'start' } }], sure = (x) => [x[0], x[1], { ...x[2], confirmed: true }], on = ready('binary_sensor.laundry_washer_remote_start');
+  assert.equal(call(...sure(START)), 'not_ready');
+  assert.equal(call(...START, 'admin', on), 'needs_confirm'); assert.equal(call(...sure(START), 'admin', on), null);
+  assert.equal(call(...sure(START), 'guest', on), 'not_allowed');
+  for (const option of ['power_on', 'power_off', 'reset']) assert.equal(call(START[0], START[1], { data: { option }, confirmed: true }, 'admin', on), 'not_allowed', option);
+  assert.equal(call(START[0], START[1], { data: { option: 'start', extra: 1 }, confirmed: true }, 'admin', on), 'not_allowed');
+  assert.equal(call('button.laundry_milos_poop_can_reset', 'button.press', { confirmed: true }), 'not_allowed');
+  assert.equal(call('button.kitchen_dishwasher_remote_start_command_cancel', 'button.press'), 'needs_confirm');
+  assert.equal(call('vacuum.laundry_milos_poop_can_litter_box', 'vacuum.start', {}, 'admin', ready('vacuum.laundry_milos_poop_can_litter_box')), 'needs_confirm');
+});
+test('the oven can be switched off and lit, never heated', () => {
+  const oven = 'water_heater.kitchen_oven_oven', off = { data: { operation_mode: 'off' } };
+  assert.equal(call(oven, 'water_heater.set_operation_mode', off), 'needs_confirm'); assert.equal(call(oven, 'water_heater.set_operation_mode', { ...off, confirmed: true }), null);
+  for (const operation_mode of ['Bake', 'Warm', undefined]) assert.equal(call(oven, 'water_heater.set_operation_mode', { data: { operation_mode }, confirmed: true }), 'not_allowed');
+  for (const s of ['water_heater.set_temperature', 'water_heater.turn_on']) assert.equal(call(oven, s, { data: { temperature: 400 }, confirmed: true }), 'unknown_service');
+  assert.equal(call('select.kitchen_oven_light', 'select.select_option', { data: { option: 'High' } }), null);
+});
+test('fridge temperatures: whole degrees inside what the fridge allows, and never without the Set button', () => {
+  const set = (value, extra) => call('number.kitchen_refrigerator_fridge_temperature', 'number.set_value', { data: { value }, ...extra });
+  assert.equal(set(36), 'needs_confirm'); assert.equal(set(36, { confirmed: true }), null);
+  for (const v of [32, 44, 36.5, '36', NaN]) assert.notEqual(set(v, { confirmed: true }), null, String(v));
+  assert.equal(call('number.laundry_washer_delayed_start', 'number.set_value', { data: { value: 1 }, confirmed: true }), 'not_allowed');
+});
+test('the Lights page: every room stands once, and a level gives no permission for the Nursery', () => {
+  assert.deepEqual(K.levels(cfg), ['level:downstairs', 'level:upstairs', 'level:outside']); assert.ok(cfg.rooms.every((r) => r.level));
+  const may = K.levels(cfg).flatMap((id) => K.moduleEntities(id, cfg).write); assert.ok(!may.some((e) => NURSERY.lights.some((l) => l.entity === e)) && !may.includes(NURSERY.group));
+  assert.ok(cfg.rooms.filter((r) => !r.nursery).every((r) => may.includes(r.group)));
+  assert.ok(!K.moduleEntities('level:downstairs', K.viewConfig(cfg, 'kiosk')).write.some((e) => e.includes('hatch')), 'the tablet still has no Hatch');
+});
+test('house issues: doors, warnings, cameras and lamps, each device once', () => {
+  const fine = { ...states, 'sensor.kitchen_refrigerator_water_filter': { state: '60' }, 'sensor.kitchen_refrigerator_fresh_air_filter': { state: '60' }, 'vacuum.laundry_milos_poop_can_litter_box': { state: 'docked' } }, found = (more) => K.houseIssues(cfg, { ...fine, ...more }).map((x) => `${x.name}: ${x.value}`), s = (id, state) => ({ [id]: { ...states[id], entity_id: id, state } });
+  assert.deepEqual(found(), []);
+  assert.deepEqual(found(s('cover.garage_door', 'open')), ['Garage: Open']);
+  assert.deepEqual(found(s('lock.living_room_front_door', 'jammed')), ['Front Door: Jammed']);
+  assert.deepEqual(found({ 'sensor.kitchen_refrigerator_water_filter': { state: '15' }, 'sensor.kitchen_refrigerator_fresh_air_filter': { state: '12' } }), ['Fridge Filters: 12% Left']);
+  assert.deepEqual(found({ ...s('climate.upstairs', 'unavailable'), ...s('camera.garage_door_camera', 'unavailable'), ...s('light.study_floor_lamp', 'unavailable') }), ['Upstairs: Offline', 'Garage Camera: Offline', 'Study Floor Lamp: Offline']);
+  assert.deepEqual(found(s('sensor.820kiosk_battery', '20')), ['Tablet Battery: 20%']);
+});
+test('pages arranged with the old warnings card get State of the House in its place, once', () => {
+  assert.deepEqual(K.resolveLayout([['date']], [['date', 'attention']], ['date', 'quiet']), [['date', 'quiet']]);
+  assert.deepEqual(K.resolveLayout([['date']], [['date', 'attention'], ['quiet']], ['date', 'quiet']), [['date'], ['quiet']]);
+  assert.ok(!K.allModules(cfg).includes('attention'));
+});
+test('names in the dock are short enough for a small phone', () => { for (const p of who) for (const g of cfg.personas[p].pages) assert.ok((g.short || g.title).length <= 9, g.title); });

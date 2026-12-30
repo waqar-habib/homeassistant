@@ -949,6 +949,48 @@ dialog.gallery { width: min(calc(680px * var(--s)), calc(100vw - 24px)); } .shel
 dialog.widget .sheet { position: relative; } dialog.widget .x { position: absolute; top: 14px; right: 16px; margin: 0; background: var(--raised); box-shadow: var(--lift); } .solo { container-type: inline-size; } .solo > header { padding-right: calc(var(--tap) + 8px); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .solo > .coming { margin-right: calc(var(--tap) + 8px); }
 
 
+/* the Lights page: one line per room */
+.lr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: calc(10px * var(--z)); min-height: calc(58px * var(--s)); } .lr + .lr, .lamps + .lr { border-top: 1px solid var(--line); }
+.lr .tap { min-height: max(var(--tap), calc(56px * var(--s))); display: flex; align-items: center; gap: calc(12px * var(--z)); min-width: 0; border-radius: 12px; } .lr .pct { font-weight: 600; font-size: .92em; font-variant-numeric: tabular-nums; }
+.lr .open { width: 40px; height: var(--tap); display: grid; place-items: center; color: var(--ink-2); margin-right: -10px; } .lr .open .ico { width: 1.15em; height: 1.15em; stroke-width: 1.9; transition: transform .2s; } .lr .open[aria-expanded='false'] .ico { transform: rotate(180deg); }
+.lr .slide { grid-column: 1 / 3; margin: calc(-9px * var(--z)) 0 calc(-3px * var(--z)) 3.6em; } .lr.is-armed small { color: var(--alert); font-weight: 600; } .lamps { padding: 2px 0 calc(12px * var(--z)); }
+.sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(10px * var(--z)); } button.mach { width: 100%; border-radius: 14px; } .pill.idle { opacity: .55; } .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.2em), 1fr)); column-gap: calc(20px * var(--z)); } .pairs .fact { border-top: 1px solid var(--line); min-height: calc(38px * var(--s)); }
+.sum .fold { order: 3; } .sum .txt { flex: 1 1 8em; } .sum .txt > b { font-size: 1.2em; } .sum .pill { flex: 0 1 auto; }
+/* State of the House */
+.top1 { display: flex; align-items: center; gap: calc(12px * var(--z)); margin-bottom: calc(5px * var(--z)); } .top1 .mark { width: 2.8em; height: 2.8em; background: var(--good-well); color: var(--good-ink); } .top1.bad .mark { background: var(--alert-well); color: var(--alert); } .top1 .mark .ico { width: 1.55em; height: 1.55em; } .top1 b { font-size: 1.1em; }
+.stats .fact { width: 100%; min-height: max(44px, calc(42px * var(--s))); font: inherit; } .stats .fact b { min-width: 0; text-align: left; } .fact b .ico { width: 1.3em; height: 1.3em; } .fact .good { color: var(--good-ink); } .fact .bad, .fact.hot b, .fact.hot b .ico { color: var(--alert); } .fact.hot b { font-weight: 600; } .stats .fact:active { transform: scale(.99); }
+@container (min-width: 34em) { .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(28px * var(--z)); } .stats .fact:nth-child(2) { border-top: 0; } }
+.fit.dense .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(16px * var(--z)); } .fit.dense .stats .fact:nth-child(2) { border-top: 0; } .fit.dense .stats .ico, .fit.dense .stats .long { display: none; } .fit.dense .stats .fact { min-height: 40px; gap: calc(6px * var(--z)); }
+@container (max-width: 15.6em) { .top1 .long, .stats .long, header .long, .stats .ico { display: none; } .top1 { gap: calc(9px * var(--z)); } .top1 .mark { width: 2.2em; height: 2.2em; } .fit.dense .stats, .stats { grid-template-columns: minmax(0, 1fr); } .fit.dense .stats .fact:nth-child(2) { border-top: 1px solid var(--line); } .stats .fact { gap: calc(6px * var(--z)); } .lr .pct { display: none; } .lr { column-gap: calc(6px * var(--z)); } .lr .slide { margin-left: 0; grid-column: 1 / -1; } }
+/* appliances: a picture says what the machine does */
+.art { display: block; flex: none; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; } .art * { vector-effect: non-scaling-stroke; } .art .body { fill: var(--raised); stroke: var(--ink-2); stroke-width: 1.5; } .art .ln { stroke: var(--ink-2); stroke-width: 1.4; } .art .soft { opacity: .55; } .art .dot { fill: var(--ink-2); }
+.art .pane { fill: var(--track); stroke: var(--ink-2); stroke-width: 1.3; } .art .warm { fill: color-mix(in srgb, var(--bronze) 34%, var(--raised)); } .art .lamp { fill: var(--bronze); } .art .none { fill: none; } .art .r0 { stroke: var(--track); stroke-width: 4.5; } .art .r1 { stroke: var(--bronze); stroke-width: 4.5; }
+.art .water { fill: color-mix(in srgb, var(--cool) 45%, transparent); } .art .drops { stroke: var(--cool); stroke-width: 2; } .art .c1 { fill: var(--bronze); } .art .c2 { fill: var(--cool); } .art .c3 { fill: var(--good); } .art .heat { stroke: var(--terra); stroke-width: 1.7; } .art .tick { stroke: var(--good); stroke-width: 3; }
+.art .dish { fill: var(--raised); stroke: var(--ink-2); stroke-width: 1.3; } .art .dish.clean { stroke: var(--good); } .art .arm { fill: var(--cool); } .art .shine { fill: var(--bronze); } .art .fire { fill: var(--terra); } .art .light { fill: var(--glow); } .art .cold { fill: color-mix(in srgb, var(--cool) 13%, transparent); } .art .glow { fill: color-mix(in srgb, var(--bronze) 42%, transparent); }
+.art .deg { fill: var(--ink); stroke: none; font: 600 15px var(--sans); text-anchor: middle; font-variant-numeric: tabular-nums; } .art .sand { fill: color-mix(in srgb, var(--bronze) 60%, transparent); } .art .waste { fill: var(--good); } .art .full { fill: var(--terra); } .art .warn { fill: var(--alert-well); stroke: var(--alert); stroke-width: 2; } .art.is-offline { opacity: .45; }
+.art :is(.spin, .turn, .sway) { transform-box: fill-box; transform-origin: center; } .art .spin { animation: spin 3.6s linear infinite; } .art .spin.slow { animation-duration: 9s; } @keyframes spin { to { transform: rotate(360deg); } } .art .sway { animation: sway 1.3s ease-in-out infinite alternate; } @keyframes sway { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
+.art .turn { animation: turn 3s ease-in-out infinite alternate; } @keyframes turn { from { transform: translateX(-5px); } to { transform: translateX(5px); } } .art .rise { animation: wait 1.1s ease-in-out infinite alternate; } .art .drops { animation: wait .7s ease-in-out infinite alternate; } .art .drops.late { animation-delay: -.7s; }
+.ap { width: 100%; display: flex; align-items: center; gap: calc(13px * var(--z)); padding: calc(7px * var(--z)) 0; min-height: var(--tap); } .ap + .ap { border-top: 1px solid var(--line); } .ap .art { width: 3.9em; height: 3.9em; } .ap .txt { flex: 1; } .ap .bar { display: block; margin-top: calc(5px * var(--z)); } .ap .time { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.park { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.2em, 1fr)); gap: calc(8px * var(--z)) calc(6px * var(--z)); } .ap + .park { border-top: 1px solid var(--line); padding-top: calc(9px * var(--z)); margin-top: calc(2px * var(--z)); } .park button { display: grid; justify-items: center; align-content: start; gap: 1px; text-align: center; min-width: 0; min-height: var(--tap); border-radius: 12px; } .park .art { width: 3.4em; height: 3.4em; margin-bottom: 3px; } .park b { font-size: .88em; } .park small { font-size: .8em; }
+small.good { color: var(--good-ink); font-weight: 600; } small.bad { color: var(--alert); font-weight: 600; } .ap:active, .park button:active { transform: scale(.98); }
+.warnline { width: 100%; min-height: var(--tap); display: flex; align-items: center; gap: calc(9px * var(--z)); color: var(--alert); font-weight: 600; font-size: .92em; }
+.mach { display: flex; align-items: center; gap: calc(18px * var(--z)); margin-bottom: calc(8px * var(--z)); } .mach .art { width: 6.6em; height: 6.6em; } .says { min-width: 0; display: grid; gap: 2px; } .says b { font: 600 1.35em/1.15 var(--sans); letter-spacing: -.015em; } .says b.num { font-size: 1.9em; font-weight: 500; font-variant-numeric: tabular-nums; } .says small { font-size: .92em; }
+.stages { list-style: none; margin: 0 0 calc(8px * var(--z)); padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(6px * var(--z)); font-size: .86em; color: var(--ink-2); } .stages i { display: block; height: calc(6px * var(--z)); border-radius: 3px; margin-bottom: 4px; background: color-mix(in srgb, var(--ink-3) 40%, transparent); } .stages .past i { background: var(--bronze); } .stages .here { color: var(--ink); font-weight: 600; } .stages .here i { background: var(--bronze); animation: wait 1.2s ease-in-out infinite alternate; }
+.acts { display: flex; flex-wrap: wrap; gap: calc(8px * var(--z)); margin: calc(8px * var(--z)) 0; } .acts .pill { flex: 1 1 auto; } .acts .pill[aria-pressed='true'] { background: var(--bronze); color: var(--on-bronze); box-shadow: 0 0 0 4px var(--glow); } .hint { margin-bottom: calc(6px * var(--z)); }
+.sets { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8px * var(--z)); margin-bottom: calc(8px * var(--z)); } .set { display: grid; gap: calc(6px * var(--z)); align-content: start; min-width: 0; } .set .pill { width: 100%; } .set.is-new .stepper b { color: var(--accent-ink); } @container (max-width: 17em) { .sets { grid-template-columns: minmax(0, 1fr); } }
+.lvls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6em), 1fr)); column-gap: calc(20px * var(--z)); margin-bottom: calc(4px * var(--z)); }
+.lvl { display: grid; grid-template-columns: 1fr auto; align-items: baseline; min-height: calc(36px * var(--s)); align-content: center; row-gap: calc(4px * var(--z)); } .lvl b { font-weight: 500; } .lvl span { font-weight: 600; font-variant-numeric: tabular-nums; } .lvl .meter { grid-column: 1 / -1; margin: 0; } .lvl.bad :is(b, span) { color: var(--alert); }
+.use { width: 100%; min-height: var(--tap); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(3px * var(--z)) calc(10px * var(--z)); padding: calc(6px * var(--z)) 0; font-size: .9em; } .use span { color: var(--ink-2); } .use i { height: calc(9px * var(--z)); border-radius: 5px; background: linear-gradient(to right, var(--bronze) var(--w), var(--track) var(--w)); } .use i.was { background: linear-gradient(to right, var(--ink-3) var(--w), var(--track) var(--w)); } .use b { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+@container (max-width: 14em) { .mach { gap: calc(10px * var(--z)); flex-direction: column; align-items: flex-start; } .mach .art { width: 5.2em; height: 5.2em; } .ap .time { display: none; } .ap .art { width: 3em; height: 3em; } }
+/* half a phone wide, the date is its own drawing: number and weekday, the Hijri date on a line, the weather on two */
+.year, .range { white-space: nowrap; }
+@container (max-width: 15.6em) {
+  article > .date { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(12px * var(--z)); } .date .num { grid-row: 1 / 3; font-size: 4em; } .date .wk { display: contents; } .date .wk > b { font-size: 1.2em; align-self: end; padding: 0; } .date .wk > span:not(.hijri) { color: var(--ink-2); align-self: start; } .date .year { display: none; } .date .hijri { grid-column: 1 / -1; margin-top: calc(8px * var(--z)); }
+  .under { flex-wrap: wrap; row-gap: 2px; margin-top: calc(8px * var(--z)); } .under .sky { display: contents; } .under .sky > span { order: 3; flex: 1 0 100%; } .under .range { margin-left: auto; }
+  .fit.split .under .sky > span { display: none; } .fit.split .date .hijri { margin-top: 3px; }   /* very low: the icon says the sky */
+  .fit > .date { margin-top: auto; } .fit > .under { margin-bottom: auto !important; }
+}
+
 /* dialogs */
 dialog { border: 0; padding: 0; color: var(--ink); background: var(--card-solid); box-shadow: inset 0 0 0 1.5px var(--rim), var(--float); width: min(calc(460px * var(--s)), calc(100vw - 24px)); max-height: min(90vh, 860px); border-radius: var(--radius); overflow: auto; overscroll-behavior: contain; } dialog.zone { width: min(980px, calc(100vw - 48px)); } dialog.menu { width: min(calc(560px * var(--s)), calc(100vw - 24px)); }
 dialog::backdrop { background: rgba(58, 48, 36, .34); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } :host([kiosk]) dialog::backdrop { background: rgba(58, 48, 36, .6); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -980,9 +1022,9 @@ export const STEP = 13;
 
 // ---------- sizes on a wide page: [width, height, smallest width, smallest height] ----------
 const SIZE = {
-  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], attention: [8, 12, 6, 7], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
-  shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
-  quiet: [8, 16, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 18, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
+  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], lightsum: [8, 8, 6, 6], level: [8, 30, 6, 9], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
+  shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], appliance: [8, 18, 6, 11], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
+  quiet: [8, 29, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 24, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
   line: [8, 2, 2, 2], cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
 };
 /** A phone has 12 columns: a widget starts across the whole page and may shrink to half of it, a chart to two thirds, a single button to a quarter. */
@@ -990,6 +1032,7 @@ export function sizeOf(id, grid = WIDE) {
   const kind = id.split(':')[0], [w, h, minW, minH] = SIZE[kind] || [8, 16, 6, 8];
   if (grid !== PHONE) return { w, h, minW, minH };
   if (kind === 'line') return { w: 12, h, minW: 3, minH };
+  if (kind === 'date') return { w: 12, h, minW: 6, minH: 10 };        // at half the width its lines need this
   return kind === 'item' ? { w: 6, h: 8, minW: 3, minH } : { w: 12, h, minW: /^(comfort|climate24|energy_)/.test(kind) ? 8 : 6, minH };
 }
 
@@ -1028,6 +1071,16 @@ export function readCanvas(list, may, grid = WIDE) {
     if (grid.rows === Infinity || !out.some((o) => overlaps(o, box))) out.push(box);
   }
   return grid.rows === Infinity ? settle(out.sort(reading)) : out;
+}
+/** Up to 1.7 the warnings had a widget of their own. State of the House took it over, and its place on saved pages. */
+export function renamed(list, grid = WIDE) {
+  if (!Array.isArray(list)) return list;
+  const id = (b) => (Array.isArray(b) ? b[0] : b?.id), has = list.some((b) => id(b) === 'quiet');
+  return list.filter((b) => !has || id(b) !== 'attention').map((b) => {
+    if (id(b) !== 'attention') return b;
+    const [, x, y, w, h] = Array.isArray(b) ? b : [0, b.x, b.y, b.w, b.h];
+    return { id: 'quiet', x, y, w, h: grid.rows === Infinity ? Math.max(h, sizeOf('quiet', grid).h) : h };
+  });
 }
 /** Up to 1.6 a page had 12 columns and 24 rows. The same places on today's grid, which is twice as fine. */
 export const doubled = (list) => (Array.isArray(list) ? list.map((b) => (Array.isArray(b) ? [b[0], ...b.slice(1).map((n) => n * 2)] : { ...b, x: b.x * 2, y: b.y * 2, w: b.w * 2, h: b.h * 2 })) : list);
@@ -1138,8 +1191,8 @@ export function scales(size, most) {
 ```js
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.7.2';
-import { icon } from './icons.js?v=1.7.2';
+import * as G from './grid.js?v=1.8.0';
+import { icon } from './icons.js?v=1.8.0';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls

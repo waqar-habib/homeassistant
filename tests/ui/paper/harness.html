@@ -44,12 +44,14 @@ window.addEventListener('hass-kiosk-mode', (e) => { window.kiosk = e.detail.enab
 async function callService(domain, service, data) {
   window.calls.push({ domain, service, ...data });
   if (q.has('deaf')) return;
-  const { entity_id: id } = data, hit = (e) => { const kids = hass.states[e]?.attributes.entity_id; return [e, ...(Array.isArray(kids) ? kids.flatMap(hit) : [])]; };
+  const { entity_id: id } = data, hit = (e) => { if (Array.isArray(e)) return e.flatMap(hit); const kids = hass.states[e]?.attributes.entity_id; return [e, ...(Array.isArray(kids) ? kids.flatMap(hit) : [])]; };
   if (domain === 'light' || domain === 'switch') for (const e of hit(id)) set(e, service === 'turn_on' ? 'on' : 'off', data.brightness_pct ? { brightness: Math.round(data.brightness_pct * 2.55) } : {});
   if (domain === 'scene') set(id, new Date().toISOString());
   if (domain === 'climate') { if (service === 'set_hvac_mode') set(id, data.hvac_mode, data.hvac_mode === 'heat_cool' ? { temperature: null, target_temp_low: 68, target_temp_high: 76 } : { temperature: data.hvac_mode === 'off' ? null : 70, target_temp_low: null, target_temp_high: null }); else set(id, hass.states[id].state, { ...data, entity_id: undefined }); }
   if (domain === 'lock') set(id, service === 'lock' ? 'locked' : 'unlocked');
   if (domain === 'cover') set(id, service === 'open_cover' ? 'opening' : 'closing');
+  if (domain === 'select') set(id, data.option);
+  if (domain === 'number') set(id, String(data.value));
   if (domain === 'todo') { if (service === 'add_item') items.push({ summary: data.item, uid: `n${items.length}`, status: 'needs_action' }); else items.splice(items.findIndex((i) => i.uid === data.item), 1, { ...items.find((i) => i.uid === data.item), status: data.status }); listeners.forEach((l) => l({ items: [...items] })); }
 }
 window.addEventListener('hass-more-info', (e) => window.fired.push(e.detail.entityId));

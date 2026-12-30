@@ -1,16 +1,16 @@
 // Shared pieces every card is built from. `p` is the Paper element (habib-paper.js).
 import { html, nothing, classMap, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.2';
-import { icon } from './icons.js?v=1.7.2';
+import * as K from './core.js?v=1.8.0';
+import { icon } from './icons.js?v=1.8.0';
 
 const HOLD_MS = 500, KEEP_MS = 900;
 export const deg = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');
 export const quiet = (text) => html`<span class="quiet">${text}</span>`;
 
 /** Title row: a title (a link when the card has its own page), something on the right, and the fold arrow. */
-export function head(p, title, side, { go, sub, mark } = {}) {
+export function head(p, title, side, { go, sub, mark, name } = {}) {
   const link = go && go !== p.page && !p.editing && p.pages.some((x) => x.id === go);
-  return html`<header>${mark ? html`<span class="mark">${icon(mark)}</span>` : nothing}<div class="ttl"><h2>${link ? html`<button class="more" data-go=${go} @click=${() => p.go(go)}>${title}${icon('go')}</button>` : title}</h2>${sub ? html`<small>${sub}</small>` : nothing}</div>${side ?? nothing}${foldButton(p, title)}</header>`;
+  return html`<header>${mark ? html`<span class="mark">${icon(mark)}</span>` : nothing}<div class="ttl"><h2>${link ? html`<button class="more" data-go=${go} @click=${() => p.go(go)}>${title}${icon('go')}</button>` : title}</h2>${sub ? html`<small>${sub}</small>` : nothing}</div>${side ?? nothing}${foldButton(p, name || title)}</header>`;
 }
 export function foldButton(p, title, shut = false) {
   const id = p.at;

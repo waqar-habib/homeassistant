@@ -12,9 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTITY = re.compile(r"\b(?:binary_sensor|camera|climate|cover|event|input_boolean|input_datetime|light|lock|media_player|person"
-                    r"|scene|script|sensor|switch|todo|vacuum|weather)\.[a-z0-9_]+\b")
+                    r"|scene|script|sensor|switch|todo|vacuum|weather|select|button|number|water_heater)\.[a-z0-9_]+\b")
 GUEST_NEVER = {"doors", "cameras", "scenes", "climate", "lights", "nursery", "shopping", "tonight", "family", "system", "attention",
-               "comfort", "zones", "climate24", "garage", "quiet", "activity", "litter"}
+               "comfort", "zones", "climate24", "garage", "quiet", "activity", "litter", "lightsum", "appliances"}
 SAFETY = {"double_tap", "hold"}
 
 
@@ -31,8 +31,13 @@ def problems(cfg, known, nursery):
         out.append("the kitchen tablet can switch the Hatch")
     if [d["name"] for d in card.get("doors", []) if d.get("safety") not in SAFETY]:
         out.append("a door or lock has no safety setting")
+    controls = [c for a in card.get("appliances", []) for c in a.get("controls", [])]
+    if any(c["entity"].startswith("water_heater.") and c.get("option") != "off" for c in controls):
+        out.append("the oven could be heated from the dashboard")
+    if any(c.get("asks") is False or c.get("option") in ("power_on", "power_off") for c in controls):
+        out.append("a machine could be started without a second tap")
     guest = card["personas"]["guest"].get("only") or GUEST_NEVER
-    if GUEST_NEVER & set(guest) or any(x.startswith(("cam:", "floor:")) for x in guest):
+    if GUEST_NEVER & set(guest) or any(x.startswith(("cam:", "floor:", "level:", "appliance:")) for x in guest):
         out.append("guests can see more than lights and music")
     gone = sorted(set(ENTITY.findall(json.dumps(card))) - known)
     if gone:

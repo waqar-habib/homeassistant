@@ -8,9 +8,9 @@ export const STEP = 13;
 
 // ---------- sizes on a wide page: [width, height, smallest width, smallest height] ----------
 const SIZE = {
-  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], attention: [8, 12, 6, 7], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
-  shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
-  quiet: [8, 16, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 18, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
+  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], lightsum: [8, 8, 6, 6], level: [8, 30, 6, 9], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
+  shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], appliance: [8, 18, 6, 11], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
+  quiet: [8, 29, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 24, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
   line: [8, 2, 2, 2], cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
 };
 /** A phone has 12 columns: a widget starts across the whole page and may shrink to half of it, a chart to two thirds, a single button to a quarter. */
@@ -18,6 +18,7 @@ export function sizeOf(id, grid = WIDE) {
   const kind = id.split(':')[0], [w, h, minW, minH] = SIZE[kind] || [8, 16, 6, 8];
   if (grid !== PHONE) return { w, h, minW, minH };
   if (kind === 'line') return { w: 12, h, minW: 3, minH };
+  if (kind === 'date') return { w: 12, h, minW: 6, minH: 10 };        // at half the width its lines need this
   return kind === 'item' ? { w: 6, h: 8, minW: 3, minH } : { w: 12, h, minW: /^(comfort|climate24|energy_)/.test(kind) ? 8 : 6, minH };
 }
 
@@ -56,6 +57,16 @@ export function readCanvas(list, may, grid = WIDE) {
     if (grid.rows === Infinity || !out.some((o) => overlaps(o, box))) out.push(box);
   }
   return grid.rows === Infinity ? settle(out.sort(reading)) : out;
+}
+/** Up to 1.7 the warnings had a widget of their own. State of the House took it over, and its place on saved pages. */
+export function renamed(list, grid = WIDE) {
+  if (!Array.isArray(list)) return list;
+  const id = (b) => (Array.isArray(b) ? b[0] : b?.id), has = list.some((b) => id(b) === 'quiet');
+  return list.filter((b) => !has || id(b) !== 'attention').map((b) => {
+    if (id(b) !== 'attention') return b;
+    const [, x, y, w, h] = Array.isArray(b) ? b : [0, b.x, b.y, b.w, b.h];
+    return { id: 'quiet', x, y, w, h: grid.rows === Infinity ? Math.max(h, sizeOf('quiet', grid).h) : h };
+  });
 }
 /** Up to 1.6 a page had 12 columns and 24 rows. The same places on today's grid, which is twice as fine. */
 export const doubled = (list) => (Array.isArray(list) ? list.map((b) => (Array.isArray(b) ? [b[0], ...b.slice(1).map((n) => n * 2)] : { ...b, x: b.x * 2, y: b.y * 2, w: b.w * 2, h: b.h * 2 })) : list);

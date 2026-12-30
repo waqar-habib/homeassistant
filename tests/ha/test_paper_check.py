@@ -27,11 +27,16 @@ class PaperCheck(unittest.TestCase):
         self.assertIn("804", self.broken(lambda c: c["never_show"].remove("lock.804_front_door")))
         self.assertIn("ask twice", self.broken(lambda c: c["isolated"].remove("light.nursery_floor_lamp")))
         self.assertIn("Hatch", self.broken(lambda c: c["personas"]["kiosk"].pop("hide_entities")))
-        for card in ("doors", "garage", "activity", "cam:front_door"):
+        for card in ("doors", "garage", "activity", "cam:front_door", "level:downstairs", "appliance:oven", "appliances"):
             self.assertIn("guests", self.broken(lambda c, card=card: c["personas"]["guest"]["only"].append(card)))
         self.assertIn("safety", self.broken(lambda c: c["doors"][0].pop("safety")))
         self.assertIn("safety", self.broken(lambda c: c["doors"][1].update(safety="none")))
         self.assertIn("guests", self.broken(lambda c: c["personas"]["guest"].pop("only")))
+
+    def test_machines_stay_safe(self):
+        def oven(c, **new): next(a for a in c["appliances"] if a["id"] == "oven")["controls"][0].update(**new)
+        self.assertIn("heated", self.broken(lambda c: oven(c, option="Bake")))
+        self.assertIn("second tap", self.broken(lambda c: oven(c, asks=False)))
 
     def test_new_nursery_lamp_and_missing_device(self):
         self.assertIn("light.nursery_new", " ".join(problems(CFG, KNOWN, NURSERY | {"light.nursery_new"})))

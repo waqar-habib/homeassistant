@@ -1,3 +1,9 @@
+# UPDATE (2026-12-30 07:22 CST, Pi 5): session closed, resume at the owner's review of 1.8.0
+
+**Session closed.** Paper 1.8.0 is live (`paper-v1.8.0`); HomeDeck checks, notices and tests are gone. Full close note: `docs/sessions/2026-12-30-paper-1.8.0.md`, section "Session close".
+**Resume point:** (1) owner reviews 1.8.0 on real devices and tries the appliance controls; (2) owner decides on HomeDeck integration removal (I28) and on Milo's device (`sensor.milo_visits_today`); (3) I168 Spectrum step, then Claude checks; (4) I179 token needs GREEN LIGHT, I181 fridge filters; (5) two design-page comment threads still open (owner only); (6) 1.x wrap-up, then M31/M32 with no research before.
+**Rollback:** tag `paper-v1.7.2`.
+
 # UPDATE (2026-12-30 05:30 CST, Pi 5): Paper 1.8.0 live, HomeDeck checks removed
 
 **Done (D185 to D187):** State of the House, new Lights page, appliances with pictures and controls, dock words, half-width date; Safari measuring fault fixed (I182). HomeDeck's check, notices and tests removed. Note `docs/sessions/2026-12-30-paper-1.8.0.md`.

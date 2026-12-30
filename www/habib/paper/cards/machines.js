@@ -13,7 +13,8 @@ const kwh = (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)} kWh`;
 const open = (p, a) => () => p.open({ kind: 'widget', id: K.machineId(a) });
 const tone = (m) => (['error', 'open'].includes(m.phase) ? 'bad' : m.phase === 'done' ? 'good' : '');
 const finish = (m) => (m.end && m.phase === 'active' ? `Done at ${K.clock(m.end)}` : '');
-const warnings = (p) => p.c.appliances.flatMap((a) => [...M.gauges(a, p.hass.states).filter((g) => g.bad).map((g) => [a, `${g.name}: ${Math.round(g.value)}%${g.below != null ? ' Left' : ' Full'}`]), ...(a.checks || []).filter((c) => p.st(c.entity)?.state === c.bad).map((c) => [a, `${c.name}: ${c.words[c.bad]}`])]);
+/** One line per machine: what is low, full or asks for something. */
+const warnings = (p) => p.c.appliances.map((a) => [a, [...M.gauges(a, p.hass.states).filter((g) => g.bad).map((g) => `${g.name} ${Math.round(g.value)}%`), ...(a.checks || []).filter((c) => p.st(c.entity)?.state === c.bad).map((c) => `${c.name}: ${c.words[c.bad]}`)].join(', ')]).filter(([, text]) => text);
 
 /** A level as a bar that names its limit by turning red. */
 const gauge = (g) => html`<div class="lvl ${g.bad ? 'bad' : ''}"><b>${g.name}</b><span>${Math.round(g.value)}%</span><div class="meter ${g.bad ? 'bad' : ''}" role="meter" aria-label=${g.name} aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(g.value)}><i style="width:${Math.max(3, Math.min(100, g.value))}%"></i></div></div>`;
@@ -74,7 +75,7 @@ export default {
       return html`${head(p, 'Appliances', quiet(n ? `${n} Running` : 'All Idle'), { go: 'appliances' })}
         ${front.map(([a, m]) => html`<button class="ap" data-machine=${a.id} @click=${open(p, a)}>${art(m)}<span class="txt"><b>${a.name}</b><small class=${tone(m)}>${m.clean ? 'Clean, Ready to Unload' : [m.title, finish(m)].filter(Boolean).join(', ')}</small>${m.pct != null ? html`<span class="bar"><i style="width:${(m.pct * 100).toFixed(1)}%"></i></span>` : nothing}</span>${m.minutes != null && M.running(m) ? html`<span class="time">${K.span(m.minutes)}</span>` : nothing}</button>`)}
         ${rest.length ? html`<div class="park">${rest.map(([a, m]) => html`<button data-machine=${a.id} aria-label="${a.name}: ${M.short(m)}" @click=${open(p, a)}>${art(m)}<b>${a.name}</b><small class=${tone(m)}>${M.short(m)}</small></button>`)}</div>` : nothing}
-        ${warn.map(([a, text]) => html`<button class="warnline" data-machine=${a.id} @click=${open(p, a)}>${icon('alert')}<span>${a.name}, ${text}</span></button>`)}`;
+        ${warn.map(([a, text]) => html`<button class="warnline" data-machine=${a.id} @click=${open(p, a)}>${icon('alert')}<span>${text}</span></button>`)}`;
     },
   },
 };

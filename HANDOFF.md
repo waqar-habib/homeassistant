@@ -1,3 +1,15 @@
+# UPDATE (2026-12-29 23:06 CST, Pi 5): Paper 1.7.1 live, the dock can be rearranged
+
+**Done (D182):** hold and drag in the dock, or Menu, Dock and Pages; Favorites is first and opens on every device. Dock checks 43/43 (owner: dock only, full suite skipped). Note `docs/sessions/2026-12-29-paper-1.7.1.md`.
+**Pi 5:** no restart. Resource at `?v=1.7.1`, `paper-home` saved. **networkpi:** not touched.
+**Next step (resume point):**
+1. Owner's manual test of 1.7.0 (resizing, arranging on iPhones) and 1.7.1 (dock).
+2. Tasks 2 to 5 of the 1.5.3 request: **paused by the owner**.
+3. I168 Cloudflare tunnel check, read only first; any change needs GREEN LIGHT.
+4. Open: Lights design A, B or C (D176, ask if still wanted); I166; Kiosk Satellite base URL back to the home address.
+**Rollback:** tag `paper-v1.7.0`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-29 22:59 CST, Pi 5): Paper 1.7.0 live, widgets resize with their content on every screen
 
 **Done (D181):** content follows the size of its widget, finer grids, drag and resize on phones. Approved tablet pages unchanged. Rule tests 62/62, browser suite clean in Chromium and WebKit, live suite 21/21. Note `docs/sessions/2026-12-29-paper-1.7.0.md`, how it works `docs/paper-dashboard.md` sections 15.6, 15.9 and 15.12.

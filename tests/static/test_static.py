@@ -283,7 +283,7 @@ class Config(unittest.TestCase):
 
     def test_no_automation_lost_since_baseline(self):
         """Every automation id in packages at tag v2-baseline still exists, unless removed on purpose."""
-        removed_on_purpose: set[str] = set()
+        removed_on_purpose: set[str] = {"homedeck_daily_self_test"}   # D185
         try:
             names = subprocess.run(["git", "ls-tree", "--name-only", "v2-baseline", "packages/"], cwd=REPO,
                                    capture_output=True, text=True, check=True).stdout.split()

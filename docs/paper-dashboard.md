@@ -1016,7 +1016,7 @@ small.good { color: var(--good-ink); font-weight: 600; } small.bad { color: var(
 /* half a phone wide, the date is its own drawing: number and weekday, the Hijri date on a line, the weather on two */
 .year, .range { white-space: nowrap; }
 @container (max-width: 15.6em) {
-  article > .date { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(12px * var(--z)); } .date .num { grid-row: 1 / 3; font-size: 4em; } .date .wk { display: contents; } .date .wk > b { font-size: 1.2em; align-self: end; padding: 0; } .date .wk > span:not(.hijri) { color: var(--ink-2); align-self: start; } .date .year { display: none; } .date .hijri { grid-column: 1 / -1; margin-top: calc(8px * var(--z)); }
+  article > .date { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 min(calc(12px * var(--z)), 6cqi); } .date .num { grid-row: 1 / 3; font-size: min(4em, 30cqi); } .date .wk { display: contents; } .date .wk > b { font-size: 1.2em; align-self: end; padding: 0; } .date .wk > span:not(.hijri) { color: var(--ink-2); align-self: start; } .date .year { display: none; } .date .hijri { grid-column: 1 / -1; margin-top: calc(8px * var(--z)); }
   .under { flex-wrap: wrap; row-gap: 2px; margin-top: calc(8px * var(--z)); } .under .sky { display: contents; } .under .sky > span { order: 3; flex: 1 0 100%; } .under .range { margin-left: auto; }
   .fit.split .under .sky > span { display: none; } .fit.split .date .hijri { margin-top: 3px; }   /* very low: the icon says the sky */
   .fit > .date { margin-top: auto; } .fit > .under { margin-bottom: auto !important; }

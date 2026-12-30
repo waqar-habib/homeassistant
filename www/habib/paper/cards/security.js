@@ -1,9 +1,9 @@
 // Security: doors, cameras (a still first, live on tap), the state of the house and what happened today.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.4';
-import { icon } from '../icons.js?v=1.5.4';
-import { head, folded, foldButton, quick, line, doorButton, waiting, quiet } from '../kit.js?v=1.5.4';
-import { loadActivity } from '../data.js?v=1.5.4';
+import * as K from '../core.js?v=1.6.0';
+import { icon } from '../icons.js?v=1.6.0';
+import { head, folded, foldButton, quick, line, doorButton, waiting, quiet } from '../kit.js?v=1.6.0';
+import { loadActivity } from '../data.js?v=1.6.0';
 
 const LIVE_MS = 30000, FRAME_KEY = 'habib-paper-frame:';
 const sameDate = (at) => new Date(at).toDateString() === new Date().toDateString();
@@ -103,7 +103,7 @@ export default {
   },
   cam: {
     title: (p, id) => p.c.cameras.find((x) => x.id === id)?.name, brief: (p, id) => ({ text: K.offline(p.st(p.c.cameras.find((x) => x.id === id).entity)) ? 'Offline' : 'Online' }),
-    draw(p, id) { const x = p.c.cameras.find((c) => c.id === id); return p.box ? shot(p, x) : html`${head(p, x.name, nothing, { go: 'security' })}${shot(p, x)}`; },
+    draw(p, id) { const x = p.c.cameras.find((c) => c.id === id); return p.box ? shot(p, x) : p.bare || p.editing ? html`${head(p, x.name)}${shot(p, x)}` : html`${shot(p, x)}${foldButton(p, x.name)}`; },
   },
   quiet: {
     title: 'State of the House', brief: doorsBrief,

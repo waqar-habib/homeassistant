@@ -1,8 +1,8 @@
 // Overview: date and weather, prayer times, favorites, scenes, and the smaller household cards.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.4';
-import { icon, skyIcon, skyWord } from '../icons.js?v=1.5.4';
-import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.5.4';
+import * as K from '../core.js?v=1.6.0';
+import { icon, skyIcon, skyWord } from '../icons.js?v=1.6.0';
+import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.6.0';
 
 const sun = (p, key) => { const at = new Date(p.st('sun.sun')?.attributes?.[key]); return Number.isNaN(+at) ? null : K.clock(at); };
 
@@ -65,8 +65,8 @@ export default {
     title: 'Worth a Look',
     brief(p) { const n = K.attentionItems(p.c, p.hass.states).length; return { text: n ? `${n} to Check` : 'All Fine', bad: n > 0 }; },
     draw(p) {
-      const items = K.attentionItems(p.c, p.hass.states);
-      return html`${head(p, 'Worth a Look')}${items.length ? items.map((i) => html`<div class="row is-bad"><button class="hit" @click=${() => p.more(i.entity)}><span class="mark">${icon('alert')}</span><span class="txt"><b>${i.text}</b></span></button></div>`) : html`<p class="quiet">Nothing needs you right now.</p>`}`;
+      const all = K.attentionItems(p.c, p.hass.states), few = p.fixed && !p.bare && all.length > 2, items = few ? all.slice(0, 2) : all;   // a long list may not shrink the whole page
+      return html`${head(p, 'Worth a Look', few ? html`<button class="link" data-all="attention" @click=${() => p.open({ kind: 'widget', id: 'attention' })}>All ${all.length}</button>` : nothing)}${items.length ? items.map((i) => html`<div class="row is-bad"><button class="hit" @click=${() => p.more(i.entity)}><span class="mark">${icon('alert')}</span><span class="txt"><b>${i.text}</b></span></button></div>`) : html`<p class="quiet">Nothing needs you right now.</p>`}`;
     },
   },
   weather: {

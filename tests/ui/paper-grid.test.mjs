@@ -54,18 +54,31 @@ test('a single button gives nobody a new permission', () => {
   assert.deepEqual(K.moduleEntities('item:lock.living_room_front_door', cfg), { write: [], read: [] });
   assert.ok(!cfg.personas.guest.only.some((id) => id.startsWith('floor:') || id.startsWith('item:')));
 });
-test('the tablet: Favorites starts blank, right after Home; every other page is placed soundly; nobody else is changed', () => {
-  const { kiosk, ...rest } = cfg.personas;
-  assert.equal(kiosk.fixed, true);
+const standard = JSON.parse(readFileSync(new URL('../../docs/design/paper/tablet-standard.json', import.meta.url), 'utf8'));
+test('the standard: the settings file holds what the owner arranged on the tablet', () => {
+  const page = (id) => cfg.personas.kiosk.pages.find((g) => g.id === id);
+  assert.deepEqual(page('favorites').canvas, standard.canvas['wide:favorites']);
+  assert.deepEqual(page('today').layout.wide, standard.layouts['wide:today']); assert.deepEqual(page('climate').layout.wide, standard.layouts['wide:climate']);
+  assert.deepEqual(cfg.personas.kiosk.favorites, standard.favorites);
+});
+test('the standard is the same for everyone in the house: pages, places, pills', () => {
+  const { kiosk, admin, family, guest } = cfg.personas;
   assert.deepEqual(kiosk.pages.slice(0, 2).map((g) => g.id), ['today', 'favorites']);
-  assert.deepEqual(kiosk.pages[1].canvas, []);
-  assert.deepEqual(kiosk.pages.filter((g) => !g.canvas).map((g) => g.id), ['today'], 'Home keeps its columns');
-  for (const g of kiosk.pages.slice(2)) {
+  assert.deepEqual(kiosk.pages.filter((g) => !g.canvas).map((g) => g.id), ['today', 'climate'], 'Home and Climate are columns');
+  for (const g of kiosk.pages.filter((x) => x.canvas)) {
     const got = G.readCanvas(g.canvas, any);
     assert.equal(got.length, g.canvas.length, g.id); assert.ok(sound(got), g.id);
-    assert.deepEqual(got.map((b) => b.id).sort(), G.splitGroups(g.layout.wide, cfg).flat().sort(), `${g.id} shows the cards it always had`);
+    assert.deepEqual(got.map((b) => b.id).sort(), G.splitGroups(g.layout.wide, cfg).flat().sort(), `${g.id} shows the same cards when a low window scrolls`);
   }
-  for (const [who, p] of Object.entries(rest)) assert.ok(!p.fixed && !p.pills && p.pages.every((g) => !g.canvas && g.id !== 'favorites'), who);
+  for (const [who, p, more] of [['admin', admin, { house: 'system', today: 'attention' }], ['family', family, {}]]) {
+    assert.ok(p.fixed && p.arranged, who); assert.deepEqual(p.pills, kiosk.pills, who); assert.deepEqual(p.pages.map((g) => [g.id, g.title, g.icon]), kiosk.pages.map((g) => [g.id, g.title, g.icon]), who);
+    p.pages.forEach((g, i) => {
+      const own = (list) => list?.filter((b) => b[0] !== more[g.id]);
+      assert.deepEqual(own(g.canvas), kiosk.pages[i].canvas, `${who} ${g.id}`); assert.deepEqual(g.layout.wide.map((c) => c.filter((id) => id !== more[g.id])), kiosk.pages[i].layout.wide, `${who} ${g.id}`); assert.deepEqual(g.widths, kiosk.pages[i].widths);
+      if (g.canvas) assert.equal(G.readCanvas(g.canvas, any).length, g.canvas.length, `${who} ${g.id}`);
+    });
+  }
+  assert.ok(!kiosk.arranged, "the tablet's own arrangement is never set aside"); assert.ok(guest.fixed && guest.pages.length === 1);
 });
 test('a widget placed badly in the settings file is refused by name', () => {
   const bad = structuredClone(cfg), page = bad.personas.kiosk.pages.find((g) => g.id === 'house');
@@ -91,6 +104,12 @@ test('where three shades cannot do it, only the shortest shared edge keeps one s
   assert.ok(clash(tight).length <= 1);
   const full = Array.from({ length: 48 }, (_, i) => box(`i${i}`, (i % 6) * 2, Math.floor(i / 6) * 3, 2, 3)), t = performance.now();
   assert.deepEqual(clash(full), []); assert.ok(performance.now() - t < 500);
+});
+test('one column takes the shades in turn, also with two buttons in a row', () => {
+  assert.deepEqual(G.inTurn(['a', 'b', 'c', 'd']), { a: 0, b: 1, c: 2, d: 0 });
+});
+test('another screen shows the standard in proportion; the tablet itself stays at 1, also when a pixel is rounded away', () => {
+  assert.deepEqual([[1138, 711], [1137, 710], [1139, 712], [1024, 768], [1138, 600], [1280, 720], [1440, 789], [1440, 900], [1920, 1080], [3840, 2160]].map(([w, h]) => G.screenScale(w, h)), [1, 1, 1, .9, .85, 1, 1.1, 1.25, 1.5, 1.6]);
 });
 test('text sizes run from large to the smallest that can be read', () => {
   assert.deepEqual(G.scales(1, 1.1), [1.1, 1.05, 1, .95, .9, .85]);

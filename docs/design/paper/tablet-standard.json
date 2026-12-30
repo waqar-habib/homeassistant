@@ -5,7 +5,7 @@
     "wide:today": [["date", "prayers", "doors"], ["favorites"], ["scenes", "floor:upstairs", "floor:downstairs"]],
     "wide:climate": [["floor:upstairs", "floor:downstairs"], ["weather"]]
   },
-  "canvas": {
-    "wide:favorites": [["date", 0, 1, 6, 6], ["nursery", 0, 7, 6, 14], ["item:light.kitchen_ceiling", 6, 1, 2, 6], ["item:light.master_bedroom_lights", 8, 1, 2, 6], ["item:light.game_room_lamp", 10, 1, 2, 6], ["item:light.living_room_lights", 6, 7, 2, 6], ["floor:downstairs", 8, 7, 4, 6], ["scenes", 6, 13, 6, 8]]
+  "boards": {
+    "wide:favorites": [["date", 0, 2, 12, 12], ["nursery", 0, 14, 12, 28], ["item:light.kitchen_ceiling", 12, 2, 4, 12], ["item:light.master_bedroom_lights", 16, 2, 4, 12], ["item:light.game_room_lamp", 20, 2, 4, 12], ["item:light.living_room_lights", 12, 14, 4, 12], ["floor:downstairs", 16, 14, 8, 12], ["scenes", 12, 26, 12, 16]]
   }
 }

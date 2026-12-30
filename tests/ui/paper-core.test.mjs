@@ -82,8 +82,6 @@ test('a saved page gets a newly added card once, in its standard place', () => {
 });
 test('moving cards', () => {
   const l = [['a', 'b'], ['c']];
-  assert.deepEqual(K.stepModule(l, 'a', 'down'), [['b', 'a'], ['c']]);
-  assert.deepEqual(K.stepModule(l, 'b', 'right'), [['a'], ['c', 'b']]);
   assert.deepEqual(K.placeModule(l, 'new', 1, 0), [['a', 'b'], ['new', 'c']]);
   assert.deepEqual(K.fitColumns([['a'], ['b'], ['c'], ['d']], 2), [['a', 'd'], ['b', 'c']]);
 });

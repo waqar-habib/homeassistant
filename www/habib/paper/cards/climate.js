@@ -1,10 +1,10 @@
 // Climate: the short card for the overview, the mode rail, one card per floor, and the last 24 hours.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.6.0';
-import { icon } from '../icons.js?v=1.6.0';
-import { head, panel, line, seg, chart, legend, waiting, deg } from '../kit.js?v=1.6.0';
-import { spark, scale } from '../charts.js?v=1.6.0';
-import { loadClimate, valueAt, extent, HOUR, DAY } from '../data.js?v=1.6.0';
+import * as K from '../core.js?v=1.7.0';
+import { icon } from '../icons.js?v=1.7.0';
+import { head, panel, line, seg, chart, legend, waiting, deg } from '../kit.js?v=1.7.0';
+import { spark, scale } from '../charts.js?v=1.7.0';
+import { loadClimate, valueAt, extent, HOUR, DAY } from '../data.js?v=1.7.0';
 
 const MODES = { heat_cool: 'Auto', heat: 'Heat', cool: 'Cool', off: 'Off' }, COLORS = ['var(--bronze)', 'var(--cool)', 'var(--good)'], OUT = 'var(--terra)';
 const inside = (p) => K.average(p.c.climate.map((t) => p.st(t.entity)?.attributes?.current_temperature));
@@ -75,7 +75,7 @@ export default {
     title: (p, id) => { const t = floorOf(p, id); return t ? `${t.name} Climate` : 'Climate'; },
     brief: (p, id) => ({ text: deg(p.st(floorOf(p, id)?.entity)?.attributes?.current_temperature) }),
     draw(p, id) {
-      const t = floorOf(p, id), s = p.st(t.entity), roomy = p.box?.h >= 9, got = roomy ? history(p) : null, z = got?.zones?.[t.entity], e = z && extent(z.temp);
+      const t = floorOf(p, id), s = p.st(t.entity), roomy = p.box?.h >= 18, got = roomy ? history(p) : null, z = got?.zones?.[t.entity], e = z && extent(z.temp);
       if (K.offline(s)) return html`${head(p, t.name)}<p class="quiet">Offline</p>`;
       return html`${head(p, t.name, html`<button class="read" data-zone=${t.entity} aria-label="${t.name}, last 24 hours" @click=${() => p.open({ kind: 'zone', entity: t.entity })}>${deg(s.attributes.current_temperature)}</button>`, { go: 'climate', sub: held(p, t) || MODES[s.state] || K.human(s.state) })}${steppers(p, t)}
         ${z ? html`<div class="trend">${spark(z.temp, got.from, got.to, [z.low, z.high])}<small>${e ? html`24 h<b>${deg(e[0])}${Math.round(e[0]) === Math.round(e[1]) ? '' : ` to ${deg(e[1])}`}</b>` : ''}</small></div>` : nothing}`;

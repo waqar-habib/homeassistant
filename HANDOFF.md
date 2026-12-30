@@ -1,3 +1,12 @@
+# UPDATE (2026-12-30 07:34 CST, Pi 5): owner review notes, no build
+
+**Notes only (owner's request).** Note `docs/sessions/2026-12-30-owner-review-notes.md`. No config, device or integration change.
+**Owner's answers:** 1.8.0 on Waqar's iPhone looks as expected, tablet pending. I168 pending (owner). HomeDeck integration disabled (owner: paid for); removal still to decide (I28). Milo device enabled, so `sensor.milo_visits_today` can be enabled; owner approved "cleanings" to "visits" in Milo's widget (not started). I179 **GREEN LIGHT** given (not started). Design-page comment threads: "Close pending" (not HA work). 1.x wrap-up: closed complete.
+**Backup issue (I165):** refused by the permission classifier, not by settings. Options A (owner runs `! ha backups new --name "pre-<change>"`, recommended now), B (owner approves ha-mcp `ha_manage_backup` as the standing route), C (nightly backup and git tags only, small reversible changes). Owner decides.
+**Ignore:** `.shopping_list.json` modified and untracked `entity_assistant/` and two `image/` folders (owner's standing rule).
+**Resume point:** owner tablet test and I168 step; owner decides I28 and the backup option. On the owner's go: Milo swap and enable, then I179, then I168 checks.
+**Blockers:** I168 (owner). I165 backup route (owner decision).
+
 # UPDATE (2026-12-30 07:22 CST, Pi 5): session closed, resume at the owner's review of 1.8.0
 
 **Session closed.** Paper 1.8.0 is live (`paper-v1.8.0`); HomeDeck checks, notices and tests are gone. Full close note: `docs/sessions/2026-12-30-paper-1.8.0.md`, section "Session close".

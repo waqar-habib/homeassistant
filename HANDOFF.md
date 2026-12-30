@@ -1,3 +1,10 @@
+# UPDATE (2026-12-30 09:55 CST, Pi 5): tablet dashboard brightness by time of day
+
+**Done (D189, I183):** Kiosk Satellite was restoring whatever brightness the dashboard had before the screensaver. New automation sets 15% from 23:00 to 09:00 and 50% by day when the screensaver ends. Note `docs/sessions/2026-12-30-tablet-night-brightness.md`.
+**Pi 5:** no restart; automations and input_datetime reloaded. **networkpi:** not touched.
+**Next step (resume point):** owner checks the night level after 23:00 (not yet tested on the tablet). Open: I179 (owner rotates the token), I168, I28, tablet review.
+**Rollback:** delete `packages/kiosk_dashboard_brightness.yaml`, reload automations.
+
 # UPDATE (2026-12-30 08:05 CST, Pi 5): Paper 1.8.1 live, tunnel token waits for the owner
 
 **Done (D188):** Milo's litter box shows "Visits Today" instead of "Cleanings"; live suite 22/22, seen on the kitchen tablet. I179 prepared: helper script, steps and tests. Note `docs/sessions/2026-12-30-paper-1.8.1.md`.

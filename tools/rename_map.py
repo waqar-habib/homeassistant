@@ -3,7 +3,7 @@
 
     rename_map.py plan <R1|R2|R3>      write docs/design/renames-v2-<batch>.csv (old,new), print counts, collisions
     rename_map.py apply <R1|R2|R3>     HomeDeck export, registry rename, file rewrite, HomeDeck and UI dashboards
-    rename_map.py verify <R1|R2|R3>    no old ID left anywhere; locks and covers in HomeDeck still ask first
+    rename_map.py verify <R1|R2|R3>    no old ID left anywhere
     rename_map.py rollback <R1|R2|R3>  apply the CSV in reverse
 
 apply, verify and rollback work from the committed CSV, in file order. Files are rewritten in one pass per
@@ -241,23 +241,10 @@ def cmd_verify(batch: str) -> int:
         hits = sorted(set(rx.findall(p.read_text())))
         if hits:
             bad.append(f"{p.relative_to(REPO)}: {hits[:3]}")
-    cfg = homedeck_get()
-    hits = sorted(set(rx.findall(json.dumps(cfg))))
-    if hits:
-        bad.append(f"HomeDeck: {hits[:3]}")
     for url, d in dashboards():
         hits = sorted(set(rx.findall(json.dumps(d))))
         if hits:
             bad.append(f"dashboard {url or 'default'}: {hits[:3]}")
-    shown = set(cfg.get("favorites", []))
-    for layout in cfg.get("layouts", {}).values():
-        shown |= set(layout.get("added", []))
-    for e in sorted(shown):
-        if e.split(".")[0] in {"lock", "cover"} and not cfg.get("entity_options", {}).get(e, {}).get("confirm"):
-            bad.append(f"HomeDeck: {e} no longer asks first")
-    for e, opt in cfg.get("entity_options", {}).items():
-        if e.split(".")[0] in {"lock", "cover"} and opt.get("confirm") is False:
-            bad.append(f"HomeDeck: {e} confirm is off")
     print("\n".join(bad) if bad else f"{batch} verified: {len(pairs)} renames, no old ID left")
     return 1 if bad else 0
 

@@ -31,7 +31,7 @@ automation:
         continue_on_error: true
         data:
           title: "Paper dashboard"
-          message: "The Paper dashboard check failed: {{ problems | join('; ') }}. HomeDeck still works. Ask Claude to fix it."
+          message: "The Paper dashboard check failed: {{ problems | join('; ') }}. Ask Claude to fix it."
           to: waqar
           level: quiet  # self-tests are always quiet (D158)
           group: paper

@@ -218,7 +218,8 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .add { width: calc(56px * var(--r)); height: calc(56px * var(--r)); flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--float); } .add .ico { width: 1.6em; height: 1.6em; }
 .tabs button:active, .add:active, .tools button:active { transform: scale(.94); }
 .dock { left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: center; gap: 8px; }
-.dock .tabs { flex: 1; max-width: 520px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+/* More pages than fit: the tabs slide sideways, they never get too small to hit. */
+.dock .tabs { flex: 1; min-width: 0; max-width: 520px; grid-auto-flow: column; grid-auto-columns: minmax(40px, 1fr); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .dock .tabs::-webkit-scrollbar { display: none; }
 .dock .tabs button { min-height: calc(50px * var(--r)); }
 @media (max-width: 359px) { .dock .tabs span { display: none; } .dock { left: 8px; right: 8px; gap: 6px; } .dock .add { width: 48px; height: 48px; } }
 .rail { top: var(--top, 0px); bottom: env(safe-area-inset-bottom, 0px); right: calc(6px * var(--u) + env(safe-area-inset-right, 0px)); width: calc(70px * var(--r)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--u)); }
@@ -248,7 +249,7 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .fit > :is(.tiles, .taps, .salah) { flex: 1 0 auto; } .fit > :is(.tiles, .taps) { grid-auto-rows: minmax(min-content, 1fr); } .fit > .salah { display: grid; } .fit > .tiles .hit { height: 100%; } .fit > .tiles .dims .hit { height: auto; flex: 1; }
 .fit > .steps { margin-top: auto; margin-bottom: auto; } .fit > .trend { flex: 0 1 auto; margin-top: 0; padding-top: 6px; }
 .fit > paper-chart { flex: 1 1 0; height: auto; min-height: 150px; }
-.fit.shut { justify-content: safe center; } .fit.shut:has(> .peek) { padding: 5px; } .fit .peek .coming { padding: 9px 13px 11px; } .fit.shut > .favs { grid-template-columns: repeat(auto-fit, minmax(5.7em, 1fr)); }
+.fit.shut { justify-content: safe center; } .fit.shut:has(> .peek) { padding: 5px; } .fit .peek .coming { padding: 9px 13px 11px; } .fit.shut > .favs { grid-template-columns: repeat(auto-fit, minmax(max(5.7em, 27%), 1fr)); }
 .fit.photo { padding: 0; } .fit.photo .shot, .fit.photo .view { height: 100%; min-height: 84px; aspect-ratio: auto; }
 .paper.item:not(.edit) { padding: 0; background: none; box-shadow: none; border-radius: var(--radius-t); } .item > .tile { height: 100%; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .item > .tile .hit { flex: 1; } .fit.item > .tile { flex: 1 0 auto; height: auto; } .fit.item > .tile .hit { min-height: calc(62px * var(--s)); padding: 9px 12px; }
 .item > .tile.is-on { background: var(--raised); } .item > .tile.is-armed { box-shadow: inset 0 0 0 2px var(--alert), var(--lift); }

@@ -102,6 +102,8 @@ class HabibPaper extends LitElement {
     super.connectedCallback();
     this._ro = new ResizeObserver(() => requestAnimationFrame(() => this.isConnected && this._measure()));  // next frame: drawing inside the callback resizes the card again
     this._ro.observe(this);
+    this._grown = new ResizeObserver(() => requestAnimationFrame(() => this.isConnected && shade(this)));   // a card that changes height later can get another neighbour
+    this._known = new WeakSet();
     this._measure();                                               // draw at once, without waiting for the first frame
     this._minute();
     this._wake = () => { if (!document.hidden) this._minute(); };
@@ -117,7 +119,7 @@ class HabibPaper extends LitElement {
   }
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._ro.disconnect();
+    this._ro.disconnect(); this._grown.disconnect();
     clearTimeout(this._timer); clearTimeout(this._idleTimer); clearTimeout(this._bell);
     document.removeEventListener('visibilitychange', this._wake);
     window.removeEventListener('keydown', this._keys);
@@ -353,7 +355,12 @@ class HabibPaper extends LitElement {
     }
     this._frame(this.isConnected);
     this._chrome(this.isConnected);
-    if (this.isConnected) { this.fit.run(); shade(this); }
+    if (this.isConnected) {
+      this.fit.run(); shade(this);
+      for (const card of this.renderRoot.querySelectorAll('.board article')) if (!this._known.has(card)) { this._known.add(card); this._grown.observe(card); }
+      const tabs = this.renderRoot.querySelector('.dock .tabs'), here = tabs?.querySelector('[aria-current=page]');
+      if (here && this._at !== this.page) { this._at = this.page; tabs.scrollLeft = here.offsetLeft - (tabs.clientWidth - here.offsetWidth) / 2; }
+    }
     // A camera without still pictures starts by itself when the Security page or the doorbell opens, once per visit.
     const bell = this.sheet?.kind === 'bell', cams = bell ? [this.bellCamera] : this.page === 'security' && !this.editing ? this.c?.cameras.filter((x) => x.live_only && this.renderRoot.querySelector(`[data-camera="${x.entity}"]`)) || [] : [], visit = cams.length ? `${this.page}|${bell}` : null;
     if (visit !== this._visit) { this._visit = visit; cams.forEach((x) => this.cams.play(x)); }

@@ -1,3 +1,15 @@
+# UPDATE (2026-12-29 21:39 CST, Pi 5): Paper 1.6.0 live, the standard on every screen
+
+**Done (D180):** the tablet's design standard on phones, computers, iPad and other resolutions. Tablet unchanged (pixel check). Rule tests 58/58, browser suite clean in Chromium and WebKit, live suite 21/21. Note `docs/sessions/2026-12-29-paper-1.6.0.md`, how it works `docs/paper-dashboard.md` section 15.12.
+**Pi 5:** no restart. Resource at `?v=1.6.0`, `paper-home` saved. **networkpi:** not touched.
+**Next step (resume point):**
+1. Owner reloads the app on both iPhones and the Mac and reviews 1.6.0 (not seen on the real devices yet).
+2. Tasks 2 to 5 of the 1.5.3 request: **paused by the owner**.
+3. I168 Cloudflare tunnel check, read only first; any change needs GREEN LIGHT.
+4. Open: Lights design A, B or C (D176, ask if still wanted); I166; Kiosk Satellite base URL back to the home address.
+**Rollback:** tag `paper-v1.5.4`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-29 20:46 CST, Pi 5): Paper 1.5.4 is the design standard
 
 **Done (D179):** owner accepted 1.5.4 on the tablet. Design standard written: `docs/paper-dashboard.md` section 15 and appendices, `docs/design/paper/` (the tablet's arrangement and reference pictures). I167 closed, D177 task 1 accepted. Note `docs/sessions/2026-12-29-paper-design-standard.md`.

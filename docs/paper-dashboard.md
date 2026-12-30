@@ -2,6 +2,8 @@
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
+**The kitchen tablet's look at 1.5.4 is the design standard (D179).** Section 15 and the appendices describe it in enough detail to build it again from nothing.
+
 1. [What you see](#1-what-you-see)
 2. [How it is built](#2-how-it-is-built)
 3. [Settings file](#3-settings-file-dashboardjson)
@@ -16,6 +18,7 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 12. [Release and rollback](#12-release-and-rollback)
 13. [When something is wrong](#13-when-something-is-wrong)
 14. [What differs from the 1.3 design guide](#14-what-differs-from-the-13-design-guide)
+15. [Design standard: rebuild from a blank canvas](#15-design-standard-rebuild-from-a-blank-canvas), with appendices A to D
 
 ## 1. What you see
 
@@ -48,7 +51,7 @@ The tablet has its own page rules (`"fixed": true` in its settings). Phones, the
 
 - **Every page is exactly as tall as the screen and never scrolls.** Status pills, Menu and the dock are the same on every page, in the same place.
 - **Widgets come in three shades** (1.5.4): light, medium and dark, so that widgets next to each other differ. The page behind them is one background. The place decides, not the widget, so shades are chosen again when a widget is dropped; while it is dragged they all stay. Cameras are pictures and have none. A single button that is on stays bright. Only a page that three shades cannot solve keeps one short edge with equal neighbours.
-- **Favorites** is a page of its own, after Home, and starts blank. Add a Widget offers cards, whole rooms, and single lamps, rooms and scenes as one button each.
+- **Favorites** is a page of its own, after Home, and starts blank on a new install (the tablet's is filled, section 15.8). Add a Widget offers cards, whole rooms, and single lamps, rooms and scenes as one button each.
 - **Every card is a widget.** The Arrange button in the dock works on every page: drag to move, pull the bronze corner to resize, x to remove. A frame shows where it lands; red means there is no room. Dropped on one other widget, the two change places. With a keyboard: arrows move, Shift and arrows resize.
 - **Upstairs and Downstairs are two widgets.** From 9 rows tall they add the last 24 hours.
 - **A widget fits its box by itself**, in this order: larger or normal text, the same card set closer together, smaller text (never under 85%), its compact form (prayer times, favorites, scenes, doors). What still does not fit is behind **Show All**, which opens the whole card. The text size setting is the size to aim for; a page may use less so that it fits.
@@ -188,6 +191,8 @@ Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page. Pages
 
 ## 8. Look and sizes
 
+The kitchen tablet in full detail: section 15.
+
 | Token | Light | Night |
 |---|---|---|
 | Page | `#eceae5` with a soft gradient | `#171412` |
@@ -238,6 +243,8 @@ Never edit files in `/config/www/habib/paper` directly: they are live. Work in a
 | `python3 tests/ha/test_paper_check.py` | the daily check notices unsafe settings |
 | `python3 tests/ha/run.py paper` | live system, read only |
 | `sh tools/kiosk_screenshot.sh <file>` | what the kitchen tablet really shows |
+| `node tests/ui/paper/reference.mjs` (needs `PW`, `CHROMIUM`) | redraws the reference pictures of section 15 from the standard layout |
+| `python3 tools/paper_design_appendix.py --check` | the appendices still match the code |
 
 The browser tests use made-up data and never contact Home Assistant. On the tablet, `evalJs` through the kiosk gateway can change the page before a screenshot (`c.go('security')`).
 
@@ -299,3 +306,867 @@ Then set the resource to `?v=1.2.1`, save the old `dashboard.json` to `paper-hom
 | Remember which cameras were live | not built | it would start the battery doorbell camera on its own |
 | `manifest.json` | `VERSION` and `tools/paper_version.py` | one number, checked by a test |
 | Pinch to zoom in charts | drag to read | two fingers belong to the page on phones |
+
+## 15. Design standard: rebuild from a blank canvas
+
+The owner made the look on the kitchen tablet the standard on 2026-12-29 (D179): Paper 1.5.4, tag `paper-v1.5.4`. This section and the appendices give what is needed to build it again from nothing. Change the look only on the owner's word, and update this section in the same commit.
+
+| Source | Holds |
+|---|---|
+| This section | geometry, tokens, rules, parts, every page |
+| `docs/design/paper/tablet-standard.json` | the tablet's own arrangement and favorites, as saved in Home Assistant |
+| `dashboards/paper/dashboard.json` | names, entity IDs, pages, standard widget places (section 3) |
+| Appendices A to D | the stylesheet, placing and shading rules, fitting rules and icons, copied from the code |
+| `docs/design/paper/*.jpg` | reference pictures with made-up data |
+
+If two disagree: the appendices win over the prose, and `tablet-standard.json` wins over the standard places in `dashboard.json`.
+
+### 15.1 The reference screen
+
+| Property | Value |
+|---|---|
+| Screen | kitchen tablet, landscape, **1138 x 711** CSS px (a 1600 px wide screenshot is 1.406 times that) |
+| Text | Paper size 100%, and Android enlarges text by another 10% without telling the layout |
+| Look | light (`Paper`), not following the device; Solid Cards off (the dock is solid on the kiosk anyway) |
+| Home Assistant | sidebar and top bar hidden |
+| Person | Home Assistant user `820 Kiosk`, persona `kiosk`: `fixed: true`, one set of pills on every page, `max_live` 1 |
+| Pages, in dock order | Home, Favorites, Climate, Lights, Security, Outside, House (Energy exists and is hidden) |
+
+Principles: the page never scrolls; header, pills, Menu and dock stand in the same place on every page; one background; each widget is one card in one of three shades; bronze means on; a word always stands next to a color; text never goes under 85%.
+
+### 15.2 Skeleton
+
+```
+<div class="bg">                                    fixed, full screen, the paper gradient
+<div class="app docked fixed" data-shell="wide">    height 100dvh, padding 0 82px 12px 14px, overflow hidden
+  <header class="top">  title | pills | nav         height 60 (padding 8 0; everything in it 44 high)
+  <main class="board">                              margin 5.5 5.5 2 ; gap 11
+  <div class="rail">  clock | tabs | tools | add    fixed, right 6, width 70, full height, centred
+  <dialog>                                          only while something is open
+  <div role="status">                               the note at the bottom, 4.5 s
+```
+
+Measured on the reference screen (x, y, width, height in CSS px):
+
+| Part | Box | Type |
+|---|---|---|
+| Title | 14, 16.5, -, 27 | `h1` 650 weight, 1.45em (21.75 px), letter spacing -0.02em; the time beside it on the same baseline, 14 px gap, .95em, `--ink-2` |
+| Pills | right-aligned, ending 10 px before Menu; y 8, height 44, 8 px apart | pill shape, padding 0 16, .95em; label `--ink-2`, `·`, value bold `--ink` (green if secure, red if not); background `--card-solid`, 1 px `--rim` inside, `--lift` |
+| Menu | 956, 8, 100, 44 | the same chip, grid icon and "Menu", 600 weight, `--ink` |
+| Board | 19.5, 65.5, **1031 x 631.5** | |
+| Rail | 1062, 0, 70, 711 | column, 10 px between parts, centred vertically |
+| Clock | centred in the rail, y 38 | serif 500, 22 px; AM/PM below, sans 600, 11 px |
+| Tabs | 1063, 84, 68 x 419 | solid pill, radius 44, padding 4; each tab 60 x 58.7: icon 21 px over an 11 px 600 label; current tab: `--raised`, `--accent-ink`, small shadow |
+| Tools | 1072, 513, 50 x 94 | solid pill: Arrange and Paper and Display, 44 px round; Arrange is dark while arranging |
+| Add | 1069, 617, 56 x 56 | round, `--accent`, white plus, `--float`; opens Find or Add |
+
+Tab height is `max(44px, min(64px, (100dvh - 300px) / number of tabs))`, so more pages make shorter tabs.
+
+Header pills on the tablet, in order, on every page: next prayer (name and time left), Family (`All Home`, `1 Home`, `Away`), Lights (`9 On`, `All Off`), Outside (temperature). A pill that belongs to another page is a button to it.
+
+The title is the page name, except on Home: Good Night (21:00 to 04:00), Good Morning (to 12:00), Good Afternoon (to 17:00), Good Evening.
+
+### 15.3 The two kinds of page
+
+**Free page (widgets).** 12 columns by 24 rows filling the board, gap 11. On the reference screen a column is 75.8 wide, a row 15.8 high, and:
+
+```
+x = 19.5 + column * 86.8        width  = w * 86.8 - 11
+y = 65.5 + row    * 26.8        height = h * 26.8 - 11
+```
+
+A widget is `[id, column, row, w, h]`, counted from 0. It is exactly its box; what does not fit follows section 15.6. A widget has no fold arrow.
+
+**Column page.** Used while nothing on the page has been moved since it was last laid out as columns. `.col` stacks with 11 px between cards, each card as tall as its content, columns equal unless the page has `widths` and as many columns as `widths` has entries. Cards keep their fold arrow. If the cards do not fit the screen, the whole page takes smaller text together. Pressing Arrange turns it into widgets in the same places (heights rounded up to whole rows).
+
+### 15.4 Type and color
+
+Fonts, served from the Pi (OFL), declared on the document: **Hanken Grotesk** as `Paper Sans` (everything), **Newsreader** as `Paper Serif` (the large date numeral and the rail clock only). Base `400 15px/1.4`. Numbers are tabular and lining. Labels are in title case (section 1).
+
+| Role | Size | Weight |
+|---|---|---|
+| Card title `h2` | 1.2em, spacing -0.01em | 600 |
+| Small heading (`.caps`) | .76em, spacing .07em, upper case | 600 |
+| Quiet text | .92em, `--ink-2` | 400 |
+| Date numeral | 5.2em serif, spacing -0.045em | 300 |
+| Floor temperature | 2.05em | 400 |
+| Weather temperature | 3em | 400 |
+| Next prayer name / time left | 1.7em / 1.3em | 600 |
+| Dock label | 11 px | 600 |
+
+| Token | Light | Night | Used for |
+|---|---|---|---|
+| `--canvas` | `#eceae5` | `#171412` | page |
+| `--card` | `rgba(249,247,243,.82)` | `rgba(38,33,30,.88)` | card, before a shade replaces it |
+| `--card-solid` | `#f7f5f0` | `#231f1c` | pills, dock, dialogs |
+| `--raised` | `#ffffff` | `#4a4138` | a tile or button that is on |
+| `--ink` / `--ink-2` / `--ink-3` | `#211e1a` / `#5d574e` / `#a59d90` | `#f2ebe0` / `#bdb1a0` / `#7a6f61` | text, quiet text, faint |
+| `--accent` / `--accent-ink` | `#8a6a3c` / `#7a5b2e` | `#c39a5c` / `#dcb67c` | buttons with white text / bronze words |
+| `--bronze` | `#b0915f` | `#b98f52` | the round mark of a thing that is on, sliders |
+| `--cta` | `#2d2823` | `#efe6d8` | main button, the note |
+| `--heat` / `--cool` | `#9c4322` / `#2f6480` | `#e9956f` / `#86b8d1` | targets |
+| `--good` / `--alert` | `#4c7a5e` / `#a3301c` | `#7fae90` / `#f29c86` | secure / asks or warns |
+
+The page background is three layers: `radial-gradient(90% 75% at 12% 0%, #fbfaf7, transparent 70%)`, `radial-gradient(85% 80% at 100% 100%, #d3c4a6, transparent 62%)`, `linear-gradient(160deg, #eceae5, #d9d6cf)`.
+
+Shape: card radius 22, tile radius 15, pill 999. Card shadow `--lift`: `0 1px 2px rgba(74,58,36,.06), 0 10px 26px rgba(74,58,36,.09)` plus a 1.5 px `--rim` line inside. Gap 11, card side padding 16, top and bottom 12, title row margin 7.
+
+### 15.5 The three shades
+
+Every card on a page of the tablet, free or column, gets one of three shades. A camera has none (it is a picture).
+
+| | Light (0) | Medium (1) | Dark (2) |
+|---|---|---|---|
+| Day card | `#fffefb` | `#e4d8c3` | `#c6b18d` |
+| Day tile | `#f5f1e9` | `rgba(255,253,248,.5)` | `rgba(255,252,244,.42)` |
+| Day rim | `#ffffff` | `rgba(255,255,255,.5)` | `rgba(255,255,255,.34)` |
+| Night card | `#473d34` | `#2f2822` | `#0d0b09` |
+| Night tile | `rgba(255,244,228,.08)` | `rgba(255,244,228,.06)` | `rgba(255,244,228,.07)` |
+
+Medium and dark darken the inks too (quiet text, bronze words, heat, cool, good, alert, lines) so words stay above 4.5:1. The exact values are at the end of appendix A.
+
+**The place decides the shade, not the card.** Cards are read column by column (left edge, then top). Two cards are neighbours when they share more than 4 px of one direction and are no more than 40 px apart in the other. Each takes the first of light, medium, dark that no neighbour before it has; where three are not enough, the search keeps equal shades on the shortest shared edge (appendix B, `shades`). While a widget is dragged all keep theirs.
+
+A single button widget that is on is `--raised` (white by day) whatever its shade. A tile inside a card that is on is `--raised` too.
+
+### 15.6 How a widget fits its box
+
+Tried in this order, the first that fits wins (appendix C):
+
+1. The card as designed, text from the size setting up to 1.1 times it (a single button 1.35 times), in steps of .05, not below 95%.
+2. The same card **set closer together** (`.dense`): tiles 8 apart, a dimmer without its bulb mark, a plain tile with the words beside the icon.
+3. Smaller text, never below **85%**. Buttons stay at least 44 px.
+4. The compact form, for prayer times, favorites, scenes and doors (their folded look).
+5. The card cut off with **Show All**: a 74 px fade into the card color with a bronze label, opening the whole card over the page.
+
+Inside a widget, tile grids, scene buttons and the prayer list stretch to use the height; steppers sit in the middle; a chart takes the rest (at least 150 px).
+
+### 15.7 Parts
+
+| Part | Build |
+|---|---|
+| Card (`article.paper`) | radius 22, padding 12 16, shade color, rim and lift |
+| Title row | optional mark, title (a link with a small chevron when the card has its own page), something on the right (`Edit`, a state word, a temperature, a power button), fold arrow on column pages |
+| Mark | round, 2.4em, `--track`; **on**: `--bronze` fill, white icon, 5 px `--glow` ring; good: green on pale green; bad: red on pale red |
+| Tile | 2 per row (3 from 27em wide), 10 apart, at least 88 high: mark top left, state word top right (`On`, `Off`, `71%`, `Tap Again`), name and note along the bottom. Off: `--tile`. On: `--raised`, line and shadow |
+| Dimmer tile | the tile plus a slider along its bottom: 6 px track, 22 px white knob with a bronze ring |
+| Row | 54 high (48 on the tablet), rows parted by a 1 px line: mark, name over detail, button on the right |
+| Power button | pill, power icon and what a tap does (`Off` when on: bronze; `On` when off: white) |
+| Scene buttons (`.taps`) | 2 per row, at least 50 high, radius 15, mark and name |
+| Stepper | pill track; round 44 px minus and plus buttons on `--raised`; `Heat` or `Cool` over the number at 1.6em in the heat or cool color; two side by side |
+| Outline button | pill, `--raised`, 1 px line, 600 (`Unlock`, `Open`) |
+| Big button | full width, at least 96 high, radius 15, 1.2em (garage) |
+| Camera | picture to the card edge, radius 22 (no padding, no shade): bottom gradient with name and `Tap for Live` / `Tap to Stop`, expand button bottom right, `Connecting` / `Live` tag top left |
+| Tick row | 22 px ring, item name; bought items struck through; an `Add an Item` field under a line |
+| Meter | 6 px bar, green, terra over its warning level |
+
+Icons are one hand-drawn set of 24 px line icons, 1.6 stroke, round ends (appendix D). Motion: a new page lets cards rise 8 px over .3 s; dialogs rise 24 px over .28 s; reduced motion turns all of it off.
+
+### 15.8 The pages
+
+Widget places are `[column, row, w, h]`. "Columns" pages are laid out as section 15.3 says.
+
+#### Home (columns, three equal, 336 wide)
+
+![Home](design/paper/home.jpg)
+
+| Column 1 | Column 2 | Column 3 |
+|---|---|---|
+| `date`, `prayers`, `doors` | `favorites` | `scenes`, `floor:upstairs`, `floor:downstairs` |
+
+- **date:** day of month as the large serif numeral; weekday (600, 1.4em), month and year, Hijri date in bronze; a line; sky icon, temperature, sky word; high / low on the right.
+- **prayers:** inset panel with an eight-pointed star lattice: `NEXT PRAYER` (`, TOMORROW` after Isha), name, time, time left, a bronze progress bar. Under it the five prayers, 34 px rows: icon, name, time; passed ones quiet; the next one bronze with a `NEXT` outline pill. A column too narrow for name, time and countdown puts the countdown on its own line with `left`; the tablet shows it on one line, the reference picture wraps it.
+- **favorites:** title, `Edit`, then tiles two per row, 69 px or more. The tablet's ten, in order: Living Room All, Console, Bedroom All, Dresser, Kitchen Ceiling, Nursery All, Bookshelf, Game Room Lamp, Story Time, Noor's Bedtime.
+- **scenes:** Lights On, Lights Off, I'm Home, I'm Leaving, two by two.
+- **floor:** floor name with chevron, mode under it (`Auto`, or `Held Until`), room temperature on the right, Heat and Cool steppers.
+- **doors:** Front Door (`Locked`, button `Unlock`, press and hold) and Garage (`Closed`, button `Open`, two taps).
+
+#### Favorites (free)
+
+![Favorites](design/paper/favorites.jpg)
+
+| Widget | Place |
+|---|---|
+| `date` | 0, 1, 6, 6 |
+| `nursery` | 0, 7, 6, 14 |
+| `item:light.kitchen_ceiling` | 6, 1, 2, 6 |
+| `item:light.master_bedroom_lights` | 8, 1, 2, 6 |
+| `item:light.game_room_lamp` | 10, 1, 2, 6 |
+| `item:light.living_room_lights` | 6, 7, 2, 6 |
+| `floor:downstairs` | 8, 7, 4, 6 |
+| `scenes` | 6, 13, 6, 8 |
+
+Rows 0 and 21 to 23 are empty. A new install starts this page blank with a centred card: star mark, "A Blank Page", a line of help, `Add a Widget`.
+
+- **nursery:** crib mark, `Nursery`, `3 of 3 On, Asks Twice`, power button; three dimmer tiles; a dashed line; Story Time and Noor's Bedtime tiles. The Hatch switch is not shown on the tablet.
+- **item:** one tile filling the box, no card around it.
+
+#### Climate (columns, widths 1 and 2.1: 329 and 691)
+
+![Climate](design/paper/climate.jpg)
+
+| Column 1 | Column 2 |
+|---|---|
+| `floor:upstairs`, `floor:downstairs` | `weather` |
+
+- **weather:** title and `Sunrise` or `Sunset` time; sky icon, temperature, sky word, high and low; Wind and Humidity boxes; five days (day, icon, high, low).
+
+The standard places in `dashboard.json` (what `Put Back the Original` gives) differ: floors 0,0,4,9 and 0,9,4,9, `comfort` 4,0,4,16 (house average and mode per floor), `climate24` 8,0,4,24 (chart).
+
+#### Lights (free, standard places)
+
+![Lights](design/paper/lights.jpg)
+
+| Column 0 to 3 | Column 4 to 7 | Column 8 to 11 |
+|---|---|---|
+| `room:living_room` 0,0,4,10 | `room:master_bedroom` 4,0,4,10 | `room:study` 8,0,4,8 |
+| `room:kitchen` 0,10,4,7 | `nursery` 4,10,4,14 | `room:guest_room` 8,8,4,7 |
+| `room:game_room` 0,17,4,7 | | `room:outdoor` 8,15,4,7 |
+
+- **room:** room mark, name, `2 of 4 On` (or `On`, `Off`, `All Off`), power button when the room has two or more lamps; dimmer tiles two per row. A half-empty row stays half empty.
+
+#### Security (free, standard places)
+
+![Security](design/paper/security.jpg)
+
+| Widget | Place | Content |
+|---|---|---|
+| `cam:front_door` | 0, 0, 4, 12 | live only; starts for 30 s when the page opens |
+| `cam:garage` | 0, 12, 4, 12 | still picture, tap for live |
+| `quiet` | 4, 0, 4, 8 | large shield, `All Secure` or `Not Closed Up`, Cameras `2 of 2 Online`, Last Hour |
+| `doors` | 4, 8, 4, 7 | as on Home |
+| `family` | 4, 15, 4, 7 | picture, name, where |
+| `activity` | 8, 0, 4, 24 | `Recent Activity`, `24 Hours`; icon, event, time; up to 12 |
+
+#### Outside (free, standard places)
+
+![Outside](design/paper/outside.jpg)
+
+| Widget | Place | Content |
+|---|---|---|
+| `cam:garage` | 0, 0, 4, 11 | as above |
+| `garage` | 0, 11, 4, 9 | state word, big `Open` or `Close`, "Tap twice to move the door" |
+| `room:outdoor` | 4, 0, 4, 8 | Porch, Driveway |
+| `tonight` | 4, 8, 4, 7 | `Asks Twice`; Pause Prayer Calls, Skip Evening Lights |
+| `weather` | 8, 0, 4, 13 | as on Climate |
+
+#### House (free, standard places)
+
+![House](design/paper/house.jpg)
+
+| Widget | Place | Content |
+|---|---|---|
+| `shopping` | 0, 0, 4, 13 | `n to Buy`, tick rows, add field, Show All when long |
+| `litter` | 0, 13, 4, 11 | paw mark, state word; Waste Drawer and Litter Level with meters; weight |
+| `appliances` | 4, 0, 4, 11 | six tiles: Washer, Dryer, Dishwasher, Oven, Microwave, Litter Box |
+| `media` | 4, 11, 4, 13 | `Listening`: per speaker a row, play or pause, volume slider |
+| `tonight` | 8, 0, 4, 7 | as on Outside |
+| `family` | 8, 7, 4, 7 | as on Security |
+
+#### Energy (hidden, standard places)
+
+`energy_day` 0,0,8,13 (bars by hour and a running total), `energy_week` 0,13,8,11 (seven days), `energy_now` 8,0,4,15 (today and this month).
+
+### 15.9 Arranging
+
+![Arranging](design/paper/arrange.jpg)
+
+- Header: `Arrange <Page>`, "Drag to move. Pull the corner to resize.", `Put Back the Original` (`Clear the Page` on Favorites; only when something is saved), `Add a Widget`, dark `Done`.
+- Widgets fade to 55%, get a dashed outline, a dark x at the top left and a bronze resize corner at the bottom right (44 px targets, 30 px circles).
+- A bronze frame shows where the widget lands, red when there is no room. Dropped on exactly one other widget, the two swap. Resizing never swaps. Arrow keys move, Shift and arrows resize.
+- Add a Widget lists Cards, Whole Rooms, then single lamps and scenes, each with a switch. A new widget takes the first free place, preferring columns that line up in fours, and shrinks toward its smallest size before it is refused.
+
+Default and smallest sizes (w x h): date 4x6 / 3x4; prayers 4x12 / 3x4; favorites 4x12 / 3x5; scenes 4x6 / 3x3; doors 4x7 / 3x3; floor 4x6 / 3x5; item 2x4 / 2x3; room 4x10 / 3x6; nursery 4x13 / 3x7; cam 4x9 / 2x5. The full list is `SIZE` in appendix B.
+
+### 15.10 Over the page
+
+Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius 22, `--card-solid`, at most 90% high; behind it `rgba(58,48,36,.6)` with no blur on the tablet. Menu: a grid of page buttons, then Find, Arrange This Page, Show or Hide Pages, Paper and Display, the Home Assistant bar. The doorbell opens "Someone Is at the Door" with live video and the outdoor lamps for 60 s. After 2 minutes without a touch the tablet goes back to Home.
+
+### 15.11 Build it again
+
+1. Put the code in `/config/www/habib/paper/` (`git checkout paper-v1.5.4 -- www/habib/paper dashboards/paper tests/ui`). Without the repository, write it from section 2 and this section, taking appendices A to D as they are. The two font files and their licences go in `fonts/`.
+2. Add the dashboard resource `/local/habib/paper/habib-paper.js?v=1.5.4` (module) and a storage dashboard `paper-home` with one panel view, then save `dashboard.json` into it. Change its entity IDs if the devices changed (`docs/entities.md`).
+3. Create the non-admin user `820 Kiosk` for the tablet and sign the tablet in with it.
+4. Restore the arrangement: on the tablet's page, signed in as that user, save the content of `tablet-standard.json` as user data: `hass.callWS({type: 'frontend/set_user_data', key: 'habib_paper', value: <the file>})`, then reload. Or place the widgets by hand from section 15.8.
+5. Check it: `node tests/ui/paper/reference.mjs <folder> <geometry.json>` draws every page from the two JSON files at the reference size; compare with `docs/design/paper/*.jpg`. Then screenshot the tablet (`sh tools/kiosk_screenshot.sh`).
+
+After changing the look: update this section, `tablet-standard.json` if the arrangement changed, run `python3 tools/paper_design_appendix.py` and `reference.mjs`, and commit them together.
+
+<!-- appendices: written by tools/paper_design_appendix.py, do not edit by hand -->
+
+## Appendix A: stylesheet (`styles.js`)
+
+```css
+:host {
+  display: block; margin: 0; color: var(--ink); background: var(--canvas);
+  --canvas: #eceae5; --bg: radial-gradient(90% 75% at 12% 0%, #fbfaf7 0%, transparent 70%), radial-gradient(85% 80% at 100% 100%, #d3c4a6 0%, transparent 62%), linear-gradient(160deg, #eceae5, #d9d6cf);
+  --card: rgba(249, 247, 243, .82); --card-solid: #f7f5f0; --rim: rgba(255, 255, 255, .92); --tile: rgba(255, 255, 255, .62); --raised: #ffffff; --glass: rgba(247, 245, 240, .8); --track: rgba(70, 60, 45, .085); --line: rgba(70, 58, 40, .14);
+  --ink: #211e1a; --ink-2: #5d574e; --ink-3: #a59d90;
+  --accent: #8a6a3c; --accent-ink: #7a5b2e; --on-accent: #ffffff; --bronze: #b0915f; --on-bronze: #ffffff; --glow: rgba(214, 170, 92, .38);
+  --cta: #2d2823; --on-cta: #fbf8f2; --heat: #9c4322; --cool: #2f6480; --good: #4c7a5e; --good-ink: #2f6245; --good-well: #dfe9df; --terra: #b8582f; --alert: #a3301c; --alert-well: #f3dcd2;
+  --shade: 74, 58, 36; --lift: 0 1px 2px rgba(var(--shade), .06), 0 10px 26px rgba(var(--shade), .09); --float: 0 2px 6px rgba(var(--shade), .12), 0 24px 60px rgba(var(--shade), .3);
+  --serif: 'Paper Serif', 'New York', ui-serif, Georgia, serif; --sans: 'Paper Sans', -apple-system, system-ui, sans-serif;
+  --s: 1; --tap: calc(44px * var(--s)); --gap: 14px; --pad: 18px; --radius: 22px; --radius-t: 15px;
+  font: 400 calc(15px * var(--s))/1.4 var(--sans); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+}
+:host([look='night']) {
+  color-scheme: dark;
+  --canvas: #171412; --bg: radial-gradient(90% 75% at 12% 0%, #221d19 0%, transparent 70%), radial-gradient(85% 80% at 100% 100%, #33291c 0%, transparent 62%), #171412;
+  --card: rgba(38, 33, 30, .88); --card-solid: #231f1c; --rim: rgba(255, 238, 214, .09); --tile: rgba(255, 244, 228, .055); --raised: #4a4138; --glass: rgba(35, 31, 28, .8); --track: rgba(255, 240, 220, .08); --line: rgba(255, 238, 214, .13);
+  --ink: #f2ebe0; --ink-2: #bdb1a0; --ink-3: #7a6f61;
+  --accent: #c39a5c; --accent-ink: #dcb67c; --on-accent: #1d1610; --bronze: #b98f52; --on-bronze: #1d1610; --glow: rgba(214, 170, 92, .2);
+  --cta: #efe6d8; --on-cta: #211c17; --heat: #e9956f; --cool: #86b8d1; --good: #7fae90; --good-ink: #9fcbad; --good-well: #26352b; --terra: #dd8157; --alert: #f29c86; --alert-well: #48261d; --shade: 0, 0, 0;
+}
+:host([solid]) { --card: var(--card-solid); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { :host { --card: var(--card-solid); } }
+@media (prefers-contrast: more) { :host { --ink-2: var(--ink); --line: var(--ink-3); } }
+* { box-sizing: border-box; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
+button:disabled { cursor: default; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font-weight: inherit; }
+ul { list-style: none; }
+b { font-weight: 600; } small { font-size: .86em; color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.ico { width: 1.45em; height: 1.45em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.caps { font-size: .76em; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+.quiet { color: var(--ink-2); font-size: .92em; } .quiet.bad, b.bad { color: var(--alert); font-weight: 600; } .quiet.good, b.good { color: var(--good-ink); } .mid { text-align: center; }
+.date, .under, .coming, .salah, .top, .big, .now, .deg, .facts2, .days, .wx, .fact, .week, .trend, .stepper, .word, .feed time { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---- page ---- */
+.bg { position: fixed; inset: 0; background: var(--bg); background-color: var(--canvas); }
+.app { position: relative; min-height: calc(100vh - var(--top, 0px)); min-height: calc(100dvh - var(--top, 0px)); padding: 0 20px calc(18px + env(safe-area-inset-bottom, 0px)); }
+.top { position: sticky; z-index: 5; top: var(--top, 0px); display: flex; align-items: center; gap: 10px; padding: 12px 0; }
+/* What scrolls under the header fades into the page instead of showing through the title. */
+.top::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--top, 0px) * -1) -20px -6px; background: linear-gradient(var(--canvas) 78%, transparent); opacity: 0; transition: opacity .2s; } :host([scrolled]) .top::before { opacity: .97; }
+.title { flex: 1 0 auto; max-width: 100%; } .title h1 { font: 650 1.75em/1.12 var(--sans); letter-spacing: -.02em; } .title p { color: var(--ink-2); font-size: .95em; margin-top: 2px; }
+.pills, .nav { display: flex; gap: 8px; flex: none; } .pills { min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; margin: -6px -4px; }
+.chip { flex: none; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px; border-radius: 999px; background: var(--card-solid); box-shadow: inset 0 0 0 1px var(--rim), var(--lift); font-size: .95em; white-space: nowrap; color: var(--ink-2); }
+.chip b { color: var(--ink); margin-left: .28em; } .chip b.good { color: var(--good-ink); } .chip b.bad { color: var(--alert); }
+.nav .chip { gap: 9px; color: var(--ink); font-weight: 600; } .chip .ico { width: 1.25em; height: 1.25em; }
+.chip:active, .pill:active, .round:active, .power:active { transform: scale(.97); }
+.board { position: relative; display: grid; gap: var(--gap); }
+.col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+/* A card is as tall as what it holds. Only a chart grows, so a chart page still fills the screen. */
+.app[data-shell='wide'] { display: flex; flex-direction: column; } .app[data-shell='wide'] .board { flex: 1 0 auto; }
+.app[data-shell='wide'] .col > :last-child:has(> paper-chart):not(.shut, .edit) { display: flex; flex-direction: column; flex: 1 0 auto; }
+.app[data-shell='phone'] { padding-left: 14px; padding-right: 14px; } .app[data-shell='phone'] .top { flex-wrap: wrap; gap: 8px; padding-top: 10px; }
+.app:not([data-shell='wide']) .top { flex-wrap: wrap; row-gap: 8px; } .app:not([data-shell='wide']) .title { flex: 1 1 0; } .app:not([data-shell='wide']) .nav { order: 1; } .app[data-shell='phone'] .nav [data-home] { padding: 0; width: var(--tap); justify-content: center; } .app[data-shell='phone'] .nav [data-home] span { display: none; }
+.app:not([data-shell='wide']) .pills { order: 2; flex: 1 0 100%; margin: 0 -14px -4px; padding: 2px 14px 8px; } .pills:empty { display: none; } .pills::-webkit-scrollbar { display: none; }
+.app[data-shell='phone'] .title h1 { font-size: 1.6em; }
+
+/* ---- cards ---- */
+.paper { container-type: inline-size; position: relative; background: var(--card); border-radius: var(--radius); padding: 16px var(--pad); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); min-width: 0; }
+.group { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); } .col > .bare { display: grid; } .group.cams { align-content: start; } .cams { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5em), 1fr)); }
+.paper > header, .shead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ttl { flex: 1; min-width: 0; display: grid; gap: 1px; } .ttl small { font-size: .88em; }
+h2 { font: 600 1.2em/1.25 var(--sans); letter-spacing: -.01em; } h3.caps { margin: 12px 0 6px; display: flex; justify-content: space-between; gap: 8px; } h3.caps span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.more { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); margin: calc((1.25em - var(--tap)) / 2) 0; } .more .ico { width: .95em; height: .95em; color: var(--ink-2); stroke-width: 2; }
+.paper > header > .quiet, .paper > header > .link { flex: none; }
+.fold { width: var(--tap); height: var(--tap); flex: none; display: grid; place-items: center; color: var(--ink-2); border-radius: 50%; margin: calc((1.5em - var(--tap)) / 2) calc(var(--tap) * -.28) calc((1.5em - var(--tap)) / 2) calc(var(--tap) * -.2); }
+.fold .ico { width: 1.2em; height: 1.2em; stroke-width: 1.9; transition: transform .25s; } .fold[aria-expanded='false'] .ico { transform: rotate(180deg); }
+.shut > header { margin: 0; } .paper.shut > header > .quiet { flex: 0 1 auto; min-width: 0; text-align: right; } .shut .ttl { flex: 1 0 auto; }
+.shut:not(.edit) .fold::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.link { color: var(--accent-ink); font-weight: 600; font-size: .92em; min-height: var(--tap); margin: calc((1.4em - var(--tap)) / 2) 0; display: inline-flex; align-items: center; justify-content: flex-end; min-width: 48px; }
+.mark { width: 2.4em; height: 2.4em; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: var(--track); transition: background .2s, color .2s, box-shadow .2s; } .mark .ico { width: 1.3em; height: 1.3em; }
+.row { display: flex; align-items: center; gap: 12px; min-height: calc(54px * var(--s)); } .row + .row { border-top: 1px solid var(--line); }
+.hit { flex: 1; min-width: 0; min-height: calc(54px * var(--s)); display: flex; align-items: center; gap: 12px; border-radius: 12px; }
+.row .mark.face { width: 2.9em; height: 2.9em; overflow: hidden; } .mark.face img { width: 100%; height: 100%; object-fit: cover; }
+.is-on .mark { background: var(--bronze); color: var(--on-bronze); box-shadow: 0 0 0 5px var(--glow); } .is-good .mark { background: var(--good-well); color: var(--good-ink); } .is-bad .mark { background: var(--alert-well); color: var(--alert); } .is-off .mark { color: var(--ink-3); }
+.is-wait .mark { animation: wait 1s ease-in-out infinite alternate; } @keyframes wait { to { opacity: .35; } }
+.txt { min-width: 0; display: grid; gap: 1px; } .txt b { line-height: 1.25; overflow-wrap: anywhere; }
+.is-bad .txt small, .row.is-armed .txt small { color: var(--alert); font-weight: 600; } .is-off .txt b { color: var(--ink-2); }
+.pill { flex: none; min-height: var(--tap); padding: 0 17px; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(var(--shade), .1); font-weight: 600; font-size: .95em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.pill.strong { background: var(--cta); color: var(--on-cta); box-shadow: none; } .danger, .pill.danger { background: var(--alert); color: var(--card-solid); box-shadow: none; } .pill:disabled { opacity: .5; }
+.round { width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; flex: none; } .round.chip { padding: 0; background: var(--accent); color: var(--on-accent); box-shadow: none; } .x { margin: -4px -6px -4px 0; } .shead .x { background: var(--raised); box-shadow: var(--lift); }
+.power { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: var(--tap); padding: 0 15px 0 12px; border-radius: 999px; background: var(--raised); box-shadow: 0 1px 3px rgba(var(--shade), .14); font-weight: 600; font-size: .95em; } .power .ico { width: 1.2em; height: 1.2em; }
+.power.on { background: var(--accent); color: var(--on-accent); } .power.is-armed { background: var(--alert); color: var(--card-solid); padding: 0 12px; }
+.power + .fold { margin-left: calc(var(--tap) * -.14); }
+/* press and hold: the fill shows how long is left */
+.keep { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.keep::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--alert); transform: scaleX(0); transform-origin: left; } .keep.is-held::before { transform: none; transition: transform var(--keep) linear; } .keep.is-held { color: var(--card-solid); }
+
+/* segments: equal choices side by side */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--track); border-radius: 999px; padding: 3px; }
+.seg button { min-height: var(--tap); padding: 0 6px; border-radius: 999px; font-weight: 500; text-align: center; font-size: .95em; color: var(--ink-2); white-space: nowrap; }
+.seg button[aria-pressed='true'] { background: var(--raised); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(var(--shade), .2); } .seg button.is-armed { background: var(--alert); color: var(--card-solid); font-size: .82em; font-weight: 600; }
+header > .seg { flex: 0 1 15em; } .mode + .quiet { margin-top: 10px; }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tiles + .tiles { margin-top: 10px; } .extra { border-top: 1px dashed var(--ink-3); padding-top: 10px; }
+.tile { border-radius: var(--radius-t); background: var(--tile); box-shadow: inset 0 0 0 1px var(--rim), 0 1px 3px rgba(var(--shade), .05); display: flex; flex-direction: column; transition: background .2s, box-shadow .2s; }
+.tile .hit { min-height: calc(88px * var(--s)); padding: 11px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; align-items: center; gap: 6px 8px; border-radius: var(--radius-t); } .tile .txt { grid-column: 1 / -1; }
+.word { text-align: right; font-weight: 500; font-size: .92em; color: var(--ink-2); }
+.tile.is-on { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), 0 3px 10px rgba(var(--shade), .1); } .tile.is-on .word { color: var(--ink); font-weight: 600; }
+.tile.is-armed { box-shadow: inset 0 0 0 2px var(--alert); } .tile.is-armed .word { color: var(--alert); font-weight: 600; } .tile .hit:active { transform: scale(.985); }
+.tile .slide { padding: 0 12px; margin-top: -8px; } .tile.dims .hit { min-height: calc(80px * var(--s)); padding-bottom: 6px; }
+.slide { display: flex; align-items: center; gap: 12px; font-size: .87em; color: var(--ink-2); } .row + .slide { padding: 0 0 8px 3.6em; margin-top: -8px; } .slide output { width: 3.2em; text-align: right; }
+input[type='range'] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; width: 100%; height: var(--tap); margin: 0; background: none; touch-action: pan-y; cursor: pointer; border-radius: 8px; }
+input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--bronze) var(--v), var(--track) var(--v)); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: calc(22px * var(--s)); height: calc(22px * var(--s)); margin-top: calc(3px - 11px * var(--s)); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--accent), 0 2px 5px rgba(var(--shade), .25); }
+input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--bronze) var(--v), var(--track) var(--v)); } input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border: 1.5px solid var(--accent); border-radius: 50%; background: #fff; }
+.taps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.taps button { min-height: calc(56px * var(--s)); border-radius: var(--radius-t); background: var(--tile); box-shadow: inset 0 0 0 1px var(--rim), 0 1px 3px rgba(var(--shade), .05); padding: 6px 12px 6px 8px; display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 1.2; } .taps button:active { transform: scale(.98); } .taps button.is-wait { opacity: .6; } .taps .mark { width: 2.2em; height: 2.2em; }
+
+/* date and prayers */
+.date { display: flex; align-items: center; gap: 15px; } .date .num { font: 300 5.2em/.8 var(--serif); padding: .07em 0 .03em; letter-spacing: -.045em; margin-left: -.03em; }
+.date .wk { flex: 1; min-width: 0; display: grid; gap: 1px; color: var(--ink-2); } .date .wk b { font: 600 1.4em/1.15 var(--sans); letter-spacing: -.01em; color: var(--ink); padding-right: calc(var(--tap) * .5); } .date .fold { position: absolute; top: 4px; right: calc(var(--pad) - var(--tap) * .28); margin: 0; }
+.hijri { color: var(--accent-ink); font-weight: 600; }
+.under { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); margin-top: 11px; padding-top: 8px; } .under .sky { display: flex; align-items: center; gap: 10px; color: var(--ink-2); } .under .sky b { display: flex; gap: 7px; align-items: center; font: 600 1.4em/1.1 var(--sans); color: var(--ink); } .under .ico { width: 1em; height: 1em; color: var(--accent-ink); }
+.coming { position: relative; overflow: hidden; background: var(--tile); box-shadow: inset 0 0 0 1px var(--rim); border-radius: var(--radius-t); padding: 12px 15px 14px; } .coming > :not(.khatam) { position: relative; } .coming > .fold.fold { position: absolute; top: 0; right: 0; margin: 0; }
+.khatam { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line); stroke-width: 1; opacity: .75; }
+.coming .line { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 10px; } .coming .line b { font: 600 1.7em/1.15 var(--sans); letter-spacing: -.02em; } .coming time { color: var(--ink-2); white-space: nowrap; } .coming .left { margin-left: auto; text-align: right; white-space: nowrap; } .coming .left b { font-size: 1.3em; }
+.bar, .meter { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink-3) 40%, transparent); overflow: hidden; } .bar i, .meter i { display: block; height: 100%; border-radius: 3px; background: var(--bronze); } .meter i { background: var(--good); } .meter.bad i { background: var(--terra); } .meter { margin: -4px 0 8px; }
+.salah { margin-top: 4px; } .salah li { display: flex; align-items: center; gap: 12px; min-height: calc(41px * var(--s)); } .salah li + li { border-top: 1px solid var(--line); } .salah .ico { color: var(--ink-2); margin: 0 4px; } .salah b { font-weight: 500; } .salah time { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.salah .past b, .salah .past time { color: var(--ink-2); font-weight: 400; } .salah .past .ico { color: var(--ink-3); } .salah .next :is(.ico, b, time, .caps) { color: var(--accent-ink); } .salah .next b { font-weight: 600; } .salah .next .caps { border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; }
+
+/* climate */
+.therm { background: var(--tile); box-shadow: inset 0 0 0 1px var(--rim); border-radius: var(--radius-t); padding: 6px 10px 10px; margin: 0 -6px; } .therm + .therm { margin-top: 10px; }
+.therm .top { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--tap); padding: 0 6px; border-radius: 10px; } .therm .top::before { content: none; } .therm .top:focus-visible { outline: 2px solid var(--accent-ink); }
+.therm .txt b { font-size: 1.1em; } .deg { font: 400 2.2em/1 var(--sans); letter-spacing: -.03em; }
+.steps { display: flex; gap: 8px; margin-top: 4px; } .steps > * { flex: 1; min-width: 0; }
+.stepper { display: flex; align-items: center; justify-content: space-between; background: var(--track); border-radius: 999px; padding: 3px; } .stepper button { width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--raised); box-shadow: 0 1px 4px rgba(var(--shade), .16); } .stepper button:active { transform: scale(.94); } .stepper button:disabled { opacity: .4; }
+.stepper span { white-space: nowrap; text-align: center; line-height: 1.1; font-size: .8em; color: var(--ink-2); } .stepper b { display: block; font: 600 1.6em/1.1 var(--sans); } .stepper.size { flex: none; } .stepper.size output { min-width: 3.4em; text-align: center; font-weight: 600; } .heat b { color: var(--heat); } .cool b { color: var(--cool); }
+.big { text-align: center; display: grid; justify-items: center; gap: 2px; margin: 4px 0 10px; } .big b { font: 400 4.6em/1 var(--sans); letter-spacing: -.045em; } .big small { display: flex; align-items: center; gap: 6px; font-size: .95em; } .big .ico { width: 1.1em; height: 1.1em; } .big.left { justify-items: start; text-align: left; }
+.zone { display: flex; flex-direction: column; } .now { font: 400 3.3em/1.05 var(--sans); letter-spacing: -.04em; margin-bottom: 6px; } .trend { margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 12px; } .trend small { text-align: right; white-space: nowrap; } .trend small b { display: block; color: var(--ink); }
+.spark { flex: 1; min-width: 0; height: calc(44px * var(--s)); } .spark path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-linejoin: round; stroke: var(--bronze); } .spark .lo, .spark .hi { stroke-width: 1.2; stroke-dasharray: 3 3; stroke: var(--heat); opacity: .7; } .spark .hi { stroke: var(--cool); }
+paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: clamp(260px, calc(100dvh - 520px), 560px); } .app[data-shell='wide'] .col > :last-child > paper-chart { flex: 1 1 auto; } paper-chart.full { height: min(60dvh, 520px); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88em; color: var(--ink-2); margin-bottom: 8px; } .legend li { display: flex; align-items: center; gap: 7px; } .legend i { width: 1.25em; height: 4px; border-radius: 2px; background: var(--c); } .legend .dash { background: repeating-linear-gradient(to right, var(--c) 0 4px, transparent 4px 7px); }
+.blank { padding: 24px 0; text-align: center; }
+
+/* energy */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .week button { display: grid; justify-items: center; gap: 5px; padding: 8px 2px; border-radius: 14px; min-width: 40px; } .week button[aria-pressed='true'] { background: var(--raised); box-shadow: 0 1px 4px rgba(var(--shade), .14); } .week button[aria-pressed='true'] small { color: var(--ink); font-weight: 600; } .week b { font-size: .88em; }
+.stack { height: clamp(70px, 14dvh, 130px); width: min(60%, 38px); display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; } .stack i { display: block; border-radius: 4px; flex: none; }
+
+/* weather, facts, activity */
+.wx { display: flex; align-items: center; gap: 14px; margin: 2px 0 12px; } .wx > .ico { width: 2.7em; height: 2.7em; stroke-width: 1.3; color: var(--accent-ink); } .wx > b { font: 400 3em/1 var(--sans); letter-spacing: -.04em; }
+.facts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; } .facts2 div { background: var(--tile); box-shadow: inset 0 0 0 1px var(--rim); border-radius: 12px; padding: 7px 12px; display: grid; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; } .days li { display: grid; gap: 4px; justify-items: center; }
+.fact { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: calc(42px * var(--s)); } .fact + .fact { border-top: 1px solid var(--line); } .fact b { font-weight: 500; display: flex; align-items: center; gap: 9px; } .fact b .ico { color: var(--ink-2); } .fact span { font-weight: 600; text-align: right; }
+.calm { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; } .calm .mark { width: 3.4em; height: 3.4em; background: var(--good-well); color: var(--good-ink); } .calm.bad .mark { background: var(--alert-well); color: var(--alert); } .calm .mark .ico { width: 1.8em; height: 1.8em; } .calm .fold { align-self: flex-start; }
+.feed li { display: flex; align-items: center; gap: 11px; min-height: calc(48px * var(--s)); } .feed li + li { border-top: 1px solid var(--line); } .feed .mark { width: 2.1em; height: 2.1em; } .feed b { flex: 1; min-width: 0; font-weight: 500; line-height: 1.25; } .feed time { color: var(--ink-2); font-size: .9em; text-align: right; }
+
+/* cameras: one box for a still, a last frame and live video */
+.photo { padding: 0; overflow: hidden; } .shot { position: relative; } .shot .view { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--radius-t); overflow: hidden; background: #2b2622; color: #fff; } .photo .view { border-radius: var(--radius); }
+.shot img, .shot .blank, .shot .live { position: absolute; inset: 0; width: 100%; height: 100%; } .shot img { object-fit: cover; } .shot .blank { display: grid; place-items: center; padding: 0 12px 1em; }
+.shot .live { opacity: 0; pointer-events: none; display: grid; align-items: center; background: #000; transition: opacity .3s; --ha-card-border-radius: 0; --ha-card-border-width: 0; --ha-card-box-shadow: none; } .shot .live.on { opacity: 1; }
+.shot .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 10px; padding: 26px 62px 13px 15px; background: linear-gradient(transparent, rgba(18, 14, 10, .82) 62%); color: #fff; } .shot .cap small { color: #fff; }
+.shot .tag { position: absolute; left: 12px; top: 12px; padding: 3px 11px; border-radius: 999px; background: rgba(24, 19, 15, .86); color: #fff; font-size: .84em; font-weight: 600; } .shot .tag.on::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff7a66; margin-right: 6px; vertical-align: .08em; }
+.shot .open { position: absolute; right: 7px; bottom: 5px; color: #fff; } .photo > .fold.fold { position: absolute; z-index: 1; top: 8px; right: 8px; margin: 0; background: rgba(24, 19, 15, .6); color: #fff; }
+
+/* outside */
+.bigdoor { width: 100%; min-height: calc(96px * var(--s)); border-radius: var(--radius-t); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), var(--lift); font-weight: 600; font-size: 1.2em; text-align: center; margin: 4px 0 10px; } .bigdoor.danger { background: var(--alert); color: var(--card-solid); }
+
+/* shopping */
+.tick { width: 100%; display: flex; align-items: center; gap: 13px; min-height: var(--tap); } .tick i { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--ink-2); color: transparent; } .tick i .ico { width: 14px; height: 14px; stroke-width: 2.4; } .tick.done { color: var(--ink-2); text-decoration: line-through; } .tick.done i { background: var(--accent); color: var(--on-accent); box-shadow: none; } .tick span { overflow-wrap: anywhere; }
+.entry { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; } .entry input { flex: 1; min-width: 0; height: var(--tap); border: 0; background: none; font-size: max(16px, 1em); outline-offset: -2px; border-radius: 8px; } input::placeholder { color: var(--ink-2); opacity: 1; }
+
+/* narrow cards, wherever they are. em follows the text size, so larger text counts as a narrower card. */
+@container (max-width: 27em) { header:has(> .seg) { flex-wrap: wrap; } header > .seg { order: 3; flex: 1 0 100%; } }
+@container (min-width: 27em) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 21.5em) { .date { gap: 12px; } .date .num { font-size: 4.7em; } .date .wk b { font-size: 1.25em; } }
+@container (max-width: 19.5em) {
+  .coming { padding: 10px 13px 13px; } .coming .line { gap: 8px; flex-wrap: wrap; row-gap: 0; margin-bottom: 8px; } .coming .line b { font-size: 1.4em; } .coming time { margin-left: auto; font-weight: 500; } .coming .left { flex-basis: 100%; margin: 0; text-align: left; } .coming .line .left b { font-size: 1.1em; } .coming .left::after { content: ' left'; }
+  .taps { gap: 8px; } .taps button { padding: 6px 8px 6px 6px; gap: 7px; font-size: .95em; } .taps .mark { width: 1.95em; height: 1.95em; } .tiles { gap: 8px; } .tile .hit { padding: 9px 10px; } .tile .txt b { font-size: .97em; } .tile .slide { padding: 0 10px; } .stepper button { width: calc(40px * var(--s)); }
+}
+@container (max-width: 16em) { .steps { flex-direction: column; gap: 6px; } .steps .stepper button { width: calc(52px * var(--s)); height: calc(40px * var(--s)); border-radius: 999px; } .steps .stepper span { display: flex; align-items: baseline; gap: 8px; font-size: .92em; } .steps .stepper b { font-size: 1.4em; } }
+@container (max-width: 15.6em) { .salah .caps { display: none; } .salah li { gap: 9px; } .tile .txt b, .taps button { font-size: .92em; } .hijri { font-size: .95em; } }
+/* The kitchen tablet (1138 x 711 page pixels): the whole overview has to fit without scrolling. */
+:host([kiosk]) { --gap: 11px; --pad: 16px; } :host([kiosk]) .app { padding: 0 14px 12px; } :host([kiosk]) .top { padding: 8px 0; } :host([kiosk]) .top::before, .app[data-shell='phone'] .top::before { inset-inline: -14px; } :host([kiosk]) .title h1 { font-size: 1.45em; } :host([kiosk]) .paper:not(.photo) { padding-top: 12px; padding-bottom: 12px; } :host([kiosk]) .paper > header { margin-bottom: 7px; }
+@media (max-height: 740px) { :host([kiosk]) [data-page-id='today'] .title { display: flex; align-items: baseline; gap: 14px; } :host([kiosk]) .row, :host([kiosk]) .hit { min-height: calc(48px * var(--s)); } :host([kiosk]) .salah li { min-height: calc(33px * var(--s)); } :host([kiosk]) [data-page-id='today'] .tile .hit { min-height: calc(69px * var(--s)); padding: 7px 10px; gap: 3px 8px; } :host([kiosk]) [data-page-id='today'] .taps button { min-height: calc(50px * var(--s)); } :host([kiosk]) .therm { padding-bottom: 8px; } :host([kiosk]) .therm + .therm { margin-top: 7px; } :host([kiosk]) .therm .deg { font-size: 1.9em; } }
+
+/* folded scenes and doors: the actions stay in reach */
+.quick { flex: 1 1 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: calc(var(--tap) * 2 + 6px); margin: calc((1.5em - var(--tap)) / 2) 0; }
+.quick button { position: relative; z-index: 1; width: var(--tap); height: var(--tap); flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(var(--shade), .12); }
+.quick button .ico { width: 1.35em; height: 1.35em; } .quick button:active { transform: scale(.94); }
+.quick button.is-good { background: var(--good-well); color: var(--good-ink); box-shadow: none; } .quick button.is-bad { background: var(--alert-well); color: var(--alert); box-shadow: none; }
+.quick button.is-off, .quick button:disabled { color: var(--ink-3); } .quick button.is-wait { animation: wait 1s ease-in-out infinite alternate; }
+.quick button.is-armed { background: var(--alert); color: var(--card-solid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--alert) 25%, transparent); }
+.shut > header.quick-row { gap: 8px; } .shut > header.quick-row .ttl { flex: none; }
+.peek { cursor: pointer; }
+/* folded favorites: six across on a phone, three in a narrow card or with large text */
+.paper.shut > header:has(+ .favs) { margin-bottom: 10px; }
+.favs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 4px; }
+.favs button { position: relative; z-index: 1; min-width: 0; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: .75em; font-weight: 600; line-height: 1.15; border-radius: 12px; }
+.favs .mark { width: var(--tap); height: var(--tap); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(var(--shade), .12); } .favs .mark .ico { width: calc(21px * var(--s)); height: calc(21px * var(--s)); }
+.favs .is-on .mark { background: var(--bronze); box-shadow: 0 0 0 4px var(--glow); } .favs .is-off { color: var(--ink-2); } .favs .is-off .mark { color: var(--ink-3); }
+.favs .is-armed { color: var(--alert); } .favs .is-armed .mark { background: var(--alert); color: var(--card-solid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--alert) 25%, transparent); }
+.favs button:active .mark { transform: scale(.94); }
+@container (max-width: 19.5em) { .favs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Tablets and computers: three to a row. Six crowd there, and a tablet that enlarges text does not tell the card. */
+.app:not([data-shell='phone']) .favs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+/* Tighter prayer times and scenes away from the phone. */
+.app:not([data-shell='phone']) .coming { padding: 9px 13px 11px; } .app:not([data-shell='phone']) .coming .line { margin: 0 0 8px; }
+.app:not([data-shell='phone']) .salah li { min-height: calc(34px * var(--s)); } .app:not([data-shell='phone']) .taps button { min-height: calc(50px * var(--s)); }
+
+/* the floating dock: you steer with glass, you read from paper */
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(125%); backdrop-filter: blur(22px) saturate(125%); box-shadow: inset 0 0 0 1px var(--rim), var(--float); }
+:host([solid]) .glass, :host([kiosk]) .glass { background: var(--card-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .glass { background: var(--card-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.dock, .rail { --r: min(var(--s), 1.2); position: fixed; z-index: 6; }
+.tabs { display: grid; border-radius: 999px; padding: 4px; }
+.tabs button { min-width: 0; border-radius: 999px; display: grid; place-items: center; align-content: center; gap: 1px; color: var(--ink-2); font-weight: 600; font-size: calc(11px * var(--r)); line-height: 1.2; white-space: nowrap; }
+.tabs button[aria-current='page'] { color: var(--accent-ink); background: var(--raised); box-shadow: 0 1px 4px rgba(var(--shade), .18); }
+.tabs .ico { width: calc(21px * var(--r)); height: calc(21px * var(--r)); }
+.add { width: calc(56px * var(--r)); height: calc(56px * var(--r)); flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--float); } .add .ico { width: 1.6em; height: 1.6em; }
+.tabs button:active, .add:active, .tools button:active { transform: scale(.94); }
+.dock { left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.dock .tabs { flex: 1; max-width: 520px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.dock .tabs button { min-height: calc(50px * var(--r)); }
+@media (max-width: 359px) { .dock .tabs span { display: none; } .dock { left: 8px; right: 8px; gap: 6px; } .dock .add { width: 48px; height: 48px; } }
+.rail { top: var(--top, 0px); bottom: env(safe-area-inset-bottom, 0px); right: calc(6px + env(safe-area-inset-right, 0px)); width: calc(70px * var(--r)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.rail .clock { font: 500 calc(22px * var(--r))/1 var(--serif); text-align: center; font-variant-numeric: lining-nums tabular-nums; } .rail .clock small { display: block; margin-top: 3px; font: 600 calc(11px * var(--r))/1 var(--sans); }
+/* The tabs take what the clock, tools and add button leave free. */
+.rail .tabs { --tab: max(44px, min(calc(64px * var(--r)), calc((100dvh - var(--top, 0px) - 90px - 210px * var(--r)) / var(--n)))); width: calc(68px * var(--r)); grid-auto-rows: var(--tab); border-radius: 44px; padding: 4px; }
+.rail .tools { display: grid; justify-items: center; border-radius: 999px; padding: 3px; }
+.tools button { width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); } .tools button[aria-pressed='true'] { background: var(--cta); color: var(--on-cta); }
+/* Room for the dock, so nothing hides behind it. */
+.app.docked[data-shell='phone'] { padding-bottom: calc(92px * min(var(--s), 1.2) + env(safe-area-inset-bottom, 0px)); }
+.app.docked:not([data-shell='phone']) { padding-right: calc(82px * min(var(--s), 1.2) + env(safe-area-inset-right, 0px)); }
+.app.docked[data-shell='phone'] .note { bottom: calc(92px * min(var(--s), 1.2) + env(safe-area-inset-bottom, 0px)); }
+
+/* ---- pages that fill the screen (the kitchen tablet): widgets in three shades, no scrolling ---- */
+.app.fixed { height: calc(100vh - var(--top, 0px)); height: calc(100dvh - var(--top, 0px)); min-height: 0; overflow: hidden; }
+.app.fixed .title { flex: 0 0 auto; display: flex; align-items: baseline; gap: 14px; } .app.fixed .pills { margin-left: auto; }
+.app.fixed .board { flex: 1 1 0; min-height: 0; margin: calc(var(--gap) / 2) calc(var(--gap) / 2) 2px; grid-template-rows: minmax(0, 1fr); font-size: calc(1em * var(--k, 1)); }
+.fixed .col { position: relative; min-height: 0; } .fixed .col > article { flex: none; }
+.app.fixed .board.canvas { grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); font-size: inherit; }
+/* more than the page can hold, even with the smallest text: every card gives up a little and offers the rest */
+.board.tight .col > article { flex: 0 1 auto; min-height: 84px; overflow: hidden; }
+.slot { position: relative; min-width: 0; min-height: 0; }
+.fit.fit { height: 100%; display: flex; flex-direction: column; font-size: calc(1em * var(--k, 1)); padding-top: 12px; padding-bottom: 12px; } .fit > * { flex: none; }
+.fit:has(> .rest) { overflow: hidden; }
+.fit > :is(.tiles, .taps, .salah) { flex: 1 0 auto; } .fit > :is(.tiles, .taps) { grid-auto-rows: minmax(min-content, 1fr); } .fit > .salah { display: grid; } .fit > .tiles .hit { height: 100%; } .fit > .tiles .dims .hit { height: auto; flex: 1; }
+.fit > .steps { margin-top: auto; margin-bottom: auto; } .fit > .trend { flex: 0 1 auto; margin-top: 0; padding-top: 6px; }
+.fit > paper-chart { flex: 1 1 0; height: auto; min-height: 150px; }
+.fit.shut { justify-content: safe center; } :host([kiosk]) .fit.shut:has(> .peek) { padding: 5px; } .fit .peek .coming { padding: 9px 13px 11px; } .fit.shut > .favs { grid-template-columns: repeat(auto-fit, minmax(5.7em, 1fr)); }
+.fit.photo { padding: 0; } .fit.photo .shot, .fit.photo .view { height: 100%; min-height: 84px; aspect-ratio: auto; }
+:host([kiosk]) .fit.item { padding: 0; } .fit.item { padding: 0; background: none; box-shadow: none; border-radius: var(--radius-t); } .fit.item > .tile { flex: 1 0 auto; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .fit.item > .tile .hit { flex: 1; min-height: calc(62px * var(--s)); padding: 9px 12px; }
+.fit.item > .tile.is-on { background: var(--raised); } .fit.item > .tile.is-armed { box-shadow: inset 0 0 0 2px var(--alert), var(--lift); }
+.rest { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 74px; display: grid; justify-items: center; align-content: end; padding-bottom: 9px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--card-solid) 52%); color: var(--accent-ink); font-weight: 600; font-size: .95em; }
+/* light, medium, dark (grid.js, shades). Each shade brings the inks that stay readable on it. */
+.fixed article[data-shade] { background: var(--card); } .fixed article.item[data-shade] { background: none; } .fixed article[data-shade] .rest { background: linear-gradient(transparent, var(--card) 52%); }
+.board:not(.edits) .item > .tile { transition: box-shadow .2s; } .edits article[data-shade], .edits article[data-shade] > .tile { transition: background-color .25s; } @media (prefers-reduced-motion: reduce) { .edits article[data-shade], .edits article[data-shade] > .tile { transition: none; } }
+article[data-shade='0'] { --card: #fffefb; --tile: #f5f1e9; --rim: #ffffff; }
+article[data-shade='1'] { --card: #e4d8c3; --tile: rgba(255, 253, 248, .5); --rim: rgba(255, 255, 255, .5); --ink-2: #51493d; --ink-3: #857b6b; --accent-ink: #64481f; --cool: #245068; --heat: #86371a; --good: #356046; --good-ink: #28543a; --alert: #8c2817; }
+article[data-shade='2'] { --card: #c6b18d; --tile: rgba(255, 252, 244, .42); --rim: rgba(255, 255, 255, .34); --ink-2: #3d362b; --ink-3: #6f624d; --accent: #6a4c22; --accent-ink: #4a3212; --cool: #173f55; --heat: #6d2810; --good: #22482f; --good-ink: #1d432b; --alert: #741b0c; --line: rgba(60, 44, 20, .24); --track: rgba(60, 44, 20, .07); }
+:host([look='night']) article[data-shade='0'] { --card: #473d34; --tile: rgba(255, 244, 228, .08); --rim: rgba(255, 238, 214, .16); --raised: #5f5144; --ink-2: #d6cab9; --ink-3: #95897a; --accent-ink: #e6c48e; --good-ink: #abd6b9; --heat: #f7b89b; --cool: #99c6dd; --alert: #f7ad9a; --line: rgba(255, 238, 214, .17); }
+:host([look='night']) article[data-shade='1'] { --card: #2f2822; --tile: rgba(255, 244, 228, .06); --rim: rgba(255, 238, 214, .1); --raised: #54483d; --ink-2: #c4b8a7; --ink-3: #83786a; --accent-ink: #dcb67c; --good: #7fae90; --good-ink: #9fcbad; --heat: #e9956f; --cool: #86b8d1; --alert: #f29c86; }
+:host([look='night']) article[data-shade='2'] { --card: #0d0b09; --tile: rgba(255, 244, 228, .07); --rim: rgba(255, 238, 214, .12); --ink-2: #bdb1a0; --ink-3: #7a6f61; --accent: #c39a5c; --accent-ink: #dcb67c; --good: #7fae90; --good-ink: #9fcbad; --heat: #e9956f; --cool: #86b8d1; --alert: #f29c86; --line: rgba(255, 238, 214, .13); --track: rgba(255, 240, 220, .1); }
+@media (prefers-contrast: more) { .fixed article[data-shade] { --ink-2: var(--ink); --line: var(--ink-3); } }
+.read { font: 400 2.05em/1 var(--sans); letter-spacing: -.03em; min-width: var(--tap); min-height: var(--tap); text-align: right; margin: -6px 0; font-variant-numeric: tabular-nums; }
+/* the same card set closer together: a dimmer without its bulb, a tile with its words beside the icon */
+.dense .tiles { gap: 8px; } .dense .tiles + .tiles { margin-top: 8px; padding-top: 8px; } .dense .dims .mark { display: none; } .dense .tile.dims .hit { min-height: 40px; padding: 8px 12px 0; grid-template-columns: minmax(0, 1fr) auto; } .dense .dims .txt { grid-column: 1; grid-row: 1; } .dense .dims .word { grid-column: 2; } .dense .dims .slide { margin-top: -6px; }
+.dense .tile:not(.dims) .hit { min-height: 48px; padding: 6px 10px; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 9px; } .dense .tile:not(.dims) .mark { grid-row: 1 / 3; } .dense .tile:not(.dims) .txt { grid-column: 2; grid-row: 1; } .dense .tile:not(.dims) .word { grid-column: 2; grid-row: 2; text-align: left; } .dense .extra small { display: none; }
+/* arranging a free page */
+.edits .slot > article { opacity: .55; pointer-events: none; overflow: hidden; }
+.edits .slot { z-index: 1; } .slot.lift { z-index: 3; } .slot.lift > article { opacity: .9; box-shadow: var(--float); }
+.cover { position: absolute; inset: 0; width: 100%; border-radius: var(--radius); outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; cursor: grab; touch-action: none; } .cover:focus-visible { outline: 2.5px solid var(--accent-ink); }
+.corner { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; touch-action: none; } .corner .ico { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--cta); color: var(--on-cta); stroke-width: 2.2; box-shadow: 0 1px 5px rgba(var(--shade), .35); }
+.corner.off { top: 0; left: 0; } .corner.size { bottom: 0; right: 0; cursor: nwse-resize; } .corner.size .ico { background: var(--accent); color: var(--on-accent); }
+.ghost { z-index: 2; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; } .ghost.bad { background: color-mix(in srgb, var(--alert) 18%, transparent); box-shadow: inset 0 0 0 2px var(--alert); }
+.start { position: relative; grid-area: 1 / 1 / -1 / -1; place-self: center; display: grid; justify-items: center; gap: 10px; text-align: center; max-width: 23em; padding: 26px 28px; background: var(--card-solid); border-radius: var(--radius); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .start .mark { width: 3.4em; height: 3.4em; } .start .pill { margin-top: 6px; }
+dialog.gallery { width: min(calc(680px * var(--s)), calc(100vw - 24px)); } .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5em), 1fr)); gap: 0 22px; } .shelf .pick { border-radius: 0; border-top: 1px solid var(--line); } .pick[aria-checked='true'] .sw { background: var(--bronze); box-shadow: none; } .pick[aria-checked='true'] .sw::after { background: var(--on-bronze); transform: translateX(1.26em); }
+dialog.widget .sheet { position: relative; } dialog.widget .x { position: absolute; top: 14px; right: 16px; margin: 0; background: var(--raised); box-shadow: var(--lift); } .solo { container-type: inline-size; } .solo > header { padding-right: calc(var(--tap) + 8px); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .solo > .coming { margin-right: calc(var(--tap) + 8px); }
+
+/* arranging */
+.paper.edit { outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; } .paper.edit > :not(.arr) { opacity: .45; pointer-events: none; } .paper.drag { opacity: .7; box-shadow: var(--float); }
+.arr { display: flex; align-items: center; gap: 2px; margin: -8px -10px 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; } .arr b { flex: 1; font-size: .92em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .arr button { width: 40px; height: var(--tap); display: grid; place-items: center; border-radius: 10px; } .arr button:disabled { opacity: .25; } .arr .grip { cursor: grab; touch-action: none; color: var(--ink-2); }
+.empty, .tray { border: 1.5px dashed var(--ink-3); border-radius: var(--radius); } .empty { min-height: 96px; display: grid; place-items: center; color: var(--ink-2); } .tray { position: relative; margin-top: var(--gap); padding: 14px var(--pad) 18px; } .tray div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* dialogs */
+dialog { border: 0; padding: 0; color: var(--ink); background: var(--card-solid); box-shadow: inset 0 0 0 1.5px var(--rim), var(--float); width: min(calc(460px * var(--s)), calc(100vw - 24px)); max-height: min(90vh, 860px); border-radius: var(--radius); overflow: auto; overscroll-behavior: contain; } dialog.zone { width: min(980px, calc(100vw - 48px)); } dialog.menu { width: min(calc(560px * var(--s)), calc(100vw - 24px)); }
+dialog::backdrop { background: rgba(58, 48, 36, .34); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } :host([kiosk]) dialog::backdrop { background: rgba(58, 48, 36, .6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+dialog[open] { animation: rise .28s cubic-bezier(.25, 1.1, .4, 1); } @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+@media (max-width: 767px) { dialog, dialog.zone, dialog.menu { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: var(--radius) var(--radius) 0 0; } .sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; } dialog.find { margin: 0 0 auto; border-radius: 0 0 var(--radius) var(--radius); } dialog.find .sheet { padding-top: calc(14px + env(safe-area-inset-top, 0px)); } .shead .legend { order: 3; flex-basis: 100%; } .shead { flex-wrap: wrap; } }
+.sheet { padding: 20px 22px; } .sheet h2 { font-size: 1.4em; } .shead > h2 { flex: 1; } .shead .legend { margin: 0; } .sheet > .tiles { margin-top: 12px; }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.2em), 1fr)); gap: 10px; } .pages button { min-height: calc(84px * var(--s)); padding: 11px 12px; border-radius: var(--radius-t); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); display: grid; align-content: space-between; gap: 8px; font-weight: 600; } .pages button[aria-current='page'] { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--accent); } .pages [aria-current='page'] .mark { background: var(--bronze); color: var(--on-bronze); }
+.cmds { margin-top: 14px; display: grid; } .cmds button { display: flex; align-items: center; gap: 13px; min-height: calc(48px * var(--s)); font-weight: 500; } .cmds button + button { border-top: 1px solid var(--line); } .cmds .ico { color: var(--ink-2); }
+.btns { display: grid; gap: 10px; margin-top: 18px; } .btns .pill { min-height: calc(50px * var(--s)); font-size: 1.05em; } .btns.stay { position: sticky; bottom: 0; margin: 14px -22px -20px; padding: 10px 22px 18px; background: var(--card-solid); }
+.field { display: flex; align-items: center; gap: 10px; background: var(--track); border-radius: 999px; padding: 0 10px 0 16px; } .field input { flex: 1; min-width: 0; height: calc(52px * var(--s)); border: 0; background: none; font-size: max(16px, 1.05em); outline: none; } .field:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 2px; } .found { margin-top: 10px; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 64px; } .opt + .opt { border-top: 1px solid var(--line); } .opt.wrap { flex-wrap: wrap; padding: 8px 0; } .opt .seg { flex: 1 1 17em; }
+dialog.choose .quiet { margin-bottom: 8px; } .sw { flex: none; margin-left: auto; width: 3.2em; height: 1.9em; border-radius: 999px; background: var(--track); box-shadow: inset 0 0 0 1.5px var(--ink-3); position: relative; } .sw::after { content: ''; position: absolute; top: .3em; left: .32em; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--ink-3); transition: transform .18s; } .toggle[aria-checked='true'] .sw { background: var(--bronze); box-shadow: none; } .toggle[aria-checked='true'] .sw::after { background: var(--on-bronze); transform: translateX(1.26em); } .toggle[aria-checked='false'] .txt b { color: var(--ink-2); }
+.pick > .ico { margin-left: auto; width: 1.7em; height: 1.7em; color: var(--ink-3); } .pick[aria-checked='true'] > .ico { fill: var(--bronze); color: var(--bronze); } .pick[aria-checked='true'] .mark { background: var(--bronze); color: var(--on-bronze); } .sheet > .link { margin-top: 8px; }
+.note { position: fixed; z-index: 20; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 22px; background: var(--cta); color: var(--on-cta); font-weight: 500; animation: rise2 .25s ease-out; } @keyframes rise2 { from { opacity: 0; transform: translate(-50%, 10px); } }
+.board.turn .paper { animation: settle .3s cubic-bezier(.2, .8, .3, 1) backwards; } @keyframes settle { from { transform: translateY(8px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+```
+
+## Appendix B: placing and shading (`grid.js`)
+
+```js
+// The free canvas: a page of 12 columns and 24 rows that always fills the screen. Placement rules only, without DOM or Lit (tests/ui/paper-grid.test.mjs).
+// A widget is {id, x, y, w, h}. In dashboard.json it is written short: ["scenes", 0, 0, 4, 6].
+
+export const COLS = 12, ROWS = 24;
+
+// ---------- sizes: [width, height, smallest width, smallest height] ----------
+const SIZE = {
+  date: [4, 6, 3, 4], prayers: [4, 12, 3, 4], favorites: [4, 12, 3, 5], attention: [4, 6, 3, 4], scenes: [4, 6, 3, 3], lights: [4, 14, 3, 7], doors: [4, 7, 3, 3], media: [4, 11, 3, 6],
+  shopping: [4, 10, 3, 6], appliances: [4, 13, 3, 7], weather: [4, 11, 3, 6], family: [4, 7, 3, 4], tonight: [4, 7, 3, 4], comfort: [4, 14, 4, 9], climate24: [8, 12, 4, 8], garage: [4, 9, 3, 6],
+  quiet: [4, 8, 3, 4], activity: [4, 14, 3, 6], energy_day: [8, 13, 5, 9], energy_week: [8, 11, 5, 8], energy_now: [4, 14, 3, 7], litter: [4, 9, 3, 6], nursery: [4, 13, 3, 7], system: [4, 13, 3, 6],
+  cam: [4, 9, 2, 5], room: [4, 10, 3, 6], floor: [4, 6, 3, 5], item: [2, 4, 2, 3],
+};
+export const sizeOf = (id) => { const [w, h, minW, minH] = SIZE[id.split(':')[0]] || [4, 8, 3, 4]; return { w, h, minW, minH }; };
+
+/** These draw several cards at once. On a canvas each floor and each camera stands alone. */
+export const GROUPS = ['climate', 'zones', 'cameras'];
+export const floorId = (t) => `floor:${t.entity.slice(t.entity.indexOf('.') + 1)}`;
+export const splitGroups = (cols, c) => cols.map((col) => col.flatMap((id) => (id === 'climate' || id === 'zones' ? c.climate.map(floorId) : id === 'cameras' ? c.cameras.map((x) => `cam:${x.id}`) : id)));
+
+// ---------- placing ----------
+const within = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+export const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+/** The same widget, no smaller than it may be and inside the page. */
+export function clampBox(b) {
+  const s = sizeOf(b.id), w = within(Math.round(b.w), s.minW, COLS), h = within(Math.round(b.h), s.minH, ROWS);
+  return { id: b.id, x: within(Math.round(b.x), 0, COLS - w), y: within(Math.round(b.y), 0, ROWS - h), w, h };
+}
+/** A saved page as it may be drawn: only known widgets, each once, inside the page and never on top of another. */
+export function readCanvas(list, may) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const b = Array.isArray(raw) ? { id: raw[0], x: raw[1], y: raw[2], w: raw[3], h: raw[4] } : raw;
+    if (typeof b?.id !== 'string' || ![b.x, b.y, b.w, b.h].every(Number.isFinite) || !may(b.id) || out.some((o) => o.id === b.id)) continue;
+    const box = clampBox(b);
+    if (!out.some((o) => overlaps(o, box))) out.push(box);
+  }
+  return out;
+}
+/** The page after a widget was dropped at `to`, or null when there is no room. Dropped on one other widget, the two change places. */
+export function place(list, id, to, swap = true) {
+  const from = list.find((b) => b.id === id), box = clampBox({ ...from, ...to, id }), rest = list.filter((b) => b.id !== id), hit = rest.filter((b) => overlaps(b, box));
+  const put = (moved) => list.map((b) => (b.id === id ? box : b.id === moved?.id ? moved : b));
+  if (!hit.length) return put();
+  if (!swap || hit.length > 1) return null;
+  const other = clampBox({ ...hit[0], x: from.x, y: from.y });
+  return overlaps(other, box) || rest.some((b) => b.id !== other.id && overlaps(b, other)) ? null : put(other);
+}
+/** Adds a widget where it fits first, reading the page column by column. It gets smaller before it is refused (null). */
+export function add(list, id) {
+  const s = sizeOf(id), sizes = [[s.w, s.h], [s.w, Math.ceil((s.h + s.minH) / 2)], [s.w, s.minH], [s.minW, s.minH]];
+  for (const [w, h] of sizes) {
+    const late = (x) => (x % w ? 2 : 0) + (x % 4 ? 1 : 0), xs = [...Array(COLS - w + 1).keys()].sort((a, b) => late(a) - late(b) || a - b);   // where columns line up first
+    for (const x of xs) for (let y = 0; y <= ROWS - h; y++) { const box = { id, x, y, w, h }; if (!list.some((b) => overlaps(b, box))) return [...list, box]; }
+  }
+  return null;
+}
+/** Columns as they stand on the screen, turned into widgets in the same places. `cols`: per column [{id, height}] in pixels. */
+export function fromColumns(cols, height, gap) {
+  const unit = (height + gap) / ROWS, n = Math.max(1, cols.length), out = [];
+  cols.forEach((col, i) => {
+    const x = Math.round((i * COLS) / n), w = Math.round(((i + 1) * COLS) / n) - x, want = col.map((c) => (c.height + gap) / unit), min = col.map((c) => sizeOf(c.id).minH), rows = want.map((v, k) => Math.max(min[k], Math.ceil(v - .1)));
+    for (let over = rows.reduce((a, b) => a + b, 0) - ROWS; over > 0; over--) {
+      const k = rows.reduce((best, r, j) => (r > min[j] && (best < 0 || r - want[j] > rows[best] - want[best]) ? j : best), -1);
+      if (k < 0) break;
+      rows[k]--;
+    }
+    let y = 0;
+    col.forEach((c, k) => { if (y + rows[k] <= ROWS) out.push({ id: c.id, x, y, w, h: rows[k] }); y += rows[k]; });
+  });
+  return out;
+}
+
+// ---------- shades ----------
+/** Light, medium or dark (0, 1, 2) for every widget, so that neighbours differ. The place decides, not the widget: read column by column, each takes the first shade its neighbours leave.
+    `boxes`: [{id, l, t, r, b}] in pixels, `near`: the widest gap that still makes two widgets neighbours. Where three shades cannot do it, the shortest shared edge keeps one shade. */
+export function shades(boxes, near) {
+  const list = [...boxes].sort((a, b) => a.l - b.l || a.t - b.t), n = list.length, pick = [];
+  const edge = (a, b) => { const x = Math.min(a.r, b.r) - Math.max(a.l, b.l), y = Math.min(a.b, b.b) - Math.max(a.t, b.t); return x > 4 && y >= -near ? x : y > 4 && x >= -near ? y : 0; };
+  const shared = list.map((a, i) => list.slice(0, i).map((b) => edge(a, b)));
+  let best = [], cost = Infinity, steps = 0;
+  const go = (i, sum) => {
+    if (sum >= cost || steps++ > 60000) return;                    // the limit keeps an odd page quick; a first answer is there after n steps
+    if (i === n) { best = pick.slice(0, n); cost = sum; return; }
+    for (let s = 0; s < 3 && cost > 0; s++) { pick[i] = s; go(i + 1, shared[i].reduce((c, e, j) => (pick[j] === s ? c + e : c), sum)); }
+  };
+  go(0, 0);
+  return Object.fromEntries(list.map((b, i) => [b.id, best[i]]));
+}
+
+// ---------- text that fits ----------
+/** Nothing is drawn smaller than this. Below it a widget turns compact, or offers the rest with Show All. */
+export const SMALLEST = .85;
+/** Text sizes to try in a box, largest first. A single button may grow more than a card full of text. */
+export function scales(size, most) {
+  const out = [];
+  for (let k = size * most; k > SMALLEST + .001; k -= .05) out.push(Math.round(k * 100) / 100);
+  return [...out, SMALLEST];
+}
+```
+
+## Appendix C: drawing, dragging and fitting (`board.js`)
+
+```js
+// The tablet's page: it always fills the screen and never scrolls. Widgets on a free canvas, moving and resizing them, and text that fits its box.
+import { html, nothing, repeat } from './lit-3.3.3.js';
+import * as G from './grid.js?v=1.5.4';
+import { icon } from './icons.js?v=1.5.4';
+
+const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
+const kind = (id) => id.split(':')[0];
+const area = (b) => `grid-area:${b.y + 1}/${b.x + 1}/span ${b.h}/span ${b.w}`;
+const WAYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+export function canvas(p, boxes, turn) {
+  const { lift } = p, edit = p.editing;
+  return html`<main class="board canvas ${turn ? 'turn' : ''} ${edit ? 'edits' : ''}" style="--cols:${G.COLS};--rows:${G.ROWS}">
+    ${edit && lift ? html`<div class="ghost ${lift.ok ? '' : 'bad'}" style=${area(lift.cell)}></div>` : nothing}
+    ${repeat(boxes, (b) => b.id, (b) => {
+      const on = edit && lift?.id === b.id, title = p.nameOf(b.id);
+      return html`<div class="slot ${on ? 'lift' : ''}" data-slot=${b.id} style="${area(b)}${on && lift.mode === 'move' ? `;transform:translate(${lift.dx}px,${lift.dy}px)` : ''}">${p.widget(b.id, b)}
+        ${edit ? html`<button class="cover" data-move=${b.id} aria-label="${title}. Drag to move. Arrow keys move it, with Shift they resize it" @pointerdown=${(e) => grab(p, e, b, 'move')} @keydown=${(e) => keys(p, e, b)}></button>
+          <button class="corner off" data-remove=${b.id} aria-label="Remove ${title}" @click=${() => p.saveCanvas(p.boxes.filter((x) => x.id !== b.id))}>${icon('close')}</button>
+          <button class="corner size" data-resize=${b.id} aria-label="Resize ${title}" @pointerdown=${(e) => grab(p, e, b, 'size')} @keydown=${(e) => keys(p, e, b)}>${icon('corner')}</button>` : nothing}</div>`;
+    })}
+    ${boxes.length ? nothing : html`<div class="start"><span class="mark">${icon('star')}</span><h2>A Blank Page</h2><p class="quiet">Add the widgets, lamps and scenes you use most, and put them where you like.</p><button class="pill strong" data-start @click=${() => { p.arrange(true); p.open({ kind: 'gallery' }); }}>${icon('plus')}Add a Widget</button></div>`}
+  </main>`;
+}
+
+/** The widget follows the finger, a frame shows where it will land. Nothing is saved before it is let go. */
+function grab(p, e, b, mode) {
+  if (e.button) return;
+  e.preventDefault();
+  e.currentTarget.focus({ preventScroll: true });
+  const board = p.renderRoot.querySelector('.board'), r = board.getBoundingClientRect(), gap = parseFloat(getComputedStyle(board).columnGap) || 0;
+  const ux = (r.width + gap) / G.COLS, uy = (r.height + gap) / G.ROWS, x0 = e.clientX, y0 = e.clientY, list = p.boxes, id = e.pointerId;
+  let next = null;
+  const move = (ev) => {
+    if (ev.pointerId !== id) return;
+    const dx = ev.clientX - x0, dy = ev.clientY - y0, cx = Math.round(dx / ux), cy = Math.round(dy / uy);
+    const cell = G.clampBox(mode === 'move' ? { ...b, x: b.x + cx, y: b.y + cy } : { ...b, w: Math.min(G.COLS - b.x, b.w + cx), h: Math.min(G.ROWS - b.y, b.h + cy) });
+    next = G.place(list, b.id, cell, mode === 'move');
+    p.lift = { id: b.id, mode, dx, dy, cell, ok: !!next };
+    p.requestUpdate();
+  };
+  const end = (ev) => {
+    if (ev.pointerId !== id) return;
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+    const moved = p.lift;
+    p.lift = null;
+    if (moved && ev.type === 'pointerup' && p.editing) { if (!next) p.say('There is no room there.'); else if (JSON.stringify(next) !== JSON.stringify(list)) p.saveCanvas(next); }
+    p.requestUpdate();
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+}
+function keys(p, e, b) {
+  const way = WAYS[e.key];
+  if (!way) return;
+  e.preventDefault();
+  const to = e.shiftKey ? { ...b, w: b.w + way[0], h: b.h + way[1] } : { ...b, x: b.x + way[0], y: b.y + way[1] };
+  if (e.shiftKey && (b.x + to.w > G.COLS || b.y + to.h > G.ROWS)) return;
+  const next = G.place(p.boxes, b.id, to, false);
+  if (next) p.saveCanvas(next); else p.say('There is no room there.');
+}
+
+/** What stands on the page now, as widgets in the same places: the start of arranging a page that still has columns. */
+export function snapshot(p) {
+  const board = p.renderRoot.querySelector('.board');
+  if (!board) return [];
+  const gap = parseFloat(getComputedStyle(board).columnGap) || 0;
+  return G.fromColumns([...board.querySelectorAll('.col')].map((col) => [...col.querySelectorAll('[data-module]')].map((a) => ({ id: a.dataset.module, height: a.getBoundingClientRect().height }))), board.clientHeight, gap);
+}
+
+/** Gives every widget its shade, on a free page and on a page of columns. While one is dragged they all keep theirs. A camera is a picture and has none. */
+export function shade(p) {
+  if (!p.fixed || p.lift) return;
+  const all = [...p.renderRoot.querySelectorAll('.board article[data-module]:not([data-module^="cam:"])')], boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left), t: p1(r.top), r: p1(r.right), b: p1(r.bottom) }; }), key = JSON.stringify(boxes);
+  if (p._shadeKey !== key) { p._shadeKey = key; p._shades = G.shades(boxes, NEAR); }
+  for (const el of all) { const s = String(p._shades[el.dataset.module]); if (el.dataset.shade !== s) el.dataset.shade = s; }
+}
+
+/** Finds the largest text that fits. On a canvas every widget has its own size; a page of columns shares one, so it reads as one page. */
+export class Fit {
+  constructor(p) { this.p = p; this.seen = new Map(); this.small = new Set(); this.over = new Set(); }
+  apply(el, k) {
+    const { size } = this.p;
+    el.style.setProperty('--k', k / size);
+    el.style.setProperty('--s', k);
+    el.style.setProperty('--tap', `${Math.round(44 * Math.max(1, k))}px`);   // smaller text keeps full-size buttons
+  }
+  run() {
+    const { p } = this, board = p.renderRoot?.querySelector('.fixed .board');
+    if (!board) return;
+    if (p.boxes ? this.canvas(board) : this.columns(board)) p.requestUpdate();
+  }
+  /** Normal text first, then the same card set closer together, then smaller text. */
+  find(el, most, fits) {
+    const { size } = this.p, sizes = G.scales(size, most), pass = (dense, list) => { el.classList.toggle('dense', dense); return list.some((k) => { this.apply(el, k); return fits(); }); };
+    return pass(false, sizes.filter((k) => k >= size * .95)) || pass(true, sizes.filter((k) => k <= size));
+  }
+  mark(set, id, on) { if (set.has(id) === on) return false; if (on) set.add(id); else set.delete(id); return true; }
+  canvas(board) {
+    let changed = false;
+    for (const slot of board.querySelectorAll('.slot')) {
+      const id = slot.dataset.slot, el = slot.firstElementChild, box = `${p1(slot.clientWidth)}x${p1(slot.clientHeight)}|${this.p.size}|${p1(this.p.renderRoot.host.clientWidth)}|${kind(id) === 'favorites' ? this.p.favorites().length : ''}`, was = this.seen.get(id), fits = () => holds(el);
+      if (was?.box !== box) {                                      // a new size: start again from the full card
+        this.seen.set(id, { box });
+        if (this.mark(this.small, id, false) | this.mark(this.over, id, false)) { changed = true; continue; }
+      }
+      const now = this.seen.get(id), count = el.getElementsByTagName('*').length;
+      if (now.el === el && now.count === count && (now.over || fits())) continue;
+      const ok = this.find(el, GROW[kind(id)] || GROW_CARD, fits);
+      if (!ok && !this.small.has(id) && this.p.hasSmall(id)) { this.small.add(id); changed = true; continue; }
+      Object.assign(now, { el, count, over: !ok });
+      changed = this.mark(this.over, id, !ok && kind(id) !== 'item') || changed;   // a single button has nothing more to show
+    }
+    return changed;
+  }
+  columns(board) {
+    const cards = [...board.querySelectorAll('.col > article')], room = board.getBoundingClientRect(), key = [board, Math.round(room.width), Math.round(room.height), this.p.size, cards.map((c) => c.dataset.module + c.getElementsByTagName('*').length)].join('|');
+    const fits = () => cards.every((c) => c.getBoundingClientRect().bottom <= room.bottom + 1);
+    if (this.board === board && this.key === key && (this.tight || fits())) return false;
+    this.board = board; this.key = key; this.tight = false;
+    board.classList.remove('tight');
+    this.tight = !this.find(board, 1, fits);
+    board.classList.toggle('tight', this.tight);
+    return cards.map((c) => this.mark(this.over, c.dataset.module, this.tight && c.scrollHeight > c.clientHeight + 2)).some(Boolean);
+  }
+  reset() { this.seen.clear(); this.small.clear(); this.over.clear(); this.key = null; }
+}
+const p1 = Math.round;
+/** Everything in the card ends above its bottom padding and inside its sides. */
+function holds(el) {
+  const end = el.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(el).paddingBottom) || 0) + .5;
+  return el.scrollWidth <= el.clientWidth + 1 && [...el.children].every((c) => c.classList.contains('rest') || c.getBoundingClientRect().bottom <= end);
+}
+```
+
+## Appendix D: icons (`icons.js`)
+
+```js
+// One hand-drawn set of 24 px line icons, so the pages keep a pen-on-paper look and need no icon font.
+import { svg, html } from './lit-3.3.3.js';
+
+const P = {
+  page: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5', bulb: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 1 3.6 10.8c-.7.6-1.1 1.2-1.1 2.2h-5c0-1-.4-1.6-1.1-2.2A6 6 0 0 1 12 3z',
+  thermo: 'M10 4.5a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0zM12 9v8', lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2', unlock: 'M6 11h12v9H6zM8.5 11V7a3.5 3.5 0 0 1 6.8-1.2M12 15v2',
+  home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6', garage: 'M4 20V9l8-5 8 5v11M7 20v-8h10v8M7 15h10M7 17.5h10', garageopen: 'M4 20V9l8-5 8 5v11M7 20v-8h10v8',
+  search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20', arrange: 'M4 5h7v7H4zM4 15.5h7V19H4zM14 5h6v4h-6zM14 12h6v7h-6z', look: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4v16M12 8l5.5-1.8M12 12h8M12 16l5.5 1.8',
+  plus: 'M12 5v14M5 12h14', corner: 'M19 9v10H9M19 19l-8-8', minus: 'M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5', close: 'M6 6l12 12M18 6L6 18', basket: 'M4 10h16l-1.8 9H5.8zM8 10l3-6M16 10l-3-6M10 13.5v2.5M14 13.5v2.5',
+  up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', grip: 'M8 7h8M8 12h8M8 17h8',
+  moon: 'M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  cloud: 'M7 18a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 18z', partly: 'M8.5 19a3.4 3.4 0 0 1-.3-6.8 4.7 4.7 0 0 1 9 1A2.9 2.9 0 0 1 17 19zM6 11.5A4 4 0 0 1 12.6 7M8.8 2.8v1.7M3.2 8.6h1.7M4.8 4.6L6 5.8M12.8 4.6l-1.1 1.2',
+  rain: 'M7 14.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2 3.4 3.4 0 0 1-.2 6.8zM8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3', snow: 'M7 14a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 14zM8 18v.01M12 17.5v.01M16 18v.01M10 21v.01M14 21v.01',
+  storm: 'M7 14a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 14M12.5 12l-2.5 4.5h4L11.5 21', fog: 'M5 8h11M8 12h11M5 16h9M17 16h2', wind: 'M4 9h10a2.5 2.5 0 1 0-2.5-2.5M4 13h14a2.5 2.5 0 1 1-2.5 2.5M4 17h7',
+  play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 6v12M15.5 6v12', speaker: 'M5 9.5h3.5L13 6v12l-4.5-3.5H5zM16 9.5a4 4 0 0 1 0 5M18.3 7a8 8 0 0 1 0 10', tv: 'M4 6h16v11H4zM9 20.5h6',
+  person: 'M12 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM5.5 20a6.5 6.5 0 0 1 13 0', leave: 'M13 4H6v16h7M10.5 12H20M16.5 8.5L20 12l-3.5 3.5', bell: 'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5L19 18.5H5zM10.5 21h3',
+  sofa: 'M5 11.5V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3.5M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2', pot: 'M5 10.5h14V17a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17zM2.5 13H5M19 13h2.5M3.5 10.5h17M9.5 7.5c0-1.2 1-1.2 1-2.5M13.5 7.5c0-1.2 1-1.2 1-2.5',
+  bed: 'M3 19V6M3 16.5h18M21 19v-4.5a3 3 0 0 0-3-3H3M6 11.5V10a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 11 10v1.5', gamepad: 'M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.6 3a2 2 0 0 1-3.6.8L15.2 15H8.8l-1.5 2.2a2 2 0 0 1-3.6-.8l-.6-3A4.5 4.5 0 0 1 7.5 8zM8.2 10v3M6.7 11.5h3M15.2 10.5v.01M17.2 12.5v.01',
+  suitcase: 'M5 8h14v11.5H5zM9 8V4.5h6V8M9 8v11.5M15 8v11.5', desk: 'M3 11h18M5 11v8.5M19 11v8.5M13 11v4.5h6M8.5 11V6.5M6 6.5L8.5 4l4 2.5z', tree: 'M12 21v-7M12 17l3-2.5M12 3a4 4 0 0 1 3.9 5A3.8 3.8 0 0 1 15.2 15.5H8.8A3.8 3.8 0 0 1 8.1 8 4 4 0 0 1 12 3z',
+  sunrise: 'M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 9V3.5M9.5 6L12 3.5 14.5 6M4.2 12l1.5 1.2M19.8 12l-1.5 1.2', sunset: 'M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 3.5V9M9.5 6.5L12 9l2.5-2.5M4.2 12l1.5 1.2M19.8 12l-1.5 1.2', stars: 'M18 15.5A7.5 7.5 0 0 1 8.5 6 7.5 7.5 0 1 0 18 15.5zM16.5 3.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM20.5 10.5v.01',
+  crib: 'M4 5v15M20 5v15M4 9.5h16M4 17h16M8 9.5V17M12 9.5V17M16 9.5V17', star: 'M12 4l2.4 5.1 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.8l5.6-.7z', chev: 'M6 14.5l6-6 6 6',
+  grid: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z', power: 'M12 3.5v8M7.2 6.5a7.5 7.5 0 1 0 9.6 0', shield: 'M12 3.5l7 2.5v5.5c0 4.300-2.900 7.400-7 9-4.100-1.600-7-4.700-7-9V6zM8.800 12l2.300 2.300 4.300-4.600', bolt: 'M13 3L5.500 13.500H11L10 21l8-11h-5.500z',
+  go: 'M9.5 6l6 6-6 6', bars: 'M4 20V9M9.300 20V4M14.700 20v-8M20 20V7', washer: 'M5 3.500h14v17H5zM12 9a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM8 6h.01M11 6h2', fridge: 'M6.500 3h11v18h-11zM6.500 10h11M9.500 6v1.500M9.500 13v3', dish: 'M5 3.500h14v17H5zM5 8h14M8 5.800h.01M9 12v5M12 12v5M15 12v5',
+  oven: 'M4.500 4h15v16h-15zM4.500 9h15M7.500 6.500h.01M10.500 6.500h.01M13.500 6.500h3M7.500 12h9v5h-9z', microwave: 'M3 6h18v12H3zM15.500 6v12M6 9h6.500v6H6zM18 9.500v.01M18 12v.01', paw: 'M12 12c-2.500 0-4.800 2.600-4.800 4.700 0 1.500 1.100 2.300 2.400 2.300 1 0 1.500-.4 2.400-.4s1.400.4 2.400.4c1.300 0 2.400-.8 2.400-2.300C16.800 14.600 14.500 12 12 12zM5.500 10v1.500M9.300 6v2M14.700 6v2M18.500 10v1.500',
+  walk: 'M13 4.500v.01M10 21l2-5.500-2.500-2.500 1-5 3 1 1.500 2.500 2.500 1M9.500 13L8 16l-2.500 2M12 15.500l2.500 2L15 21', bar: 'M3.500 5h17v14h-17zM9 5v14M5.800 8.500h.8M5.800 11.500h.8', hand: 'M8 12V6a1.500 1.500 0 0 1 3 0v5M11 11V4.500a1.500 1.500 0 0 1 3 0V11M14 11V6a1.500 1.500 0 0 1 3 0v8a6 6 0 0 1-6 6.500c-2.600 0-4-1.200-5.200-3.300L4 14a1.500 1.500 0 0 1 2.500-1.500L8 14',
+  expand: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', book: 'M12 6.5C10 5 7 4.8 4 5.2V18c3-.4 6-.2 8 1.3 2-1.5 5-1.7 8-1.3V5.2c-3-.4-6-.2-8 1.3zM12 6.5v12.8', alert: 'M12 4l9 16H3zM12 10v4.5M12 17.3v.01', camera: 'M4 8h3l1.5-2.5h7L17 8h3v11H4zM12 10.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+};
+export const icon = (name) => html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${svg`<path d=${P[name] || P.page} />`}</svg>`;
+
+const SKY = { 'clear-night': 'moon', cloudy: 'cloud', exceptional: 'alert', fog: 'fog', hail: 'snow', lightning: 'storm', 'lightning-rainy': 'storm', partlycloudy: 'partly', pouring: 'rain', rainy: 'rain', snowy: 'snow', 'snowy-rainy': 'snow', sunny: 'sun', windy: 'wind', 'windy-variant': 'wind' };
+const WORD = { 'clear-night': 'Clear', partlycloudy: 'Partly Cloudy', 'lightning-rainy': 'Thunderstorm', lightning: 'Lightning', pouring: 'Heavy Rain', rainy: 'Rain', snowy: 'Snow', 'snowy-rainy': 'Sleet', 'windy-variant': 'Windy', exceptional: 'Unusual' };
+export const skyIcon = (s) => SKY[s] || 'cloud';
+export const skyWord = (s) => WORD[s] || (s ? s[0].toUpperCase() + s.slice(1) : '');
+```

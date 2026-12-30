@@ -2,12 +2,13 @@
 name: paper-ui
 on:
   push:
-    paths: ["www/habib/paper/**", "dashboards/paper/**", "tests/ui/paper*", "tests/ui/paper/**", ".github/workflows/paper-ui.yml"]
+    paths: ["www/habib/paper/**", "dashboards/paper/**", "tests/ui/paper*", "tests/ui/paper/**", ".github/workflows/paper-ui.yml", "docs/paper-dashboard.md", "tools/paper_design_appendix.py"]
 jobs:
   webkit:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tools/paper_design_appendix.py --check
       - uses: actions/setup-node@v4
         with:
           node-version: "24"

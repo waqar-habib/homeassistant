@@ -1,3 +1,13 @@
+# UPDATE (2026-12-29 20:46 CST, Pi 5): Paper 1.5.4 is the design standard
+
+**Done (D179):** owner accepted 1.5.4 on the tablet. Design standard written: `docs/paper-dashboard.md` section 15 and appendices, `docs/design/paper/` (the tablet's arrangement and reference pictures). I167 closed, D177 task 1 accepted. Note `docs/sessions/2026-12-29-paper-design-standard.md`.
+**Pi 5:** no restart, no change to the running dashboard. **networkpi:** not touched.
+**Next step (resume point):**
+1. Tasks 2 to 5 of the 1.5.3 request (owner describes them).
+2. I168 Cloudflare tunnel check, read only first; any change needs GREEN LIGHT.
+3. Open: Lights design A, B or C (D176, ask if still wanted); I166 (shopping sync); Kiosk Satellite base URL back to the home address; optional: copy the tablet's Favorites and Climate places into `dashboard.json`.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-29 17:40 CST, Pi 5): Paper 1.5.4 live, waiting for the owner's review
 
 **Done:** each widget on the kitchen tablet has one of three alternating shades, the page behind is one background (D178, owner GREEN LIGHT on a mockup). Rule tests 55/55, browser checks 142 with no findings in Chromium and WebKit (CI), live suite 21/21, all seven pages seen on the tablet. Note `docs/sessions/2026-12-29-paper-1.5.4.md`.

@@ -2,7 +2,11 @@
 
 **Done:** each widget on the kitchen tablet has one of three alternating shades, the page behind is one background (D178, owner GREEN LIGHT on a mockup). Rule tests 55/55, browser checks 142 with no findings in Chromium and WebKit (CI), live suite 21/21, all seven pages seen on the tablet. Note `docs/sessions/2026-12-29-paper-1.5.4.md`.
 **Pi 5:** no restart. Resource at `?v=1.5.4`, `paper-home` saved. **networkpi:** not touched.
-**Next step (resume point):** owner reviews 1.5.4 and decides on the small fix 1.5.5 (I167: cameras without a shade on the tablet's saved Security page), then gives tasks 2 to 5. Also open: Lights design A, B or C (D176); I166 (shopping sync); Kiosk Satellite base URL back to the home address.
+**Next step (resume point):**
+1. Owner reviews 1.5.4 on the tablet and decides on the small fix 1.5.5 (I167) or puts back the original Security page.
+2. **Tasks 2 to 5** of the 1.5.3 request are not described yet. Owner sends them; Claude designs, builds, tests the UI only, and deploys to `main` for review (owner's words, 2026-12-29: "All other items 2-5, pending completion of Task 1 (tablet)"). Task 1 is accepted by the owner's review step above.
+3. **Cloudflare tunnel check (I168, new):** Home Assistant crashes or will not load on launch on some browsers and devices, and the external access set up may be messed up. Read-only checks first; any change to the tunnel, DNS or Access waits for GREEN LIGHT (Tier 3).
+4. Also open: Lights design A, B or C (D176, planned as 1.6.0); I166 (shopping sync); Kiosk Satellite base URL back to the home address.
 **Rollback:** tag `paper-v1.5.3`, steps in `docs/paper-dashboard.md` section 12.
 **Blockers:** none. Manual backup: permission classifier (I165).
 

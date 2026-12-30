@@ -356,7 +356,7 @@ class HabibPaper extends LitElement {
     this._chrome(this.isConnected);
     if (this.isConnected) {
       this.fit.run(); shade(this);
-      for (const card of this.renderRoot.querySelectorAll('.board article')) if (!this._known.has(card)) { this._known.add(card); this._grown.observe(card); }
+      for (const card of this.renderRoot.querySelectorAll('.board article')) if (!this._known.has(card)) { this._known.add(card); this._grown.observe(card, { box: 'border-box' }); }
       const tabs = this.renderRoot.querySelector('.dock .tabs'), here = tabs?.querySelector('[aria-current=page]');
       if (here && this._at !== this.page) { this._at = this.page; tabs.scrollLeft = here.offsetLeft - (tabs.clientWidth - here.offsetWidth) / 2; }
     }

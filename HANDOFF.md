@@ -1,3 +1,15 @@
+# UPDATE (2026-12-30 05:30 CST, Pi 5): Paper 1.8.0 live, HomeDeck checks removed
+
+**Done (D185 to D187):** State of the House, new Lights page, appliances with pictures and controls, dock words, half-width date; Safari measuring fault fixed (I182). HomeDeck's check, notices and tests removed. Note `docs/sessions/2026-12-30-paper-1.8.0.md`.
+**Pi 5:** no restart. Resource at `?v=1.8.0`, `paper-home` saved, live suite 22/22. **networkpi:** not touched.
+**Next step (resume point):**
+1. Owner reviews 1.8.0 on real devices and tries the appliance controls (tested with made-up data only).
+2. I168: owner allows `ha.thehabibfam.cc` in the My Spectrum app; then Claude checks from the Pi.
+3. I179: new Cloudflare tunnel token, needs GREEN LIGHT. I181: fridge filters at 15%.
+4. Wrap up 1.x. Paper 2.0.0 (M31) and Habib Home features (M32) are recorded; **no research before that.**
+**Rollback:** tag `paper-v1.7.2`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-30 00:58 CST, Pi 5): Paper 1.7.2 live, 1.8.0 designs ready, Cloudflare cause found
 
 **Done (D184):** all defects of the 1.7.1 test, widget groups and separators. Rule tests 65/65, browser suite clean, live suite 22/22; not looked at on a real screen (night). Note `docs/sessions/2026-12-30-paper-1.7.2.md`.

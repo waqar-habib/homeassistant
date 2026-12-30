@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.7.0)
+# Paper dashboard, end to end (`/paper-home`, version 1.7.1)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -34,9 +34,10 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 | House | Shopping, litter box, appliances, listening, tonight, family, technical facts |
 
 - **Header:** title and time, the same four short facts on every page (a tap opens their page), Menu. It stays on top while scrolling.
-- **Floating dock** (1.5): every page that is switched on, one tap away, and a + button (Find, or add to shopping). Along the bottom on a phone; down the right edge on the tablet and computers, with the clock, Arrange and Display. Not shown to someone with one page (guests).
-- **Menu:** pages, Find (also adds to shopping), Arrange, Show or hide pages, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
-- **Menu, Show or hide pages** has a switch per page. Home always shows. A hidden page is gone from the menu, Find and every link; its cards keep their order and can still be added to other pages.
+- **Floating dock** (1.5): up to seven pages, one tap away, and a + button (Find, or add to shopping). Along the bottom on a phone; down the right edge on the tablet and computers, with the clock, Arrange and Display. Not shown to someone with one page (guests).
+- **Menu:** pages, Find (also adds to shopping), Arrange, Dock and Pages, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
+- **The dock can be rearranged** (1.7.1): hold an icon for a moment and drag it (a mouse just drags), or use Menu, Dock and Pages, with arrows and a switch per page. **The first icon is the page that opens**, and the one the kitchen tablet goes back to: Favorites, until someone changes it. The dock keeps its size and its seven places; further pages are in the Menu.
+- **Menu, Dock and Pages** also switches pages on and off; one switched on joins at the end. Home always shows. A hidden page is gone from the menu, Find and every link; its cards keep their order and can still be added to other pages.
 - **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
 - **On a phone, Prayer Times, Favorites, Scenes and Doors start folded** (1.5, Favorites since 1.5.1); on the tablet and computers they start open. Opening or folding one is remembered on that device.
   - Folded Prayer Times is the next-prayer panel alone; a tap opens the card.
@@ -44,7 +45,7 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
   - Folded Scenes and Doors keep one round button per scene, lock and garage. **Tap twice** (any speed, within 4 seconds).
 - **Labels are in title case** (1.5): names, headings, buttons and states. Sentences (messages and hints) stay sentences. New names in `dashboard.json` must be written that way; a test checks it.
 - **A long press** on a lamp opens Home Assistant's own details (colour, history).
-- **The kitchen tablet** goes back to Home after 2 minutes and shows the doorbell by itself.
+- **The kitchen tablet** goes back to the first page of its dock after 2 minutes and shows the doorbell by itself.
 
 ### Pages that fill the screen
 
@@ -70,6 +71,7 @@ Lovelace dashboard "paper-home" (storage mode)          resource: /local/habib/p
        ├ data.js            history and statistics: loading and parsing
        ├ grid.js            free pages: placing widgets, choosing shades, scale of larger screens, without DOM
        ├ board.js           free pages: drawing, dragging, text that fits; shades on every page
+       ├ dock.js            the dock: its seven pages, dragging them to another place
        ├ kit.js             shared parts: head, tile, slider, segments, hold button
        ├ modal-shell.js     dialogs: menu, find, display, favorites, doorbell, floor chart
        ├ charts.js          <paper-chart> (drag to read) and sparklines
@@ -109,6 +111,7 @@ The only file with names and entity IDs. It is the complete Lovelace config: `vi
 | `never_show` | blocked for everyone, whatever else says (804 door) |
 | `isolated` | Nursery devices: always two taps, never inside a group or scene |
 | `hidden_pages` | page ids hidden until a person switches them on; now `["energy"]`. Home cannot be hidden |
+| `dock` | the house's order of the pages; the first one opens (1.7.1). A person's own order goes before it |
 | `personas` | per kind of person: `users`, `pages`, `favorites`, `hide`, `only`, `hide_entities`, `max_live` |
 | `rooms` | `group`, `lights`, `extras`, `icon`, `short` (optional, on a room, lamp or extra: the name under a folded favorite, at most two words of 8 letters); `nursery: true` or `outdoor: true` where it applies |
 | `climate`, `climate_limits`, `outdoor_temp` | floors, allowed range, outside sensor |
@@ -170,7 +173,7 @@ Two taps faster than 0.35 seconds count as one, except on the folded cards' butt
 
 | What | Where | Belongs to |
 |---|---|---|
-| Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
+| Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`, `dock`) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
 | Free pages | the same user data, `boards`, per screen kind and page, since 1.7 on the finer grid. `canvas` holds pages saved up to 1.6; they are read and doubled until the page is saved again | the login |
 | Folded and opened cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
 | Last picture of a camera without stills | browser storage `habib-paper-frame:<camera>` | this device, never sent |
@@ -226,7 +229,7 @@ While Paper is on screen it switches on Home Assistant's own kiosk mode (hides t
 | Goal | Do |
 |---|---|
 | Move, resize, add or remove a widget for yourself, on any device | Menu, Arrange This Page |
-| Show or hide a page for yourself | Menu, Show or hide pages |
+| Show, hide or reorder pages for yourself, choose the page that opens | Menu, Dock and Pages, or drag in the dock |
 | Show Energy for everyone again | remove `"energy"` from `hidden_pages`, deploy (section 12) |
 | Change favorites | Edit on the Favorites card |
 | New lamp, room, meter, event | edit `dashboard.json`, deploy (section 12) |
@@ -260,6 +263,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.7.0** (tag `paper-v1.7.0`): as for 1.6.0 below, with that tag and `?v=1.7.0`. Saved dock orders are ignored, not deleted.
 
 **Rollback to 1.6.0** (tag `paper-v1.6.0`): `git checkout paper-v1.6.0 -- www/habib/paper dashboards/paper docs/design/paper tests/ui tests/ha/suites/paper.yaml`, set the resource to `?v=1.6.0`, save that `dashboard.json` to `paper-home`, reload the devices and commit. Pages arranged before 1.7 come back as they were; ones arranged since are ignored, not deleted.
 
@@ -336,7 +341,7 @@ If two disagree: the appendices win over the prose, and `tablet-standard.json` w
 | Look | light (`Paper`), not following the device; Solid Cards off (the dock is solid on the kiosk anyway) |
 | Home Assistant | sidebar and top bar hidden |
 | Person | Home Assistant user `820 Kiosk`, persona `kiosk`: `fixed: true`, one set of pills on every page, `max_live` 1 |
-| Pages, in dock order | Home, Favorites, Climate, Lights, Security, Outside, House (Energy exists and is hidden) |
+| Pages, in dock order | Favorites, Home (Home first until 1.7.1), Climate, Lights, Security, Outside, House (Energy exists and is hidden) |
 
 Principles: the page never scrolls; header, pills, Menu and dock stand in the same place on every page; one background; each widget is one card in one of three shades; bronze means on; a word always stands next to a color; text never goes under 85%.
 
@@ -596,7 +601,7 @@ Default and smallest sizes (w x h) on a wide page: date 8x12 / 6x8; prayers 8x24
 
 ### 15.10 Over the page
 
-Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius 22, `--card-solid`, at most 90% high; behind it `rgba(58,48,36,.6)` with no blur on the tablet. Menu: a grid of page buttons, then Find, Arrange This Page, Show or Hide Pages, Paper and Display, the Home Assistant bar. The doorbell opens "Someone Is at the Door" with live video and the outdoor lamps for 60 s. After 2 minutes without a touch the tablet goes back to Home.
+Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius 22, `--card-solid`, at most 90% high; behind it `rgba(58,48,36,.6)` with no blur on the tablet. Menu: a grid of page buttons, then Find, Arrange This Page, Dock and Pages, Paper and Display, the Home Assistant bar. The doorbell opens "Someone Is at the Door" with live video and the outdoor lamps for 60 s. After 2 minutes without a touch the tablet goes back to the first page of its dock (Favorites). An icon held in the dock follows the finger after .35 s on a white, floating circle; the others move over by one place.
 
 ### 15.11 Build it again
 
@@ -858,6 +863,8 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 /* More pages than fit: the tabs slide sideways, they never get too small to hit. */
 .dock .tabs { flex: 1; min-width: 0; max-width: 520px; grid-auto-flow: column; grid-auto-columns: minmax(40px, 1fr); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .dock .tabs::-webkit-scrollbar { display: none; }
 .dock .tabs button { min-height: calc(50px * var(--r)); }
+/* an icon that is held follows the finger, the others make way */
+.tabs button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .sorting button { transition: transform .18s; } .sorting button.held { transition: none; position: relative; z-index: 1; background: var(--raised); color: var(--accent-ink); box-shadow: var(--float); } .dock .sorting { overflow: visible; }
 @media (max-width: 359px) { .dock .tabs span { display: none; } .dock { left: 8px; right: 8px; gap: 6px; } .dock .add { width: 48px; height: 48px; } }
 .rail { top: var(--top, 0px); bottom: env(safe-area-inset-bottom, 0px); right: calc(6px * var(--u) + env(safe-area-inset-right, 0px)); width: calc(70px * var(--r)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--u)); }
 .rail .clock { font: 500 calc(22px * var(--r))/1 var(--serif); text-align: center; font-variant-numeric: lining-nums tabular-nums; } .rail .clock small { display: block; margin-top: 3px; font: 600 calc(11px * var(--r))/1 var(--sans); }
@@ -938,7 +945,7 @@ dialog[open] { animation: rise .28s cubic-bezier(.25, 1.1, .4, 1); } @keyframes 
 .btns { display: grid; gap: 10px; margin-top: 18px; } .btns .pill { min-height: calc(50px * var(--s)); font-size: 1.05em; } .btns.stay { position: sticky; bottom: 0; margin: 14px -22px -20px; padding: 10px 22px 18px; background: var(--card-solid); }
 .field { display: flex; align-items: center; gap: 10px; background: var(--track); border-radius: 999px; padding: 0 10px 0 16px; } .field input { flex: 1; min-width: 0; height: calc(52px * var(--s)); border: 0; background: none; font-size: max(16px, 1.05em); outline: none; } .field:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 2px; } .found { margin-top: 10px; }
 .opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 64px; } .opt + .opt { border-top: 1px solid var(--line); } .opt.wrap { flex-wrap: wrap; padding: 8px 0; } .opt .seg { flex: 1 1 17em; }
-dialog.choose .quiet { margin-bottom: 8px; } .sw { flex: none; margin-left: auto; width: 3.2em; height: 1.9em; border-radius: 999px; background: var(--track); box-shadow: inset 0 0 0 1.5px var(--ink-3); position: relative; } .sw::after { content: ''; position: absolute; top: .3em; left: .32em; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--ink-3); transition: transform .18s; } .toggle[aria-checked='true'] .sw { background: var(--bronze); box-shadow: none; } .toggle[aria-checked='true'] .sw::after { background: var(--on-bronze); transform: translateX(1.26em); } .toggle[aria-checked='false'] .txt b { color: var(--ink-2); }
+dialog.choose .quiet { margin-bottom: 8px; } .sw { flex: none; margin-left: auto; width: 3.2em; height: 1.9em; border-radius: 999px; background: var(--track); box-shadow: inset 0 0 0 1.5px var(--ink-3); position: relative; } .sw::after { content: ''; position: absolute; top: .3em; left: .32em; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--ink-3); transition: transform .18s; } .row > .toggle { flex: none; min-width: 60px; min-height: 44px; display: grid; align-items: center; } .row > .toggle:disabled { opacity: .45; } .row > .round:disabled { opacity: .25; } .toggle[aria-checked='true'] .sw { background: var(--bronze); box-shadow: none; } .toggle[aria-checked='true'] .sw::after { background: var(--on-bronze); transform: translateX(1.26em); } .toggle[aria-checked='false'] .txt b { color: var(--ink-2); }
 .pick > .ico { margin-left: auto; width: 1.7em; height: 1.7em; color: var(--ink-3); } .pick[aria-checked='true'] > .ico { fill: var(--bronze); color: var(--bronze); } .pick[aria-checked='true'] .mark { background: var(--bronze); color: var(--on-bronze); } .sheet > .link { margin-top: 8px; }
 .note { position: fixed; z-index: 20; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 22px; background: var(--cta); color: var(--on-cta); font-weight: 500; animation: rise2 .25s ease-out; } @keyframes rise2 { from { opacity: 0; transform: translate(-50%, 10px); } }
 .board.turn .paper { animation: settle .3s cubic-bezier(.2, .8, .3, 1) backwards; } @keyframes settle { from { transform: translateY(8px); opacity: 0; } }
@@ -1111,8 +1118,8 @@ export function scales(size, most) {
 ```js
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.7.0';
-import { icon } from './icons.js?v=1.7.0';
+import * as G from './grid.js?v=1.7.1';
+import { icon } from './icons.js?v=1.7.1';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls

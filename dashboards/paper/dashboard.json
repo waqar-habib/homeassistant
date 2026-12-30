@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.7.0",
+          "version": "1.7.1",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -23,6 +23,7 @@
             "media_player.nursery_hatch_media_player"
           ],
           "hidden_pages": ["energy"],
+          "dock": ["favorites", "today", "climate", "rooms", "security", "outside", "house", "energy"],
           "personas": {
             "admin": {
               "users": ["Waqar Habib", "Macbook"],

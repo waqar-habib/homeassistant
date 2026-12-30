@@ -1,10 +1,10 @@
 // Everything that opens over the page: a centred card with a blurred page behind it, or a bottom sheet on phones.
 import { html, nothing, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.0';
-import { icon } from './icons.js?v=1.7.0';
-import { chart, line, tile, seg, waiting } from './kit.js?v=1.7.0';
-import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.7.0';
-import { shot } from './cards/security.js?v=1.7.0';
+import * as K from './core.js?v=1.7.1';
+import { icon } from './icons.js?v=1.7.1';
+import { chart, line, tile, seg, waiting } from './kit.js?v=1.7.1';
+import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.7.1';
+import { shot } from './cards/security.js?v=1.7.1';
 
 const closer = (p) => html`<button class="round x" aria-label="Close" @click=${() => p.close()}>${icon('close')}</button>`;
 const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget };
@@ -18,7 +18,7 @@ function menu(p) {
   return html`<div class="shead"><h2>Menu</h2>${closer(p)}</div><nav class="pages" aria-label="Pages">${p.pages.map((g) => html`<button data-page=${g.id} aria-current=${g.id === p.page ? 'page' : 'false'} @click=${act(() => p.go(g.id))}><span class="mark">${icon(g.icon)}</span>${g.title}</button>`)}</nav>
     <div class="cmds"><button data-tool="find" @click=${() => p.open({ kind: 'find' })}>${icon('search')}${p.canShop ? 'Find a Light, or Add to Shopping' : 'Find a Light'}</button>
       <button data-tool="arrange" @click=${act(() => p.arrange(true))}>${icon('arrange')}Arrange This Page</button>
-      ${p.allPages.length > 1 ? html`<button data-tool="pages" @click=${() => p.open({ kind: 'choose' })}>${icon('book')}Show or Hide Pages</button>` : nothing}
+      ${p.allPages.length > 1 ? html`<button data-tool="pages" @click=${() => p.open({ kind: 'choose' })}>${icon('book')}Dock and Pages</button>` : nothing}
       <button data-tool="look" @click=${() => p.open({ kind: 'look' })}>${icon('look')}Paper and Display</button>
       <button data-tool="habar" aria-pressed=${!!p.prefs.bar} @click=${act(() => p.setPref({ bar: !p.prefs.bar }))}>${icon('bar')}${p.prefs.bar ? 'Hide' : 'Show'} the Home Assistant Bar</button></div>`;
 }
@@ -62,11 +62,14 @@ function gallery(p) {
 }
 function widget(p, { id }) { return html`<h2 class="sr">${p.nameOf(id)}</h2><div class="solo">${p.whole(id)}</div>${closer(p)}`; }
 function choose(p) {
-  const [first, ...rest] = p.allPages, on = (g) => p.pages.some((x) => x.id === g.id);
-  const row = (g, text, sw) => html`<span class="mark">${icon(g.icon)}</span><span class="txt"><b>${g.title}</b><small>${text}</small></span>${sw}`;
-  return html`<div class="shead"><h2>Show or Hide Pages</h2>${closer(p)}</div><p class="quiet">${p.who === 'kiosk' ? 'For this tablet.' : 'For you, on all your devices.'} A hidden page keeps its cards.</p>
-    <div class="row"><div class="hit">${row(first, 'Always Shown', nothing)}</div></div>
-    ${rest.map((g) => html`<div class="row"><button class="hit toggle" role="switch" aria-checked=${on(g)} data-show=${g.id} @click=${() => p.showPage(g.id, !on(g))}>${row(g, on(g) ? 'Shown' : 'Hidden', html`<i class="sw"></i>`)}</button></div>`)}
+  const home = p.allPages[0].id, off = p.allPages.filter((g) => !p.pages.some((x) => x.id === g.id)), n = p.pages.length;
+  const row = (g, i) => { const on = i >= 0, text = !on ? 'Hidden' : i === 0 ? 'Opens First' : i < K.DOCK ? 'In the Dock' : 'In the Menu Only';
+    return html`<div class="row" data-row=${g.id}><div class="hit"><span class="mark">${icon(g.icon)}</span><span class="txt"><b>${g.title}</b><small>${text}</small></span></div>
+      ${on ? html`<button class="round" data-up=${g.id} aria-label="Move ${g.title} up" ?disabled=${i === 0} @click=${() => p.movePage(g.id, i - 1)}>${icon('up')}</button><button class="round" data-down=${g.id} aria-label="Move ${g.title} down" ?disabled=${i === n - 1} @click=${() => p.movePage(g.id, i + 1)}>${icon('down')}</button>` : nothing}
+      <button class="toggle" role="switch" aria-checked=${on} aria-label="Show ${g.title}" data-show=${g.id} ?disabled=${g.id === home} @click=${() => p.showPage(g.id, !on)}><i class="sw"></i></button></div>`; };
+  return html`<div class="shead"><h2>Dock and Pages</h2>${closer(p)}</div><p class="quiet">${p.who === 'kiosk' ? 'For this tablet.' : 'For you, on all your devices.'} The first page is the one that opens. The dock holds ${K.DOCK}; you can also hold an icon there and drag it.</p>
+    ${p.pages.map(row)}${off.map((g) => row(g, -1))}
+    ${p._places ? html`<button class="link" data-dockreset @click=${() => p.movePage(null)}>Put Back the Original Order</button>` : nothing}
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
 function bell(p) {

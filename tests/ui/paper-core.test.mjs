@@ -131,6 +131,12 @@ test('the Nursery can be reached: a Rooms card for everyone in the house, and a 
     assert.ok(favorites.some((e) => NURSERY.lights.some((l) => l.entity === e)), p);
   }
 });
+test('the dock: Favorites first for everyone, own order kept, new pages at the end', () => {
+  for (const p of ['admin', 'family', 'kiosk']) assert.deepEqual(K.orderPages(K.visiblePages(cfg, p), cfg.dock).map((g) => g.id), ['favorites', 'today', 'climate', 'rooms', 'security', 'outside', 'house'], p);
+  const g = ['a', 'b', 'c'].map((id) => ({ id })), ids = (...x) => K.orderPages(g, ...x).map((y) => y.id).join('');
+  assert.equal(ids(['c', 'a']), 'cab'); assert.equal(ids(['c', 'a'], ['b', 'gone']), 'bac'); assert.equal(ids(undefined, 'broken'), 'abc');
+  const bad = structuredClone(cfg); bad.dock.push('ghost'); assert.deepEqual(K.problemsIn(bad), ['"ghost" in dock is not a page']);
+});
 test('pages: Energy is hidden by default, each person can change it, Home always shows', () => {
   for (const p of ['admin', 'family', 'kiosk']) {
     const ids = (chosen) => K.visiblePages(cfg, p, chosen).map((g) => g.id), all = cfg.personas[p].pages.map((g) => g.id);

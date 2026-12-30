@@ -122,12 +122,16 @@ class HabibPaper extends LitElement {
     window.addEventListener('scroll', this._scroll = () => this.toggleAttribute('scrolled', window.scrollY > 4), { passive: true });
     this.addEventListener('pointerdown', this._busy = () => this._idle());
     this._idle();
-    document.fonts?.ready.then(() => { this.fit.reset(); this.requestUpdate(); });
+    // Until our fonts are in use the words are wider than they will be. Safari's font events come too early, so a hidden word is watched instead: when its width changes, everything is measured again.
+    this._probe ??= Object.assign(document.createElement('span'), { className: 'probe', innerHTML: 'Wednesday<i>30</i>', ariaHidden: 'true' });
+    this.renderRoot?.append(this._probe);
+    this._swap = new ResizeObserver(() => { this.fit.reset(); this.requestUpdate(); });
+    this._swap.observe(this._probe);
     if (this._hass) this._subscribe(true);
   }
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._ro.disconnect(); this._grown.disconnect();
+    this._ro.disconnect(); this._grown.disconnect(); this._swap.disconnect();
     clearTimeout(this._timer); clearTimeout(this._idleTimer); clearTimeout(this._bell);
     document.removeEventListener('visibilitychange', this._wake);
     window.removeEventListener('keydown', this._keys);

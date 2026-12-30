@@ -185,6 +185,7 @@
 | I179 | 2026-12-30 | The Cloudflare tunnel token was printed into a Claude session transcript (not into the repo). The same session showed the tablet's Bluetooth proxy key; that feature is off | Whoever reads the transcript could run a connector for the tunnel | Open, **task list (owner, 2026-12-30).** New token in Cloudflare, stored in `secrets.yaml`, add-on restarted; Tier 3, needs GREEN LIGHT |
 | I180 | 2026-12-30 | The Today widget wraps badly at half the width of an iPhone: "Partly / Cloudy", "65° / / 40°" on two lines, empty space below (owner, screenshot, 1.7.2) | Hard to read | **Closed 2026-12-30, Paper 1.8.0:** its own drawing for that width |
 | I181 | 2026-12-30 | Both fridge filters (water and air) read 15% | Paper shows 1 Issue until they are replaced | Open. Owner orders and replaces them, then resets them on the fridge |
+| I182 | 2026-12-30 | Safari and the iPhone app measured widgets with a stand-in font and never again, so a widget could stay too small or show a needless Show All (found by the WebKit tests; Safari's font events come too early) | Tight widgets looked wrong until resized or reopened | **Closed 2026-12-30, Paper 1.8.0:** a hidden word is watched, and everything is measured again when its width changes |
 
 ### v2.0 status update (2026-12-22, plan Task 11)
 

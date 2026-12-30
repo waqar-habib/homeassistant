@@ -63,8 +63,8 @@ test('guest view holds no doors, scenes, climate, Nursery, family or shopping', 
 });
 test('layouts: every default uses only real, allowed modules, once', () => {
   for (const p of who) for (const page of cfg.personas[p].pages) for (const [size, cols] of Object.entries(page.layout)) {
-    const flat = cols.flat();
-    assert.deepEqual(flat.filter((id) => !K.allowedModules(cfg, p).includes(id)), [], `${p} ${page.id} ${size}`);
+    const flat = cols.flat(), may = [...K.allowedModules(cfg, p), ...K.itemIds(K.favoriteOptions(K.viewConfig(cfg, p), policy(p).writable))];
+    assert.deepEqual(flat.filter((id) => !may.includes(id)), [], `${p} ${page.id} ${size}`);
     assert.equal(new Set(flat).size, flat.length);
   }
 });
@@ -213,6 +213,8 @@ test('thermostat targets by mode', () => {
 test('a wrong layout is refused by name', () => {
   const bad = structuredClone(cfg); bad.personas.kiosk.pages[0].layout.wide[0].push('ghost');
   assert.deepEqual(K.problemsIn(bad), ['kiosk, today: there is no card "ghost"']);
+  bad.personas.kiosk.pages[0].layout.wide[0].splice(-1, 1, 'item:lock.living_room_front_door');
+  assert.deepEqual(K.problemsIn(bad), ['kiosk, today: there is no card "item:lock.living_room_front_door"'], 'a lock is never a single button');
 });
 test('every page has a phone, a tablet and a wide layout with the same cards for phone and tablet users to find', () => {
   for (const p of who) for (const g of cfg.personas[p].pages) { assert.deepEqual(Object.keys(g.layout), ['phone', 'tablet', 'wide'], `${p} ${g.id}`); assert.equal(g.layout.phone.length, 1); assert.ok(g.title && read('www/habib/paper/icons.js').includes(`${g.icon}: '`), g.icon); }

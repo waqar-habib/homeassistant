@@ -1,8 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.5.4';
-import * as G from './grid.js?v=1.5.4';
+export const VERSION = '1.6.0';
+import * as G from './grid.js?v=1.6.0';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -215,6 +215,8 @@ export function favoriteOptions(c, writable) {
   groups.push({ title: 'Scenes', items: c.scenes.map((s) => ({ ...s, note: 'Scene' })) });
   return groups.map((g) => ({ ...g, items: g.items.filter((x) => writable.has(x.entity)) })).filter((g) => g.items.length);
 }
+/** Every single button there is, as card ids. */
+export const itemIds = (groups) => groups.flatMap((g) => g.items.map((x) => `item:${x.entity}`));
 export function pickFavorites(saved, standard, groups) {
   const all = new Map(groups.flatMap((g) => g.items).map((x) => [x.entity, x]));
   return uniq(Array.isArray(saved) ? saved : standard || []).map((id) => all.get(id)).filter(Boolean);
@@ -326,7 +328,7 @@ export function problemsIn(c) {
   if (!c.personas.guest?.only) out.push('the guest view must list its modules in "only"');
   for (const d of c.doors) if (d.safety && !SAFETY.includes(d.safety)) out.push(`"${d.safety}" is not a safety setting`);
   for (const id of c.hidden_pages || []) if (!Object.values(c.personas).some((p) => (p.pages || []).slice(1).some((g) => g.id === id))) out.push(`"${id}" in hidden_pages is not a page that can be hidden`);
-  const known = new Set(allModules(c));
+  const known = new Set([...allModules(c), ...itemIds(favoriteOptions(c, { has: () => true }))]);
   for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) for (const cols of Object.values(page.layout)) for (const id of cols.flat()) if (!known.has(id)) out.push(`${who}, ${page.id}: there is no card "${id}"`);
   // A free page: every widget exists, lies inside the page and covers no other.
   for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) {

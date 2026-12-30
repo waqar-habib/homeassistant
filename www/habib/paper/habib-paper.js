@@ -2,21 +2,21 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.5.4';
-import { styles } from './styles.js?v=1.5.4';
-import { icon } from './icons.js?v=1.5.4';
-import { folded, deg, countOn } from './kit.js?v=1.5.4';
-import { modal } from './modal-shell.js?v=1.5.4';
-import { canvas, snapshot, shade, Fit } from './board.js?v=1.5.4';
-import * as G from './grid.js?v=1.5.4';
-import { toKwh, sum } from './data.js?v=1.5.4';
-import overview from './cards/overview.js?v=1.5.4';
-import rooms from './cards/rooms.js?v=1.5.4';
-import climate from './cards/climate.js?v=1.5.4';
-import energy from './cards/energy.js?v=1.5.4';
-import security, { Cameras } from './cards/security.js?v=1.5.4';
-import outside from './cards/outside.js?v=1.5.4';
-import house from './cards/house.js?v=1.5.4';
+import * as K from './core.js?v=1.6.0';
+import { styles } from './styles.js?v=1.6.0';
+import { icon } from './icons.js?v=1.6.0';
+import { folded, deg, countOn } from './kit.js?v=1.6.0';
+import { modal } from './modal-shell.js?v=1.6.0';
+import { canvas, snapshot, shade, Fit } from './board.js?v=1.6.0';
+import * as G from './grid.js?v=1.6.0';
+import { toKwh, sum } from './data.js?v=1.6.0';
+import overview from './cards/overview.js?v=1.6.0';
+import rooms from './cards/rooms.js?v=1.6.0';
+import climate from './cards/climate.js?v=1.6.0';
+import energy from './cards/energy.js?v=1.6.0';
+import security, { Cameras } from './cards/security.js?v=1.6.0';
+import outside from './cards/outside.js?v=1.6.0';
+import house from './cards/house.js?v=1.6.0';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
@@ -108,6 +108,7 @@ class HabibPaper extends LitElement {
     document.addEventListener('visibilitychange', this._wake);
     this._keys = (e) => { if (!this.sheet && e.key === 'k' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.open({ kind: 'find' }); } };
     window.addEventListener('keydown', this._keys);
+    window.addEventListener('resize', this._resize = () => this._measure());   // a window that only gets lower
     window.addEventListener('scroll', this._scroll = () => this.toggleAttribute('scrolled', window.scrollY > 4), { passive: true });
     this.addEventListener('pointerdown', this._busy = () => this._idle());
     this._idle();
@@ -121,6 +122,7 @@ class HabibPaper extends LitElement {
     document.removeEventListener('visibilitychange', this._wake);
     window.removeEventListener('keydown', this._keys);
     window.removeEventListener('scroll', this._scroll);
+    window.removeEventListener('resize', this._resize);
     this.removeEventListener('pointerdown', this._busy);
     this._subscribe(false);
     this.cams.stopAll();
@@ -131,7 +133,8 @@ class HabibPaper extends LitElement {
     const box = this.getBoundingClientRect();
     this.style.setProperty('--top', `${Math.max(0, Math.round(box.top + window.scrollY))}px`);   // what Home Assistant's bar or the phone's status bar takes
     if (Math.round(box.width) !== this._w) this._w = Math.round(box.width);
-    if (this.c && this.fixed) this.requestUpdate();                // a page that fills the screen follows its height too
+    const low = Math.round(window.innerHeight - Math.max(0, box.top + window.scrollY));
+    if (low !== this._h) { this._h = low; if (this.c) this.requestUpdate(); } else if (this.c && this.fixed) this.requestUpdate();   // a page that fills the screen follows its height too
   }
   /** The dashboard frame around this card (hui-root), or null in the card editor. */
   get _host() { let h = this; while (h && h.localName !== 'hui-root') h = h.parentNode?.host || h.parentNode || null; return h; }
@@ -385,11 +388,14 @@ class HabibPaper extends LitElement {
   // ---------- layout ----------
   get size() { return this.prefs.size || K.DEFAULT_SIZE; }
   get shell() { return K.shellFor(this._w); }
-  get _key() { return `${this.shell}:${this.page}`; }
+  /** `arranged` starts a person's saved pages anew when the standard changes. What was saved before stays stored, for a rollback. */
+  get _key() { const { arranged } = this.config.personas[this.who]; return `${this.shell}:${this.page}${arranged ? `@${arranged}` : ''}`; }
   /** Up to 1.2 the kitchen tablet counted as a tablet; pages arranged then are still used on its now wider screen. */
   get _oldKey() { return this.who === 'kiosk' && this.shell === 'wide' ? `tablet:${this.page}` : null; }
-  /** The kitchen tablet: pages fill the screen and never scroll. */
-  get fixed() { return !!this.config.personas[this.who].fixed && this.shell === 'wide'; }
+  /** Pages fill the screen and never scroll: tablets lying down, computers and larger. A very low window scrolls instead. */
+  get fixed() { return !!this.config.personas[this.who].fixed && this.shell === 'wide' && this._h >= G.LOWEST; }
+  /** What everything is drawn at: the person's text size, times how much larger the screen is than the standard one. */
+  get scale() { return this.size * (this.fixed ? G.screenScale(this._w, this._h) : 1); }
   mayPlace(id) { return id.startsWith('item:') ? this.choices.some((g) => g.items.some((x) => `item:${x.entity}` === id)) : this.allowed.includes(id) && !G.GROUPS.includes(id); }
   /** The widgets of a free page, or null for a page of columns. What the person arranged goes before the standard page. */
   _canvas(page) {
@@ -409,8 +415,8 @@ class HabibPaper extends LitElement {
   hasSmall(id) { return !!this._card(id)[0].shut; }
   nameOf(id) { const title = this._titleOf(id); return { comfort: 'Climate Modes', climate24: 'Climate, Last 24 Hours' }[id] || (id.startsWith('room:') ? `${title} Lights` : id.startsWith('cam:') ? `${title} Camera` : title); }
   _layout() {
-    const page = this.pages.find((p) => p.id === this.page), split = (cols) => (this.fixed && Array.isArray(cols) && cols.every(Array.isArray) ? G.splitGroups(cols, this.c) : cols), key = this._saved[this._key] || !this._saved[this._oldKey] ? this._key : this._oldKey, seen = this._seen[key] || [];
-    return K.resolveLayout(split(page.layout[this.shell]), split(this._saved[key]), this.allowed, (page.added || []).filter((id) => !seen.includes(id)));
+    const page = this.pages.find((p) => p.id === this.page), split = (cols) => (Array.isArray(cols) && cols.every(Array.isArray) ? G.splitGroups(cols, this.c) : cols), key = this._saved[this._key] || !this._saved[this._oldKey] ? this._key : this._oldKey, seen = this._seen[key] || [];
+    return K.resolveLayout(split(page.layout[this.shell]), split(this._saved[key]), [...this.allowed, ...K.itemIds(this.choices)], (page.added || []).filter((id) => !seen.includes(id)));
   }
   _grip(e, id) {
     e.preventDefault();
@@ -437,11 +443,12 @@ class HabibPaper extends LitElement {
   render() {
     if (!this.c || !this._w) return nothing;
     this.setAttribute('look', this.prefs.look === 'auto' ? (this._hass.themes?.darkMode ? 'night' : 'light') : this.prefs.look);
-    this.style.setProperty('--s', this.size);
+    this.style.setProperty('--s', this.scale);
+    this.style.setProperty('--u', this.scale / this.size);
     this.toggleAttribute('solid', !!this.prefs.solid);
     this.toggleAttribute('kiosk', this.who === 'kiosk');
     this.now = new Date(this.tick || Date.now());
-    const { shell } = this, page = this.pages.find((p) => p.id === this.page), fixed = this.fixed, full = this._layout(), docked = this.pages.length > 1, rail = docked && shell !== 'phone' ? K.railWidth(this.size) : 0, cols = K.fitColumns(full, this.editing || fixed ? 9 : K.columnsFor(shell, this._w - rail, this.size));
+    const { shell } = this, page = this.pages.find((p) => p.id === this.page), fixed = this.fixed, full = this._layout(), docked = this.pages.length > 1, rail = docked && shell !== 'phone' ? K.railWidth(this.scale) : 0, cols = K.fitColumns(full, this.editing || fixed ? 9 : K.columnsFor(shell, this._w - rail, this.size));
     const turn = this._turned; this._turned = false;
     this.boxes = fixed ? this._canvas(page) : null;
     this.bare = false;
@@ -471,7 +478,7 @@ class HabibPaper extends LitElement {
       <div class="pills">${this._canvases[this._key] || this._saved[this._key] || this._saved[this._oldKey] ? html`<button class="chip" data-reset @click=${() => this.saveCanvas(undefined)}>${page.canvas?.length === 0 ? 'Clear the Page' : 'Put Back the Original'}</button>` : nothing}</div>
       <nav class="nav"><button class="chip" data-gallery aria-haspopup="dialog" @click=${() => this.open({ kind: 'gallery' })}>${icon('plus')}<span>Add a Widget</span></button><button class="pill strong" data-done @click=${() => this.arrange(false)}>Done</button></nav></header>`;
     if (this.editing) return html`<header class="top"><div class="title"><h1>Arrange ${page.title}</h1><p>Drag, use the arrows, or remove.</p></div><button class="pill strong" data-done @click=${() => this.arrange(false)}>Done</button></header>`;
-    const constant = this.fixed, pills = ((constant && this.config.personas[this.who].pills) || page.pills || []).map((k) => this._pill(k)).filter(Boolean);
+    const constant = !!this.config.personas[this.who].pills, pills = (this.config.personas[this.who].pills || page.pills || []).map((k) => this._pill(k)).filter(Boolean);
     if (this._hass.connected === false) pills.unshift({ label: 'Not Connected', value: 'Values May Be Old', tone: 'bad' });
     return html`<header class="top"><div class="title"><h1>${greet ? K.greeting(now) : page.title}</h1><p>${first || constant ? time : html`${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · ${time}`}</p></div>
       <div class="pills">${pills.map((x) => { const inner = html`${x.label} · <b class=${x.tone || ''}>${x.value}</b>`; return x.go && x.go !== this.page && this.pages.some((g) => g.id === x.go) ? html`<button class="chip" data-pill=${x.go} @click=${() => this.go(x.go)}>${inner}</button>` : html`<span class="chip">${inner}</span>`; })}</div>
@@ -521,19 +528,22 @@ class HabibPaper extends LitElement {
   _module(id, cols, c) {
     const [card, arg] = this._card(id), shut = !card.bare && this.isFolded(id), title = this._titleOf(id), i = cols[c].indexOf(id);
     this.at = id;                                                  // head() and foldButton() draw for this card
+    const photo = id.startsWith('cam:') && !shut && !this.editing, item = id.startsWith('item:');
     const body = shut ? card.shut?.(this, id) || folded(this, id, title, card.brief(this, arg)) : card.draw(this, arg);
     const home = this.page === 'today' && c === 0, pinned = id === K.PINNED && home, lead = cols[c][0] === K.PINNED && home;
-    return html`<article class=${classMap({ paper: !card.bare || this.editing, bare: !!card.bare, shut, edit: this.editing, drag: this._dragging === id })} data-module=${id} aria-label=${title}>
+    return html`<article class=${classMap({ paper: !card.bare || this.editing, bare: !!card.bare, shut, photo, item, edit: this.editing, drag: this._dragging === id })} data-module=${id} aria-label=${title}>
       ${this.editing && pinned ? html`<div class="arr"><b>${title}</b><span class="quiet">Stays on Top</span></div>` : this.editing ? html`<div class="arr"><button class="grip" aria-label="Drag ${title}" @pointerdown=${(e) => this._grip(e, id)}>${icon('grip')}</button><b>${title}</b>
         ${[['up', i === (lead ? 1 : 0)], ['down', i === cols[c].length - 1], ...(cols.length > 1 ? [['left', c === 0], ['right', c === cols.length - 1]] : [])].map(([d, off]) => html`<button aria-label="Move ${title} ${d}" ?disabled=${off} @click=${() => this._save(K.stepModule(this._layout(), id, d))}>${icon(d)}</button>`)}
         <button aria-label="Remove ${title}" data-remove @click=${() => this._save(K.removeModule(this._layout(), id))}>${icon('close')}</button></div>` : nothing}
       ${body}${this.fixed ? this._rest(id) : nothing}</article>`;
   }
   _tray(cols) {
-    const spare = this.allowed.filter((id) => !cols.flat().includes(id));
+    const spare = this.allowed.filter((id) => !G.GROUPS.includes(id) && !cols.flat().includes(id)), single = K.itemIds(this.choices).filter((id) => !cols.flat().includes(id));
+    const add = (id) => html`<button class="pill" data-add=${id} @click=${() => { const l = this._layout(), s = l.reduce((a, x, i) => (x.length < l[a].length ? i : a), 0); this._save(K.placeModule(l, id, s, l[s].length)); }}>${icon('plus')}${this._titleOf(id)}</button>`;
     return html`<div class="tray"><p>${spare.length ? 'Tap a card to add it to this page.' : 'Every card is on this page.'}</p>
-      <div>${spare.map((id) => html`<button class="pill" data-add=${id} @click=${() => { const l = this._layout(), s = l.reduce((a, x, i) => (x.length < l[a].length ? i : a), 0); this._save(K.placeModule(l, id, s, l[s].length)); }}>${icon('plus')}${this._titleOf(id)}</button>`)}
-      ${this._saved[this._key] || this._saved[this._oldKey] ? html`<button class="pill" data-reset @click=${() => this._save(undefined)}>Put Back the Original</button>` : nothing}</div></div>`;
+      <div>${spare.map(add)}
+      ${this._saved[this._key] || this._saved[this._oldKey] ? html`<button class="pill" data-reset @click=${() => this._save(undefined)}>Put Back the Original</button>` : nothing}</div>
+      ${single.length ? html`<h3 class="caps">Single Lamps, Rooms and Scenes</h3><div>${single.map(add)}</div>` : nothing}</div>`;
   }
 }
 

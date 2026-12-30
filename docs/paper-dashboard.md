@@ -1,8 +1,8 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.5.4)
+# Paper dashboard, end to end (`/paper-home`, version 1.6.0)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
-**The kitchen tablet's look at 1.5.4 is the design standard (D179).** Section 15 and the appendices describe it in enough detail to build it again from nothing.
+**The kitchen tablet's look at 1.5.4 is the design standard (D179), and since 1.6.0 every screen follows it (D180).** Section 15 and the appendices describe it in enough detail to build it again from nothing.
 
 1. [What you see](#1-what-you-see)
 2. [How it is built](#2-how-it-is-built)
@@ -24,15 +24,16 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 
 | Page (`id`) | Cards |
 |---|---|
-| Home (`today`) | Date and weather, prayer times, favorites, scenes, climate, doors. Wide screens add the front door picture, weather and "Worth a look" |
-| Climate | House average and mode per floor; one card per floor with Heat and Cool; last 24 hours. The bronze button on a floor opens its own chart |
+| Home (`today`) | Date and weather, prayer times, doors, favorites, scenes, both floors. Waqar also has "Worth a Look", and the front door picture on the phone |
+| Favorites | Nursery, Downstairs, four single lamps or rooms, scenes, date |
+| Climate | One card per floor with Heat and Cool, weather. Phones and an upright iPad add mode per floor and the last 24 hours; elsewhere both are behind the temperature (its chart, then All Settings) |
 | Lights (`rooms`) | One card per room, one tile per lamp, dimmer on the tile, a button for the whole room |
 | Energy, **hidden** since 1.4 | By the hour (yesterday or today), last 7 days (tap a day), today and this month |
 | Security | Cameras, recent activity, state of the house, doors, family |
 | Outside | Outdoor lamps, weather, garage door, garage camera, tonight's exceptions |
 | House | Shopping, litter box, appliances, listening, tonight, family, technical facts |
 
-- **Header:** title, short facts (a tap opens their page), Home, Menu. It stays on top while scrolling.
+- **Header:** title and time, the same four short facts on every page (a tap opens their page), Menu. It stays on top while scrolling.
 - **Floating dock** (1.5): every page that is switched on, one tap away, and a + button (Find, or add to shopping). Along the bottom on a phone; down the right edge on the tablet and computers, with the clock, Arrange and Display. Not shown to someone with one page (guests).
 - **Menu:** pages, Find (also adds to shopping), Arrange, Show or hide pages, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
 - **Menu, Show or hide pages** has a switch per page. Home always shows. A hidden page is gone from the menu, Find and every link; its cards keep their order and can still be added to other pages.
@@ -45,17 +46,17 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 - **A long press** on a lamp opens Home Assistant's own details (colour, history).
 - **The kitchen tablet** goes back to Home after 2 minutes and shows the doorbell by itself.
 
-### The kitchen tablet's pages (1.5.3)
+### Pages that fill the screen
 
-The tablet has its own page rules (`"fixed": true` in its settings). Phones, the iPad and computers are unchanged.
+Since 1.6.0 on every tablet lying down, computer and larger screen (`"fixed": true`, width from 1024 and height from 600); before that on the kitchen tablet only. Phones, an upright iPad and very low windows scroll instead (section 15.12).
 
 - **Every page is exactly as tall as the screen and never scrolls.** Status pills, Menu and the dock are the same on every page, in the same place.
 - **Widgets come in three shades** (1.5.4): light, medium and dark, so that widgets next to each other differ. The page behind them is one background. The place decides, not the widget, so shades are chosen again when a widget is dropped; while it is dragged they all stay. Cameras are pictures and have none. A single button that is on stays bright. Only a page that three shades cannot solve keeps one short edge with equal neighbours.
-- **Favorites** is a page of its own, after Home, and starts blank on a new install (the tablet's is filled, section 15.8). Add a Widget offers cards, whole rooms, and single lamps, rooms and scenes as one button each.
+- **Favorites** is a page of its own, after Home, with the widgets of section 15.8. Add a Widget offers cards, whole rooms, and single lamps, rooms and scenes as one button each.
 - **Every card is a widget.** The Arrange button in the dock works on every page: drag to move, pull the bronze corner to resize, x to remove. A frame shows where it lands; red means there is no room. Dropped on one other widget, the two change places. With a keyboard: arrows move, Shift and arrows resize.
 - **Upstairs and Downstairs are two widgets.** From 9 rows tall they add the last 24 hours.
 - **A widget fits its box by itself**, in this order: larger or normal text, the same card set closer together, smaller text (never under 85%), its compact form (prayer times, favorites, scenes, doors). What still does not fit is behind **Show All**, which opens the whole card. The text size setting is the size to aim for; a page may use less so that it fits.
-- **Home keeps its columns** until someone moves a widget there. Put Back the Original undoes that; on Favorites it is Clear the Page.
+- **Home and Climate keep their columns** until someone moves a widget there. Put Back the Original returns any page to the standard.
 - A small Doors or Scenes widget has the folded card's buttons, so it takes two taps (section 5). The full Doors widget keeps press and hold.
 
 ## 2. How it is built
@@ -67,8 +68,8 @@ Lovelace dashboard "paper-home" (storage mode)          resource: /local/habib/p
        ├ habib-paper.js     shell: HA connection, saved choices, pages, header, every service call
        ├ core.js            rules without DOM: people, permissions, safety, layouts, prayer times
        ├ data.js            history and statistics: loading and parsing
-       ├ grid.js            the tablet's free pages: placing widgets and choosing their shades, without DOM
-       ├ board.js           the tablet's free pages: drawing, dragging, text that fits
+       ├ grid.js            free pages: placing widgets, choosing shades, scale of larger screens, without DOM
+       ├ board.js           free pages: drawing, dragging, text that fits; shades on every page
        ├ kit.js             shared parts: head, tile, slider, segments, hold button
        ├ modal-shell.js     dialogs: menu, find, display, favorites, doorbell, floor chart
        ├ charts.js          <paper-chart> (drag to read) and sparklines
@@ -120,15 +121,16 @@ The only file with names and entity IDs. It is the complete Lovelace config: `vi
 A page:
 
 ```json
-{"id": "climate", "title": "Climate", "icon": "thermo", "pills": ["inside", "outside"], "widths": [1, 2.1],
- "layout": {"phone": [["zones", "comfort"]], "tablet": [["comfort"], ["zones"]], "wide": [["comfort"], ["zones", "climate24"]]}}
+{"id": "climate", "title": "Climate", "icon": "thermo", "widths": [1, 2.1],
+ "layout": {"phone": [["floor:upstairs", "floor:downstairs", "weather"]], "tablet": [["floor:upstairs", "floor:downstairs"], ["weather"]], "wide": [["floor:upstairs", "floor:downstairs"], ["weather"]]}}
 ```
 
-- `canvas` (used where the person has `fixed`): a free page, 12 columns by 24 rows. Each widget is `[id, column, row, width, height]`, counted from 0. `[]` is a blank page; without `canvas` the page uses its `wide` columns. A widget that overlaps or leaves the page stops the card with a message.
+- `canvas` (used where the person has `fixed`): a free page, 12 columns by 24 rows. Each widget is `[id, column, row, width, height]`, counted from 0. `[]` is a blank page; without `canvas`, or in a very low window, the page uses its `wide` columns. A widget that overlaps or leaves the page stops the card with a message.
 - `fixed` and `pills` on a person: pages that fill the screen, and the same status pills on all of them.
+- `arranged` on a person: a name for the current standard, now `1.6`. Pages are saved under that name, so changing it starts everybody on the new standard; what was saved before stays stored but is not used. The kitchen tablet has none: its arrangement is the standard.
 - `floor:<name>` is one thermostat, `item:<entity>` one button. `item` works only for what may be a favorite.
 - `layout`: columns, each a list of card ids. `widths` applies to wide screens while the page still has that many columns.
-- `pills`: `prayer family inside outside lights lights_in lights_out doors garage cameras energy shopping`.
+- `pills` (on a page only when the person has none): `prayer family inside outside lights lights_in lights_out doors garage cameras energy shopping`.
 - `added`: cards that joined a page later. People who arranged that page get them once.
 - A wrong card id or safety word stops the card with a message that names it.
 
@@ -169,11 +171,11 @@ Two taps faster than 0.35 seconds count as one, except on the folded cards' butt
 | What | Where | Belongs to |
 |---|---|---|
 | Arranged pages, favorites, shown and hidden pages | Home Assistant user data, key `habib_paper` (`layouts`, `seen`, `favorites`, `pages`) | the Home Assistant login, on every device that uses it (the Mac and the tablet have their own) |
-| Free pages of the tablet (1.5.3) | the same user data, `canvas`, per screen kind and page | the tablet's login |
+| Free pages | the same user data, `canvas`, per screen kind and page | the login |
 | Folded and opened cards, text size, day or night, solid cards, HA bar | browser storage `habib-paper` | this device |
 | Last picture of a camera without stills | browser storage `habib-paper-frame:<camera>` | this device, never sent |
 
-Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page. Pages arranged on the kitchen tablet before 1.3 are saved under `tablet:` and still used.
+Layouts are saved per screen kind (`phone:`, `tablet:`, `wide:`) and page, since 1.6.0 with the name of the standard (`phone:today@1.6`), except on the kitchen tablet. Pages arranged on the kitchen tablet before 1.3 are saved under `tablet:` and still used.
 
 ## 7. Data behind the charts
 
@@ -196,13 +198,13 @@ The kitchen tablet in full detail: section 15.
 | Token | Light | Night |
 |---|---|---|
 | Page | `#eceae5` with a soft gradient | `#171412` |
-| Card | `#f7f5f0`, 82% | `#231f1c` |
+| Pills, dock, dialogs | `#f7f5f0` | `#231f1c` |
 | On (icons) / on (buttons with text) | `#b0915f` / `#8a6a3c` | `#b98f52` / `#c39a5c` |
 | Main button | `#2d2823` | `#efe6d8` |
-| Tablet widgets: light, medium, dark | `#fffefb` `#e4d8c3` `#c6b18d` | `#473d34` `#2f2822` `#0d0b09` |
+| Cards: light, medium, dark | `#fffefb` `#e4d8c3` `#c6b18d` | `#473d34` `#2f2822` `#0d0b09` |
 | Heat, cool, good, alert | `#9c4322 #2f6480 #4c7a5e #a3301c` | lighter versions |
 
-- Each tablet shade brings its own text, heat, cool, good and alert colours (`styles.js`, `data-shade`), so words stay above 4.5:1. The browser test measures it. Change a shade and its inks together.
+- Each shade brings its own text, heat, cool, good and alert colours (`styles.js`, `data-shade`), so words stay above 4.5:1. The browser test measures it. Change a shade and its inks together.
 - Radii: 22 card, 15 tile, 999 pill. Hanken Grotesk everywhere; the serif only for the large date. Numbers are tabular.
 - Buttons with white text use a darker bronze than the mockups: the lighter one is below the 4.5:1 contrast limit.
 - Bronze is on, green is secure, red asks or warns. There is always a word next to the colour.
@@ -211,7 +213,7 @@ The kitchen tablet in full detail: section 15.
 |---|---|---|
 | phone | under 768 | 1; dialogs come from the bottom |
 | tablet | 768 to 1023 | 2 (the dock takes about 100 px) |
-| wide | from 1024 | 3, or 4 from 1240 at normal text size |
+| wide | from 1024 | the standard page, filling the screen (from 600 high); lower windows scroll in 2 or 3 columns |
 
 Text and buttons go from 90 to 160% per device and start at 100% on every screen (1.5.2; tablets started at 120% before). A device that already chose a size keeps it. Android on the kitchen tablet adds another 10%, which enlarges text without telling the layout, so nothing that must fit there may rely on the card's width in `em`. Larger text can lower the number of columns. A card is as tall as what it holds; only a chart grows to fill the screen (1.5.2).
 
@@ -238,7 +240,7 @@ Never edit files in `/config/www/habib/paper` directly: they are live. Work in a
 | Test | Covers |
 |---|---|
 | `node --test tests/ui/paper-core.test.mjs tests/ui/paper-data.test.mjs tests/ui/paper-grid.test.mjs` | permissions, safety, layouts, prayer times, history parsing |
-| `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 140 interactions; on the tablet also: no page scrolls, nothing is cut off without Show All, no widget covers another, the columns are banded |
+| `node tests/ui/paper/browser.mjs <folder>` (needs `PW`, `CHROMIUM`) | every page, light and night, at 1280 x 800, 820 x 1180, 390 x 844 and 1440 x 900, plus the real tablet size; sideways scroll, button size, contrast, cut text; about 140 interactions; eleven more sizes from 1024 x 768 to 2560 x 1440; everywhere: neighbours differ in shade, contrast on every shade; where pages fill the screen: nothing scrolls, nothing is cut off without Show All, no widget covers another; the computer has the tablet's cards on every page |
 | CI `paper-ui` | the same in WebKit, the iPhone's engine |
 | `python3 tests/ha/test_paper_check.py` | the daily check notices unsafe settings |
 | `python3 tests/ha/run.py paper` | live system, read only |
@@ -258,6 +260,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.5.4** (tag `paper-v1.5.4`, the standard on the kitchen tablet only): `git checkout paper-v1.5.4 -- www/habib/paper dashboards/paper tests/ui tests/ha/suites/paper.yaml`, set the resource to `?v=1.5.4`, save that `dashboard.json` to `paper-home`, reload the devices and commit. Pages people had arranged before 1.6.0 come back by themselves; ones arranged since are ignored.
 
 **Rollback to 1.5.0** (tag `paper-v1.5.0`): the same steps as below with that tag and `?v=1.5.0`.
 
@@ -309,7 +313,7 @@ Then set the resource to `?v=1.2.1`, save the old `dashboard.json` to `paper-hom
 
 ## 15. Design standard: rebuild from a blank canvas
 
-The owner made the look on the kitchen tablet the standard on 2026-12-29 (D179): Paper 1.5.4, tag `paper-v1.5.4`. This section and the appendices give what is needed to build it again from nothing. Change the look only on the owner's word, and update this section in the same commit.
+The owner made the look on the kitchen tablet the standard on 2026-12-29 (D179): Paper 1.5.4, tag `paper-v1.5.4`. Since 1.6.0 every screen uses it (15.12); the tablet itself did not change by a pixel. This section and the appendices give what is needed to build it again from nothing. Change the look only on the owner's word, and update this section in the same commit.
 
 | Source | Holds |
 |---|---|
@@ -413,7 +417,7 @@ Shape: card radius 22, tile radius 15, pill 999. Card shadow `--lift`: `0 1px 2p
 
 ### 15.5 The three shades
 
-Every card on a page of the tablet, free or column, gets one of three shades. A camera has none (it is a picture).
+Every card, on free pages and in columns, gets one of three shades. A camera has none (it is a picture).
 
 | | Light (0) | Medium (1) | Dark (2) |
 |---|---|---|---|
@@ -496,7 +500,7 @@ Widget places are `[column, row, w, h]`. "Columns" pages are laid out as section
 | `floor:downstairs` | 8, 7, 4, 6 |
 | `scenes` | 6, 13, 6, 8 |
 
-Rows 0 and 21 to 23 are empty. A new install starts this page blank with a centred card: star mark, "A Blank Page", a line of help, `Add a Widget`.
+Rows 0 and 21 to 23 are empty. A page emptied of every widget shows a centred card: star mark, "A Blank Page", a line of help, `Add a Widget`.
 
 - **nursery:** crib mark, `Nursery`, `3 of 3 On, Asks Twice`, power button; three dimmer tiles; a dashed line; Story Time and Noor's Bedtime tiles. The Hatch switch is not shown on the tablet.
 - **item:** one tile filling the box, no card around it.
@@ -510,8 +514,6 @@ Rows 0 and 21 to 23 are empty. A new install starts this page blank with a centr
 | `floor:upstairs`, `floor:downstairs` | `weather` |
 
 - **weather:** title and `Sunrise` or `Sunset` time; sky icon, temperature, sky word, high and low; Wind and Humidity boxes; five days (day, icon, high, low).
-
-The standard places in `dashboard.json` (what `Put Back the Original` gives) differ: floors 0,0,4,9 and 0,9,4,9, `comfort` 4,0,4,16 (house average and mode per floor), `climate24` 8,0,4,24 (chart).
 
 #### Lights (free, standard places)
 
@@ -571,7 +573,7 @@ The standard places in `dashboard.json` (what `Put Back the Original` gives) dif
 
 ![Arranging](design/paper/arrange.jpg)
 
-- Header: `Arrange <Page>`, "Drag to move. Pull the corner to resize.", `Put Back the Original` (`Clear the Page` on Favorites; only when something is saved), `Add a Widget`, dark `Done`.
+- Header: `Arrange <Page>`, "Drag to move. Pull the corner to resize.", `Put Back the Original` (only when something is saved), `Add a Widget`, dark `Done`.
 - Widgets fade to 55%, get a dashed outline, a dark x at the top left and a bronze resize corner at the bottom right (44 px targets, 30 px circles).
 - A bronze frame shows where the widget lands, red when there is no room. Dropped on exactly one other widget, the two swap. Resizing never swaps. Arrow keys move, Shift and arrows resize.
 - Add a Widget lists Cards, Whole Rooms, then single lamps and scenes, each with a switch. A new widget takes the first free place, preferring columns that line up in fours, and shrinks toward its smallest size before it is refused.
@@ -584,11 +586,38 @@ Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius
 
 ### 15.11 Build it again
 
-1. Put the code in `/config/www/habib/paper/` (`git checkout paper-v1.5.4 -- www/habib/paper dashboards/paper tests/ui`). Without the repository, write it from section 2 and this section, taking appendices A to D as they are. The two font files and their licences go in `fonts/`.
-2. Add the dashboard resource `/local/habib/paper/habib-paper.js?v=1.5.4` (module) and a storage dashboard `paper-home` with one panel view, then save `dashboard.json` into it. Change its entity IDs if the devices changed (`docs/entities.md`).
+1. Put the code in `/config/www/habib/paper/` (`git checkout paper-v1.6.0 -- www/habib/paper dashboards/paper tests/ui`). Without the repository, write it from section 2 and this section, taking appendices A to D as they are. The two font files and their licences go in `fonts/`.
+2. Add the dashboard resource `/local/habib/paper/habib-paper.js?v=1.6.0` (module) and a storage dashboard `paper-home` with one panel view, then save `dashboard.json` into it. Change its entity IDs if the devices changed (`docs/entities.md`).
 3. Create the non-admin user `820 Kiosk` for the tablet and sign the tablet in with it.
-4. Restore the arrangement: on the tablet's page, signed in as that user, save the content of `tablet-standard.json` as user data: `hass.callWS({type: 'frontend/set_user_data', key: 'habib_paper', value: <the file>})`, then reload. Or place the widgets by hand from section 15.8.
+4. `dashboard.json` already holds the standard layout and the tablet's favorites. Only if the tablet shows something else: on the tablet's page, signed in as that user, save the content of `tablet-standard.json` as user data: `hass.callWS({type: 'frontend/set_user_data', key: 'habib_paper', value: <the file>})`, then reload. Or place the widgets by hand from section 15.8.
 5. Check it: `node tests/ui/paper/reference.mjs <folder> <geometry.json>` draws every page from the two JSON files at the reference size; compare with `docs/design/paper/*.jpg`. Then screenshot the tablet (`sh tools/kiosk_screenshot.sh`).
+
+### 15.12 Other screens
+
+![Computer](design/paper/computer.jpg)
+
+**Computers, an iPad lying down, larger screens** (from 1024 wide and 600 high) show the same pages: same header, dock, places, widths and shades. Everything grows in proportion: `u = min(width / 1138, height / 711)`, in steps of .05, from .85 to 1.6. Text, buttons, gaps, padding and corners are multiplied by `u`; the text setting of the device comes on top. Examples: 1440 x 789 is 1.1, 1440 x 900 is 1.25, 1920 x 1080 is 1.5, 1024 x 768 is .9. Buttons stay at least 44 px.
+
+![Phones](design/paper/phones.jpg)
+
+**Phones** (under 768 wide) cannot hold 12 columns, so the same cards stand in one column and the page scrolls:
+
+- Same header (title and time, Menu; the pills in a row under it that slides sideways), same gaps, corners, type and cards.
+- Shades go light, medium, dark in turn from the top; a camera is passed over.
+- Single buttons (`item:`) stand two to a row.
+- The dock lies along the bottom, 50 high, seven tabs and the + button; words are 10 px under 420 wide.
+- Prayer Times, Favorites, Scenes and Doors start folded (the owner's earlier choice, D174 and D175).
+- Page order: Home is `date prayers favorites scenes doors floor:upstairs floor:downstairs`; Favorites is `date`, the four buttons, `floor:downstairs`, `scenes`, `nursery`; Climate adds `comfort` and `climate24` below the weather.
+
+**An upright iPad** (768 to 1023) and a very low window scroll too, in two or three columns, with shades chosen as in 15.5 and the dock on the right.
+
+| Person | Differs from the tablet in |
+|---|---|
+| Waqar | `attention` under Downstairs on Home (two warnings, then `All n`); `system` 8,14,4,10 on House; the Hatch switch in Nursery; own favorites |
+| Maham | Nursery card on the phone's Home; the Hatch switch in Nursery; own favorites |
+| Guests | one page, no dock, pills prayer and outside |
+
+The pictures here come from `tests/ui/paper/browser.mjs`.
 
 After changing the look: update this section, `tablet-standard.json` if the arrangement changed, run `python3 tools/paper_design_appendix.py` and `reference.mjs`, and commit them together.
 
@@ -606,7 +635,7 @@ After changing the look: update this section, `tablet-standard.json` if the arra
   --cta: #2d2823; --on-cta: #fbf8f2; --heat: #9c4322; --cool: #2f6480; --good: #4c7a5e; --good-ink: #2f6245; --good-well: #dfe9df; --terra: #b8582f; --alert: #a3301c; --alert-well: #f3dcd2;
   --shade: 74, 58, 36; --lift: 0 1px 2px rgba(var(--shade), .06), 0 10px 26px rgba(var(--shade), .09); --float: 0 2px 6px rgba(var(--shade), .12), 0 24px 60px rgba(var(--shade), .3);
   --serif: 'Paper Serif', 'New York', ui-serif, Georgia, serif; --sans: 'Paper Sans', -apple-system, system-ui, sans-serif;
-  --s: 1; --tap: calc(44px * var(--s)); --gap: 14px; --pad: 18px; --radius: 22px; --radius-t: 15px;
+  --u: 1; --s: 1; --r: min(var(--s), calc(1.2 * var(--u))); --tap: max(44px, calc(44px * var(--s))); --gap: calc(11px * var(--u)); --pad: calc(16px * var(--u)); --radius: calc(22px * var(--u)); --radius-t: calc(15px * var(--u));
   font: 400 calc(15px * var(--s))/1.4 var(--sans); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 }
 :host([look='night']) {
@@ -636,11 +665,11 @@ b { font-weight: 600; } small { font-size: .86em; color: var(--ink-2); }
 
 /* ---- page ---- */
 .bg { position: fixed; inset: 0; background: var(--bg); background-color: var(--canvas); }
-.app { position: relative; min-height: calc(100vh - var(--top, 0px)); min-height: calc(100dvh - var(--top, 0px)); padding: 0 20px calc(18px + env(safe-area-inset-bottom, 0px)); }
-.top { position: sticky; z-index: 5; top: var(--top, 0px); display: flex; align-items: center; gap: 10px; padding: 12px 0; }
+.app { position: relative; min-height: calc(100vh - var(--top, 0px)); min-height: calc(100dvh - var(--top, 0px)); padding: 0 calc(14px * var(--u)) calc(12px * var(--u) + env(safe-area-inset-bottom, 0px)); }
+.top { position: sticky; z-index: 5; top: var(--top, 0px); display: flex; align-items: center; gap: calc(10px * var(--u)); padding: calc(8px * var(--u)) 0; }
 /* What scrolls under the header fades into the page instead of showing through the title. */
-.top::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--top, 0px) * -1) -20px -6px; background: linear-gradient(var(--canvas) 78%, transparent); opacity: 0; transition: opacity .2s; } :host([scrolled]) .top::before { opacity: .97; }
-.title { flex: 1 0 auto; max-width: 100%; } .title h1 { font: 650 1.75em/1.12 var(--sans); letter-spacing: -.02em; } .title p { color: var(--ink-2); font-size: .95em; margin-top: 2px; }
+.top::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--top, 0px) * -1) -14px -6px; background: linear-gradient(var(--canvas) 78%, transparent); opacity: 0; transition: opacity .2s; } :host([scrolled]) .top::before { opacity: .97; }
+.title { flex: 1 0 auto; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(14px * var(--u)); } .title h1 { font: 650 1.45em/1.12 var(--sans); letter-spacing: -.02em; } .title p { color: var(--ink-2); font-size: .95em; margin-top: 2px; }
 .pills, .nav { display: flex; gap: 8px; flex: none; } .pills { min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; margin: -6px -4px; }
 .chip { flex: none; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px; border-radius: 999px; background: var(--card-solid); box-shadow: inset 0 0 0 1px var(--rim), var(--lift); font-size: .95em; white-space: nowrap; color: var(--ink-2); }
 .chip b { color: var(--ink); margin-left: .28em; } .chip b.good { color: var(--good-ink); } .chip b.bad { color: var(--alert); }
@@ -651,15 +680,16 @@ b { font-weight: 600; } small { font-size: .86em; color: var(--ink-2); }
 /* A card is as tall as what it holds. Only a chart grows, so a chart page still fills the screen. */
 .app[data-shell='wide'] { display: flex; flex-direction: column; } .app[data-shell='wide'] .board { flex: 1 0 auto; }
 .app[data-shell='wide'] .col > :last-child:has(> paper-chart):not(.shut, .edit) { display: flex; flex-direction: column; flex: 1 0 auto; }
-.app[data-shell='phone'] { padding-left: 14px; padding-right: 14px; } .app[data-shell='phone'] .top { flex-wrap: wrap; gap: 8px; padding-top: 10px; }
-.app:not([data-shell='wide']) .top { flex-wrap: wrap; row-gap: 8px; } .app:not([data-shell='wide']) .title { flex: 1 1 0; } .app:not([data-shell='wide']) .nav { order: 1; } .app[data-shell='phone'] .nav [data-home] { padding: 0; width: var(--tap); justify-content: center; } .app[data-shell='phone'] .nav [data-home] span { display: none; }
+.app[data-shell='phone'] .top { gap: 8px; }
+.app:not([data-shell='wide']) .top { flex-wrap: wrap; row-gap: 8px; } .app:not([data-shell='wide']) .title { flex: 1 1 0; } .app:not([data-shell='wide']) .nav { order: 1; }
 .app:not([data-shell='wide']) .pills { order: 2; flex: 1 0 100%; margin: 0 -14px -4px; padding: 2px 14px 8px; } .pills:empty { display: none; } .pills::-webkit-scrollbar { display: none; }
-.app[data-shell='phone'] .title h1 { font-size: 1.6em; }
+/* A page that scrolls: single buttons stand two to a row. */
+.app:not(.fixed) .col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; } .app:not(.fixed) .col > * { grid-column: 1 / -1; } .app:not(.fixed) .col > .item:not(.edit) { grid-column: auto; }
 
 /* ---- cards ---- */
-.paper { container-type: inline-size; position: relative; background: var(--card); border-radius: var(--radius); padding: 16px var(--pad); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); min-width: 0; }
+.paper { container-type: inline-size; position: relative; background: var(--card); border-radius: var(--radius); padding: calc(12px * var(--u)) var(--pad); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); min-width: 0; }
 .group { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); } .col > .bare { display: grid; } .group.cams { align-content: start; } .cams { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5em), 1fr)); }
-.paper > header, .shead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.paper > header, .shead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .paper > header { margin-bottom: calc(7px * var(--u)); }
 .ttl { flex: 1; min-width: 0; display: grid; gap: 1px; } .ttl small { font-size: .88em; }
 h2 { font: 600 1.2em/1.25 var(--sans); letter-spacing: -.01em; } h3.caps { margin: 12px 0 6px; display: flex; justify-content: space-between; gap: 8px; } h3.caps span { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .more { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); margin: calc((1.25em - var(--tap)) / 2) 0; } .more .ico { width: .95em; height: .95em; color: var(--ink-2); stroke-width: 2; }
@@ -772,9 +802,8 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 }
 @container (max-width: 16em) { .steps { flex-direction: column; gap: 6px; } .steps .stepper button { width: calc(52px * var(--s)); height: calc(40px * var(--s)); border-radius: 999px; } .steps .stepper span { display: flex; align-items: baseline; gap: 8px; font-size: .92em; } .steps .stepper b { font-size: 1.4em; } }
 @container (max-width: 15.6em) { .salah .caps { display: none; } .salah li { gap: 9px; } .tile .txt b, .taps button { font-size: .92em; } .hijri { font-size: .95em; } }
-/* The kitchen tablet (1138 x 711 page pixels): the whole overview has to fit without scrolling. */
-:host([kiosk]) { --gap: 11px; --pad: 16px; } :host([kiosk]) .app { padding: 0 14px 12px; } :host([kiosk]) .top { padding: 8px 0; } :host([kiosk]) .top::before, .app[data-shell='phone'] .top::before { inset-inline: -14px; } :host([kiosk]) .title h1 { font-size: 1.45em; } :host([kiosk]) .paper:not(.photo) { padding-top: 12px; padding-bottom: 12px; } :host([kiosk]) .paper > header { margin-bottom: 7px; }
-@media (max-height: 740px) { :host([kiosk]) [data-page-id='today'] .title { display: flex; align-items: baseline; gap: 14px; } :host([kiosk]) .row, :host([kiosk]) .hit { min-height: calc(48px * var(--s)); } :host([kiosk]) .salah li { min-height: calc(33px * var(--s)); } :host([kiosk]) [data-page-id='today'] .tile .hit { min-height: calc(69px * var(--s)); padding: 7px 10px; gap: 3px 8px; } :host([kiosk]) [data-page-id='today'] .taps button { min-height: calc(50px * var(--s)); } :host([kiosk]) .therm { padding-bottom: 8px; } :host([kiosk]) .therm + .therm { margin-top: 7px; } :host([kiosk]) .therm .deg { font-size: 1.9em; } }
+/* A page that fills the screen (1138 x 711 on the kitchen tablet, the same page larger elsewhere) sets its rows a little closer. */
+.app.fixed .row, .app.fixed .hit { min-height: calc(48px * var(--s)); } .app.fixed[data-page-id='today'] .tile .hit { min-height: calc(69px * var(--s)); padding: 7px 10px; gap: 3px 8px; } .app.fixed .therm { padding-bottom: 8px; } .app.fixed .therm + .therm { margin-top: 7px; } .app.fixed .therm .deg { font-size: 1.9em; }
 
 /* folded scenes and doors: the actions stay in reach */
 .quick { flex: 1 1 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: calc(var(--tap) * 2 + 6px); margin: calc((1.5em - var(--tap)) / 2) 0; }
@@ -804,7 +833,7 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(125%); backdrop-filter: blur(22px) saturate(125%); box-shadow: inset 0 0 0 1px var(--rim), var(--float); }
 :host([solid]) .glass, :host([kiosk]) .glass { background: var(--card-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .glass { background: var(--card-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.dock, .rail { --r: min(var(--s), 1.2); position: fixed; z-index: 6; }
+.dock, .rail { position: fixed; z-index: 6; }
 .tabs { display: grid; border-radius: 999px; padding: 4px; }
 .tabs button { min-width: 0; border-radius: 999px; display: grid; place-items: center; align-content: center; gap: 1px; color: var(--ink-2); font-weight: 600; font-size: calc(11px * var(--r)); line-height: 1.2; white-space: nowrap; }
 .tabs button[aria-current='page'] { color: var(--accent-ink); background: var(--raised); box-shadow: 0 1px 4px rgba(var(--shade), .18); }
@@ -815,38 +844,40 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .dock .tabs { flex: 1; max-width: 520px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .dock .tabs button { min-height: calc(50px * var(--r)); }
 @media (max-width: 359px) { .dock .tabs span { display: none; } .dock { left: 8px; right: 8px; gap: 6px; } .dock .add { width: 48px; height: 48px; } }
-.rail { top: var(--top, 0px); bottom: env(safe-area-inset-bottom, 0px); right: calc(6px + env(safe-area-inset-right, 0px)); width: calc(70px * var(--r)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.rail { top: var(--top, 0px); bottom: env(safe-area-inset-bottom, 0px); right: calc(6px * var(--u) + env(safe-area-inset-right, 0px)); width: calc(70px * var(--r)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--u)); }
 .rail .clock { font: 500 calc(22px * var(--r))/1 var(--serif); text-align: center; font-variant-numeric: lining-nums tabular-nums; } .rail .clock small { display: block; margin-top: 3px; font: 600 calc(11px * var(--r))/1 var(--sans); }
+/* Seven pages on a narrow phone: smaller words, a little less air. */
+@media (max-width: 419px) { .dock .tabs button { font-size: calc(10px * var(--r)); letter-spacing: -.01em; } } @media (max-width: 385px) { .dock { left: 5px; right: 5px; gap: 5px; } .dock .add { width: 48px; height: 48px; } }
 /* The tabs take what the clock, tools and add button leave free. */
-.rail .tabs { --tab: max(44px, min(calc(64px * var(--r)), calc((100dvh - var(--top, 0px) - 90px - 210px * var(--r)) / var(--n)))); width: calc(68px * var(--r)); grid-auto-rows: var(--tab); border-radius: 44px; padding: 4px; }
+.rail .tabs { --tab: max(44px, min(calc(64px * var(--r)), calc((100dvh - var(--top, 0px) - 90px * var(--u) - 210px * var(--r)) / var(--n)))); width: calc(68px * var(--r)); grid-auto-rows: var(--tab); border-radius: 44px; padding: 4px; }
 .rail .tools { display: grid; justify-items: center; border-radius: 999px; padding: 3px; }
 .tools button { width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); } .tools button[aria-pressed='true'] { background: var(--cta); color: var(--on-cta); }
 /* Room for the dock, so nothing hides behind it. */
-.app.docked[data-shell='phone'] { padding-bottom: calc(92px * min(var(--s), 1.2) + env(safe-area-inset-bottom, 0px)); }
-.app.docked:not([data-shell='phone']) { padding-right: calc(82px * min(var(--s), 1.2) + env(safe-area-inset-right, 0px)); }
-.app.docked[data-shell='phone'] .note { bottom: calc(92px * min(var(--s), 1.2) + env(safe-area-inset-bottom, 0px)); }
+.app.docked[data-shell='phone'] { padding-bottom: calc(92px * var(--r) + env(safe-area-inset-bottom, 0px)); }
+.app.docked:not([data-shell='phone']) { padding-right: calc(82px * var(--r) + env(safe-area-inset-right, 0px)); }
+.app.docked[data-shell='phone'] .note { bottom: calc(92px * var(--r) + env(safe-area-inset-bottom, 0px)); }
 
-/* ---- pages that fill the screen (the kitchen tablet): widgets in three shades, no scrolling ---- */
+/* ---- pages that fill the screen (tablets, computers): no scrolling ---- */
 .app.fixed { height: calc(100vh - var(--top, 0px)); height: calc(100dvh - var(--top, 0px)); min-height: 0; overflow: hidden; }
-.app.fixed .title { flex: 0 0 auto; display: flex; align-items: baseline; gap: 14px; } .app.fixed .pills { margin-left: auto; }
+.app.fixed .title { flex: 0 0 auto; flex-wrap: nowrap; } .app.fixed .pills { margin-left: auto; }
 .app.fixed .board { flex: 1 1 0; min-height: 0; margin: calc(var(--gap) / 2) calc(var(--gap) / 2) 2px; grid-template-rows: minmax(0, 1fr); font-size: calc(1em * var(--k, 1)); }
 .fixed .col { position: relative; min-height: 0; } .fixed .col > article { flex: none; }
 .app.fixed .board.canvas { grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); font-size: inherit; }
 /* more than the page can hold, even with the smallest text: every card gives up a little and offers the rest */
 .board.tight .col > article { flex: 0 1 auto; min-height: 84px; overflow: hidden; }
 .slot { position: relative; min-width: 0; min-height: 0; }
-.fit.fit { height: 100%; display: flex; flex-direction: column; font-size: calc(1em * var(--k, 1)); padding-top: 12px; padding-bottom: 12px; } .fit > * { flex: none; }
+.fit.fit { height: 100%; display: flex; flex-direction: column; font-size: calc(1em * var(--k, 1)); } .fit > * { flex: none; }
 .fit:has(> .rest) { overflow: hidden; }
 .fit > :is(.tiles, .taps, .salah) { flex: 1 0 auto; } .fit > :is(.tiles, .taps) { grid-auto-rows: minmax(min-content, 1fr); } .fit > .salah { display: grid; } .fit > .tiles .hit { height: 100%; } .fit > .tiles .dims .hit { height: auto; flex: 1; }
 .fit > .steps { margin-top: auto; margin-bottom: auto; } .fit > .trend { flex: 0 1 auto; margin-top: 0; padding-top: 6px; }
 .fit > paper-chart { flex: 1 1 0; height: auto; min-height: 150px; }
-.fit.shut { justify-content: safe center; } :host([kiosk]) .fit.shut:has(> .peek) { padding: 5px; } .fit .peek .coming { padding: 9px 13px 11px; } .fit.shut > .favs { grid-template-columns: repeat(auto-fit, minmax(5.7em, 1fr)); }
+.fit.shut { justify-content: safe center; } .fit.shut:has(> .peek) { padding: 5px; } .fit .peek .coming { padding: 9px 13px 11px; } .fit.shut > .favs { grid-template-columns: repeat(auto-fit, minmax(5.7em, 1fr)); }
 .fit.photo { padding: 0; } .fit.photo .shot, .fit.photo .view { height: 100%; min-height: 84px; aspect-ratio: auto; }
-:host([kiosk]) .fit.item { padding: 0; } .fit.item { padding: 0; background: none; box-shadow: none; border-radius: var(--radius-t); } .fit.item > .tile { flex: 1 0 auto; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .fit.item > .tile .hit { flex: 1; min-height: calc(62px * var(--s)); padding: 9px 12px; }
-.fit.item > .tile.is-on { background: var(--raised); } .fit.item > .tile.is-armed { box-shadow: inset 0 0 0 2px var(--alert), var(--lift); }
+.paper.item:not(.edit) { padding: 0; background: none; box-shadow: none; border-radius: var(--radius-t); } .item > .tile { height: 100%; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .item > .tile .hit { flex: 1; } .fit.item > .tile { flex: 1 0 auto; height: auto; } .fit.item > .tile .hit { min-height: calc(62px * var(--s)); padding: 9px 12px; }
+.item > .tile.is-on { background: var(--raised); } .item > .tile.is-armed { box-shadow: inset 0 0 0 2px var(--alert), var(--lift); }
 .rest { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 74px; display: grid; justify-items: center; align-content: end; padding-bottom: 9px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--card-solid) 52%); color: var(--accent-ink); font-weight: 600; font-size: .95em; }
 /* light, medium, dark (grid.js, shades). Each shade brings the inks that stay readable on it. */
-.fixed article[data-shade] { background: var(--card); } .fixed article.item[data-shade] { background: none; } .fixed article[data-shade] .rest { background: linear-gradient(transparent, var(--card) 52%); }
+.board article[data-shade] { background: var(--card); } .board article.item[data-shade]:not(.edit) { background: none; } .board article[data-shade] .rest { background: linear-gradient(transparent, var(--card) 52%); }
 .board:not(.edits) .item > .tile { transition: box-shadow .2s; } .edits article[data-shade], .edits article[data-shade] > .tile { transition: background-color .25s; } @media (prefers-reduced-motion: reduce) { .edits article[data-shade], .edits article[data-shade] > .tile { transition: none; } }
 article[data-shade='0'] { --card: #fffefb; --tile: #f5f1e9; --rim: #ffffff; }
 article[data-shade='1'] { --card: #e4d8c3; --tile: rgba(255, 253, 248, .5); --rim: rgba(255, 255, 255, .5); --ink-2: #51493d; --ink-3: #857b6b; --accent-ink: #64481f; --cool: #245068; --heat: #86371a; --good: #356046; --good-ink: #28543a; --alert: #8c2817; }
@@ -854,7 +885,7 @@ article[data-shade='2'] { --card: #c6b18d; --tile: rgba(255, 252, 244, .42); --r
 :host([look='night']) article[data-shade='0'] { --card: #473d34; --tile: rgba(255, 244, 228, .08); --rim: rgba(255, 238, 214, .16); --raised: #5f5144; --ink-2: #d6cab9; --ink-3: #95897a; --accent-ink: #e6c48e; --good-ink: #abd6b9; --heat: #f7b89b; --cool: #99c6dd; --alert: #f7ad9a; --line: rgba(255, 238, 214, .17); }
 :host([look='night']) article[data-shade='1'] { --card: #2f2822; --tile: rgba(255, 244, 228, .06); --rim: rgba(255, 238, 214, .1); --raised: #54483d; --ink-2: #c4b8a7; --ink-3: #83786a; --accent-ink: #dcb67c; --good: #7fae90; --good-ink: #9fcbad; --heat: #e9956f; --cool: #86b8d1; --alert: #f29c86; }
 :host([look='night']) article[data-shade='2'] { --card: #0d0b09; --tile: rgba(255, 244, 228, .07); --rim: rgba(255, 238, 214, .12); --ink-2: #bdb1a0; --ink-3: #7a6f61; --accent: #c39a5c; --accent-ink: #dcb67c; --good: #7fae90; --good-ink: #9fcbad; --heat: #e9956f; --cool: #86b8d1; --alert: #f29c86; --line: rgba(255, 238, 214, .13); --track: rgba(255, 240, 220, .1); }
-@media (prefers-contrast: more) { .fixed article[data-shade] { --ink-2: var(--ink); --line: var(--ink-3); } }
+@media (prefers-contrast: more) { .board article[data-shade] { --ink-2: var(--ink); --line: var(--ink-3); } }
 .read { font: 400 2.05em/1 var(--sans); letter-spacing: -.03em; min-width: var(--tap); min-height: var(--tap); text-align: right; margin: -6px 0; font-variant-numeric: tabular-nums; }
 /* the same card set closer together: a dimmer without its bulb, a tile with its words beside the icon */
 .dense .tiles { gap: 8px; } .dense .tiles + .tiles { margin-top: 8px; padding-top: 8px; } .dense .dims .mark { display: none; } .dense .tile.dims .hit { min-height: 40px; padding: 8px 12px 0; grid-template-columns: minmax(0, 1fr) auto; } .dense .dims .txt { grid-column: 1; grid-row: 1; } .dense .dims .word { grid-column: 2; } .dense .dims .slide { margin-top: -6px; }
@@ -985,6 +1016,14 @@ export function shades(boxes, near) {
   return Object.fromEntries(list.map((b, i) => [b.id, best[i]]));
 }
 
+/** One column, as on a phone: light, medium, dark in turn, so all three show. It also holds where two buttons share a row. */
+export const inTurn = (ids) => Object.fromEntries(ids.map((id, i) => [id, i % 3]));
+
+// ---------- other screens ----------
+/** The standard was drawn on 1138 x 711. Another screen shows the same page larger or a little smaller, in steps of 5%. The tenth of a step keeps a rounded pixel from changing the size. */
+export const STANDARD = [1138, 711], LOWEST = 600;
+export const screenScale = (width, height) => Math.max(SMALLEST, Math.min(1.6, Math.floor(Math.min(width / STANDARD[0], height / STANDARD[1]) * 20 + .1) / 20));
+
 // ---------- text that fits ----------
 /** Nothing is drawn smaller than this. Below it a widget turns compact, or offers the rest with Show All. */
 export const SMALLEST = .85;
@@ -1001,8 +1040,8 @@ export function scales(size, most) {
 ```js
 // The tablet's page: it always fills the screen and never scrolls. Widgets on a free canvas, moving and resizing them, and text that fits its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.5.4';
-import { icon } from './icons.js?v=1.5.4';
+import * as G from './grid.js?v=1.6.0';
+import { icon } from './icons.js?v=1.6.0';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const kind = (id) => id.split(':')[0];
@@ -1068,11 +1107,13 @@ export function snapshot(p) {
   return G.fromColumns([...board.querySelectorAll('.col')].map((col) => [...col.querySelectorAll('[data-module]')].map((a) => ({ id: a.dataset.module, height: a.getBoundingClientRect().height }))), board.clientHeight, gap);
 }
 
-/** Gives every widget its shade, on a free page and on a page of columns. While one is dragged they all keep theirs. A camera is a picture and has none. */
+/** Gives every card its shade, on a free page and on a page of columns. While one is dragged they all keep theirs. A camera is a picture and has none. */
 export function shade(p) {
-  if (!p.fixed || p.lift) return;
-  const all = [...p.renderRoot.querySelectorAll('.board article[data-module]:not([data-module^="cam:"])')], boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left), t: p1(r.top), r: p1(r.right), b: p1(r.bottom) }; }), key = JSON.stringify(boxes);
-  if (p._shadeKey !== key) { p._shadeKey = key; p._shades = G.shades(boxes, NEAR); }
+  const board = p.renderRoot.querySelector('.board');
+  if (!board || p.lift) return;
+  const at = board.getBoundingClientRect(), all = [...board.querySelectorAll('article[data-module]:not(.photo)')], one = p.shell === 'phone';
+  const boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left - at.left), t: p1(r.top - at.top), r: p1(r.right - at.left), b: p1(r.bottom - at.top) }; }), key = JSON.stringify(one ? all.map((el) => el.dataset.module) : boxes);
+  if (p._shadeKey !== key) { p._shadeKey = key; p._shades = one ? G.inTurn(all.map((el) => el.dataset.module)) : G.shades(boxes, NEAR); }
   for (const el of all) { const s = String(p._shades[el.dataset.module]); if (el.dataset.shade !== s) el.dataset.shade = s; }
 }
 
@@ -1080,7 +1121,7 @@ export function shade(p) {
 export class Fit {
   constructor(p) { this.p = p; this.seen = new Map(); this.small = new Set(); this.over = new Set(); }
   apply(el, k) {
-    const { size } = this.p;
+    const { scale: size } = this.p;
     el.style.setProperty('--k', k / size);
     el.style.setProperty('--s', k);
     el.style.setProperty('--tap', `${Math.round(44 * Math.max(1, k))}px`);   // smaller text keeps full-size buttons
@@ -1092,14 +1133,14 @@ export class Fit {
   }
   /** Normal text first, then the same card set closer together, then smaller text. */
   find(el, most, fits) {
-    const { size } = this.p, sizes = G.scales(size, most), pass = (dense, list) => { el.classList.toggle('dense', dense); return list.some((k) => { this.apply(el, k); return fits(); }); };
+    const { scale: size } = this.p, sizes = G.scales(size, most), pass = (dense, list) => { el.classList.toggle('dense', dense); return list.some((k) => { this.apply(el, k); return fits(); }); };
     return pass(false, sizes.filter((k) => k >= size * .95)) || pass(true, sizes.filter((k) => k <= size));
   }
   mark(set, id, on) { if (set.has(id) === on) return false; if (on) set.add(id); else set.delete(id); return true; }
   canvas(board) {
     let changed = false;
     for (const slot of board.querySelectorAll('.slot')) {
-      const id = slot.dataset.slot, el = slot.firstElementChild, box = `${p1(slot.clientWidth)}x${p1(slot.clientHeight)}|${this.p.size}|${p1(this.p.renderRoot.host.clientWidth)}|${kind(id) === 'favorites' ? this.p.favorites().length : ''}`, was = this.seen.get(id), fits = () => holds(el);
+      const id = slot.dataset.slot, el = slot.firstElementChild, box = `${p1(slot.clientWidth)}x${p1(slot.clientHeight)}|${this.p.scale}|${p1(this.p.renderRoot.host.clientWidth)}|${kind(id) === 'favorites' ? this.p.favorites().length : ''}`, was = this.seen.get(id), fits = () => holds(el);
       if (was?.box !== box) {                                      // a new size: start again from the full card
         this.seen.set(id, { box });
         if (this.mark(this.small, id, false) | this.mark(this.over, id, false)) { changed = true; continue; }
@@ -1114,7 +1155,7 @@ export class Fit {
     return changed;
   }
   columns(board) {
-    const cards = [...board.querySelectorAll('.col > article')], room = board.getBoundingClientRect(), key = [board, Math.round(room.width), Math.round(room.height), this.p.size, cards.map((c) => c.dataset.module + c.getElementsByTagName('*').length)].join('|');
+    const cards = [...board.querySelectorAll('.col > article')], room = board.getBoundingClientRect(), key = [board, Math.round(room.width), Math.round(room.height), this.p.scale, cards.map((c) => c.dataset.module + c.getElementsByTagName('*').length)].join('|');
     const fits = () => cards.every((c) => c.getBoundingClientRect().bottom <= room.bottom + 1);
     if (this.board === board && this.key === key && (this.tight || fits())) return false;
     this.board = board; this.key = key; this.tight = false;

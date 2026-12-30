@@ -1,10 +1,10 @@
 // Energy: what the metered appliances used, by hour and by day. Only real meters: sources come from dashboard.json.
 import { html } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.4';
-import { icon } from '../icons.js?v=1.5.4';
-import { head, seg, chart, legend, waiting, quiet } from '../kit.js?v=1.5.4';
-import { scale } from '../charts.js?v=1.5.4';
-import { loadEnergy, parseEnergy, toKwh, sum, HOUR } from '../data.js?v=1.5.4';
+import * as K from '../core.js?v=1.6.0';
+import { icon } from '../icons.js?v=1.6.0';
+import { head, seg, chart, legend, waiting, quiet } from '../kit.js?v=1.6.0';
+import { scale } from '../charts.js?v=1.6.0';
+import { loadEnergy, parseEnergy, toKwh, sum, HOUR } from '../data.js?v=1.6.0';
 
 const COLORS = { green: 'var(--good)', bronze: 'var(--bronze)', slate: 'var(--cool)', terra: 'var(--terra)' };
 const kwh = (v) => `${v < 10 ? v.toFixed(2).replace(/0$/, '') : v.toFixed(1)} kWh`;

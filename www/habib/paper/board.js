@@ -1,7 +1,7 @@
 // The tablet's page: it always fills the screen and never scrolls. Widgets on a free canvas, moving and resizing them, and text that fits its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.5.4';
-import { icon } from './icons.js?v=1.5.4';
+import * as G from './grid.js?v=1.6.0';
+import { icon } from './icons.js?v=1.6.0';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const kind = (id) => id.split(':')[0];
@@ -67,11 +67,13 @@ export function snapshot(p) {
   return G.fromColumns([...board.querySelectorAll('.col')].map((col) => [...col.querySelectorAll('[data-module]')].map((a) => ({ id: a.dataset.module, height: a.getBoundingClientRect().height }))), board.clientHeight, gap);
 }
 
-/** Gives every widget its shade, on a free page and on a page of columns. While one is dragged they all keep theirs. A camera is a picture and has none. */
+/** Gives every card its shade, on a free page and on a page of columns. While one is dragged they all keep theirs. A camera is a picture and has none. */
 export function shade(p) {
-  if (!p.fixed || p.lift) return;
-  const all = [...p.renderRoot.querySelectorAll('.board article[data-module]:not([data-module^="cam:"])')], boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left), t: p1(r.top), r: p1(r.right), b: p1(r.bottom) }; }), key = JSON.stringify(boxes);
-  if (p._shadeKey !== key) { p._shadeKey = key; p._shades = G.shades(boxes, NEAR); }
+  const board = p.renderRoot.querySelector('.board');
+  if (!board || p.lift) return;
+  const at = board.getBoundingClientRect(), all = [...board.querySelectorAll('article[data-module]:not(.photo)')], one = p.shell === 'phone';
+  const boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left - at.left), t: p1(r.top - at.top), r: p1(r.right - at.left), b: p1(r.bottom - at.top) }; }), key = JSON.stringify(one ? all.map((el) => el.dataset.module) : boxes);
+  if (p._shadeKey !== key) { p._shadeKey = key; p._shades = one ? G.inTurn(all.map((el) => el.dataset.module)) : G.shades(boxes, NEAR); }
   for (const el of all) { const s = String(p._shades[el.dataset.module]); if (el.dataset.shade !== s) el.dataset.shade = s; }
 }
 
@@ -79,7 +81,7 @@ export function shade(p) {
 export class Fit {
   constructor(p) { this.p = p; this.seen = new Map(); this.small = new Set(); this.over = new Set(); }
   apply(el, k) {
-    const { size } = this.p;
+    const { scale: size } = this.p;
     el.style.setProperty('--k', k / size);
     el.style.setProperty('--s', k);
     el.style.setProperty('--tap', `${Math.round(44 * Math.max(1, k))}px`);   // smaller text keeps full-size buttons
@@ -91,14 +93,14 @@ export class Fit {
   }
   /** Normal text first, then the same card set closer together, then smaller text. */
   find(el, most, fits) {
-    const { size } = this.p, sizes = G.scales(size, most), pass = (dense, list) => { el.classList.toggle('dense', dense); return list.some((k) => { this.apply(el, k); return fits(); }); };
+    const { scale: size } = this.p, sizes = G.scales(size, most), pass = (dense, list) => { el.classList.toggle('dense', dense); return list.some((k) => { this.apply(el, k); return fits(); }); };
     return pass(false, sizes.filter((k) => k >= size * .95)) || pass(true, sizes.filter((k) => k <= size));
   }
   mark(set, id, on) { if (set.has(id) === on) return false; if (on) set.add(id); else set.delete(id); return true; }
   canvas(board) {
     let changed = false;
     for (const slot of board.querySelectorAll('.slot')) {
-      const id = slot.dataset.slot, el = slot.firstElementChild, box = `${p1(slot.clientWidth)}x${p1(slot.clientHeight)}|${this.p.size}|${p1(this.p.renderRoot.host.clientWidth)}|${kind(id) === 'favorites' ? this.p.favorites().length : ''}`, was = this.seen.get(id), fits = () => holds(el);
+      const id = slot.dataset.slot, el = slot.firstElementChild, box = `${p1(slot.clientWidth)}x${p1(slot.clientHeight)}|${this.p.scale}|${p1(this.p.renderRoot.host.clientWidth)}|${kind(id) === 'favorites' ? this.p.favorites().length : ''}`, was = this.seen.get(id), fits = () => holds(el);
       if (was?.box !== box) {                                      // a new size: start again from the full card
         this.seen.set(id, { box });
         if (this.mark(this.small, id, false) | this.mark(this.over, id, false)) { changed = true; continue; }
@@ -113,7 +115,7 @@ export class Fit {
     return changed;
   }
   columns(board) {
-    const cards = [...board.querySelectorAll('.col > article')], room = board.getBoundingClientRect(), key = [board, Math.round(room.width), Math.round(room.height), this.p.size, cards.map((c) => c.dataset.module + c.getElementsByTagName('*').length)].join('|');
+    const cards = [...board.querySelectorAll('.col > article')], room = board.getBoundingClientRect(), key = [board, Math.round(room.width), Math.round(room.height), this.p.scale, cards.map((c) => c.dataset.module + c.getElementsByTagName('*').length)].join('|');
     const fits = () => cards.every((c) => c.getBoundingClientRect().bottom <= room.bottom + 1);
     if (this.board === board && this.key === key && (this.tight || fits())) return false;
     this.board = board; this.key = key; this.tight = false;

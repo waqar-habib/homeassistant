@@ -1,7 +1,7 @@
 // Outside: the garage door with one large button, and tonight's exceptions. Outdoor lamps are a room card (rooms.js).
 import { html } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.5.4';
-import { head, line, doorButton, quiet, countOn } from '../kit.js?v=1.5.4';
+import * as K from '../core.js?v=1.6.0';
+import { head, line, doorButton, quiet, countOn } from '../kit.js?v=1.6.0';
 
 const door = (p) => p.c.doors.find((d) => d.entity.startsWith('cover.'));
 export default {

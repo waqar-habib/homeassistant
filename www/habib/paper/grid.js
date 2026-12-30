@@ -87,6 +87,14 @@ export function shades(boxes, near) {
   return Object.fromEntries(list.map((b, i) => [b.id, best[i]]));
 }
 
+/** One column, as on a phone: light, medium, dark in turn, so all three show. It also holds where two buttons share a row. */
+export const inTurn = (ids) => Object.fromEntries(ids.map((id, i) => [id, i % 3]));
+
+// ---------- other screens ----------
+/** The standard was drawn on 1138 x 711. Another screen shows the same page larger or a little smaller, in steps of 5%. The tenth of a step keeps a rounded pixel from changing the size. */
+export const STANDARD = [1138, 711], LOWEST = 600;
+export const screenScale = (width, height) => Math.max(SMALLEST, Math.min(1.6, Math.floor(Math.min(width / STANDARD[0], height / STANDARD[1]) * 20 + .1) / 20));
+
 // ---------- text that fits ----------
 /** Nothing is drawn smaller than this. Below it a widget turns compact, or offers the rest with Show All. */
 export const SMALLEST = .85;

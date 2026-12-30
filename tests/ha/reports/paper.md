@@ -1,12 +1,12 @@
 # Test report: Paper dashboard (`paper`)
 
-Run 2026-12-29 21:39 CST. 21 of 21 passed. Build: Paper 1.6.0: the tablet's look on every screen.
+Run 2026-12-29 22:59 CST. 21 of 21 passed. Build: Paper 1.7.0: widgets resize with their content, also on phones.
 
 | # | Case | Result | Got |
 |---|---|---|---|
 | 1 | safety settings hold and no device is missing | pass | {"problems": []} |
-| 2 | the check catches unsafe settings | pass | .... ---------------------------------------------------------------------- Ran 4 tests in 0.031s  OK |
-| 3 | card rules hold: Nursery, doors, 804, guests, layouts | pass | # pass 58 # fail 0 |
+| 2 | the check catches unsafe settings | pass | .... ---------------------------------------------------------------------- Ran 4 tests in 0.032s  OK |
+| 3 | card rules hold: Nursery, doors, 804, guests, layouts | pass | # pass 62 # fail 0 |
 | 4 | Paper page exists | pass | True |
 | 5 | live page matches the saved file | pass | True |
 | 6 | Energy is the only page hidden for the house | pass | ['energy'] |

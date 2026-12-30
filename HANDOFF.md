@@ -1,3 +1,15 @@
+# UPDATE (2026-12-29 22:59 CST, Pi 5): Paper 1.7.0 live, widgets resize with their content on every screen
+
+**Done (D181):** content follows the size of its widget, finer grids, drag and resize on phones. Approved tablet pages unchanged. Rule tests 62/62, browser suite clean in Chromium and WebKit, live suite 21/21. Note `docs/sessions/2026-12-29-paper-1.7.0.md`, how it works `docs/paper-dashboard.md` sections 15.6, 15.9 and 15.12.
+**Pi 5:** no restart. Resource at `?v=1.7.0`, `paper-home` saved. **networkpi:** not touched.
+**Next step (resume point):**
+1. Owner reloads the app on both iPhones and the Mac and tries arranging on an iPhone and resizing on the tablet (not tried by finger yet).
+2. Tasks 2 to 5 of the 1.5.3 request: **paused by the owner**.
+3. I168 Cloudflare tunnel check, read only first; any change needs GREEN LIGHT.
+4. Open: Lights design A, B or C (D176, ask if still wanted); I166; Kiosk Satellite base URL back to the home address.
+**Rollback:** tag `paper-v1.6.0`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-29 21:39 CST, Pi 5): Paper 1.6.0 live, the standard on every screen
 
 **Done (D180):** the tablet's design standard on phones, computers, iPad and other resolutions. Tablet unchanged (pixel check). Rule tests 58/58, browser suite clean in Chromium and WebKit, live suite 21/21. Note `docs/sessions/2026-12-29-paper-1.6.0.md`, how it works `docs/paper-dashboard.md` section 15.12.

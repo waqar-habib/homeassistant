@@ -1,0 +1,12 @@
+# Cloudflare tunnel. Read only; the token itself is never printed.
+title: Cloudflare tunnel
+cases:
+  - name: "the Cloudflared app runs and takes its token from secrets.yaml"
+    type: command
+    argv: [python3, -c, "import sys,json; sys.path.insert(0,'tools'); import cloudflare_tunnel_token as t; d=json.loads(t.call('info'))['data']; print(d['state'], d['options'].get('tunnel_token')==t.REF)"]
+    expect: '^started True$'
+  - name: "the tunnel is connected"
+    type: command
+    argv: [python3, -c, "import sys; sys.path.insert(0,'tools'); import cloudflare_tunnel_token as t; print(t.connected(t.call('logs'),''))"]
+    expect: '^True$'
+  - {name: "the token helper refuses old, foreign and damaged tokens", type: command, argv: [python3, tests/ha/test_cloudflare_tunnel_token.py], expect: '\nOK$'}

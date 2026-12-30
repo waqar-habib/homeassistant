@@ -1,8 +1,8 @@
 // Lights: one card per room with a tile per lamp, and the short list of all rooms.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.7.1';
-import { icon } from '../icons.js?v=1.7.1';
-import { head, line, tile, quiet, countOn } from '../kit.js?v=1.7.1';
+import * as K from '../core.js?v=1.7.2';
+import { icon } from '../icons.js?v=1.7.2';
+import { head, line, tile, quiet, countOn } from '../kit.js?v=1.7.2';
 
 const find = (p, id) => p.c.rooms.find((r) => r.id === id);
 const words = (p, r) => { const { n } = countOn(p, r.lights); return !n ? (r.lights.length > 1 ? 'All Off' : 'Off') : r.lights.length === 1 ? 'On' : `${n} of ${r.lights.length} On`; };
@@ -12,13 +12,13 @@ function power(p, r) {
   if (K.offline(s) || r.lights.length < 2) return nothing;
   return html`<button class="power ${on ? 'on' : ''} ${armed ? 'is-armed' : ''}" data-entity=${r.group} aria-label="Turn ${r.name} ${on ? 'off' : 'on'}" @click=${() => p.flip(r.group, r.name)}>${armed ? 'Tap Again' : html`${icon('power')}${on ? 'Off' : 'On'}`}</button>`;
 }
-const tiles = (p, r) => html`<div class="tiles">${r.lights.map((l) => tile(p, { ...l, icon: l.icon || 'bulb' }, { dim: true }))}</div>`;
+const tiles = (p, r, more = []) => html`<div class="tiles">${r.lights.map((l) => tile(p, { ...l, icon: l.icon || 'bulb' }, { dim: true }))}${more.map((x) => tile(p, x))}</div>`;
 
 export default {
   room: {
     title: (p, id) => find(p, id)?.name,
     brief: (p, id) => countOn(p, find(p, id).lights),
-    draw(p, id) { const r = find(p, id); return html`${head(p, r.name, power(p, r), { mark: r.icon, sub: words(p, r) })}${tiles(p, r)}`; },
+    draw(p, id) { const r = find(p, id); return html`${head(p, r.name, power(p, r), { mark: r.icon, sub: words(p, r) })}${tiles(p, r, r.extras)}`; },
   },
   nursery: {
     title: 'Nursery',

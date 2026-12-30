@@ -1,8 +1,8 @@
 // Overview: date and weather, prayer times, favorites, scenes, and the smaller household cards.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.7.1';
-import { icon, skyIcon, skyWord } from '../icons.js?v=1.7.1';
-import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.7.1';
+import * as K from '../core.js?v=1.7.2';
+import { icon, skyIcon, skyWord } from '../icons.js?v=1.7.2';
+import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.7.2';
 
 const sun = (p, key) => { const at = new Date(p.st('sun.sun')?.attributes?.[key]); return Number.isNaN(+at) ? null : K.clock(at); };
 
@@ -61,6 +61,8 @@ export default {
     brief: () => ({ text: '' }),
     draw(p, entity) { const x = p.choices.flatMap((g) => g.items).find((i) => i.entity === entity); return x ? tile(p, x) : nothing; },
   },
+  /** A thin line between sections of a free page. */
+  line: { title: 'Separator Line', brief: () => ({ text: '' }), draw: () => html`<hr>` },
   attention: {
     title: 'Worth a Look',
     brief(p) { const n = K.attentionItems(p.c, p.hass.states).length; return { text: n ? `${n} to Check` : 'All Fine', bad: n > 0 }; },

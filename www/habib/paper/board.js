@@ -1,7 +1,7 @@
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.7.1';
-import { icon } from './icons.js?v=1.7.1';
+import * as G from './grid.js?v=1.7.2';
+import { icon } from './icons.js?v=1.7.2';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls
@@ -16,7 +16,7 @@ export function canvas(p, boxes, turn) {
     ${edit && lift ? html`<div class="ghost ${lift.ok ? '' : 'bad'}" style=${area(lift.cell)}></div>` : nothing}
     ${repeat(boxes, (b) => b.id, (b) => {
       const on = edit && lift?.id === b.id, title = p.nameOf(b.id);
-      return html`<div class="slot ${on ? 'lift' : ''}" data-slot=${b.id} style="${area(b)}${on && moving ? `;transform:translate(${lift.dx}px,${lift.dy}px)` : ''}">${p.widget(b.id, b)}
+      return html`<div class="slot ${on ? 'lift' : ''} ${G.isLine(b.id) ? 'thin' : ''}" data-slot=${b.id} style="${area(b)}${on && moving ? `;transform:translate(${lift.dx}px,${lift.dy}px)` : ''}">${p.widget(b.id, b)}
         ${edit ? html`<button class="cover" data-move=${b.id} aria-label="${title}. Drag to move. Arrow keys move it, with Shift they resize it" @pointerdown=${(e) => grab(p, e, b, 'move')} @keydown=${(e) => keys(p, e, b)} @contextmenu=${(e) => e.preventDefault()}></button>
           <button class="corner off" data-remove=${b.id} aria-label="Remove ${title}" @click=${() => p.saveCanvas(p.boxes.filter((x) => x.id !== b.id))}>${icon('close')}</button>
           <button class="corner size" data-resize=${b.id} aria-label="Resize ${title}" @pointerdown=${(e) => grab(p, e, b, 'size')} @keydown=${(e) => keys(p, e, b)}>${icon('corner')}</button>` : nothing}</div>`;
@@ -102,7 +102,7 @@ export function snapshot(p) {
 export function shade(p) {
   const board = p.renderRoot.querySelector('.board');
   if (!board || p.lift) return;
-  const at = board.getBoundingClientRect(), all = [...board.querySelectorAll('article[data-module]:not(.photo)')], one = p.shell === 'phone' && !p.boxes;
+  const at = board.getBoundingClientRect(), all = [...board.querySelectorAll('article[data-module]:not(.photo, .line)')], one = p.shell === 'phone' && !p.boxes;
   const boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left - at.left), t: p1(r.top - at.top), r: p1(r.right - at.left), b: p1(r.bottom - at.top) }; }), key = JSON.stringify(one ? all.map((el) => el.dataset.module) : boxes);
   if (p._shadeKey !== key) { p._shadeKey = key; p._shades = one ? G.inTurn(all.map((el) => el.dataset.module)) : p.shell === 'phone' ? G.shadesDown(boxes, NEAR) : G.shades(boxes, NEAR); }
   for (const el of all) { const s = String(p._shades[el.dataset.module]); if (el.dataset.shade !== s) el.dataset.shade = s; }
@@ -124,11 +124,12 @@ export class Fit {
     if (!board || (!p.boxes && !p.fixed)) return;
     if (p.boxes ? this.canvas(board) : this.columns(board)) p.requestUpdate();
   }
-  /** Normal text first, then the same card set closer together, then smaller text. */
+  /** Normal text first, then the same card set closer together, then smaller text, then rows with less air (`snug`), so nothing is hidden for want of a few pixels. */
   find(el, most, fits, set = (k) => this.apply(el, k)) {
     const { scale: size } = this.p, sizes = G.scales(size, most), full = Math.min(.95, most * .95);
-    const pass = (dense, list) => { el.classList.toggle('dense', dense); const k = largest(list, (x) => { set(x); return fits(); }); if (k) { set(k); return k; } return 0; };
-    return pass(false, sizes.filter((k) => k >= size * full)) || pass(true, sizes.filter((k) => k <= size));
+    const pass = (dense, list, snug = false) => { el.classList.toggle('dense', dense); el.classList.toggle('snug', snug); const k = largest(list, (x) => { set(x); return fits(); }); if (k) { set(k); return k; } return 0; };
+    const small = sizes.filter((k) => k <= size);
+    return pass(false, sizes.filter((k) => k >= size * full)) || pass(true, small) || pass(true, small, true);
   }
   /** A widget: how large its content may get follows its box, compared with the size where it is right at `base`. */
   widget(el, box, fits) {
@@ -150,7 +151,7 @@ export class Fit {
     const { p } = this;
     for (const slot of board.querySelectorAll('.slot')) {
       const id = slot.dataset.slot, place = p.shown?.find((b) => b.id === id), el = slot.firstElementChild;
-      if (!place) continue;
+      if (!place || G.isLine(id)) continue;
       const box = `${p1(slot.clientWidth)}x${p1(slot.clientHeight)}|${p.scale}|${place.w}x${place.h}|${p1(p.renderRoot.host.clientWidth)}|${kind(id) === 'favorites' ? p.favorites().length : ''}`, was = this.seen.get(id), fits = () => holds(el);
       if (was?.box !== box) {                                      // a new size: start again from the full card
         this.seen.set(id, { box });
@@ -194,7 +195,7 @@ function largest(list, fits) {
 }
 /** Everything in the card ends above its bottom padding and inside its sides, and no word is wider than its place. */
 function holds(el) {
-  const end = el.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(el).paddingBottom) || 0) + .5;
+  const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0, end = el.getBoundingClientRect().bottom - (el.classList.contains('snug') ? Math.min(pad, 4) : pad) + .5;
   return el.scrollWidth <= el.clientWidth + 1 && [...el.children].every((c) => c.classList.contains('rest') || c.getBoundingClientRect().bottom <= end)
     && (el.classList.contains('split') || [...el.querySelectorAll('.txt, .txt b, h2, .taps button')].every((e) => e.scrollWidth <= e.clientWidth + 1));
 }

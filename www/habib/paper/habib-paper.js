@@ -2,22 +2,22 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.1';
-import { styles } from './styles.js?v=1.7.1';
-import { icon } from './icons.js?v=1.7.1';
-import { folded, deg, countOn } from './kit.js?v=1.7.1';
-import { modal } from './modal-shell.js?v=1.7.1';
-import { tabs as dockTabs } from './dock.js?v=1.7.1';
-import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.7.1';
-import * as G from './grid.js?v=1.7.1';
-import { toKwh, sum } from './data.js?v=1.7.1';
-import overview from './cards/overview.js?v=1.7.1';
-import rooms from './cards/rooms.js?v=1.7.1';
-import climate from './cards/climate.js?v=1.7.1';
-import energy from './cards/energy.js?v=1.7.1';
-import security, { Cameras } from './cards/security.js?v=1.7.1';
-import outside from './cards/outside.js?v=1.7.1';
-import house from './cards/house.js?v=1.7.1';
+import * as K from './core.js?v=1.7.2';
+import { styles } from './styles.js?v=1.7.2';
+import { icon } from './icons.js?v=1.7.2';
+import { folded, deg, countOn } from './kit.js?v=1.7.2';
+import { modal } from './modal-shell.js?v=1.7.2';
+import { tabs as dockTabs } from './dock.js?v=1.7.2';
+import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.7.2';
+import * as G from './grid.js?v=1.7.2';
+import { toKwh, sum } from './data.js?v=1.7.2';
+import overview from './cards/overview.js?v=1.7.2';
+import rooms from './cards/rooms.js?v=1.7.2';
+import climate from './cards/climate.js?v=1.7.2';
+import energy from './cards/energy.js?v=1.7.2';
+import security, { Cameras } from './cards/security.js?v=1.7.2';
+import outside from './cards/outside.js?v=1.7.2';
+import house from './cards/house.js?v=1.7.2';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
@@ -415,7 +415,7 @@ class HabibPaper extends LitElement {
   get fixed() { return !!this.config.personas[this.who].fixed && this.shell === 'wide' && this._h >= G.LOWEST; }
   /** What everything is drawn at: the person's text size, times how much larger the screen is than the standard one. */
   get scale() { return this.size * (this.fixed ? G.screenScale(this._w, this._h) : 1); }
-  mayPlace(id) { return id.startsWith('item:') ? this.choices.some((g) => g.items.some((x) => `item:${x.entity}` === id)) : this.allowed.includes(id) && !G.GROUPS.includes(id); }
+  mayPlace(id) { return G.isLine(id) || (id.startsWith('item:') ? this.choices.some((g) => g.items.some((x) => `item:${x.entity}` === id)) : this.allowed.includes(id) && !G.GROUPS.includes(id)); }
   /** The grid of this screen. A very low window has none: it shows its pages in columns and cannot be arranged. */
   get grid() { return this.fixed ? G.WIDE : this.shell === 'phone' ? G.PHONE : this.shell === 'tablet' ? G.TALL : null; }
   /** The widgets of a free page, or null for a page of columns. What the person arranged goes before the standard page. */
@@ -437,6 +437,7 @@ class HabibPaper extends LitElement {
     this[on ? 'addEventListener' : 'removeEventListener']('touchmove', this._still, { passive: false });
     window.scrollTo(0, 0);
   }
+  get nextLine() { return G.nextLine(this.boxes || []); }
   addWidget(id) {
     const next = G.add(this.boxes, id, this.grid);
     if (next) this.saveCanvas(next); else this.say('This page is full. Make a widget smaller, or remove one first.');
@@ -521,7 +522,7 @@ class HabibPaper extends LitElement {
     this.at = id; this.box = box; this.bare = true;                 // bare: no fold arrow, the box decides
     const body = (small && card.shut(this, id)) || card.draw(this, arg);
     this.box = null; this.bare = false;
-    return html`<article class=${classMap({ paper: true, fit: true, shut: small, item: id.startsWith('item:'), photo: id.startsWith('cam:') })} data-module=${id} aria-label=${this.nameOf(id)}>${body}${this._rest(id)}</article>`;
+    return html`<article class=${classMap({ paper: true, fit: true, shut: small, item: id.startsWith('item:'), photo: id.startsWith('cam:'), line: G.isLine(id) })} data-module=${id} aria-label=${this.nameOf(id)}>${body}${this._rest(id)}</article>`;
   }
   /** What does not fit is one tap away. */
   _rest(id) { return this.fit.over.has(id) && !this.editing ? html`<button class="rest" data-rest=${id} aria-label="Show all of ${this._titleOf(id)}" @click=${() => this.open({ kind: 'widget', id })}><span>Show All</span></button>` : nothing; }

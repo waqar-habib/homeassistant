@@ -1,3 +1,16 @@
+# UPDATE (2026-12-29 23:59 CST, Pi 5): owner test of Paper 1.7.1, nine defects logged
+
+**Done:** the owner tested 1.7.1 on an iPhone and found nine defects, logged as I169 to I177 (open). Note `docs/sessions/2026-12-29-paper-1.7.1-review.md`. Nothing built or deployed; live stays at 1.7.1.
+**Pi 5:** no change. **networkpi:** not touched.
+**Next step (resume point):**
+1. The owner decides: categories for Add a Widget (I172), what the separator does (I173), the dock labels (I174), what State of the House should show (I176). These need answers before a build.
+2. Then minor release 1.7.2 for I169, I170, I171 (dock to 6), I175 and I177. Test on phone, tablet and computer.
+3. Tasks 2 to 5 of the 1.5.3 request: **paused by the owner**.
+4. I168 Cloudflare tunnel check, read only first; any change needs GREEN LIGHT.
+5. Open: Lights design A, B or C (D176, still wanted?); I166; Kiosk Satellite base URL back to the home address.
+**Rollback:** tag `paper-v1.7.0` for 1.7.1, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-29 23:06 CST, Pi 5): Paper 1.7.1 live, the dock can be rearranged
 
 **Done (D182):** hold and drag in the dock, or Menu, Dock and Pages; Favorites is first and opens on every device. Dock checks 43/43 (owner: dock only, full suite skipped). Note `docs/sessions/2026-12-29-paper-1.7.1.md`.

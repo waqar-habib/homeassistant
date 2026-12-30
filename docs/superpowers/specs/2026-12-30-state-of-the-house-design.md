@@ -23,7 +23,7 @@ Cameras             2 of 2 Online
 2. Status only: nothing is switched or unlocked here. A tap on a row opens its page. Doors stay on the Doors widget.
 3. Edit: a switch and up and down arrows per row, saved per person on all their devices, like Dock and Pages.
 4. Rows on offer: Front Door, Garage, Lights, Upstairs, Downstairs, Cameras, Family, Appliances, Litter Box, Low Batteries, Shopping, Next Prayer. Default: the first six.
-5. The "Worth a Look" warnings count into the top line, also when their row is switched off.
+5. The "Worth a Look" warnings count into the top line, also when their row is switched off. The widget replaces Worth a Look (recommended, owner to confirm). Drawings: `docs/design/paper/v1.8-designs.html`.
 6. Resizing: a wide widget shows two columns; rows that do not fit are behind Show All. Folded: the top line only.
 7. A person sees only rows their permissions already allow.
 

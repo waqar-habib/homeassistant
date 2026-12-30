@@ -1,3 +1,15 @@
+# UPDATE (2026-12-30 00:58 CST, Pi 5): Paper 1.7.2 live, 1.8.0 designs ready, Cloudflare cause found
+
+**Done (D184):** all defects of the 1.7.1 test, widget groups and separators. Rule tests 65/65, browser suite clean, live suite 22/22; not looked at on a real screen (night). Note `docs/sessions/2026-12-30-paper-1.7.2.md`.
+**Pi 5:** no restart. Resource at `?v=1.7.2`, `paper-home` saved. **networkpi:** not touched.
+**Next step (resume point):**
+1. **Owner, I168:** the Spectrum router's Security Shield blocks `thehabibfam.cc` at home. Allow it (or switch the filter off) in the My Spectrum app; then Claude checks from the Pi.
+2. Owner approves or changes the 1.8.0 designs: `docs/superpowers/specs/2026-12-30-paper-1.8-designs.md`, `2026-12-30-state-of-the-house-design.md`. **No build before that.**
+3. Recommended: new Cloudflare tunnel token (the old one appeared in a session transcript), kept in `secrets.yaml`.
+4. Open: I166 (shopping sync).
+**Rollback:** tag `paper-v1.7.1`, steps in `docs/paper-dashboard.md` section 12.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-30, Pi 5): build list set, paused until the owner approves
 
 **Done:** owner's answers recorded (D183), new defect I178 (Hatch in the wrong room), State of the House design proposed. Note `docs/sessions/2026-12-30-paper-build-list.md`. Docs only; live stays at Paper 1.7.1.

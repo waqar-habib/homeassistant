@@ -1,5 +1,5 @@
 // What a machine is doing, read from Home Assistant's states: no DOM, so node can test it (tests/ui/paper-machines.test.mjs).
-import * as K from './core.js?v=1.8.0';
+import * as K from './core.js?v=1.8.1';
 
 const COLD = 105, HOT = 150;                                      // the oven never reports less than 100 degrees
 const num = (s) => { const n = Number.parseFloat(s?.state); return Number.isFinite(n) ? n : null; };

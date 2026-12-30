@@ -1,7 +1,7 @@
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.8.0';
-import { icon } from './icons.js?v=1.8.0';
+import * as G from './grid.js?v=1.8.1';
+import { icon } from './icons.js?v=1.8.1';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls

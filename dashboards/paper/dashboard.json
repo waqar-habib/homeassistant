@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.8.0",
+          "version": "1.8.1",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -511,7 +511,7 @@
               ],
               "facts": [
                 {"entity": "sensor.laundry_milos_poop_can_pet_weight", "name": "Weight", "exact": true},
-                {"entity": "sensor.laundry_milos_poop_can_total_cycles", "name": "Cleanings"}
+                {"entity": "sensor.milo_visits_today", "name": "Visits Today"}
               ],
               "controls": [
                 {"entity": "vacuum.laundry_milos_poop_can_litter_box", "name": "Clean Now", "when": ["idle"]}

@@ -1,3 +1,10 @@
+# UPDATE (2026-12-30, Pi 5): build list set, paused until the owner approves
+
+**Done:** owner's answers recorded (D183), new defect I178 (Hatch in the wrong room), State of the House design proposed. Note `docs/sessions/2026-12-30-paper-build-list.md`. Docs only; live stays at Paper 1.7.1.
+**Next step (resume point):** **wait for the owner's approval.** Then 1.7.x: I169, I170, I171 (dock to 6), I172, I173, I175, I177, I178. Later 1.8.0: I174 (dock words), I176 (design in `docs/superpowers/specs/2026-12-30-state-of-the-house-design.md`, to approve).
+**Also open:** tasks 2 to 5 of the 1.5.3 request were never written down (owner to send them); I168 Cloudflare tunnel, read only first; Lights design (D176); I166; Kiosk Satellite base URL.
+**Blockers:** none. Manual backup: permission classifier (I165).
+
 # UPDATE (2026-12-29 23:59 CST, Pi 5): owner test of Paper 1.7.1, nine defects logged
 
 **Done:** the owner tested 1.7.1 on an iPhone and found nine defects, logged as I169 to I177 (open). Note `docs/sessions/2026-12-29-paper-1.7.1-review.md`. Nothing built or deployed; live stays at 1.7.1.

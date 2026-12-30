@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.7.1)
+# Paper dashboard, end to end (`/paper-home`, version 1.7.2)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -34,9 +34,9 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 | House | Shopping, litter box, appliances, listening, tonight, family, technical facts |
 
 - **Header:** title and time, the same four short facts on every page (a tap opens their page), Menu. It stays on top while scrolling.
-- **Floating dock** (1.5): up to seven pages, one tap away, and a + button (Find, or add to shopping). Along the bottom on a phone; down the right edge on the tablet and computers, with the clock, Arrange and Display. Not shown to someone with one page (guests).
+- **Floating dock** (1.5): up to six pages (seven until 1.7.1), one tap away, and a + button (Find, or add to shopping). Along the bottom on a phone; down the right edge on the tablet and computers, with the clock, Arrange and Display. Not shown to someone with one page (guests).
 - **Menu:** pages, Find (also adds to shopping), Arrange, Dock and Pages, Paper and display, show the Home Assistant bar. `⌘K` or `Ctrl K` opens Find.
-- **The dock can be rearranged** (1.7.1): hold an icon for a moment and drag it (a mouse just drags), or use Menu, Dock and Pages, with arrows and a switch per page. **The first icon is the page that opens**, and the one the kitchen tablet goes back to: Favorites, until someone changes it. The dock keeps its size and its seven places; further pages are in the Menu.
+- **The dock can be rearranged** (1.7.1): hold an icon for a moment and drag it (a mouse just drags), or use Menu, Dock and Pages, with arrows and a switch per page. **The first icon is the page that opens**, and the one the kitchen tablet goes back to: Favorites, until someone changes it. The dock keeps its size and its six places; further pages are in the Menu.
 - **Menu, Dock and Pages** also switches pages on and off; one switched on joins at the end. Home always shows. A hidden page is gone from the menu, Find and every link; its cards keep their order and can still be added to other pages.
 - **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
 - **On a phone, Prayer Times, Favorites, Scenes and Doors start folded** (1.5, Favorites since 1.5.1); on the tablet and computers they start open. Opening or folding one is remembered on that device.
@@ -71,7 +71,7 @@ Lovelace dashboard "paper-home" (storage mode)          resource: /local/habib/p
        ├ data.js            history and statistics: loading and parsing
        ├ grid.js            free pages: placing widgets, choosing shades, scale of larger screens, without DOM
        ├ board.js           free pages: drawing, dragging, text that fits; shades on every page
-       ├ dock.js            the dock: its seven pages, dragging them to another place
+       ├ dock.js            the dock: its six pages, dragging them to another place
        ├ kit.js             shared parts: head, tile, slider, segments, hold button
        ├ modal-shell.js     dialogs: menu, find, display, favorites, doorbell, floor chart
        ├ charts.js          <paper-chart> (drag to read) and sparklines
@@ -113,7 +113,7 @@ The only file with names and entity IDs. It is the complete Lovelace config: `vi
 | `hidden_pages` | page ids hidden until a person switches them on; now `["energy"]`. Home cannot be hidden |
 | `dock` | the house's order of the pages; the first one opens (1.7.1). A person's own order goes before it |
 | `personas` | per kind of person: `users`, `pages`, `favorites`, `hide`, `only`, `hide_entities`, `max_live` |
-| `rooms` | `group`, `lights`, `extras`, `icon`, `short` (optional, on a room, lamp or extra: the name under a folded favorite, at most two words of 8 letters); `nursery: true` or `outdoor: true` where it applies |
+| `rooms` | `group`, `lights`, `extras` (switches or scenes shown beside the lamps), `icon`, `short` (optional, on a room, lamp or extra: the name under a folded favorite, at most two words of 8 letters); `nursery: true` or `outdoor: true` where it applies |
 | `climate`, `climate_limits`, `outdoor_temp` | floors, allowed range, outside sensor |
 | `doors` | `safety`: `hold` or `double_tap`; `sensor` and `battery` are optional |
 | `cameras` | `id`; `live_only: true` when the camera has no still picture |
@@ -156,7 +156,8 @@ Permission follows the cards. A device can be changed only if a card this person
 | Front door and garage on the **folded** Doors card (1.5, owner) | second tap within 4 seconds, however fast |
 | Scenes on the **folded** Scenes card (1.5, owner) | second tap within 4 seconds, however fast |
 | Garage door, both ways | second tap within 4 seconds |
-| Nursery lamps, dimmers, scenes, Hatch | second tap |
+| Nursery lamps, dimmers, scenes | second tap |
+| Hatch Brown Noise (Bedroom, since 1.7.2) | one tap |
 | Thermostat mode; Tonight switches | second tap |
 | A lock or door without a `safety` setting | press and hold |
 | 804 door | never shown, never called |
@@ -264,6 +265,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
 
+**Rollback to 1.7.1** (tag `paper-v1.7.1`): as for 1.6.0 below, with that tag and `?v=1.7.1`. Separators on arranged pages are ignored, not deleted; the Hatch is back in Nursery with two taps.
+
 **Rollback to 1.7.0** (tag `paper-v1.7.0`): as for 1.6.0 below, with that tag and `?v=1.7.0`. Saved dock orders are ignored, not deleted.
 
 **Rollback to 1.6.0** (tag `paper-v1.6.0`): `git checkout paper-v1.6.0 -- www/habib/paper dashboards/paper docs/design/paper tests/ui tests/ha/suites/paper.yaml`, set the resource to `?v=1.6.0`, save that `dashboard.json` to `paper-home`, reload the devices and commit. Pages arranged before 1.7 come back as they were; ones arranged since are ignored, not deleted.
@@ -341,7 +344,7 @@ If two disagree: the appendices win over the prose, and `tablet-standard.json` w
 | Look | light (`Paper`), not following the device; Solid Cards off (the dock is solid on the kiosk anyway) |
 | Home Assistant | sidebar and top bar hidden |
 | Person | Home Assistant user `820 Kiosk`, persona `kiosk`: `fixed: true`, one set of pills on every page, `max_live` 1 |
-| Pages, in dock order | Favorites, Home (Home first until 1.7.1), Climate, Lights, Security, Outside, House (Energy exists and is hidden) |
+| Pages, in dock order | Favorites, Home, Climate, Lights, Security, House; Outside is in the Menu (Energy exists and is hidden) |
 
 Principles: the page never scrolls; header, pills, Menu and dock stand in the same place on every page; one background; each widget is one card in one of three shades; bronze means on; a word always stands next to a color; text never goes under 85%.
 
@@ -367,9 +370,9 @@ Measured on the reference screen (x, y, width, height in CSS px):
 | Board | 19.5, 65.5, **1031 x 631.5** | |
 | Rail | 1062, 0, 70, 711 | column, 10 px between parts, centred vertically |
 | Clock | centred in the rail, y 38 | serif 500, 22 px; AM/PM below, sans 600, 11 px |
-| Tabs | 1063, 84, 68 x 419 | solid pill, radius 44, padding 4; each tab 60 x 58.7: icon 21 px over an 11 px 600 label; current tab: `--raised`, `--accent-ink`, small shadow |
-| Tools | 1072, 513, 50 x 94 | solid pill: Arrange and Paper and Display, 44 px round; Arrange is dark while arranging |
-| Add | 1069, 617, 56 x 56 | round, `--accent`, white plus, `--float`; opens Find or Add |
+| Tabs | 1063, 97.5, 68 x 392 | solid pill, radius 44, padding 4; each tab 60 x 64: icon 21 px over an 11 px 600 label; current tab: `--raised`, `--accent-ink`, small shadow |
+| Tools | 1072, 499.5, 50 x 94 | solid pill: Arrange and Paper and Display, 44 px round; Arrange is dark while arranging |
+| Add | 1069, 603.5, 56 x 56 | round, `--accent`, white plus, `--float`; opens Find or Add |
 
 Tab height is `max(44px, min(64px, (100dvh - 300px) / number of tabs))`, so more pages make shorter tabs.
 
@@ -454,7 +457,8 @@ With `a` and `b` the width and height compared with the reference, the limit is 
 2. The same card **set closer together** (`.dense`): tiles 8 apart, a dimmer without its bulb mark, a plain tile with the words beside the icon. A wide, low single button takes this form when it reads larger that way, with its state at the right.
 3. Smaller text, never below **85%**. Buttons stay at least 44 px, the thermostat's 40.
 4. The compact form, for prayer times, favorites, scenes and doors (their folded look).
-5. The card cut off with **Show All**: a 74 px fade into the card color with a bronze label, opening the whole card over the page.
+5. Rows with less air (`.snug`: rows 42 instead of 48 or 54 px at 100%, smaller faces), so nothing is hidden for want of a few pixels.
+6. The card cut off with **Show All**: a 74 px fade into the card color with a bronze label, opening the whole card over the page.
 
 Text, icons and buttons follow `--s`; gaps, padding and slider tracks follow `--z`. A size does not fit when a word would be wider than its place. In a narrow widget tiles stand in one column and the thermostat's two steppers above each other. While the corner is pulled the widget is drawn at each step, so all of this is seen at once.
 
@@ -469,14 +473,15 @@ Inside a widget, tile grids, scene buttons and the prayer list stretch to use th
 | Mark | round, 2.4em, `--track`; **on**: `--bronze` fill, white icon, 5 px `--glow` ring; good: green on pale green; bad: red on pale red |
 | Tile | 2 per row (3 from 27em wide), 10 apart, at least 88 high: mark top left, state word top right (`On`, `Off`, `71%`, `Tap Again`), name and note along the bottom. Off: `--tile`. On: `--raised`, line and shadow |
 | Dimmer tile | the tile plus a slider along its bottom: 6 px track, 22 px white knob with a bronze ring |
-| Row | 54 high (48 on the tablet), rows parted by a 1 px line: mark, name over detail, button on the right |
+| Row | 54 high (48 on the tablet), rows parted by a 1 px line: mark, name over detail, button on the right. The button is 44 px to the finger but drawn 36 px high, so two of them stay 11 px or more apart |
 | Power button | pill, power icon and what a tap does (`Off` when on: bronze; `On` when off: white) |
 | Scene buttons (`.taps`) | 2 per row, at least 50 high, radius 15, mark and name |
 | Stepper | pill track; round 44 px minus and plus buttons on `--raised`; `Heat` or `Cool` over the number at 1.6em in the heat or cool color; two side by side |
 | Outline button | pill, `--raised`, 1 px line, 600 (`Unlock`, `Open`) |
 | Big button | full width, at least 96 high, radius 15, 1.2em (garage) |
 | Camera | picture to the card edge, radius 22 (no padding, no shade): bottom gradient with name and `Tap for Live` / `Tap to Stop`, expand button bottom right, `Connecting` / `Live` tag top left |
-| Tick row | 22 px ring, item name; bought items struck through; an `Add an Item` field under a line |
+| Tick row | 22 px ring, item name; bought items struck through; an `Add an Item` field under a line. **The list has a fixed height of five rows**: with more items it shows four and ends with `Show All n`; as a widget it shows what its height holds, ending the same way |
+| Separator (`line:1`, `line:2`, ...) | a 1.5 px line in the text color at 22%, across its own width; one column wide when added (8 of 24, a phone's whole width), 2 rows high; only its width changes; it may stand anywhere on an arranged page and has no shade |
 | Meter | 6 px bar, green, terra over its warning level |
 
 Icons are one hand-drawn set of 24 px line icons, 1.6 stroke, round ends (appendix D). Motion: a new page lets cards rise 8 px over .3 s; dialogs rise 24 px over .28 s; reduced motion turns all of it off.
@@ -493,7 +498,7 @@ Widget places are `[column, row, w, h]`. "Columns" pages are laid out as section
 |---|---|---|
 | `date`, `prayers`, `doors` | `favorites` | `scenes`, `floor:upstairs`, `floor:downstairs` |
 
-- **date:** day of month as the large serif numeral; weekday (600, 1.4em), month and year, Hijri date in bronze; a line; sky icon, temperature, sky word; high / low on the right.
+- **date:** day of month as the large serif numeral; weekday (600, 1.4em), month and year, Hijri date in bronze; a line; sky icon, temperature, sky word; high / low on the right. Its content sits 5 px lower than in other cards, because the numeral is taller than its line: the space above and below looks the same.
 - **prayers:** inset panel with an eight-pointed star lattice: `NEXT PRAYER` (`, TOMORROW` after Isha), name, time, time left, a bronze progress bar. Under it the five prayers, 34 px rows: icon, name, time; passed ones quiet; the next one bronze with a `NEXT` outline pill. A column too narrow for name, time and countdown puts the countdown on its own line with `left`; the tablet shows it on one line, the reference picture wraps it.
 - **favorites:** title, `Edit`, then tiles two per row, 69 px or more. The tablet's ten, in order: Living Room All, Console, Bedroom All, Dresser, Kitchen Ceiling, Nursery All, Bookshelf, Game Room Lamp, Story Time, Noor's Bedtime.
 - **scenes:** Lights On, Lights Off, I'm Home, I'm Leaving, two by two.
@@ -517,7 +522,7 @@ Widget places are `[column, row, w, h]`. "Columns" pages are laid out as section
 
 Rows 0, 1 and 42 to 47 are empty. A page emptied of every widget shows a centred card: star mark, "A Blank Page", a line of help, `Add a Widget`.
 
-- **nursery:** crib mark, `Nursery`, `3 of 3 On, Asks Twice`, power button; three dimmer tiles; a dashed line; Story Time and Noor's Bedtime tiles. The Hatch switch is not shown on the tablet.
+- **nursery:** crib mark, `Nursery`, `3 of 3 On, Asks Twice`, power button; three dimmer tiles; a dashed line; Story Time and Noor's Bedtime tiles.
 - **item:** one tile filling the box, no card around it.
 
 #### Climate (columns, widths 1 and 2.1: 329 and 691)
@@ -595,7 +600,7 @@ Rows 0, 1 and 42 to 47 are empty. A page emptied of every widget shows a centred
 - A very low window cannot be arranged and says so.
 
 ![A phone page with widgets at many sizes, and one being dragged](design/paper/resized.jpg)
-- Add a Widget lists Cards, Whole Rooms, then single lamps and scenes, each with a switch. A new widget takes the first free place, preferring columns that line up in fours, and shrinks toward its smallest size before it is refused.
+- Add a Widget shows one group at a time: Home, Rooms and Lights (whole rooms, then single lamps, rooms and scenes), Climate, Security, Outside, House, Listening, Layout (the separator, which can be added more than once). Each entry has a mark and a switch. A new widget takes the first free place, preferring columns that line up in fours, and shrinks toward its smallest size before it is refused.
 
 Default and smallest sizes (w x h) on a wide page: date 8x12 / 6x8; prayers 8x24 / 6x8; favorites 8x24 / 6x9; scenes 8x12 / 6x5; doors 8x14 / 6x5; floor 8x12 / 6x9; item 4x8 / 3x5; room 8x20 / 6x11; nursery 8x26 / 6x13; cam 8x18 / 4x9. On a phone: the whole width / half of it, a chart two thirds, a single button half / a quarter. The full list is `SIZE` in appendix B.
 
@@ -624,7 +629,7 @@ Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius
 - Same header (title and time, Menu; the pills in a row under it that slides sideways), same gaps, corners, type and cards.
 - Shades go light, medium, dark in turn from the top; a camera is passed over.
 - Single buttons (`item:`) stand two to a row.
-- The dock lies along the bottom, 50 high, seven tabs and the + button; words are 10 px under 420 wide. A tab is never narrower than 40 px: on a very narrow phone, or with Energy switched on, the row slides sideways.
+- The dock lies along the bottom, 50 high, six tabs and the + button; words are 10 px under 420 wide. A tab is never narrower than 40 px: on a very narrow phone the row slides sideways.
 - Prayer Times, Favorites, Scenes and Doors start folded (the owner's earlier choice, D174 and D175).
 - Page order: Home is `date prayers favorites scenes doors floor:upstairs floor:downstairs`; Favorites is `date`, the four buttons, `floor:downstairs`, `scenes`, `nursery`; Climate adds `comfort` and `climate24` below the weather.
 
@@ -632,8 +637,8 @@ Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius
 
 | Person | Differs from the tablet in |
 |---|---|
-| Waqar | `attention` under Downstairs on Home (two warnings, then `All n`); `system` 16,28,8,20 on House; the Hatch switch in Nursery; own favorites |
-| Maham | Nursery card on the phone's Home; the Hatch switch in Nursery; own favorites |
+| Waqar | `attention` under Downstairs on Home (two warnings, then `All n`); `system` 16,28,8,20 on House; the Hatch switch in Bedroom (not on the tablet); own favorites |
+| Maham | Nursery card on the phone's Home; the Hatch switch in Bedroom (not on the tablet); own favorites |
 | Guests | one page, no dock, pills prayer and outside |
 
 The pictures here come from `tests/ui/paper/browser.mjs`.
@@ -721,6 +726,8 @@ h2 { font: 600 1.2em/1.25 var(--sans); letter-spacing: -.01em; } h3.caps { margi
 .mark { width: 2.4em; height: 2.4em; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: var(--track); transition: background .2s, color .2s, box-shadow .2s; } .mark .ico { width: 1.3em; height: 1.3em; }
 .row { display: flex; align-items: center; gap: calc(12px * var(--z)); min-height: calc(54px * var(--s)); } .row + .row { border-top: 1px solid var(--line); }
 .hit { flex: 1; min-width: 0; min-height: calc(54px * var(--s)); display: flex; align-items: center; gap: calc(12px * var(--z)); border-radius: 12px; }
+/* the button of a row looks smaller than it is to the finger, so two of them keep a clear gap */
+.row > .pill { border: 4px solid transparent; background-clip: padding-box; box-shadow: inset 0 0 0 1px var(--line); padding: 0 calc(14px * var(--z)); margin-right: -4px; }
 .row .mark.face { width: 2.9em; height: 2.9em; overflow: hidden; } .mark.face img { width: 100%; height: 100%; object-fit: cover; }
 .is-on .mark { background: var(--bronze); color: var(--on-bronze); box-shadow: 0 0 0 5px var(--glow); } .is-good .mark { background: var(--good-well); color: var(--good-ink); } .is-bad .mark { background: var(--alert-well); color: var(--alert); } .is-off .mark { color: var(--ink-3); }
 .is-wait .mark { animation: wait 1s ease-in-out infinite alternate; } @keyframes wait { to { opacity: .35; } }
@@ -760,6 +767,7 @@ input[type='range']::-moz-range-track { height: calc(6px * var(--z)); border-rad
 
 /* date and prayers */
 .date { display: flex; align-items: center; gap: calc(15px * var(--z)); } .date .num { font: 300 5.2em/.8 var(--serif); padding: .07em 0 .03em; letter-spacing: -.045em; margin-left: -.03em; }
+article > .date { padding-top: calc(5px * var(--z)); } article > .date + .under { margin-bottom: calc(-5px * var(--z)); }
 .date .wk { flex: 1; min-width: 0; display: grid; gap: 1px; color: var(--ink-2); } .date .wk b { font: 600 1.4em/1.15 var(--sans); letter-spacing: -.01em; color: var(--ink); padding-right: calc(var(--tap) * .5); } .date .fold { position: absolute; top: 4px; right: calc(var(--pad) - var(--tap) * .28); margin: 0; }
 .hijri { color: var(--accent-ink); font-weight: 600; }
 .under { display: flex; justify-content: space-between; align-items: center; gap: calc(12px * var(--z)); border-top: 1px solid var(--line); margin-top: calc(11px * var(--z)); padding-top: calc(8px * var(--z)); } .under .sky { display: flex; align-items: center; gap: calc(10px * var(--z)); color: var(--ink-2); } .under .sky b { display: flex; gap: calc(7px * var(--z)); align-items: center; font: 600 1.4em/1.1 var(--sans); color: var(--ink); } .under .ico { width: 1em; height: 1em; color: var(--accent-ink); }
@@ -809,6 +817,7 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 
 /* shopping */
 .tick { width: 100%; display: flex; align-items: center; gap: calc(13px * var(--z)); min-height: var(--tap); } .tick i { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--ink-2); color: transparent; } .tick i .ico { width: 14px; height: 14px; stroke-width: 2.4; } .tick.done { color: var(--ink-2); text-decoration: line-through; } .tick.done i { background: var(--accent); color: var(--on-accent); box-shadow: none; } .tick span { overflow-wrap: anywhere; }
+.five { min-height: calc(5 * var(--tap)); } .tick.all { justify-content: center; color: var(--accent-ink); font-weight: 600; font-size: .95em; }
 .entry { display: flex; align-items: center; gap: calc(10px * var(--z)); border-top: 1px solid var(--line); margin-top: calc(6px * var(--z)); padding-top: calc(6px * var(--z)); } .entry input { flex: 1; min-width: 0; height: var(--tap); border: 0; background: none; font-size: max(16px, 1em); outline-offset: -2px; border-radius: 8px; } input::placeholder { color: var(--ink-2); opacity: 1; }
 
 /* narrow cards, wherever they are. em follows the text size, so larger text counts as a narrower card. */
@@ -898,6 +907,11 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 .paper.item { padding: 0; background: none; box-shadow: none; border-radius: var(--radius-t); } .item > .tile { height: 100%; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .item > .tile .hit { flex: 1; } .fit.item > .tile { flex: 1 0 auto; height: auto; } .fit.item > .tile .hit { min-height: calc(62px * var(--s)); padding: calc(9px * var(--z)) calc(12px * var(--z)); }
 .item > .tile.is-on { background: var(--raised); } .item > .tile.is-armed { box-shadow: inset 0 0 0 2px var(--alert), var(--lift); }
 .rest { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 74px; display: grid; justify-items: center; align-content: end; padding-bottom: calc(9px * var(--z)); border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--card-solid) 52%); color: var(--accent-ink); font-weight: 600; font-size: .95em; }
+/* less air between rows, before anything is hidden */
+.fit.snug > header { margin-bottom: calc(3px * var(--z)); } .fit.snug :is(.row, .row .hit) { min-height: calc(42px * var(--s)); } .fit.snug .row .mark.face { width: 2.6em; height: 2.6em; } .fit.snug .fact { min-height: calc(34px * var(--s)); } .fit.snug .feed li { min-height: calc(40px * var(--s)); } .fit.snug .salah li { min-height: calc(28px * var(--s)); } .fit.snug .under { margin-top: calc(6px * var(--z)); padding-top: calc(4px * var(--z)); }
+/* a separator: a thin line across its place, easy to hold while arranging */
+.paper.line.line { padding: 0; background: none; box-shadow: none; border-radius: 0; justify-content: center; } .line hr { width: 100%; height: 1.5px; margin: 0; border: 0; border-radius: 1px; background: var(--ink); opacity: .22; }
+.slot.thin > .cover { inset: auto 0; top: 50%; height: 44px; transform: translateY(-50%); border-radius: 12px; } .slot.thin > .corner { top: 50%; bottom: auto; transform: translateY(-50%); } .edits .slot.thin { z-index: 2; } .edits .slot.thin > article { overflow: visible; }
 /* a word stays whole while there is any other way */
 .fit:not(.split) .txt b { overflow-wrap: normal; } .fit:not(.split) h2 { overflow-wrap: normal; }
 /* a page of widgets that scrolls: rows 13 pixels apart */
@@ -930,6 +944,7 @@ article[data-shade='2'] { --card: #c6b18d; --tile: rgba(255, 252, 244, .42); --r
 .corner.off { top: 0; left: 0; } .corner.size { bottom: 0; right: 0; cursor: nwse-resize; } .corner.size .ico { background: var(--accent); color: var(--on-accent); }
 .ghost { z-index: 2; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; } .ghost.bad { background: color-mix(in srgb, var(--alert) 18%, transparent); box-shadow: inset 0 0 0 2px var(--alert); }
 .start { position: relative; grid-area: 1 / 1 / -1 / -1; place-self: center; display: grid; justify-items: center; gap: 10px; text-align: center; max-width: 23em; padding: 26px 28px; background: var(--card-solid); border-radius: var(--radius); box-shadow: inset 0 0 0 1.5px var(--rim), var(--lift); } .start .mark { width: 3.4em; height: 3.4em; } .start .pill { margin-top: 6px; }
+.shelves { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; padding: 6px 0; background: var(--card-solid); } .shelves .chip { padding: 0 14px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); } .shelves .chip[aria-pressed='true'] { background: var(--cta); color: var(--on-cta); box-shadow: none; }
 dialog.gallery { width: min(calc(680px * var(--s)), calc(100vw - 24px)); } .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5em), 1fr)); gap: 0 22px; } .shelf .pick { border-radius: 0; border-top: 1px solid var(--line); } .pick[aria-checked='true'] .sw { background: var(--bronze); box-shadow: none; } .pick[aria-checked='true'] .sw::after { background: var(--on-bronze); transform: translateX(1.26em); }
 dialog.widget .sheet { position: relative; } dialog.widget .x { position: absolute; top: 14px; right: 16px; margin: 0; background: var(--raised); box-shadow: var(--lift); } .solo { container-type: inline-size; } .solo > header { padding-right: calc(var(--tap) + 8px); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .solo > .coming { margin-right: calc(var(--tap) + 8px); }
 
@@ -938,7 +953,7 @@ dialog.widget .sheet { position: relative; } dialog.widget .x { position: absolu
 dialog { border: 0; padding: 0; color: var(--ink); background: var(--card-solid); box-shadow: inset 0 0 0 1.5px var(--rim), var(--float); width: min(calc(460px * var(--s)), calc(100vw - 24px)); max-height: min(90vh, 860px); border-radius: var(--radius); overflow: auto; overscroll-behavior: contain; } dialog.zone { width: min(980px, calc(100vw - 48px)); } dialog.menu { width: min(calc(560px * var(--s)), calc(100vw - 24px)); }
 dialog::backdrop { background: rgba(58, 48, 36, .34); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } :host([kiosk]) dialog::backdrop { background: rgba(58, 48, 36, .6); -webkit-backdrop-filter: none; backdrop-filter: none; }
 dialog[open] { animation: rise .28s cubic-bezier(.25, 1.1, .4, 1); } @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
-@media (max-width: 767px) { dialog, dialog.zone, dialog.menu { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: var(--radius) var(--radius) 0 0; } .sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; } dialog.find { margin: 0 0 auto; border-radius: 0 0 var(--radius) var(--radius); } dialog.find .sheet { padding-top: calc(14px + env(safe-area-inset-top, 0px)); } .shead .legend { order: 3; flex-basis: 100%; } .shead { flex-wrap: wrap; } }
+@media (max-width: 767px) { dialog, dialog.zone, dialog.menu, dialog.gallery { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: var(--radius) var(--radius) 0 0; } .sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; } dialog.find { margin: 0 0 auto; border-radius: 0 0 var(--radius) var(--radius); } dialog.find .sheet { padding-top: calc(14px + env(safe-area-inset-top, 0px)); } .shead .legend { order: 3; flex-basis: 100%; } .shead { flex-wrap: wrap; } }
 .sheet { padding: 20px 22px; } .sheet h2 { font-size: 1.4em; } .shead > h2 { flex: 1; } .shead .legend { margin: 0; } .sheet > .tiles { margin-top: 12px; }
 .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.2em), 1fr)); gap: 10px; } .pages button { min-height: calc(84px * var(--s)); padding: 11px 12px; border-radius: var(--radius-t); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); display: grid; align-content: space-between; gap: 8px; font-weight: 600; } .pages button[aria-current='page'] { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--accent); } .pages [aria-current='page'] .mark { background: var(--bronze); color: var(--on-bronze); }
 .cmds { margin-top: 14px; display: grid; } .cmds button { display: flex; align-items: center; gap: 13px; min-height: calc(48px * var(--s)); font-weight: 500; } .cmds button + button { border-top: 1px solid var(--line); } .cmds .ico { color: var(--ink-2); }
@@ -968,14 +983,19 @@ const SIZE = {
   date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], attention: [8, 12, 6, 7], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
   shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
   quiet: [8, 16, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 18, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
-  cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
+  line: [8, 2, 2, 2], cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
 };
 /** A phone has 12 columns: a widget starts across the whole page and may shrink to half of it, a chart to two thirds, a single button to a quarter. */
 export function sizeOf(id, grid = WIDE) {
   const kind = id.split(':')[0], [w, h, minW, minH] = SIZE[kind] || [8, 16, 6, 8];
   if (grid !== PHONE) return { w, h, minW, minH };
+  if (kind === 'line') return { w: 12, h, minW: 3, minH };
   return kind === 'item' ? { w: 6, h: 8, minW: 3, minH } : { w: 12, h, minW: /^(comfort|climate24|energy_)/.test(kind) ? 8 : 6, minH };
 }
+
+/** A separator: only its width can change. A page may have several, `line:1`, `line:2` and so on. */
+export const isLine = (id) => /^line:\d+$/.test(id);
+export const nextLine = (list) => { let n = 1; while (list.some((b) => b.id === `line:${n}`)) n++; return `line:${n}`; };
 
 /** These draw several cards at once. On a canvas each floor and each camera stands alone. */
 export const GROUPS = ['climate', 'zones', 'cameras'];
@@ -989,7 +1009,7 @@ const reading = (a, b) => a.y - b.y || a.x - b.x;
 export const overlaps = (a, b) => beside(a, b) && a.y < b.y + b.h && b.y < a.y + a.h;
 /** The same widget, no smaller than it may be and inside the page. */
 export function clampBox(b, grid = WIDE) {
-  const s = sizeOf(b.id, grid), w = within(Math.round(b.w), s.minW, grid.cols), h = within(Math.round(b.h), s.minH, grid.rows);
+  const s = sizeOf(b.id, grid), w = within(Math.round(b.w), s.minW, grid.cols), h = isLine(b.id) ? s.h : within(Math.round(b.h), s.minH, grid.rows);
   return { id: b.id, x: within(Math.round(b.x), 0, grid.cols - w), y: within(Math.round(b.y), 0, grid.rows - h), w, h, ...(Array.isArray(b.r) && b.r.length === 2 && b.r.every((n) => n > 0) ? { r: b.r } : {}) };
 }
 /** A scrolling page has no holes: in this order, every widget goes up until it meets one. */
@@ -1118,8 +1138,8 @@ export function scales(size, most) {
 ```js
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.7.1';
-import { icon } from './icons.js?v=1.7.1';
+import * as G from './grid.js?v=1.7.2';
+import { icon } from './icons.js?v=1.7.2';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls
@@ -1134,7 +1154,7 @@ export function canvas(p, boxes, turn) {
     ${edit && lift ? html`<div class="ghost ${lift.ok ? '' : 'bad'}" style=${area(lift.cell)}></div>` : nothing}
     ${repeat(boxes, (b) => b.id, (b) => {
       const on = edit && lift?.id === b.id, title = p.nameOf(b.id);
-      return html`<div class="slot ${on ? 'lift' : ''}" data-slot=${b.id} style="${area(b)}${on && moving ? `;transform:translate(${lift.dx}px,${lift.dy}px)` : ''}">${p.widget(b.id, b)}
+      return html`<div class="slot ${on ? 'lift' : ''} ${G.isLine(b.id) ? 'thin' : ''}" data-slot=${b.id} style="${area(b)}${on && moving ? `;transform:translate(${lift.dx}px,${lift.dy}px)` : ''}">${p.widget(b.id, b)}
         ${edit ? html`<button class="cover" data-move=${b.id} aria-label="${title}. Drag to move. Arrow keys move it, with Shift they resize it" @pointerdown=${(e) => grab(p, e, b, 'move')} @keydown=${(e) => keys(p, e, b)} @contextmenu=${(e) => e.preventDefault()}></button>
           <button class="corner off" data-remove=${b.id} aria-label="Remove ${title}" @click=${() => p.saveCanvas(p.boxes.filter((x) => x.id !== b.id))}>${icon('close')}</button>
           <button class="corner size" data-resize=${b.id} aria-label="Resize ${title}" @pointerdown=${(e) => grab(p, e, b, 'size')} @keydown=${(e) => keys(p, e, b)}>${icon('corner')}</button>` : nothing}</div>`;
@@ -1220,7 +1240,7 @@ export function snapshot(p) {
 export function shade(p) {
   const board = p.renderRoot.querySelector('.board');
   if (!board || p.lift) return;
-  const at = board.getBoundingClientRect(), all = [...board.querySelectorAll('article[data-module]:not(.photo)')], one = p.shell === 'phone' && !p.boxes;
+  const at = board.getBoundingClientRect(), all = [...board.querySelectorAll('article[data-module]:not(.photo, .line)')], one = p.shell === 'phone' && !p.boxes;
   const boxes = all.map((el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.module, l: p1(r.left - at.left), t: p1(r.top - at.top), r: p1(r.right - at.left), b: p1(r.bottom - at.top) }; }), key = JSON.stringify(one ? all.map((el) => el.dataset.module) : boxes);
   if (p._shadeKey !== key) { p._shadeKey = key; p._shades = one ? G.inTurn(all.map((el) => el.dataset.module)) : p.shell === 'phone' ? G.shadesDown(boxes, NEAR) : G.shades(boxes, NEAR); }
   for (const el of all) { const s = String(p._shades[el.dataset.module]); if (el.dataset.shade !== s) el.dataset.shade = s; }
@@ -1242,11 +1262,12 @@ export class Fit {
     if (!board || (!p.boxes && !p.fixed)) return;
     if (p.boxes ? this.canvas(board) : this.columns(board)) p.requestUpdate();
   }
-  /** Normal text first, then the same card set closer together, then smaller text. */
+  /** Normal text first, then the same card set closer together, then smaller text, then rows with less air (`snug`), so nothing is hidden for want of a few pixels. */
   find(el, most, fits, set = (k) => this.apply(el, k)) {
     const { scale: size } = this.p, sizes = G.scales(size, most), full = Math.min(.95, most * .95);
-    const pass = (dense, list) => { el.classList.toggle('dense', dense); const k = largest(list, (x) => { set(x); return fits(); }); if (k) { set(k); return k; } return 0; };
-    return pass(false, sizes.filter((k) => k >= size * full)) || pass(true, sizes.filter((k) => k <= size));
+    const pass = (dense, list, snug = false) => { el.classList.toggle('dense', dense); el.classList.toggle('snug', snug); const k = largest(list, (x) => { set(x); return fits(); }); if (k) { set(k); return k; } return 0; };
+    const small = sizes.filter((k) => k <= size);
+    return pass(false, sizes.filter((k) => k >= size * full)) || pass(true, small) || pass(true, small, true);
   }
   /** A widget: how large its content may get follows its box, compared with the size where it is right at `base`. */
   widget(el, box, fits) {
@@ -1268,7 +1289,7 @@ export class Fit {
     const { p } = this;
     for (const slot of board.querySelectorAll('.slot')) {
       const id = slot.dataset.slot, place = p.shown?.find((b) => b.id === id), el = slot.firstElementChild;
-      if (!place) continue;
+      if (!place || G.isLine(id)) continue;
       const box = `${p1(slot.clientWidth)}x${p1(slot.clientHeight)}|${p.scale}|${place.w}x${place.h}|${p1(p.renderRoot.host.clientWidth)}|${kind(id) === 'favorites' ? p.favorites().length : ''}`, was = this.seen.get(id), fits = () => holds(el);
       if (was?.box !== box) {                                      // a new size: start again from the full card
         this.seen.set(id, { box });
@@ -1312,7 +1333,7 @@ function largest(list, fits) {
 }
 /** Everything in the card ends above its bottom padding and inside its sides, and no word is wider than its place. */
 function holds(el) {
-  const end = el.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(el).paddingBottom) || 0) + .5;
+  const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0, end = el.getBoundingClientRect().bottom - (el.classList.contains('snug') ? Math.min(pad, 4) : pad) + .5;
   return el.scrollWidth <= el.clientWidth + 1 && [...el.children].every((c) => c.classList.contains('rest') || c.getBoundingClientRect().bottom <= end)
     && (el.classList.contains('split') || [...el.querySelectorAll('.txt, .txt b, h2, .taps button')].every((e) => e.scrollWidth <= e.clientWidth + 1));
 }

@@ -132,10 +132,17 @@ test('the Nursery can be reached: a Rooms card for everyone in the house, and a 
   }
 });
 test('the dock: Favorites first for everyone, own order kept, new pages at the end', () => {
-  for (const p of ['admin', 'family', 'kiosk']) assert.deepEqual(K.orderPages(K.visiblePages(cfg, p), cfg.dock).map((g) => g.id), ['favorites', 'today', 'climate', 'rooms', 'security', 'outside', 'house'], p);
+  for (const p of ['admin', 'family', 'kiosk']) assert.deepEqual(K.orderPages(K.visiblePages(cfg, p), cfg.dock).map((g) => g.id), ['favorites', 'today', 'climate', 'rooms', 'security', 'house', 'outside'], p);
+  assert.equal(K.DOCK, 6);
   const g = ['a', 'b', 'c'].map((id) => ({ id })), ids = (...x) => K.orderPages(g, ...x).map((y) => y.id).join('');
   assert.equal(ids(['c', 'a']), 'cab'); assert.equal(ids(['c', 'a'], ['b', 'gone']), 'bac'); assert.equal(ids(undefined, 'broken'), 'abc');
   const bad = structuredClone(cfg); bad.dock.push('ghost'); assert.deepEqual(K.problemsIn(bad), ['"ghost" in dock is not a page']);
+});
+test('the Hatch is in the bedroom, switches with one tap, and stays off the kitchen tablet', () => {
+  const HATCH = 'switch.nursery_hatch_brown_noise', on = { [HATCH]: { entity_id: HATCH, state: 'off', attributes: {} } };
+  assert.ok(cfg.rooms.find((r) => r.id === 'master_bedroom').extras.some((x) => x.entity === HATCH) && !NURSERY.extras.some((x) => x.entity === HATCH));
+  for (const p of ['admin', 'family']) assert.equal(K.refusal({ entity: HATCH, service: 'switch.turn_on' }, on, policy(p)), null, p);
+  for (const p of ['kiosk', 'guest']) assert.equal(K.refusal({ entity: HATCH, service: 'switch.turn_on' }, on, policy(p)), 'not_allowed', p);
 });
 test('pages: Energy is hidden by default, each person can change it, Home always shows', () => {
   for (const p of ['admin', 'family', 'kiosk']) {

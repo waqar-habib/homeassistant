@@ -1,10 +1,10 @@
 // Everything that opens over the page: a centred card with a blurred page behind it, or a bottom sheet on phones.
 import { html, nothing, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.1';
-import { icon } from './icons.js?v=1.7.1';
-import { chart, line, tile, seg, waiting } from './kit.js?v=1.7.1';
-import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.7.1';
-import { shot } from './cards/security.js?v=1.7.1';
+import * as K from './core.js?v=1.7.2';
+import { icon } from './icons.js?v=1.7.2';
+import { chart, line, tile, seg, waiting } from './kit.js?v=1.7.2';
+import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.7.2';
+import { shot } from './cards/security.js?v=1.7.2';
 
 const closer = (p) => html`<button class="round x" aria-label="Close" @click=${() => p.close()}>${icon('close')}</button>`;
 const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget };
@@ -50,14 +50,20 @@ function favorites(p) {
     ${p.choices.map((g) => html`<h3 class="caps">${g.title}</h3>${g.items.map((x) => { const on = ids.includes(x.entity); return html`<div class="row"><button class="hit pick" role="switch" aria-checked=${on} data-pick=${x.entity} @click=${() => p.pickFavorites(on ? ids.filter((i) => i !== x.entity) : [...ids, x.entity])}><span class="mark">${icon(x.icon)}</span><span class="txt"><b>${x.name}</b>${x.note === 'All Lamps' ? html`<small>All Lamps</small>` : nothing}</span>${icon('star')}</button></div>`; })}`)}
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
-/** Everything that can stand on a free page: whole cards first, then single lamps and scenes by room. */
+/** Everything that can stand on a free page, one group at a time. */
+const SHELVES = [['home', 'Home', /^(date|prayers|favorites|attention)$/], ['rooms', 'Rooms and Lights', /^(lights|scenes|nursery|room:.*)$/], ['climate', 'Climate', /^(floor:.*|comfort|climate24)$/], ['security', 'Security', /^(doors|quiet|activity|cam:.*)$/], ['outside', 'Outside', /^(garage|weather)$/], ['house', 'House', null], ['listening', 'Listening', /^media$/], ['layout', 'Layout', /^line$/]];
+export const shelfOf = (id) => (SHELVES.find(([, , ids]) => ids?.test(id)) || SHELVES[5])[0];
+const MARKS = { date: 'page', prayers: 'moon', favorites: 'star', attention: 'alert', lights: 'bulb', scenes: 'sunset', nursery: 'crib', comfort: 'home', climate24: 'bars', floor: 'thermo', doors: 'lock', quiet: 'shield', activity: 'walk', cam: 'camera', garage: 'garage', weather: 'partly', shopping: 'basket', appliances: 'washer', litter: 'paw', family: 'person', tonight: 'bell', system: 'grid', media: 'speaker', energy_day: 'bolt', energy_week: 'bolt', energy_now: 'bolt' };
 function gallery(p) {
-  const on = (id) => p.boxes?.some((b) => b.id === id), cards = p.allowed.filter((id) => p.mayPlace(id)), rooms = cards.filter((id) => id.startsWith('room:'));
-  const row = (id, name, mark, note) => html`<button class="hit pick" role="switch" aria-checked=${!!on(id)} data-widget=${id} @click=${() => (on(id) ? p.saveCanvas(p.boxes.filter((b) => b.id !== id)) : p.addWidget(id))}>${mark ? html`<span class="mark">${icon(mark)}</span>` : nothing}<span class="txt"><b>${name}</b>${note ? html`<small>${note}</small>` : nothing}</span><i class="sw"></i></button>`;
+  const now = p.shelf || 'home', on = (id) => p.boxes?.some((b) => b.id === id), cards = p.allowed.filter((id) => p.mayPlace(id)), lines = (p.boxes || []).filter((b) => /^line:/.test(b.id)).length;
+  const row = (id, name, mark, note) => html`<button class="hit pick" role="switch" aria-checked=${!!on(id)} data-widget=${id} @click=${() => (on(id) ? p.saveCanvas(p.boxes.filter((b) => b.id !== id)) : p.addWidget(id))}><span class="mark">${icon(mark)}</span><span class="txt"><b>${name}</b>${note ? html`<small>${note}</small>` : nothing}</span><i class="sw"></i></button>`;
+  const card = (id) => row(id, p.nameOf(id), id.startsWith('room:') ? p.c.rooms.find((r) => `room:${r.id}` === id).icon : MARKS[id.split(':')[0]] || 'page', id.startsWith('room:') ? 'Whole Room, with Dimmers' : '');
+  const here = cards.filter((id) => shelfOf(id) === now), singles = now === 'rooms' ? p.choices : [];
+  const shelves = SHELVES.filter(([key]) => key === 'layout' || cards.some((id) => shelfOf(id) === key));
   return html`<div class="shead"><h2>Add a Widget</h2>${closer(p)}</div><p class="quiet">Tap to put it on the page or take it off. Then drag it where you want it.</p>
-    <h3 class="caps">Cards</h3><div class="shelf">${cards.filter((id) => !id.startsWith('room:')).map((id) => row(id, p.nameOf(id)))}</div>
-    <h3 class="caps">Whole Rooms, with Dimmers</h3><div class="shelf">${rooms.map((id) => row(id, p.nameOf(id), p.c.rooms.find((r) => `room:${r.id}` === id).icon))}</div>
-    ${p.choices.map((g) => html`<h3 class="caps">${g.title === 'Scenes' ? 'Single Scenes' : `${g.title}, One Button Each`}</h3><div class="shelf">${g.items.map((x) => row(`item:${x.entity}`, x.name, x.icon, x.note === 'All Lamps' ? 'All Lamps' : ''))}</div>`)}
+    <nav class="shelves" aria-label="Kinds of widgets">${shelves.map(([key, title]) => html`<button class="chip" data-shelf=${key} aria-pressed=${key === now} @click=${() => { p.shelf = key; p.requestUpdate(); }}>${title}</button>`)}</nav>
+    <div class="shelf">${here.map(card)}${now === 'layout' ? html`<button class="hit pick" data-addline @click=${() => p.addWidget(p.nextLine)}><span class="mark">${icon('minus')}</span><span class="txt"><b>Separator Line</b><small>${lines ? `${lines} on This Page. Tap to Add Another` : 'A Thin Line Between Sections'}</small></span>${icon('plus')}</button>` : nothing}</div>
+    ${singles.map((g) => html`<h3 class="caps">${g.title === 'Scenes' ? 'Single Scenes' : `${g.title}, One Button Each`}</h3><div class="shelf">${g.items.map((x) => row(`item:${x.entity}`, x.name, x.icon, x.note === 'All Lamps' ? 'All Lamps' : ''))}</div>`)}
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
 function widget(p, { id }) { return html`<h2 class="sr">${p.nameOf(id)}</h2><div class="solo">${p.whole(id)}</div>${closer(p)}`; }

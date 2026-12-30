@@ -64,6 +64,12 @@ test('columns become widgets in the same places, and remember that size', () => 
   const phone = G.fromCards([{ id: 'date', l: 0, t: 0, w: 402, h: 132 }, { id: 'item:light.a', l: 0, t: 143, w: 195.5, h: 88 }, { id: 'item:light.b', l: 206.5, t: 143, w: 195.5, h: 88 }, { id: 'scenes', l: 0, t: 242, w: 402, h: 52 }], 402, 11, G.PHONE);
   assert.deepEqual(bare(phone), [box('date', 0, 0, 12, 11), box('item:light.a', 0, 11, 6, 8), box('item:light.b', 6, 11, 6, 8), box('scenes', 0, 19, 12, 5)]);
 });
+test('a separator: only its width changes, a page can have several, and it goes anywhere', () => {
+  assert.deepEqual(G.clampBox(box('line:1', 3, 5, 14, 30)), box('line:1', 3, 5, 14, 2)); assert.deepEqual(G.clampBox(box('line:1', 0, 0, 1, 9), G.PHONE), box('line:1', 0, 0, 3, 2));
+  let l = G.add([box('date', 0, 0, 8, 12)], 'line:1'); assert.deepEqual(at(l, 'line:1'), [0, 12, 8, 2], 'one column wide'); assert.equal(G.nextLine(l), 'line:2');
+  l = G.add(l, G.nextLine(l)); assert.ok(sound(l) && l.length === 3); assert.equal(G.nextLine([{ id: 'line:2' }]), 'line:1'); assert.ok(!G.isLine('line:x') && !G.isLine('lines'));
+  assert.deepEqual(at(G.place([box('date', 0, 0, 12, 10), box('line:1', 0, 10, 12, 2), box('doors', 0, 12, 12, 6)], 'line:1', { y: 17 }, false, G.PHONE), 'line:1'), [0, 16, 12, 2], 'on a phone it is dragged past the next widget');
+});
 test('content grows and shrinks with both sides of its widget, and is right at its reference size', () => {
   assert.equal(G.growth(8, 20, [8, 20]), 1); assert.equal(G.growth(16, 40, [8, 20]), 2);
   const wider = G.growth(12, 20, [8, 20]), taller = G.growth(8, 30, [8, 20]), narrower = G.growth(6, 20, [8, 20]), lower = G.growth(8, 15, [8, 20]);

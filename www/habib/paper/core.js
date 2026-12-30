@@ -1,8 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.7.1';
-import * as G from './grid.js?v=1.7.1';
+export const VERSION = '1.7.2';
+import * as G from './grid.js?v=1.7.2';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -42,7 +42,7 @@ export const energySources = (c) => c.energy?.sources || [];
 const lamps = (room) => [room.group, ...(room.lights || []).map((l) => l.entity)];
 export function moduleEntities(id, c) {
   const room = id.startsWith('room:') && c.rooms.find((r) => r.id === id.slice(5) && !r.nursery);
-  if (room) return { write: lamps(room), read: [] };
+  if (room) return { write: [...lamps(room), ...(room.extras || []).map((e) => e.entity)], read: [] };
   if (id.startsWith('cam:')) return { write: [], read: c.cameras.filter((x) => x.id === id.slice(4)).map((x) => x.entity) };
   if (id.startsWith('floor:')) return { write: c.climate.filter((t) => G.floorId(t) === id).map((t) => t.entity), read: [...c.climate.filter((t) => G.floorId(t) === id).map((t) => t.hold), c.outdoor_temp] };
   const nursery = c.rooms.find((r) => r.nursery);
@@ -198,7 +198,7 @@ export function placeModule(cols, id, col, index) {
 export const pageShown = (c, page, first, chosen) => page.id === first || (chosen?.[page.id] ?? !(c.hidden_pages || []).includes(page.id));
 export const visiblePages = (c, persona, chosen) => { const all = c.personas[persona].pages; return all.filter((p) => pageShown(c, p, all[0].id, chosen)); };
 /** The dock holds this many. Further pages are in the Menu. */
-export const DOCK = 7;
+export const DOCK = 6;
 /** Pages in the order of the dock: what this person chose (`own`), else the house's order (`dock`). The first one is the page that opens. A page missing from the list goes to the end. */
 export function orderPages(pages, house, own) {
   const order = Array.isArray(own) && own.length ? own : house || [], at = (g) => { const i = order.indexOf(g.id); return i < 0 ? order.length : i; };

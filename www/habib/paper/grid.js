@@ -11,14 +11,19 @@ const SIZE = {
   date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], attention: [8, 12, 6, 7], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
   shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
   quiet: [8, 16, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 18, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
-  cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
+  line: [8, 2, 2, 2], cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
 };
 /** A phone has 12 columns: a widget starts across the whole page and may shrink to half of it, a chart to two thirds, a single button to a quarter. */
 export function sizeOf(id, grid = WIDE) {
   const kind = id.split(':')[0], [w, h, minW, minH] = SIZE[kind] || [8, 16, 6, 8];
   if (grid !== PHONE) return { w, h, minW, minH };
+  if (kind === 'line') return { w: 12, h, minW: 3, minH };
   return kind === 'item' ? { w: 6, h: 8, minW: 3, minH } : { w: 12, h, minW: /^(comfort|climate24|energy_)/.test(kind) ? 8 : 6, minH };
 }
+
+/** A separator: only its width can change. A page may have several, `line:1`, `line:2` and so on. */
+export const isLine = (id) => /^line:\d+$/.test(id);
+export const nextLine = (list) => { let n = 1; while (list.some((b) => b.id === `line:${n}`)) n++; return `line:${n}`; };
 
 /** These draw several cards at once. On a canvas each floor and each camera stands alone. */
 export const GROUPS = ['climate', 'zones', 'cameras'];
@@ -32,7 +37,7 @@ const reading = (a, b) => a.y - b.y || a.x - b.x;
 export const overlaps = (a, b) => beside(a, b) && a.y < b.y + b.h && b.y < a.y + a.h;
 /** The same widget, no smaller than it may be and inside the page. */
 export function clampBox(b, grid = WIDE) {
-  const s = sizeOf(b.id, grid), w = within(Math.round(b.w), s.minW, grid.cols), h = within(Math.round(b.h), s.minH, grid.rows);
+  const s = sizeOf(b.id, grid), w = within(Math.round(b.w), s.minW, grid.cols), h = isLine(b.id) ? s.h : within(Math.round(b.h), s.minH, grid.rows);
   return { id: b.id, x: within(Math.round(b.x), 0, grid.cols - w), y: within(Math.round(b.y), 0, grid.rows - h), w, h, ...(Array.isArray(b.r) && b.r.length === 2 && b.r.every((n) => n > 0) ? { r: b.r } : {}) };
 }
 /** A scrolling page has no holes: in this order, every widget goes up until it meets one. */

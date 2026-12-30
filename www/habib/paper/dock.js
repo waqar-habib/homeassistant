@@ -1,7 +1,7 @@
-// The dock: seven pages, one tap away. Hold an icon and drag it to another place; the first one is the page that opens.
+// The dock: six pages, one tap away. Hold an icon and drag it to another place; the first one is the page that opens.
 import { html } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.1';
-import { icon } from './icons.js?v=1.7.1';
+import * as K from './core.js?v=1.7.2';
+import { icon } from './icons.js?v=1.7.2';
 
 const HOLD_MS = 350, SLOP = 6;
 

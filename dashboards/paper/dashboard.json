@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.7.1",
+          "version": "1.7.2",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -17,13 +17,12 @@
             "scene.story_time",
             "script.nursery_bedtime",
             "switch.noor_s_bedtime",
-            "switch.nursery_hatch_brown_noise",
             "scene.nursery_hatch_brown_noise",
             "scene.nursery_hatch_brahms_lullaby",
             "media_player.nursery_hatch_media_player"
           ],
           "hidden_pages": ["energy"],
-          "dock": ["favorites", "today", "climate", "rooms", "security", "outside", "house", "energy"],
+          "dock": ["favorites", "today", "climate", "rooms", "security", "house", "outside", "energy"],
           "personas": {
             "admin": {
               "users": ["Waqar Habib", "Macbook"],
@@ -327,7 +326,8 @@
               "name": "Bedroom",
               "icon": "bed",
               "group": "light.master_bedroom_lights",
-              "lights": [{"entity": "light.master_bedroom_waqars_lamp", "name": "Waqar's Lamp", "short": "Waqar's Lamp"}, {"entity": "light.master_bedroom_mahams_lamp", "name": "Maham's Lamp", "short": "Maham's Lamp"}, {"entity": "light.master_bedroom_dresser", "name": "Dresser", "short": "Bedroom Dresser"}]
+              "lights": [{"entity": "light.master_bedroom_waqars_lamp", "name": "Waqar's Lamp", "short": "Waqar's Lamp"}, {"entity": "light.master_bedroom_mahams_lamp", "name": "Maham's Lamp", "short": "Maham's Lamp"}, {"entity": "light.master_bedroom_dresser", "name": "Dresser", "short": "Bedroom Dresser"}],
+              "extras": [{"entity": "switch.nursery_hatch_brown_noise", "name": "Hatch Brown Noise", "short": "Hatch Noise", "icon": "speaker"}]
             },
             {"id": "game_room", "short": "Game", "name": "Game Room", "icon": "gamepad", "group": "light.game_room_lights", "lights": [{"entity": "light.game_room_lamp", "name": "Lamp", "short": "Game Lamp"}]},
             {"id": "guest_room", "short": "Guest", "name": "Guest Room", "icon": "suitcase", "group": "light.guest_room_lights", "lights": [{"entity": "light.guest_room_nightstand", "name": "Nightstand", "short": "Guest Lamp"}]},
@@ -341,7 +341,6 @@
               "nursery": true,
               "lights": [{"entity": "light.nursery_floor_lamp", "name": "Floor Lamp", "short": "Nursery Floor"}, {"entity": "light.nursery_changing_table", "name": "Changing Table", "short": "Nursery Table"}, {"entity": "light.nursery_bookshelf", "name": "Bookshelf", "short": "Nursery Shelf"}],
               "extras": [
-                {"entity": "switch.nursery_hatch_brown_noise", "name": "Hatch Brown Noise", "short": "Hatch Noise", "icon": "speaker"},
                 {"entity": "scene.story_time", "name": "Story Time", "icon": "book"},
                 {"entity": "switch.noor_s_bedtime", "name": "Noor's Bedtime", "icon": "moon", "note": "Turns every Nursery lamp off"}
               ]

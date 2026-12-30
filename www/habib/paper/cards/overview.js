@@ -1,8 +1,8 @@
 // Overview: date and weather, prayer times, favorites, scenes, and the smaller household cards.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.7.0';
-import { icon, skyIcon, skyWord } from '../icons.js?v=1.7.0';
-import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.7.0';
+import * as K from '../core.js?v=1.7.1';
+import { icon, skyIcon, skyWord } from '../icons.js?v=1.7.1';
+import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.7.1';
 
 const sun = (p, key) => { const at = new Date(p.st('sun.sun')?.attributes?.[key]); return Number.isNaN(+at) ? null : K.clock(at); };
 

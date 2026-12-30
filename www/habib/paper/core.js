@@ -1,8 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.7.0';
-import * as G from './grid.js?v=1.7.0';
+export const VERSION = '1.7.1';
+import * as G from './grid.js?v=1.7.1';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -194,9 +194,16 @@ export function placeModule(cols, id, col, index) {
 }
 
 // ---------- which pages are shown ----------
-/** `hidden_pages` is the house default; `chosen` ({id: true or false}) is what this person set in Menu. The first page always shows. */
+/** `hidden_pages` is the house default; `chosen` ({id: true or false}) is what this person set in Menu. Home always shows. */
 export const pageShown = (c, page, first, chosen) => page.id === first || (chosen?.[page.id] ?? !(c.hidden_pages || []).includes(page.id));
 export const visiblePages = (c, persona, chosen) => { const all = c.personas[persona].pages; return all.filter((p) => pageShown(c, p, all[0].id, chosen)); };
+/** The dock holds this many. Further pages are in the Menu. */
+export const DOCK = 7;
+/** Pages in the order of the dock: what this person chose (`own`), else the house's order (`dock`). The first one is the page that opens. A page missing from the list goes to the end. */
+export function orderPages(pages, house, own) {
+  const order = Array.isArray(own) && own.length ? own : house || [], at = (g) => { const i = order.indexOf(g.id); return i < 0 ? order.length : i; };
+  return pages.map((g, i) => [g, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([g]) => g);
+}
 
 // ---------- favorites ----------
 /** Everything that can be a favorite, by room. Only what this person may already switch. */
@@ -321,6 +328,7 @@ export function problemsIn(c) {
   if (!c.personas.guest?.only) out.push('the guest view must list its modules in "only"');
   for (const d of c.doors) if (d.safety && !SAFETY.includes(d.safety)) out.push(`"${d.safety}" is not a safety setting`);
   for (const id of c.hidden_pages || []) if (!Object.values(c.personas).some((p) => (p.pages || []).slice(1).some((g) => g.id === id))) out.push(`"${id}" in hidden_pages is not a page that can be hidden`);
+  for (const id of c.dock || []) if (!Object.values(c.personas).some((p) => (p.pages || []).some((g) => g.id === id))) out.push(`"${id}" in dock is not a page`);
   const known = new Set([...allModules(c), ...itemIds(favoriteOptions(c, { has: () => true }))]);
   for (const [who, p] of Object.entries(c.personas)) for (const page of p.pages || []) for (const cols of Object.values(page.layout)) for (const id of cols.flat()) if (!known.has(id)) out.push(`${who}, ${page.id}: there is no card "${id}"`);
   // A free page: every widget exists, lies inside the page and covers no other.

@@ -2,21 +2,22 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.7.0';
-import { styles } from './styles.js?v=1.7.0';
-import { icon } from './icons.js?v=1.7.0';
-import { folded, deg, countOn } from './kit.js?v=1.7.0';
-import { modal } from './modal-shell.js?v=1.7.0';
-import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.7.0';
-import * as G from './grid.js?v=1.7.0';
-import { toKwh, sum } from './data.js?v=1.7.0';
-import overview from './cards/overview.js?v=1.7.0';
-import rooms from './cards/rooms.js?v=1.7.0';
-import climate from './cards/climate.js?v=1.7.0';
-import energy from './cards/energy.js?v=1.7.0';
-import security, { Cameras } from './cards/security.js?v=1.7.0';
-import outside from './cards/outside.js?v=1.7.0';
-import house from './cards/house.js?v=1.7.0';
+import * as K from './core.js?v=1.7.1';
+import { styles } from './styles.js?v=1.7.1';
+import { icon } from './icons.js?v=1.7.1';
+import { folded, deg, countOn } from './kit.js?v=1.7.1';
+import { modal } from './modal-shell.js?v=1.7.1';
+import { tabs as dockTabs } from './dock.js?v=1.7.1';
+import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.7.1';
+import * as G from './grid.js?v=1.7.1';
+import { toKwh, sum } from './data.js?v=1.7.1';
+import overview from './cards/overview.js?v=1.7.1';
+import rooms from './cards/rooms.js?v=1.7.1';
+import climate from './cards/climate.js?v=1.7.1';
+import energy from './cards/energy.js?v=1.7.1';
+import security, { Cameras } from './cards/security.js?v=1.7.1';
+import outside from './cards/outside.js?v=1.7.1';
+import house from './cards/house.js?v=1.7.1';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
@@ -40,6 +41,7 @@ class HabibPaper extends LitElement {
   constructor() {
     super();
     this.page = location.hash.slice(1);
+    this._auto = !this.page;                                       // no address: the first page of the dock opens
     this.editing = false;
     this.prefs = { look: 'light', solid: false, ...readPrefs() };
     this._w = 0;
@@ -91,11 +93,12 @@ class HabibPaper extends LitElement {
   }
   /** The pages this person has switched on. A page opened by its address waits in `_want` until the saved choice is known. */
   _pages() {
-    this.pages = K.visiblePages(this.config, this.who, this._shown);
+    this.pages = K.orderPages(K.visiblePages(this.config, this.who, this._shown), this.config.dock, this._places);
     const has = (id) => this.pages.some((p) => p.id === id);
-    if (this._want && has(this._want) && this.page === this.pages[0].id) this.page = this._want;
-    if (has(this.page)) return;
-    this._want = this.page;
+    if (this._auto && this._want && has(this._want)) { this.page = this._want; this._auto = false; }
+    if (has(this.page) && !this._auto) return;
+    if (!this._auto) this._want = this.page;
+    this._auto = true;                                              // follows the dock until the saved order is known or someone goes to a page
     this.cams.stopAll();
     this.page = this.pages[0].id;
   }
@@ -227,10 +230,11 @@ class HabibPaper extends LitElement {
       this._seen = got?.value?.seen || {};
       this._chosen = got?.value?.favorites;
       this._shown = got?.value?.pages;
+      this._places = got?.value?.dock;
       this._boards = got?.value?.boards || {};
       this._canvases = got?.value?.canvas || {};                     // up to 1.6, on the coarser grid
       if (this.config) this._pages();
-      this._want = null;
+      this._want = null; this._auto = false;
       this.requestUpdate();
     } catch { /* the standard layout is fine */ }
   }
@@ -330,7 +334,7 @@ class HabibPaper extends LitElement {
   addItem(text) { return this.do(this.c.shopping, 'todo.add_item', { data: { item: text.trim() }, name: 'The shopping list', wait: false }); }
   pickDay(d) { this.day = d; this.requestUpdate(); }
   go(id) {
-    this._want = null;
+    this._want = null; this._auto = false;
     if (this.page === id) return window.scrollTo({ top: 0, behavior: 'smooth' });
     this.cams.stopAll();
     this.arrange(false);
@@ -372,10 +376,23 @@ class HabibPaper extends LitElement {
   get allPages() { return this.config.personas[this.who].pages; }
   showPage(id, on) {
     this._shown = { ...this._shown, [id]: on };
-    this._want = null;
-    this._store((v) => { v.pages = { ...v.pages, [id]: on }; });
+    this._want = null; this._auto = false;
+    if (on) this._places = [...this._order.filter((x) => x !== id), id];   // it joins at the end, so the dock stays as it is
+    const dock = this._places;
+    this._store((v) => { v.pages = { ...v.pages, [id]: on }; if (on) v.dock = dock; });
     this._pages();
     if (this.who !== 'kiosk') history.replaceState(history.state, '', `#${this.page}`);
+  }
+  /** Pages that are shown, then the hidden ones, as the dock has them. */
+  get _order() { const on = this.pages.map((g) => g.id); return [...on, ...K.orderPages(this.allPages, this.config.dock, this._places).map((g) => g.id).filter((id) => !on.includes(id))]; }
+  /** Puts a page at another place of the dock. Without a place everything goes back to the house's order. */
+  movePage(id, to) {
+    this._want = null; this._auto = false;
+    if (id == null) this._places = undefined;
+    else { const rest = this._order.filter((x) => x !== id); rest.splice(to, 0, id); this._places = rest; }
+    const dock = this._places;
+    this._store((v) => { if (dock) v.dock = dock; else delete v.dock; });
+    this._pages();
   }
   // Folding is remembered on this device, per page.
   isFolded(id) { return K.isShut(this.prefs, this.page, id, this.shell); }
@@ -454,7 +471,7 @@ class HabibPaper extends LitElement {
   }
   /** The floating page switcher: along the bottom of a phone, down the right edge of anything larger. */
   _dock(shell) {
-    const tabs = html`<nav class="tabs glass" style="--n:${this.pages.length}" aria-label="Pages">${this.pages.map((g) => html`<button data-tab=${g.id} aria-current=${g.id === this.page ? 'page' : 'false'} @click=${() => this.go(g.id)}>${icon(g.icon)}<span>${g.title}</span></button>`)}</nav>`;
+    const tabs = dockTabs(this);
     const find = this.canShop ? 'Find or Add' : 'Find';
     const add = html`<button class="add" data-dock="find" aria-label=${find} aria-haspopup="dialog" @click=${() => this.open({ kind: 'find' })}>${icon(this.canShop ? 'plus' : 'search')}</button>`;
     if (shell === 'phone') return html`<div class="dock">${tabs}${add}</div>`;
@@ -464,7 +481,7 @@ class HabibPaper extends LitElement {
       <button data-dock="look" aria-label="Paper and display" aria-haspopup="dialog" @click=${() => this.open({ kind: 'look' })}>${icon('look')}</button></div>${add}</div>`;
   }
   _header(page) {
-    const first = page.id === this.pages[0].id, { now } = this, time = K.clock(now), greet = first && page.title === 'Home';
+    const first = page.id === this.pages[0].id, { now } = this, time = K.clock(now), greet = page.title === 'Home';
     const touch = this.shell === 'phone';
     if (this.editing) return html`<header class="top arranging"><div class="title"><h1>${touch ? '' : 'Arrange '}${page.title}</h1><p>${this.fixed ? 'Drag to move. Pull the corner to resize.' : 'Hold a widget, then move it. Pull the corner to resize.'}</p></div>
       <div class="pills">${this.arranged || !this.fixed ? html`<button class="chip" data-reset ?disabled=${!this.arranged} @click=${() => this.saveCanvas(undefined)}>Put Back the Original</button>` : nothing}</div>

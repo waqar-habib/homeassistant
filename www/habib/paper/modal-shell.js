@@ -1,14 +1,14 @@
 // Everything that opens over the page: a centred card with a blurred page behind it, or a bottom sheet on phones.
 import { html, nothing, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.8.1';
-import { icon } from './icons.js?v=1.8.1';
-import { chart, line, tile, seg, waiting } from './kit.js?v=1.8.1';
-import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.8.1';
-import { shot } from './cards/security.js?v=1.8.1';
-import { rowOptions, chosenRows } from './cards/state.js?v=1.8.1';
+import * as K from './core.js?v=1.8.2';
+import { icon } from './icons.js?v=1.8.2';
+import { chart, line, tile, seg, slider, waiting } from './kit.js?v=1.8.2';
+import { zoneSpec, zoneLegend, climateHistory } from './cards/climate.js?v=1.8.2';
+import { shot } from './cards/security.js?v=1.8.2';
+import { rowOptions, chosenRows } from './cards/state.js?v=1.8.2';
 
 const closer = (p) => html`<button class="round x" aria-label="Close" @click=${() => p.close()}>${icon('close')}</button>`;
-const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget, rows };
+const BODY = { menu, find, look, favorites, choose, bell, zone, gallery, widget, rows, lamp };
 export function modal(p) {
   const s = p.sheet;
   return html`<dialog class=${s.kind} @close=${() => (p.sheet = null)} @click=${(e) => { if (e.target === e.currentTarget) p.close(); }}><div class="sheet">${BODY[s.kind](p, s)}</div></dialog>`;
@@ -52,9 +52,9 @@ function favorites(p) {
     <div class="btns stay"><button class="pill strong" @click=${() => p.close()}>Done</button></div>`;
 }
 /** Everything that can stand on a free page, one group at a time. */
-const SHELVES = [['home', 'Home', /^(date|prayers|favorites|quiet)$/], ['rooms', 'Rooms and Lights', /^(level:.*|lightsum|lights|scenes|nursery|room:.*)$/], ['climate', 'Climate', /^(floor:.*|comfort|climate24)$/], ['security', 'Security', /^(doors|activity|cam:.*)$/], ['outside', 'Outside', /^(garage|weather)$/], ['machines', 'Appliances', /^(appliances|appliance:.*|litter)$/], ['house', 'Household', null], ['listening', 'Listening', /^media$/], ['layout', 'Layout', /^line$/]];
+const SHELVES = [['home', 'Home', /^(date|month|prayers|favorites|quiet)$/], ['rooms', 'Rooms and Lights', /^(level:.*|lightsum|lights|scenes|nursery|room:.*)$/], ['climate', 'Climate', /^(floor:.*|comfort|climate24)$/], ['security', 'Security', /^(doors|activity|cam:.*)$/], ['outside', 'Outside', /^(garage|weather)$/], ['machines', 'Appliances', /^(appliances|appliance:.*|litter)$/], ['house', 'Household', null], ['listening', 'Listening', /^media$/], ['layout', 'Layout', /^line$/]];
 export const shelfOf = (id) => (SHELVES.find(([, , ids]) => ids?.test(id)) || SHELVES.find(([, , ids]) => !ids))[0];
-const MARKS = { date: 'page', prayers: 'moon', favorites: 'star', lights: 'bulb', level: 'bulb', lightsum: 'bulb', appliance: 'washer', scenes: 'sunset', nursery: 'crib', comfort: 'home', climate24: 'bars', floor: 'thermo', doors: 'lock', quiet: 'shield', activity: 'walk', cam: 'camera', garage: 'garage', weather: 'partly', shopping: 'basket', appliances: 'washer', litter: 'paw', family: 'person', tonight: 'bell', system: 'grid', media: 'speaker', energy_day: 'bolt', energy_week: 'bolt', energy_now: 'bolt' };
+const MARKS = { date: 'page', month: 'page', prayers: 'moon', favorites: 'star', lights: 'bulb', level: 'bulb', lightsum: 'bulb', appliance: 'washer', scenes: 'sunset', nursery: 'crib', comfort: 'home', climate24: 'bars', floor: 'thermo', doors: 'lock', quiet: 'shield', activity: 'walk', cam: 'camera', garage: 'garage', weather: 'partly', shopping: 'basket', appliances: 'washer', litter: 'paw', family: 'person', tonight: 'bell', system: 'grid', media: 'speaker', energy_day: 'bolt', energy_week: 'bolt', energy_now: 'bolt' };
 function gallery(p) {
   const now = p.shelf || 'home', on = (id) => p.boxes?.some((b) => b.id === id), cards = p.allowed.filter((id) => p.mayPlace(id)), lines = (p.boxes || []).filter((b) => /^line:/.test(b.id)).length;
   const row = (id, name, mark, note) => html`<button class="hit pick" role="switch" aria-checked=${!!on(id)} data-widget=${id} @click=${() => (on(id) ? p.saveCanvas(p.boxes.filter((b) => b.id !== id)) : p.addWidget(id))}><span class="mark">${icon(mark)}</span><span class="txt"><b>${name}</b>${note ? html`<small>${note}</small>` : nothing}</span><i class="sw"></i></button>`;
@@ -98,4 +98,18 @@ function zone(p, { entity }) {
   const t = p.c.climate.find((x) => x.entity === entity), got = climateHistory(p);
   return html`<div class="shead"><div class="ttl"><h2>${t.name}</h2><small>Last 24 hours. Drag across the chart to read it.</small></div>${got?.zones ? zoneLegend(got) : nothing}${closer(p)}</div>
     ${got?.zones ? chart(zoneSpec(p, t, got), 'full') : waiting(got)}<button class="link" @click=${() => { p.close(); p.more(entity); }}>All Settings</button>`;
+}
+/** The strip at the top of a sheet from below: pull it down to close. */
+function grabber(p) {
+  const sheet = (e) => e.currentTarget.closest('dialog'), end = (e) => { const d = sheet(e), by = p.pull?.by || 0; p.pull = null; d.style.transition = ''; if (by > 70) return p.close(); d.style.transform = ''; };
+  return html`<div class="grab" aria-hidden="true" @pointerdown=${(e) => { e.currentTarget.setPointerCapture(e.pointerId); p.pull = { y: e.clientY, by: 0 }; sheet(e).style.transition = 'none'; }}
+    @pointermove=${(e) => { if (!p.pull) return; p.pull.by = Math.max(0, e.clientY - p.pull.y); sheet(e).style.transform = `translateY(${p.pull.by}px)`; }} @pointerup=${end} @pointercancel=${end}><i></i></div>`;
+}
+/** One lamp or one room: on or off, how bright, and three colors. */
+function lamp(p, { entity }) {
+  const s = p.st(entity), { name, room, icon: mark } = K.lampName(p.c, entity), off = K.offline(s), on = s?.state === 'on', tone = K.toneOf(s), tones = off ? [] : K.tonesFor(s), pct = on ? Math.max(1, Math.round((s.attributes.brightness ?? 255) / 2.55)) : 0, shown = p.drag.get(entity) ?? pct;
+  return html`${grabber(p)}<div class="shead ${on ? 'is-on' : ''}"><span class="mark">${icon(mark)}</span><div class="ttl"><h2>${name}</h2><small>${room}</small></div>
+      ${off ? nothing : html`<button class="power ${on ? 'on' : ''}" data-power aria-label="Turn ${name} ${on ? 'off' : 'on'}" @click=${() => p.flip(entity, name)}>${icon('power')}${on ? 'Off' : 'On'}</button>`}${closer(p)}</div>
+    ${off ? html`<p class="quiet">This lamp is offline. Check that it has power.</p>` : K.canDim(s) ? html`<div class="level"><span>Brightness</span><b role="status">${shown ? `${shown}%` : 'Off'}</b></div><div class="bright" style="--v:${shown}%">${slider(p, { entity, now: pct, label: `${name} brightness`, show: false, commit: (v) => (v ? p.do(entity, 'light.turn_on', { data: { brightness_pct: v }, name }) : p.do(entity, 'light.turn_off', { name })) })}</div>` : html`<p class="quiet">This one only switches on and off.</p>`}
+    ${tones.length ? html`<div class="tones" role="group" aria-label="Color">${tones.map((t) => html`<button data-tone=${t.id} aria-pressed=${tone === t.id} @click=${() => tone !== t.id && p.do(entity, 'light.turn_on', { data: t.data, name })}><i></i>${t.name}</button>`)}</div>` : nothing}`;
 }

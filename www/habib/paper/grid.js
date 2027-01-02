@@ -8,7 +8,7 @@ export const STEP = 13;
 
 // ---------- sizes on a wide page: [width, height, smallest width, smallest height] ----------
 const SIZE = {
-  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], lightsum: [8, 8, 6, 6], level: [8, 30, 6, 9], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
+  date: [8, 12, 6, 8], month: [8, 20, 5, 15], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], lightsum: [8, 8, 6, 6], level: [8, 30, 6, 9], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
   shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], appliance: [8, 18, 6, 11], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
   quiet: [8, 29, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 24, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
   line: [8, 2, 2, 2], cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],

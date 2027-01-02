@@ -1,9 +1,9 @@
 // State of the House: one line that says whether anything needs you, and the rows each person chose. Nothing is switched here.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.8.1';
-import * as M from '../machines.js?v=1.8.1';
-import { icon } from '../icons.js?v=1.8.1';
-import { head, countOn, deg } from '../kit.js?v=1.8.1';
+import * as K from '../core.js?v=1.8.2';
+import * as M from '../machines.js?v=1.8.2';
+import { icon } from '../icons.js?v=1.8.2';
+import { head, countOn, deg } from '../kit.js?v=1.8.2';
 
 const NUMBER = ['Nothing', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'], FIRST = 6;
 const MODE = { heat_cool: 'Auto' };

@@ -1,3 +1,5 @@
+> **Outdated since 2027-01-02 (D191):** the night level is now 8% with a dark page from 23:00 to 06:00, and the tablet wakes at its level without a flash. The list below is the check of the first version, which passed although the page was still too bright.
+
 # Manual checks: kitchen tablet brightness by time of day (I183, D189)
 
 Waiting for the screensaver means leaving the tablet alone for 2 minutes. Judge by eye. Do not use or change the Android brightness slider during the checks: it does not show the dashboard's own level.

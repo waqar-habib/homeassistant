@@ -1,8 +1,8 @@
 // Household: the shopping list and the technical facts. The machines are in machines.js.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.8.1';
-import { icon } from '../icons.js?v=1.8.1';
-import { head, quiet } from '../kit.js?v=1.8.1';
+import * as K from '../core.js?v=1.8.2';
+import { icon } from '../icons.js?v=1.8.2';
+import { head, quiet } from '../kit.js?v=1.8.2';
 
 const toBuy = (p) => p.items.filter((i) => i.status === 'needs_action').length;
 const value = (p, x) => { const s = p.st(x.entity), n = Number.parseFloat(s?.state); return K.offline(s) || s.state === 'unknown' ? 'Not Known' : x[s.state] ?? (Number.isFinite(n) ? `${x.exact ? Math.round(n * 10) / 10 : Math.round(n)}${/^\W/.test(s.attributes.unit_of_measurement ?? '%') ? '' : ' '}${s.attributes.unit_of_measurement ?? ''}` : K.human(s.state)); };

@@ -25,7 +25,7 @@ class PaperCheck(unittest.TestCase):
 
     def test_unsafe_changes_are_found(self):
         self.assertIn("804", self.broken(lambda c: c["never_show"].remove("lock.804_front_door")))
-        self.assertIn("ask twice", self.broken(lambda c: c["isolated"].remove("light.nursery_floor_lamp")))
+        self.assertIn("groups and scenes", self.broken(lambda c: c["isolated"].remove("light.nursery_floor_lamp")))
         self.assertIn("Hatch", self.broken(lambda c: c["personas"]["kiosk"].pop("hide_entities")))
         for card in ("doors", "garage", "activity", "cam:front_door", "level:downstairs", "appliance:oven", "appliances"):
             self.assertIn("guests", self.broken(lambda c, card=card: c["personas"]["guest"]["only"].append(card)))

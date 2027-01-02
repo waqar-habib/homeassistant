@@ -89,7 +89,7 @@ test('a single button gives nobody a new permission', () => {
 const standard = JSON.parse(readFileSync(new URL('../../docs/design/paper/tablet-standard.json', import.meta.url), 'utf8'));
 test('the standard: the settings file holds what the owner arranged on the tablet', () => {
   const page = (id) => cfg.personas.kiosk.pages.find((g) => g.id === id);
-  assert.deepEqual(page('favorites').canvas, standard.boards['wide:favorites']);
+  assert.deepEqual(page('favorites').canvas, standard.boards['wide:favorites@1.8.2']);
   assert.deepEqual(page('today').layout.wide, standard.layouts['wide:today']); assert.deepEqual(page('climate').layout.wide, standard.layouts['wide:climate']);
   assert.deepEqual(cfg.personas.kiosk.favorites, standard.favorites);
 });
@@ -106,6 +106,7 @@ test('the standard is the same for everyone in the house: pages, places, pills',
     assert.ok(p.fixed && p.arranged, who); assert.deepEqual(p.pills, kiosk.pills, who); assert.deepEqual(p.pages.map((g) => [g.id, g.title, g.icon]), kiosk.pages.map((g) => [g.id, g.title, g.icon]), who);
     p.pages.forEach((g, i) => {
       const own = (list) => list?.filter((b) => b[0] !== more[g.id]);
+      if (g.id === 'favorites') { assert.ok(!JSON.stringify(g).includes('"month"') && !g.arranged, 'the page with the calendar is the tablet\'s alone (1.8.2)'); return; }
       assert.deepEqual(own(g.canvas), kiosk.pages[i].canvas, `${who} ${g.id}`); assert.deepEqual(g.layout.wide.map((c) => c.filter((id) => id !== more[g.id])), kiosk.pages[i].layout.wide, `${who} ${g.id}`); assert.deepEqual(g.widths, kiosk.pages[i].widths);
       if (g.canvas) assert.equal(G.readCanvas(g.canvas, any).length, g.canvas.length, `${who} ${g.id}`);
     });

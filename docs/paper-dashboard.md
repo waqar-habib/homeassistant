@@ -1,4 +1,4 @@
-# Paper dashboard, end to end (`/paper-home`, version 1.8.0)
+# Paper dashboard, end to end (`/paper-home`, version 1.8.2)
 
 Paper is the household's default Home Assistant dashboard (D169 to D173). It is one custom card that fills the page and draws everything itself. No build step, no cloud service, no third-party card.
 
@@ -25,7 +25,7 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 | Page (`id`) | Cards |
 |---|---|
 | Home (`today`) | Date and weather, prayer times, doors, favorites, scenes, both floors. Waqar also has State of the House, and the front door picture on the phone |
-| Favorites | Nursery, Downstairs, four single lamps or rooms, scenes, date |
+| Favorites | Nursery, Downstairs, four single lamps or rooms, scenes, date. **On the kitchen tablet** (1.8.2): a large Nursery card, the calendar in the corner, Downstairs, four rooms and the four scenes as one button each |
 | Climate | One card per floor with Heat and Cool, weather. Phones and an upright iPad add mode per floor and the last 24 hours; elsewhere both are behind the temperature (its chart, then All Settings) |
 | Lights (`rooms`) | Since 1.8 one line per room in three cards (Downstairs, Upstairs, Outside): the mark or name switches the room, the slider dims the lamps that are on, the arrow shows every lamp. A summary with Turn Off Indoors; scenes on larger screens |
 | Energy, **hidden** since 1.4 | By the hour (yesterday or today), last 7 days (tap a day), today and this month |
@@ -42,10 +42,11 @@ Paper is the household's default Home Assistant dashboard (D169 to D173). It is 
 - **Every card folds** with the arrow at its top right. Folded, it keeps one line of news.
 - **On a phone, Prayer Times, Favorites, Scenes and Doors start folded** (1.5, Favorites since 1.5.1); on the tablet and computers they start open. Opening or folding one is remembered on that device.
   - Folded Prayer Times is the next-prayer panel alone; a tap opens the card.
-  - Folded Favorites (1.5.1) is round buttons with short names: six across on a phone, three to a row on the tablet and computers (1.5.2). One tap switches, the Nursery takes two, a long press opens details. Tap the title to open the full card, for Edit and dimming.
+  - Folded Favorites (1.5.1) is round buttons with short names: six across on a phone, three to a row on the tablet and computers (1.5.2). One tap switches, a long press opens the light menu. Tap the title to open the full card, for Edit and dimming.
   - Folded Scenes and Doors keep one round button per scene, lock and garage. **Tap twice** (any speed, within 4 seconds).
 - **Labels are in title case** (1.5): names, headings, buttons and states. Sentences (messages and hints) stay sentences. New names in `dashboard.json` must be written that way; a test checks it.
-- **A long press** on a lamp opens Home Assistant's own details (colour, history).
+- **A long press** on a lamp or a room's button opens the light menu (1.8.2), a sheet that comes up from below: on or off, brightness, and three colors: 2700K, 3500K and red. Pull it down, tap beside it or press x to close. On anything that is not a lamp a long press opens Home Assistant's own details.
+- **The kitchen tablet is dark from 23:00 to 06:00** (1.8.2), whatever Paper and Display says. Its brightness follows the same hours (`packages/kiosk_dashboard_brightness.yaml`).
 - **The kitchen tablet** goes back to the first page of its dock after 2 minutes and shows the doorbell by itself.
 
 ### Pages that fill the screen
@@ -112,7 +113,7 @@ The only file with names and entity IDs. It is the complete Lovelace config: `vi
 |---|---|
 | `version` | must equal `VERSION` in `core.js` |
 | `never_show` | blocked for everyone, whatever else says (804 door) |
-| `isolated` | Nursery devices: always two taps, never inside a group or scene |
+| `isolated` | Nursery devices: never inside a group or scene (one tap since 1.8.2) |
 | `hidden_pages` | page ids hidden until a person switches them on; now `["energy"]`. Home cannot be hidden |
 | `dock` | the house's order of the pages; the first one opens (1.7.1). A person's own order goes before it |
 | `personas` | per kind of person: `users`, `pages`, `favorites`, `hide`, `only`, `hide_entities`, `max_live` |
@@ -136,6 +137,8 @@ A page:
 - `canvas` (used where the person has `fixed`): a free page, 24 columns by 48 rows (12 by 24 up to 1.6). Each widget is `[id, column, row, width, height]`, counted from 0. `[]` is a blank page; without `canvas`, or in a very low window, the page uses its `wide` columns. A widget that overlaps or leaves the page stops the card with a message.
 - `fixed` and `pills` on a person: pages that fill the screen, and the same status pills on all of them.
 - `arranged` on a person: a name for the current standard, now `1.6`. Pages are saved under that name, so changing it starts everybody on the new standard; what was saved before stays stored but is not used. The kitchen tablet has none: its arrangement is the standard. `arranged` on a page does the same for that page only, for everyone (Lights, `1.8`).
+- `night` on a person, `[from, to]` in hours: the page is dark then (the tablet: `[23, 6]`; change it together with the brightness package).
+- `month` is the calendar: this month, today marked, the Hijri date. It shows no appointments (no calendar is connected, I155).
 - `floor:<name>` is one thermostat, `item:<entity>` one button. `item` works only for what may be a favorite.
 - `layout`: columns, each a list of card ids. `widths` applies to wide screens while the page still has that many columns.
 - `pills` (on a page only when the person has none): `prayer family inside outside lights lights_in lights_out doors garage cameras energy shopping`.
@@ -162,9 +165,10 @@ Permission follows the cards. A device can be changed only if a card this person
 | Front door and garage on the **folded** Doors card (1.5, owner) | second tap within 4 seconds, however fast |
 | Scenes on the **folded** Scenes card (1.5, owner) | second tap within 4 seconds, however fast |
 | Garage door, both ways | second tap within 4 seconds |
-| Nursery lamps, dimmers, scenes | second tap |
+| Nursery lamps, dimmers, colors, Story Time, Noor's Bedtime | one tap (owner, 1.8.2; two until 1.8.1) |
 | Hatch Brown Noise (Bedroom, since 1.7.2) | one tap |
-| A room's slider (1.8) | at once; the Nursery's second tap. It reaches only lamps that are on |
+| A room's slider (1.8) | at once. It reaches only lamps that are on |
+| Light menu (1.8.2) | at once |
 | Washer and dryer start and stop, dishwasher start, pause and cancel, litter box Clean Now (1.8) | second tap; a start only while Remote Start is on at the machine |
 | Oven (1.8) | light one tap, Turn Off second tap. **It cannot be heated from here** |
 | Fridge and freezer temperature (1.8) | plus and minus change only the number shown; Set sends it. Whole degrees within the fridge's own limits |
@@ -274,6 +278,8 @@ The browser tests use made-up data and never contact Home Assistant. On the tabl
 4. Set the resource URL to the new `?v=`, then save `dashboard.json` to `paper-home` (`lovelace/config/save`). First check that the live config equals the previous file, so nobody's change is overwritten.
 5. Reload the tablet page and take a screenshot. Other devices: reload the app once.
 6. `python3 tests/ha/run.py paper --notify --build "Paper <new>"`, commit the report, tag `paper-v<new>`.
+
+**Rollback to 1.8.1** (tag `paper-v1.8.1`): `git checkout paper-v1.8.1 -- www/habib/paper dashboards/paper docs/design/paper/tablet-standard.json tests/ui tests/ha/suites/paper.yaml tests/ha/test_paper_check.py tools/paper_check.py`, set the resource to `?v=1.8.1`, save that `dashboard.json` to `paper-home`, reload the devices and commit. The tablet's earlier Favorites page comes back as it was; the Nursery asks twice again. At night the page is light again, at 8% brightness.
 
 **Rollback to 1.8.0** (tag `paper-v1.8.0`): `git checkout paper-v1.8.0 -- www/habib/paper dashboards/paper tests/ui`, set the resource to `?v=1.8.0`, save that `dashboard.json` to `paper-home`, reload the devices and commit. The litter box shows its cleanings again.
 
@@ -527,9 +533,19 @@ Widget places are `[column, row, w, h]`. "Columns" pages are laid out as section
 
 #### Favorites (free)
 
+The picture and the first table are the kitchen tablet since 1.8.2. Everyone else keeps the page below it.
+
 ![Favorites](design/paper/favorites.jpg)
 
-| Widget | Place |
+| Kitchen tablet | Place |
+|---|---|
+| `nursery` | 0, 0, 16, 30 |
+| `month` | 16, 0, 8, 20 |
+| `floor:downstairs` | 16, 20, 8, 28 (the place for the large thermostat card planned for 1.8.3) |
+| `item:` Living Room, Kitchen, Bedroom, Game Room | 0 / 4 / 8 / 12, 30, 4, 9 |
+| `item:` Lights On, Lights Off, I'm Home, I'm Leaving | 0 / 4 / 8 / 12, 39, 4, 9 |
+
+| Everyone else | Place |
 |---|---|
 | `date` | 0, 2, 12, 12 |
 | `nursery` | 0, 14, 12, 28 |
@@ -542,8 +558,9 @@ Widget places are `[column, row, w, h]`. "Columns" pages are laid out as section
 
 Rows 0, 1 and 42 to 47 are empty. A page emptied of every widget shows a centred card: star mark, "A Blank Page", a line of help, `Add a Widget`.
 
-- **nursery:** crib mark, `Nursery`, `3 of 3 On, Asks Twice`, power button; three dimmer tiles; a dashed line; Story Time and Noor's Bedtime tiles.
-- **item:** one tile filling the box, no card around it.
+- **nursery:** crib mark, `Nursery`, `3 of 3 On`, power button; three dimmer tiles; a dashed line; Story Time and Noor's Bedtime tiles (side by side across the whole card from 33em wide).
+- **month** (1.8.2): month name, Hijri date, year; seven columns from Sunday, 28 px round places, today filled in the accent color, passed days quiet.
+- **item:** one tile filling the box, no card around it. On the tablet a room's only lamp goes by the room's name (`Kitchen`, `Ceiling`).
 
 #### Climate (columns, widths 1 and 2.1: 329 and 691)
 
@@ -561,7 +578,7 @@ Rows 0, 1 and 42 to 47 are empty. A page emptied of every widget shows a centred
 
 | Widget | Place | Content |
 |---|---|---|
-| `level:downstairs` | 0, 0, 9, 40 | Living Room, Kitchen, Bedroom, Nursery (asks twice) |
+| `level:downstairs` | 0, 0, 9, 40 | Living Room, Kitchen, Bedroom, Nursery |
 | `level:upstairs` | 9, 0, 8, 27 | Game Room, Guest Room, Study |
 | `level:outside` | 9, 27, 8, 13 | Outdoor |
 | `lightsum` | 17, 0, 7, 10 | `6 Lights On`, `4 Indoors, 2 Outside`, Turn Off Indoors |
@@ -639,6 +656,8 @@ Picture with the most useful number beside it, buttons, levels, energy and facts
 Default and smallest sizes (w x h) on a wide page: date 8x12 / 6x8; prayers 8x24 / 6x8; favorites 8x24 / 6x9; scenes 8x12 / 6x5; doors 8x14 / 6x5; floor 8x12 / 6x9; item 4x8 / 3x5; room 8x20 / 6x11; nursery 8x26 / 6x13; cam 8x18 / 4x9. On a phone: the whole width / half of it, a chart two thirds, a single button half / a quarter. The full list is `SIZE` in appendix B.
 
 ### 15.10 Over the page
+
+**Light menu** (`dialog.lamp`, 1.8.2): stands on the bottom edge on every screen, 560 wide at most, upper corners 22, comes up in .32 s. A 44 x 5 handle (pull more than 70 px down to close); round mark, name over room, power button, x; `Brightness` with the percent at 1.5em, over a 64 px high bronze bar with a white handle; three equal buttons, 104 high, each a 2.9em disc (`#ffc67f`, `#ffe6cb`, `#e0301e`) over `2700K`, `3500K`, `Red`; the one the lamp shows has a 2 px bronze line. A lamp without color leaves out what it cannot do.
 
 Centred card, 460 wide (Menu 560, Add a Widget 680, a floor's chart 980), radius 22, `--card-solid`, at most 90% high; behind it `rgba(58,48,36,.6)` with no blur on the tablet. Menu: a grid of page buttons, then Find, Arrange This Page, Dock and Pages, Paper and Display, the Home Assistant bar. The doorbell opens "Someone Is at the Door" with live video and the outdoor lamps for 60 s. After 2 minutes without a touch the tablet goes back to the first page of its dock (Favorites). An icon held in the dock follows the finger after .35 s on a white, floating circle; the others move over by one place.
 
@@ -800,6 +819,10 @@ input[type='range']::-moz-range-track { height: calc(6px * var(--z)); border-rad
 .taps { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--z)); }
 .taps button { min-height: calc(56px * var(--s)); border-radius: var(--radius-t); background: var(--tile); box-shadow: inset 0 0 0 1px var(--rim), 0 1px 3px rgba(var(--shade), .05); padding: calc(6px * var(--z)) calc(12px * var(--z)) calc(6px * var(--z)) calc(8px * var(--z)); display: flex; align-items: center; gap: calc(10px * var(--z)); font-weight: 600; line-height: 1.2; } .taps button:active { transform: scale(.98); } .taps button.is-wait { opacity: .6; } .taps .mark { width: 2.2em; height: 2.2em; }
 
+/* calendar */
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(1.75em, auto); place-items: center; font-variant-numeric: lining-nums tabular-nums; } .month i { font-style: normal; font-size: .76em; font-weight: 600; color: var(--ink-2); } .month span { width: 1.9em; height: 1.9em; display: grid; place-items: center; border-radius: 50%; } .month .past { color: var(--ink-2); } .month .today { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.fit > .month { flex: 1; grid-auto-rows: minmax(1.75em, 1fr); }
+
 /* date and prayers */
 .date { display: flex; align-items: center; gap: calc(15px * var(--z)); } .date .num { font: 300 5.2em/.8 var(--serif); padding: .07em 0 .03em; letter-spacing: -.045em; margin-left: -.03em; }
 article > .date { padding-top: calc(5px * var(--z)); } article > .date + .under { margin-bottom: calc(-5px * var(--z)); }
@@ -857,7 +880,7 @@ paper-chart { height: clamp(200px, 32dvh, 340px); } paper-chart.tall { height: c
 
 /* narrow cards, wherever they are. em follows the text size, so larger text counts as a narrower card. */
 @container (max-width: 27em) { header:has(> .seg) { flex-wrap: wrap; } header > .seg { order: 3; flex: 1 0 100%; } }
-@container (min-width: 27em) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 27em) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @container (min-width: 33em) { .tiles.extra { grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); } }
 @container (max-width: 21.5em) { .date { gap: calc(12px * var(--z)); } .date .num { font-size: 4.7em; } .date .wk b { font-size: 1.25em; } }
 @container (max-width: 19.5em) {
   .coming { padding: calc(10px * var(--z)) calc(13px * var(--z)) calc(13px * var(--z)); } .coming .line { gap: calc(8px * var(--z)); flex-wrap: wrap; row-gap: 0; margin-bottom: calc(8px * var(--z)); } .coming .line b { font-size: 1.4em; } .coming time { margin-left: auto; font-weight: 500; } .coming .left { flex-basis: 100%; margin: 0; text-align: left; } .coming .line .left b { font-size: 1.1em; } .coming .left::after { content: ' left'; }
@@ -1030,6 +1053,15 @@ small.good { color: var(--good-ink); font-weight: 600; } small.bad { color: var(
 /* dialogs */
 dialog { border: 0; padding: 0; color: var(--ink); background: var(--card-solid); box-shadow: inset 0 0 0 1.5px var(--rim), var(--float); width: min(calc(460px * var(--s)), calc(100vw - 24px)); max-height: min(90vh, 860px); border-radius: var(--radius); overflow: auto; overscroll-behavior: contain; } dialog.zone { width: min(980px, calc(100vw - 48px)); } dialog.menu { width: min(calc(560px * var(--s)), calc(100vw - 24px)); }
 dialog::backdrop { background: rgba(58, 48, 36, .34); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } :host([kiosk]) dialog::backdrop { background: rgba(58, 48, 36, .6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the light menu comes up from below on every screen */
+dialog.lamp { width: min(calc(560px * var(--s)), 100vw); max-width: 100vw; margin: auto auto 0; border-radius: var(--radius) var(--radius) 0 0; transition: transform .2s; } dialog.lamp[open] { animation: pullup .32s cubic-bezier(.2, .9, .3, 1); } @keyframes pullup { from { transform: translateY(100%); } }
+dialog.lamp .sheet { padding: 0 22px calc(26px + env(safe-area-inset-bottom, 0px)); } .grab { height: 32px; display: grid; place-items: center; touch-action: none; cursor: grab; } .grab i { width: 44px; height: 5px; border-radius: 9px; background: var(--ink-3); }
+.lamp .shead { flex-wrap: nowrap; margin-bottom: 18px; } .lamp .shead .ttl { flex: 1; min-width: 0; } .lamp .shead h2 { font-size: 1.4em; } .lamp .shead.is-on .mark { background: var(--bronze); color: var(--on-bronze); box-shadow: 0 0 0 5px var(--glow); }
+.level { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; } .level b { font-size: 1.5em; font-variant-numeric: tabular-nums; }
+.bright { position: relative; height: calc(64px * var(--s)); border-radius: var(--radius-t); overflow: hidden; background: linear-gradient(to right, var(--bronze) var(--v), var(--track) var(--v)); box-shadow: inset 0 0 0 1px var(--line); } .bright::before { content: ''; position: absolute; top: 24%; bottom: 24%; left: clamp(6px, calc(var(--v) - 13px), calc(100% - 13px)); width: 5px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 1px rgba(var(--shade), .25); }
+.bright .slide { position: absolute; inset: 0; } .bright input { height: 100%; opacity: 0; } .bright:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.tones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; } .tones button { min-height: calc(104px * var(--s)); border-radius: var(--radius-t); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; align-content: center; gap: 9px; font-weight: 600; } .tones button:active { transform: scale(.98); } .tones i { width: 2.9em; height: 2.9em; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(var(--shade), .16); }
+.tones [data-tone='warm'] i { background: #ffc67f; } .tones [data-tone='neutral'] i { background: #ffe6cb; } .tones [data-tone='red'] i { background: #e0301e; } .tones [aria-pressed='true'] { background: var(--raised); box-shadow: inset 0 0 0 2px var(--bronze); }
 dialog[open] { animation: rise .28s cubic-bezier(.25, 1.1, .4, 1); } @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 @media (max-width: 767px) { dialog, dialog.zone, dialog.menu, dialog.gallery { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: var(--radius) var(--radius) 0 0; } .sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; } dialog.find { margin: 0 0 auto; border-radius: 0 0 var(--radius) var(--radius); } dialog.find .sheet { padding-top: calc(14px + env(safe-area-inset-top, 0px)); } .shead .legend { order: 3; flex-basis: 100%; } .shead { flex-wrap: wrap; } }
 .sheet { padding: 20px 22px; } .sheet h2 { font-size: 1.4em; } .shead > h2 { flex: 1; } .shead .legend { margin: 0; } .sheet > .tiles { margin-top: 12px; }
@@ -1058,7 +1090,7 @@ export const STEP = 13;
 
 // ---------- sizes on a wide page: [width, height, smallest width, smallest height] ----------
 const SIZE = {
-  date: [8, 12, 6, 8], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], lightsum: [8, 8, 6, 6], level: [8, 30, 6, 9], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
+  date: [8, 12, 6, 8], month: [8, 20, 5, 15], prayers: [8, 24, 6, 8], favorites: [8, 24, 6, 9], scenes: [8, 12, 6, 5], lights: [8, 28, 6, 14], lightsum: [8, 8, 6, 6], level: [8, 30, 6, 9], doors: [8, 14, 6, 5], media: [8, 22, 6, 11],
   shopping: [8, 20, 6, 11], appliances: [8, 26, 6, 13], appliance: [8, 18, 6, 11], weather: [8, 22, 6, 11], family: [8, 14, 6, 8], tonight: [8, 14, 6, 8], comfort: [8, 28, 7, 17], climate24: [16, 24, 7, 15], garage: [8, 18, 6, 11],
   quiet: [8, 29, 6, 8], activity: [8, 28, 6, 11], energy_day: [16, 26, 10, 18], energy_week: [16, 22, 10, 16], energy_now: [8, 28, 6, 14], litter: [8, 24, 6, 11], nursery: [8, 26, 6, 13], system: [8, 26, 6, 11],
   line: [8, 2, 2, 2], cam: [8, 18, 4, 9], room: [8, 20, 6, 11], floor: [8, 12, 6, 9], item: [4, 8, 3, 5],
@@ -1227,8 +1259,8 @@ export function scales(size, most) {
 ```js
 // Free pages: widgets on a canvas, moving and resizing them, and content that follows the size of its box.
 import { html, nothing, repeat } from './lit-3.3.3.js';
-import * as G from './grid.js?v=1.8.1';
-import { icon } from './icons.js?v=1.8.1';
+import * as G from './grid.js?v=1.8.2';
+import { icon } from './icons.js?v=1.8.2';
 
 const GROW = { item: 1.35 }, GROW_CARD = 1.1, NEAR = 40;        // widgets up to 40 pixels apart are neighbours
 const HOLD_MS = 220, SLOP = 8, EDGE = 90;                       // a finger rests this long before it lifts a widget: a quick swipe scrolls

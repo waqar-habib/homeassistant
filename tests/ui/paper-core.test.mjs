@@ -28,14 +28,10 @@ test('the 804 door can never be called or shown', () => {
   }
   assert.ok(cfg.never_show.includes('lock.804_front_door'));
 });
-test('every Nursery control needs a confirmation, for everyone', () => {
+test('every Nursery control takes one tap (owner, 1.8.2), also on the tablet; guests have none', () => {
   for (const e of [NURSERY.group, ...NURSERY.lights.map((l) => l.entity), ...NURSERY.extras.map((x) => x.entity)]) {
-    const d = e.split('.')[0], svc = `${d}.turn_on`;
-    assert.equal(call(e, svc, {}, 'admin', wake(e)), 'needs_confirm', e);
-    assert.equal(call(e, svc, { confirmed: true }, 'admin', wake(e)), null, e);
-    const hatch = e.includes('hatch');                            // the tablet has the lamps, not the Hatch
-    assert.equal(call(e, svc, {}, 'kiosk', wake(e)), hatch ? 'not_allowed' : 'needs_confirm', e);
-    assert.equal(call(e, svc, { confirmed: true }, 'kiosk', wake(e)), hatch ? 'not_allowed' : null, e);
+    const svc = `${e.split('.')[0]}.turn_on`;
+    for (const p of ['admin', 'family', 'kiosk']) assert.equal(call(e, svc, {}, p, wake(e)), null, `${p} ${e}`);
     assert.equal(call(e, svc, { confirmed: true }, 'guest', wake(e)), 'not_allowed', e);
   }
 });
@@ -188,11 +184,10 @@ test('appliances', () => {
   assert.equal(K.applianceView(a, { s: { entity_id: 'sensor.s', state: 'power_off' } }, 0).text, 'Off');
   assert.equal(K.applianceView(a, {}, 0).phase, 'offline');
 });
-test('safety: the lock is held, the garage and the Nursery want two taps, anything unset is held', () => {
+test('safety: the lock is held, the garage wants two taps, anything unset is held', () => {
   const p = policy('admin');
   assert.equal(K.safetyFor('lock.living_room_front_door', p), 'hold');
   assert.equal(K.safetyFor('cover.garage_door', p), 'double_tap');
-  assert.equal(K.safetyFor('light.nursery_floor_lamp', p), 'double_tap');
   assert.equal(K.safetyFor('cover.new_gate', p), 'hold');
   const bad = structuredClone(cfg); bad.doors[0].safety = 'none';
   assert.match(K.problemsIn(bad).join(), /not a safety setting/);
@@ -204,10 +199,43 @@ test('a thermostat mode needs a confirmation, and only modes it has', () => {
   assert.equal(go('dry', { confirmed: true }), 'bad_target');
   assert.equal(go('off', { confirmed: true }, 'guest'), 'not_allowed');
 });
-test('dimming a Nursery lamp needs a confirmation too', () => {
-  const dim = { data: { brightness_pct: 40 } }, st = wake('light.nursery_floor_lamp');
-  assert.equal(call('light.nursery_floor_lamp', 'light.turn_on', dim, 'kiosk', st), 'needs_confirm');
-  assert.equal(call('light.nursery_floor_lamp', 'light.turn_on', { ...dim, confirmed: true }, 'kiosk', st), null);
+test('dimming and coloring a Nursery lamp take one tap too', () => {
+  const st = wake('light.nursery_floor_lamp');
+  for (const data of [{ brightness_pct: 40 }, ...K.TONES.map((t) => t.data)]) assert.equal(call('light.nursery_floor_lamp', 'light.turn_on', { data }, 'kiosk', st), null);
+});
+test('the light menu: 2700K, 3500K and red, nothing else', () => {
+  assert.deepEqual(K.TONES.map((t) => t.name), ['2700K', '3500K', 'Red']);
+  assert.deepEqual(K.TONES.map((t) => t.data), [{ color_temp_kelvin: 2700 }, { color_temp_kelvin: 3500 }, { hs_color: [0, 100] }]);
+  const lamp = (attributes, state = 'on') => ({ entity_id: 'light.x', state, attributes: { supported_color_modes: ['color_temp', 'rgbw'], ...attributes } });
+  assert.equal(K.toneOf(lamp({ color_mode: 'color_temp', color_temp_kelvin: 2703 })), 'warm');
+  assert.equal(K.toneOf(lamp({ color_mode: 'color_temp', color_temp_kelvin: 3496 })), 'neutral');
+  assert.equal(K.toneOf(lamp({ color_mode: 'color_temp', color_temp_kelvin: 5000 })), null);
+  assert.equal(K.toneOf(lamp({ color_mode: 'rgbw', hs_color: [358, 100] })), 'red');
+  assert.equal(K.toneOf(lamp({ color_mode: 'rgbw', hs_color: [30, 100] })), null);
+  assert.equal(K.toneOf(lamp({}, 'off')), null);
+  assert.equal(K.tonesFor(lamp({})).length, 3);
+  assert.equal(K.tonesFor(lamp({ supported_color_modes: ['color_temp'] })).length, 2);
+  assert.equal(K.tonesFor(lamp({ supported_color_modes: ['onoff'] })).length, 0);
+  assert.equal(K.canDim(lamp({ supported_color_modes: ['onoff'] })), false);
+  assert.equal(K.canDim(lamp({})), true);
+});
+test('the light menu knows every lamp and room by name', () => {
+  assert.deepEqual(K.lampName(cfg, 'light.living_room_floor_lamp'), { name: 'Floor Lamp', room: 'Living Room', icon: 'bulb' });
+  assert.deepEqual(K.lampName(cfg, 'light.living_room_lights'), { name: 'Living Room', room: 'All Lamps', icon: 'sofa' });
+  assert.equal(K.lampName(cfg, 'light.unknown'), null);
+});
+test('the calendar: weeks start on Sunday, today is marked, every length of month', () => {
+  const jan = K.monthGrid(new Date(2027, 0, 2, 1, 0));
+  assert.deepEqual([jan.lead, jan.days, jan.today, jan.weeks], [5, 31, 2, 6]);
+  const feb = K.monthGrid(new Date(2026, 1, 28)); assert.deepEqual([feb.lead, feb.days, feb.today, feb.weeks], [0, 28, 28, 4]);
+  assert.equal(K.monthGrid(new Date(2028, 1, 1)).days, 29);
+});
+test('the kitchen tablet is dark from 23:00 to 06:00, nobody else is', () => {
+  const at = (h) => new Date(2027, 0, 2, h, 30), k = cfg.personas.kiosk;
+  assert.deepEqual([22, 23, 0, 5, 6, 12].map((h) => K.isNight(k, at(h))), [false, true, true, true, false, false]);
+  assert.equal(K.isNight(cfg.personas.admin, at(1)), false);
+  assert.equal(K.isNight({ night: [1, 4] }, at(3)), true); assert.equal(K.isNight({ night: [1, 4] }, at(4)), false);
+  const bad = structuredClone(cfg); bad.personas.kiosk.night = [23]; assert.match(K.problemsIn(bad).join(), /night/);
 });
 test('live video: per person, two at most on a phone, none for guests', () => {
   assert.deepEqual([['admin', 'wide'], ['admin', 'phone'], ['family', 'wide'], ['kiosk', 'wide'], ['guest', 'wide']].map(([p, s]) => K.maxLive(cfg, p, s)), [4, 2, 2, 1, 0]);

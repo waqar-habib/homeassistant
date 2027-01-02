@@ -1,8 +1,8 @@
 // Lights: a card per part of the house with one line per room, one card per room with a tile per lamp, and the short list of all rooms.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.8.1';
-import { icon } from '../icons.js?v=1.8.1';
-import { head, line, tile, quiet, countOn, button, slider, foldButton } from '../kit.js?v=1.8.1';
+import * as K from '../core.js?v=1.8.2';
+import { icon } from '../icons.js?v=1.8.2';
+import { head, line, tile, quiet, countOn, button, slider, foldButton } from '../kit.js?v=1.8.2';
 
 const find = (p, id) => p.c.rooms.find((r) => r.id === id);
 const words = (p, r) => { const { n } = countOn(p, r.lights); return !n ? (r.lights.length > 1 ? 'All Off' : 'Off') : r.lights.length === 1 ? 'On' : `${n} of ${r.lights.length} On`; };
@@ -22,7 +22,7 @@ function roomLine(p, r) {
   const now = dims.length ? Math.max(1, Math.round(K.average(dims.map((l) => (p.st(l.entity).attributes.brightness ?? 255) / 2.55)))) : 0, boxed = !!p.box, open = !boxed && p.openRooms.has(r.id), id = r.nursery ? 'nursery' : `room:${r.id}`;
   const show = () => { if (boxed) return p.open({ kind: 'widget', id }); if (!p.openRooms.delete(r.id)) p.openRooms.add(r.id); p.requestUpdate(); };
   return html`<div class="lr ${lit.length ? 'is-on' : ''} ${off ? 'is-off' : ''} ${armed ? 'is-armed' : ''} ${p.waiting(r.group) ? 'is-wait' : ''}" data-room=${r.id}>
-      ${button(p, 'tap', r.group, off ? null : () => p.flip(r.group, r.name), html`<span class="mark">${icon(r.icon || 'bulb')}</span><span class="txt"><b>${r.name}</b><small>${armed ? (set ? `Tap Again for ${set}%` : 'Tap Again to Confirm') : off ? 'Offline' : `${words(p, r)}${dead ? `, ${dead} Offline` : r.nursery ? ', Asks Twice' : ''}`}</small></span>`, { on: lit.length > 0 })}
+      ${button(p, 'tap', r.group, off ? null : () => p.flip(r.group, r.name), html`<span class="mark">${icon(r.icon || 'bulb')}</span><span class="txt"><b>${r.name}</b><small>${armed ? (set ? `Tap Again for ${set}%` : 'Tap Again to Confirm') : off ? 'Offline' : `${words(p, r)}${dead ? `, ${dead} Offline` : ''}`}</small></span>`, { on: lit.length > 0 })}
       <span class="pct">${dims.length ? `${p.drag.get(r.group) ?? now}%` : ''}</span>${more ? html`<button class="open" data-lamps=${r.id} aria-label="Lamps in ${r.name}" aria-expanded=${boxed ? nothing : open} aria-haspopup=${boxed ? 'dialog' : nothing} @click=${show}>${icon(boxed ? 'go' : 'chev')}</button>` : html`<span class="open"></span>`}
       ${dims.length ? slider(p, { entity: r.group, now, min: 1, label: `${r.name} brightness`, show: false, commit: (v) => p.do(r.group, 'light.turn_on', { data: { brightness_pct: v }, name: r.name, many: dims.map((l) => l.entity) }) }) : nothing}</div>
     ${open ? html`<div class="lamps">${tiles(p, r, (r.extras || []).map((x) => ({ ...x, note: '' })))}</div>` : nothing}`;
@@ -54,7 +54,7 @@ export default {
     brief: (p) => countOn(p, p.c.rooms.find((r) => r.nursery).lights),
     draw(p) {
       const r = p.c.rooms.find((x) => x.nursery);
-      return html`${head(p, r.name, power(p, r), { mark: r.icon, sub: `${words(p, r)}, Asks Twice` })}${tiles(p, r)}
+      return html`${head(p, r.name, power(p, r), { mark: r.icon, sub: words(p, r) })}${tiles(p, r)}
         ${r.extras?.length ? html`<div class="tiles extra">${r.extras.map((x) => tile(p, { ...x, note: x.note || (x.entity.startsWith('scene.') ? 'Sets the Lamps' : '') }))}</div>` : nothing}`;
     },
   },

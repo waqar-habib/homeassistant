@@ -1,8 +1,8 @@
 // Paper dashboard: all logic without DOM or Lit, so node can test it (tests/ui/paper-core.test.mjs).
 // /local is public: no names and no entity IDs in this folder. Everything comes from the dashboard config.
 
-export const VERSION = '1.8.1';
-import * as G from './grid.js?v=1.8.1';
+export const VERSION = '1.8.2';
+import * as G from './grid.js?v=1.8.2';
 const domainOf = (id) => id.slice(0, id.indexOf('.'));
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
@@ -58,6 +58,7 @@ export function moduleEntities(id, c) {
   const nursery = c.rooms.find((r) => r.nursery);
   switch (id) {
     case 'date': return { write: [], read: [c.weather] };
+    case 'month': return { write: [], read: [] };
     case 'prayers': return { write: [], read: [...c.prayers.map((p) => p.entity), c.next_prayer] };
     case 'favorites': return { write: [], read: [] };                // only shortcuts: adds no permission of its own
     case 'lightsum': return { write: [c.lights_off], read: c.rooms.flatMap(lamps) };
@@ -84,7 +85,7 @@ export function moduleEntities(id, c) {
   }
 }
 export function allModules(c) {
-  return ['date', 'prayers', 'favorites', 'scenes', 'lights', 'lightsum', ...levels(c), 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
+  return ['date', 'month', 'prayers', 'favorites', 'scenes', 'lights', 'lightsum', ...levels(c), 'climate', 'doors', 'media', 'shopping', 'appliances', 'weather', 'family', 'cameras', 'tonight',
     'comfort', 'zones', 'climate24', 'garage', 'quiet', 'activity', ...(energySources(c).length ? ['energy_day', 'energy_week', 'energy_now'] : []),  ...c.appliances.map(machineId), ...c.cameras.map((x) => `cam:${x.id}`), ...c.climate.map(G.floorId),
     ...(c.rooms.some((r) => r.nursery) ? ['nursery'] : []), 'system', ...c.rooms.filter((r) => !r.nursery).map((r) => `room:${r.id}`)];
 }
@@ -162,7 +163,7 @@ export function refusal(req, states, policy) {
     return rule.asks === false || confirmed ? null : 'needs_confirm';
   }
   if (service === 'climate.set_hvac_mode' && !(states[entity].attributes.hvac_modes || []).includes(data.hvac_mode)) return 'bad_target';
-  if ((isolated || dom === 'lock' || dom === 'cover' || service === 'climate.set_hvac_mode' || policy.confirm.has(entity)) && !confirmed) return 'needs_confirm';
+  if ((dom === 'lock' || dom === 'cover' || service === 'climate.set_hvac_mode' || policy.confirm.has(entity)) && !confirmed) return 'needs_confirm';
   return null;
 }
 /** How a control that needs confirming asks: 'hold' (press and hold) or 'double_tap'. A lock or door without a setting is held. */
@@ -284,6 +285,41 @@ export function prayerTimes(prayers, states, nextId, now) {
   return { rows, next: { ...next, minutes: (next.at - now) / 6e4, progress: Math.min(1, Math.max(0, (now - before) / (next.at - before))) } };
 }
 
+/** The month as a wall calendar: empty places before the first, number of days, today, rows. Weeks start on Sunday. */
+export function monthGrid(now) {
+  const y = now.getFullYear(), m = now.getMonth(), lead = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  return { lead, days, today: now.getDate(), weeks: Math.ceil((lead + days) / 7) };
+}
+/** `night` of a person, [from, to] in hours: then the page is dark, whatever the device chose. For a screen that stands in a dark room. */
+export function isNight(persona, now) {
+  if (!persona.night) return false;
+  const [from, to] = persona.night, h = now.getHours();
+  return from < to ? h >= from && h < to : h >= from || h < to;
+}
+
+// ---------- the light menu ----------
+/** All a lamp can be set to from here (owner, 1.8.2). */
+export const TONES = [{ id: 'warm', name: '2700K', data: { color_temp_kelvin: 2700 } }, { id: 'neutral', name: '3500K', data: { color_temp_kelvin: 3500 } }, { id: 'red', name: 'Red', data: { hs_color: [0, 100] } }];
+const modesOf = (s) => s?.attributes?.supported_color_modes || [];
+export const canDim = (s) => modesOf(s).some((m) => m !== 'onoff');
+export const tonesFor = (s) => TONES.filter((t) => (t.id === 'red' ? modesOf(s).some((m) => ['hs', 'rgb', 'rgbw', 'rgbww', 'xy'].includes(m)) : modesOf(s).includes('color_temp')));
+/** Which of the three a lamp shows now. Lamps report a few kelvin or degrees beside what they were sent. */
+export function toneOf(s) {
+  const a = s?.attributes || {};
+  if (s?.state !== 'on') return null;
+  if (a.color_mode === 'color_temp') return Math.abs(a.color_temp_kelvin - 2700) <= 150 ? 'warm' : Math.abs(a.color_temp_kelvin - 3500) <= 150 ? 'neutral' : null;
+  return a.hs_color && a.hs_color[1] >= 85 && (a.hs_color[0] <= 12 || a.hs_color[0] >= 348) ? 'red' : null;
+}
+/** What a lamp or a whole room is called, or null when it is neither. */
+export function lampName(c, entity) {
+  for (const r of c.rooms) {
+    if (r.lights.length > 1 && r.group === entity) return { name: r.name, room: 'All Lamps', icon: r.icon };
+    const l = r.lights.find((x) => x.entity === entity) || (r.group === entity && r.lights[0]);
+    if (l) return { name: l.name, room: r.name, icon: l.icon || 'bulb' };
+  }
+  return null;
+}
+
 // ---------- device views ----------
 export const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 export function span(minutes) {
@@ -355,6 +391,7 @@ export function problemsIn(c) {
   const out = need.filter((k) => !c?.[k]).map((k) => `"${k}" is missing`);
   if (out.length) return out;
   if (!c.personas.guest?.only) out.push('the guest view must list its modules in "only"');
+  for (const [who, p] of Object.entries(c.personas)) if (p.night && !(p.night.length === 2 && p.night.every((h) => Number.isInteger(h) && h >= 0 && h < 24))) out.push(`${who}: "night" needs two hours from 0 to 23`);
   for (const d of c.doors) if (d.safety && !SAFETY.includes(d.safety)) out.push(`"${d.safety}" is not a safety setting`);
   for (const id of c.hidden_pages || []) if (!Object.values(c.personas).some((p) => (p.pages || []).slice(1).some((g) => g.id === id))) out.push(`"${id}" in hidden_pages is not a page that can be hidden`);
   for (const id of c.dock || []) if (!Object.values(c.personas).some((p) => (p.pages || []).some((g) => g.id === id))) out.push(`"${id}" in dock is not a page`);

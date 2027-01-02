@@ -2,24 +2,24 @@
 // This file is the shell: Home Assistant's side, saved choices, pages, header. Cards are in cards/, dialogs in modal-shell.js.
 // No build step. /local is cached for 31 days: `python3 tools/paper_version.py <new>` raises every ?v= together.
 import { LitElement, html, nothing, classMap, repeat } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.8.1';
-import { styles } from './styles.js?v=1.8.1';
-import { icon } from './icons.js?v=1.8.1';
-import { folded, deg, countOn } from './kit.js?v=1.8.1';
-import { modal } from './modal-shell.js?v=1.8.1';
-import { tabs as dockTabs } from './dock.js?v=1.8.1';
-import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.8.1';
-import * as G from './grid.js?v=1.8.1';
-import { toKwh, sum } from './data.js?v=1.8.1';
-import overview from './cards/overview.js?v=1.8.1';
-import rooms from './cards/rooms.js?v=1.8.1';
-import climate from './cards/climate.js?v=1.8.1';
-import energy from './cards/energy.js?v=1.8.1';
-import security, { Cameras } from './cards/security.js?v=1.8.1';
-import outside from './cards/outside.js?v=1.8.1';
-import house from './cards/house.js?v=1.8.1';
-import machines from './cards/machines.js?v=1.8.1';
-import state from './cards/state.js?v=1.8.1';
+import * as K from './core.js?v=1.8.2';
+import { styles } from './styles.js?v=1.8.2';
+import { icon } from './icons.js?v=1.8.2';
+import { folded, deg, countOn } from './kit.js?v=1.8.2';
+import { modal } from './modal-shell.js?v=1.8.2';
+import { tabs as dockTabs } from './dock.js?v=1.8.2';
+import { canvas, shown, snapshot, shade, reference, Fit } from './board.js?v=1.8.2';
+import * as G from './grid.js?v=1.8.2';
+import { toKwh, sum } from './data.js?v=1.8.2';
+import overview from './cards/overview.js?v=1.8.2';
+import rooms from './cards/rooms.js?v=1.8.2';
+import climate from './cards/climate.js?v=1.8.2';
+import energy from './cards/energy.js?v=1.8.2';
+import security, { Cameras } from './cards/security.js?v=1.8.2';
+import outside from './cards/outside.js?v=1.8.2';
+import house from './cards/house.js?v=1.8.2';
+import machines from './cards/machines.js?v=1.8.2';
+import state from './cards/state.js?v=1.8.2';
 
 const CARDS = { ...overview, ...rooms, ...climate, ...energy, ...security, ...outside, ...house, ...machines, ...state };
 const DATA_KEY = 'habib_paper', PREF_KEY = 'habib-paper';
@@ -292,7 +292,11 @@ class HabibPaper extends LitElement {
   // ---------- doing things ----------
   st(id) { return this._hass.states[id]; }
   fire(type, detail) { this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail })); }
-  more(entityId) { this.fire('hass-more-info', { entityId }); }
+  /** A long press. Lamps have a menu of their own, everything else shows Home Assistant's details. */
+  more(entityId) {
+    if (entityId.startsWith('light.') && this.policy.writable.has(entityId) && K.lampName(this.c, entityId)) { this.fire('haptic', 'medium'); return this.open({ kind: 'lamp', entity: entityId }); }
+    this.fire('hass-more-info', { entityId });
+  }
   say(text) { this.note = text; clearTimeout(this._noteTimer); this._noteTimer = setTimeout(() => (this.note = null), 4500); }
   badPicture(src) { this.noPicture.add(src); this.requestUpdate(); }
   waiting(id) { return this._wait.has(id); }
@@ -342,7 +346,7 @@ class HabibPaper extends LitElement {
   isArmed(entity) { return this.armed?.entity === entity; }
   flip(entity, name) {
     const s = this.st(entity), dom = entity.split('.')[0], a = this.armed;
-    if (a?.entity === entity && a.data) return this.do(entity, a.service, { data: a.data, name, many: a.many });   // the second tap after a Nursery dimmer
+    if (a?.entity === entity && a.data) return this.do(entity, a.service, { data: a.data, name, many: a.many });   // the second tap after a dimmer that asks
     return this.do(entity, dom === 'scene' ? 'scene.turn_on' : `${dom}.turn_${s?.state === 'on' ? 'off' : 'on'}`, { name });
   }
   addItem(text) { return this.do(this.c.shopping, 'todo.add_item', { data: { item: text.trim() }, name: 'The shopping list', wait: false }); }
@@ -467,12 +471,12 @@ class HabibPaper extends LitElement {
   // ---------- drawing ----------
   render() {
     if (!this.c || !this._w) return nothing;
-    this.setAttribute('look', this.prefs.look === 'auto' ? (this._hass.themes?.darkMode ? 'night' : 'light') : this.prefs.look);
+    this.now = new Date(this.tick || Date.now());
+    this.setAttribute('look', K.isNight(this.config.personas[this.who], this.now) ? 'night' : this.prefs.look === 'auto' ? (this._hass.themes?.darkMode ? 'night' : 'light') : this.prefs.look);
     this.style.setProperty('--s', this.scale);
     this.style.setProperty('--u', this.scale / this.size);
     this.toggleAttribute('solid', !!this.prefs.solid);
     this.toggleAttribute('kiosk', this.who === 'kiosk');
-    this.now = new Date(this.tick || Date.now());
     const { shell } = this, page = this.pages.find((p) => p.id === this.page), fixed = this.fixed, full = this._layout(), docked = this.pages.length > 1, rail = docked && shell !== 'phone' ? K.railWidth(this.scale) : 0, cols = K.fitColumns(full, fixed ? 9 : K.columnsFor(shell, this._w - rail, this.size));
     const turn = this._turned; this._turned = false;
     this.boxes = this._canvas(page);

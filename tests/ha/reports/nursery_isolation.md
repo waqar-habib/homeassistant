@@ -1,6 +1,6 @@
 # Test report: Nursery isolation (`nursery_isolation`)
 
-Run 2026-12-22 13:47 CST. 6 of 6 passed.
+Run 2027-01-02 02:24 CST. 6 of 6 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -8,5 +8,5 @@ Run 2026-12-22 13:47 CST. 6 of 6 passed.
 | 2 | light.upstairs_lights has no Nursery member (two levels deep) | pass | 0 |
 | 3 | light.indoor_lights has no Nursery member (two levels deep) | pass | 0 |
 | 4 | light.outdoor_lights has no Nursery member (two levels deep) | pass | 0 |
-| 5 | Nursery room group still exists for the Nursery's own controls | pass | state=off |
+| 5 | Nursery room group still exists for the Nursery's own controls | pass | state=on |
 | 6 | Story time still holds the three Nursery lamps | pass | 3 |

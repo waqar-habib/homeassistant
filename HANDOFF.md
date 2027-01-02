@@ -1,3 +1,14 @@
+# UPDATE (2027-01-02 02:35 CST, Pi 5): tablet charging and night brightness fixed, evening lights, Paper 1.8.2 live
+
+**Done (D190 to D193):** charging rule reads the tablet's own battery (I184); night level set before the wake, 8% and a dark page 23:00 to 06:00 (I183); sunset at 3500 K and 100%, upstairs off at 21:30; Paper 1.8.2 (one tap in the Nursery, light menu, tablet Favorites with calendar). Note `docs/sessions/2027-01-02-paper-1.8.2-kiosk-fixes.md`.
+**Pi 5:** no restart. Resource at `?v=1.8.2`, `paper-home` saved, live suite 23/23. Backup `8ece5efe`. **networkpi:** not touched.
+**Next step (resume point):**
+1. Owner: pick the thermostat card for 1.8.3 (A recommended): https://claude.ai/artifact/QWjomoJ4jFrbvGuaVx9943. **No build before that.**
+2. Claude: check the traces of the sunset run (17:41) and the 21:30 run, and the charger's switch-off at 80%; then close I184, and I183 once the owner has seen the night level.
+3. Owner: I185 (Guest Room lamp, urgent notice every sunset). Still open: I179 token, I168, I28.
+**Rollback:** tag `paper-v1.8.1`; automations `git revert -m 1 d070392`.
+**Blockers:** none.
+
 # UPDATE (2026-12-30 09:55 CST, Pi 5): tablet dashboard brightness by time of day
 
 **Done (D189, I183):** Kiosk Satellite was restoring whatever brightness the dashboard had before the screensaver. New automation sets 15% from 23:00 to 09:00 and 50% by day when the screensaver ends. Note `docs/sessions/2026-12-30-tablet-night-brightness.md`.

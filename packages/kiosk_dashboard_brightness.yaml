@@ -1,10 +1,12 @@
-# Kitchen tablet: dashboard brightness by time of day (I183, D189, owner 2026-12-30).
-# Why: Kiosk Satellite saves the dashboard's brightness when the screensaver starts and puts it back on wake, and it has
-#      no night level. So a high (or 0%) level stuck, and the dashboard could glare at night.
-# What: 15% from 23:00 to 09:00, otherwise 50%. Set when the screensaver ends, and at 23:00 and 09:00 if the dashboard
-#       is already showing. The screensaver's own levels are set in the app and are not touched.
-# Change the levels or times here: the two numbers in `level` and the two `at` times must agree.
-# Rollback: delete this file and tests/ha/suites/kiosk_dashboard_brightness.yaml, reload automations.
+# Kitchen tablet: dashboard brightness by time of day (I183, D189, owner 2026-12-30; rebuilt 2027-01-02, D191).
+# Why: Kiosk Satellite puts the dashboard's last brightness back on every wake and has no night level, so the dashboard could glare at night.
+# What: 8% from 23:00 to 06:00 (Paper also turns dark then, `night` of the kiosk in dashboard.json), 15% until 09:00, 50% by day.
+# How: a level sent while the screensaver shows does not wake or brighten it (tested 2027-01-02), and the dashboard then comes up at that
+#      level. So the level is sent when the screensaver starts and when the time of day changes, before anyone wakes the tablet; until
+#      2027-01-02 it was sent 2 seconds after the wake, which was the flash. On the wake it is checked, and sent again only if it is not there.
+#      What a person sets by hand on the tablet stays until the next screensaver, and is not reported as a failure.
+# Change the levels or times here: the hours in `level` and the `at` times must agree, and the night hours with `night` in dashboards/paper/dashboard.json.
+# Rollback: git revert, reload automations.
 
 input_datetime:
   kiosk_brightness_last_alert:
@@ -15,32 +17,41 @@ input_datetime:
 automation:
   - id: kiosk_dashboard_brightness
     alias: "Kiosk: dashboard brightness by time of day"
-    description: "Sets the dashboard to 15% at night (23:00 to 09:00) and 50% by day when the screensaver ends. Urgent notice to Waqar if the tablet does not take the level."
+    description: "Keeps the dashboard at 8% at night (23:00 to 06:00), 15% until 09:00 and 50% by day, set before the tablet wakes. Urgent notice to Waqar if the tablet does not take the level."
     mode: restart
     trace:
-      stored_traces: 10
+      stored_traces: 20
     triggers:
       - trigger: state
         entity_id: switch.820kiosk_screensaver_active
-        from: "on"
-        to: "off"
+        to: ["on", "off"]
       - trigger: time
         at:
+          - "06:00:00"
           - "09:00:00"
           - "23:00:00"
     conditions:
-      # Never touch the screen while the screensaver shows or the screen is off: that could wake it.
-      - condition: state
-        entity_id: switch.820kiosk_screensaver_active
-        state: "off"
+      # A screen that is switched off stays off: setting its brightness would switch it on.
       - condition: state
         entity_id: light.820kiosk_screen
         state: "on"
     actions:
-      - delay:
-          seconds: 2   # let the app put its saved level back first
       - variables:
-          level: "{{ 50 if 9 <= now().hour < 23 else 15 }}"
+          level: "{{ 8 if now().hour >= 23 or now().hour < 6 else 15 if now().hour < 9 else 50 }}"
+      - if:
+          - condition: state
+            entity_id: switch.820kiosk_screensaver_active
+            state: "on"
+        then:
+          - delay:
+              seconds: 2   # let the screensaver take its own level first
+          - action: light.turn_on
+            target:
+              entity_id: light.820kiosk_screen
+            data:
+              brightness_pct: "{{ level }}"
+            continue_on_error: true
+          - stop: "Ready for the next wake"
       - repeat:
           count: 2
           sequence:
@@ -50,8 +61,15 @@ automation:
               data:
                 brightness_pct: "{{ level }}"
               continue_on_error: true
-            - delay:
+            - wait_template: "{{ ((state_attr('light.820kiosk_screen', 'brightness') | float(0)) / 2.55 - level) | abs < 3 }}"
+              timeout:
                 seconds: 5
+              continue_on_timeout: true
+            - if:
+                - condition: template
+                  value_template: "{{ wait.completed }}"
+              then:
+                - stop: "The dashboard has its level"
       # A screensaver that started again, or a tablet that went away, is not a failure.
       - condition: state
         entity_id: switch.820kiosk_screensaver_active
@@ -59,8 +77,6 @@ automation:
       - condition: state
         entity_id: light.820kiosk_screen
         state: "on"
-      - condition: template
-        value_template: "{{ ((state_attr('light.820kiosk_screen', 'brightness') | float(0)) / 2.55 - level) | abs > 5 }}"
       - condition: template   # at most one notice per 6 hours
         value_template: "{{ now().timestamp() - (state_attr('input_datetime.kiosk_brightness_last_alert', 'timestamp') | float(0)) > 21600 }}"
       - action: input_datetime.set_datetime

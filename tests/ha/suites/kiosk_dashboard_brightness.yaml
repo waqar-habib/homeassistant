@@ -5,7 +5,4 @@ cases:
   - {name: "the tablet screen can be set", type: state, entity_id: light.820kiosk_screen, expect: '^(on|off)$'}
   - {name: "the screensaver state can be read", type: state, entity_id: switch.820kiosk_screensaver_active, expect: '^(on|off)$'}
   - {name: "notice helper exists", type: state, entity_id: input_datetime.kiosk_brightness_last_alert, expect: '^\d{4}-'}
-  - name: "15% from 23:00 to 09:00, 50% by day (the expression in the package, at the edges)"
-    type: command
-    argv: [python3, -c, "import sys,re; sys.path.insert(0,'tests/ha'); import run; x=re.search(r'level: \"(.*)\"', open('packages/kiosk_dashboard_brightness.yaml').read())[1].replace('now().hour','h'); print(' '.join(run.call('POST','/template',{'template':'{% set h = '+str(h)+' %}'+x})[1] for h in (0,8,9,22,23)))"]
-    expect: '^15 15 50 50 15$'
+  - {name: "8% at night, 15% until 09:00, 50% by day, set before the tablet wakes", type: command, argv: [sh, -c, "python3 tests/ha/test_kiosk_rules.py Brightness 2>&1 | tail -1"], expect: '^OK$'}

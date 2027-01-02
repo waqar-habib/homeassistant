@@ -18,5 +18,5 @@ cases:
   - {name: "sunset automation is on", type: state, entity_id: automation.evening_all_lights_on_at_sunset_except_nursery, expect: "^on$"}
   - {name: "upstairs 21:30 automation is on", type: state, entity_id: automation.evening_upstairs_lights_off_at_9_30_pm, expect: "^on$"}
   - {name: "the upstairs group holds the three rooms and no Nursery", type: template,
-     template: "{{ expand('light.upstairs_lights') | map(attribute='entity_id') | map('regex_replace','^light\\.(game_room|guest_room|study)_.*','\\1') | unique | sort | join(',') }}",
-     expect: '^game_room,guest_room,study$'}
+     template: "{{ expand('light.upstairs_lights') | map(attribute='entity_id') | map('area_name') | unique | sort | join(',') }}",
+     expect: '^Game Room,Guest Room,Study$'}

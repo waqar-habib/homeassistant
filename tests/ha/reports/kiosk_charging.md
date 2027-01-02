@@ -1,6 +1,6 @@
 # Test report: Kiosk charging rule (`kiosk_charging`)
 
-Run 2026-12-22 13:47 CST. 12 of 12 passed.
+Run 2027-01-02 01:26 CST. 11 of 11 passed.
 
 | # | Case | Result | Got |
 |---|---|---|---|
@@ -9,10 +9,9 @@ Run 2026-12-22 13:47 CST. 12 of 12 passed.
 | 3 | Watch automation is on | pass | state=on |
 | 4 | Daily self-test is on | pass | state=on |
 | 5 | Failure notice script exists | pass | registered |
-| 6 | Battery reading is a number | pass | True |
-| 7 | Plug is available | pass | state=on |
-| 8 | Decision at 30% is ON | pass | on |
-| 9 | Decision at 31% is none | pass | none |
-| 10 | Decision at 79% is none | pass | none |
-| 11 | Decision at 80% is OFF | pass | off |
-| 12 | Battery state matches plug (plug off while charging is the only mismatch to look at) | pass | True |
+| 6 | Plug is available | pass | state=on |
+| 7 | Trusted battery reading is a number | pass | state=4 |
+| 8 | Trusted reading equals the tablet's own | pass | True |
+| 9 | The tablet reported in the last 10 minutes | pass | True |
+| 10 | Plug and charging agree (a minute after a change) | pass | True |
+| 11 | Stuck, missing and normal readings switch the plug the right way | pass | OK |

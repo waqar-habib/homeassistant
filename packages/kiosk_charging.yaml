@@ -1,11 +1,30 @@
-# Kiosk charging rule (owner GREEN LIGHT 2026-12-16, D126, Tier 3 approved).
+# Kiosk charging rule (owner GREEN LIGHT 2026-12-16, D126; rebuilt 2027-01-02, D190, I184).
 # Why: the kiosk tablet sits on its charger 24/7; holding the battery between 30% and 80% protects it.
 # Rule: plug ON when the tablet battery is 30% or less, plug OFF when it is 80% or more, nothing in between.
 # Checked on every battery change and every 5 minutes (so an HA restart or a missed update self-corrects).
-# Safety: if the battery reading is unavailable, the rule does nothing (the plug keeps its state).
+# Reading: sensor.kiosk_battery (below). Up to 2027-01-02 the rule read the Companion app's battery sensor alone. Android
+#   stops that app in the background and its last number then stays in Home Assistant for hours: on 2027-01-01 it read 91%
+#   while the tablet ran down to 1%, and the rule kept the plug off (the same on 12-23, 12-25 and 12-31).
+# Safety: without a trustworthy reading for 10 minutes the plug goes ON. A tablet that is full for a while does no harm, an empty one is gone.
 # Master switch: input_boolean.kiosk_charging_rule (off = rule does nothing, plug stays as it is).
 # Failures: urgent notice to Waqar through script.notify_household (D85), at most one per 6 hours.
-# Entities: switch.kiosk_charger (meross_lan, D125), sensor.kiosk_battery_level, sensor.kiosk_battery_state.
+# Entities: switch.kiosk_charger (meross_lan, D125), sensor.820kiosk_battery and _last_seen (Kiosk Satellite), sensor.kiosk_battery_level (Companion app).
+
+template:
+  - sensor:
+      # The tablet's battery from the source that can be trusted right now: Kiosk Satellite while it is in touch (it reports
+      # every minute), else the Companion app if it reported in the last 25 minutes (it does so every 15), else nothing.
+      - name: "Kiosk battery"
+        unique_id: kiosk_battery_trusted
+        device_class: battery
+        state_class: measurement
+        unit_of_measurement: "%"
+        state: >-
+          {%- set live = states('sensor.820kiosk_battery') -%}
+          {%- set live_age = (now() - (states('sensor.820kiosk_last_seen') | as_datetime(now() - timedelta(days=1)))).total_seconds() / 60 -%}
+          {%- set app = states('sensor.kiosk_battery_level') -%}
+          {%- set app_age = (now() - (states.sensor.kiosk_battery_level.last_reported | default(now() - timedelta(days=1), true))).total_seconds() / 60 -%}
+          {{ live | float | round(0) | int if live | is_number and live_age < 10 else (app | float | round(0) | int if app | is_number and app_age < 25 else none) }}
 
 input_boolean:
   kiosk_charging_rule:
@@ -22,13 +41,13 @@ input_datetime:
 automation:
   - id: kiosk_charging_rule
     alias: "Kiosk charging: keep battery 30 to 80"
-    description: "Plug on at 30% or less, off at 80% or more. Verifies the plug followed and sends an urgent notice to Waqar if not."
+    description: "Plug on at 30% or less, off at 80% or more, and on when the battery has not been known for 10 minutes. Verifies the plug followed and sends an urgent notice to Waqar if not."
     mode: single
     trace:
       stored_traces: 30
     triggers:
       - trigger: state
-        entity_id: sensor.kiosk_battery_level
+        entity_id: sensor.kiosk_battery
       - trigger: time_pattern
         minutes: "/5"
       - trigger: homeassistant
@@ -37,14 +56,13 @@ automation:
       - condition: state
         entity_id: input_boolean.kiosk_charging_rule
         state: "on"
-      - condition: template
-        value_template: "{{ states('sensor.kiosk_battery_level') | is_number }}"
     actions:
       - variables:
-          level: "{{ states('sensor.kiosk_battery_level') | float }}"
+          reading: "{{ states('sensor.kiosk_battery') }}"
+          missing_min: "{{ 0 if reading | is_number else ((now() - states.sensor.kiosk_battery.last_changed).total_seconds() / 60) | int }}"
           plug: "{{ states('switch.kiosk_charger') }}"
           want: >-
-            {{ 'on' if level <= 30 else ('off' if level >= 80 else 'none') }}
+            {{ ('on' if reading | float <= 30 else 'off' if reading | float >= 80 else 'none') if reading | is_number else ('on' if missing_min | int >= 10 else 'none') }}
       - if:
           - condition: template
             value_template: "{{ want != 'none' and plug in ['on', 'off'] and plug != want }}"
@@ -65,11 +83,11 @@ automation:
                   entity_id: script.kiosk_charging_alert
                 data:
                   variables:
-                    problem: "the charger plug did not switch {{ want }} when the tablet battery was {{ level | int }}%"
+                    problem: "the charger plug did not switch {{ want }} when the tablet battery was {{ reading ~ '%' if reading | is_number else 'not known' }}"
 
   - id: kiosk_charging_watch
     alias: "Kiosk charging: watch for problems"
-    description: "Every 15 minutes. Urgent notice (max one per 6 hours) if the plug or battery reading is missing, the battery is 20% or less with the plug off, or 90% or more with the plug on."
+    description: "Every 15 minutes. Urgent notice (max one per 6 hours) if the plug or battery reading is missing, the battery is 20% or less with the plug off, 25% or less and not charging with the plug on, or 90% or more with the plug on."
     mode: single
     triggers:
       - trigger: time_pattern
@@ -80,14 +98,15 @@ automation:
         state: "on"
     actions:
       - variables:
-          level_ok: "{{ states('sensor.kiosk_battery_level') | is_number }}"
-          level: "{{ states('sensor.kiosk_battery_level') | float(50) }}"
-          stale_min: "{{ ((now() - states.sensor.kiosk_battery_level.last_updated).total_seconds() / 60) | round(0) }}"
+          reading: "{{ states('sensor.kiosk_battery') }}"
+          missing_min: "{{ 0 if reading | is_number else ((now() - states.sensor.kiosk_battery.last_changed).total_seconds() / 60) | int }}"
+          level: "{{ reading | float(50) }}"
           problems: >-
             {%- set p = [] -%}
             {%- if states('switch.kiosk_charger') in ['unavailable', 'unknown'] -%}{%- set p = p + ['the charger plug reads ' ~ states('switch.kiosk_charger')] -%}{%- endif -%}
-            {%- if not level_ok -%}{%- set p = p + ['the tablet battery reading is ' ~ states('sensor.kiosk_battery_level')] -%}
+            {%- if not reading | is_number -%}{%- if missing_min | int >= 15 -%}{%- set p = p + ['the tablet has not reported its battery for ' ~ missing_min ~ ' minutes, so the plug is kept on'] -%}{%- endif -%}
             {%- elif level <= 20 and is_state('switch.kiosk_charger', 'off') -%}{%- set p = p + ['the battery is ' ~ (level | int) ~ '% and the plug is off'] -%}
+            {%- elif level <= 25 and is_state('switch.kiosk_charger', 'on') and is_state('binary_sensor.820kiosk_charging', 'off') and (now() - states.switch.kiosk_charger.last_changed).total_seconds() > 600 -%}{%- set p = p + ['the battery is ' ~ (level | int) ~ '% and the tablet is not charging although the plug is on (check the cable)'] -%}
             {%- elif level >= 90 and is_state('switch.kiosk_charger', 'on') -%}{%- set p = p + ['the battery is ' ~ (level | int) ~ '% and the plug is still on'] -%}{%- endif -%}
             {{ p | join(', ') }}
       - if:
@@ -117,7 +136,7 @@ automation:
             {%- if not is_state('automation.kiosk_charging_keep_battery_30_to_80', 'on') -%}{%- set p = p + ['the charging automation is off'] -%}{%- endif -%}
             {%- if not is_state('automation.kiosk_charging_watch_for_problems', 'on') -%}{%- set p = p + ['the problem watch is off'] -%}{%- endif -%}
             {%- if states('switch.kiosk_charger') in ['unavailable', 'unknown'] -%}{%- set p = p + ['the charger plug reads ' ~ states('switch.kiosk_charger')] -%}{%- endif -%}
-            {%- if not (states('sensor.kiosk_battery_level') | is_number) -%}{%- set p = p + ['the tablet battery reading is ' ~ states('sensor.kiosk_battery_level')] -%}{%- endif -%}
+            {%- if not (states('sensor.kiosk_battery') | is_number) -%}{%- set p = p + ['the tablet does not report its battery'] -%}{%- elif not (states('sensor.820kiosk_battery') | is_number) -%}{%- set p = p + ['the battery is known from the Companion app only, which can stop'] -%}{%- endif -%}
             {{ p | join(', ') }}
       - if:
           - condition: template
@@ -159,7 +178,7 @@ script:
           - action: script.notify_household
             data:
               title: "Kiosk charging problem"
-              message: "The kitchen tablet charging rule has a problem: {{ problem }}. The plug stays as it is; check the tablet."
+              message: "The kitchen tablet charging rule has a problem: {{ problem }}. Please check the tablet."
               to: waqar
               level: "{{ level | default('urgent') }}"
               group: kiosk

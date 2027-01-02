@@ -291,7 +291,7 @@ if (!only || /act/.test(only)) {
   await pause(900); check((await calls()).length === 0, 'arranging never switches anything'); await tap('[data-done]'); await pause(200); check((await p.evaluate(filled)).length === 0 && await count('.cover') === 0, 'the arranged page fits the screen'); await pic('arranged');
   await tap(`[data-module="${LAMP1}"] .hit`); check(same(await calls(), ['light.turn_on light.kitchen_ceiling']), 'a single lamp switches with one tap'); await clear();
   await tap('[data-module="item:light.nursery_floor_lamp"] .hit'); check(same(await calls(), ['light.turn_on light.nursery_floor_lamp']), 'a single Nursery lamp too'); await clear();
-  await tap('[data-dock=arrange]'); await tap('[data-reset]'); await pause(900); check(await count('.slot') === 10 && !(await stored('favorites')), 'Put Back the Original brings the standard page back'); await end();
+  await tap('[data-dock=arrange]'); await tap('[data-reset]'); await pause(900); check(await count('.slot') === 11 && !(await stored('favorites')), 'Put Back the Original brings the standard page back'); await end();
 
   // ---------- the same standard on every screen (1.6.0) ----------
   const OLD = keep({ favorites: ['light.kitchen_ceiling'], layouts: { 'wide:today': [['date'], ['media']], 'phone:today': [['date', 'media']] } }), ids = () => p.evaluate(() => [...card.shadowRoot.querySelectorAll('.board [data-module]')].map((e) => e.dataset.module).join());

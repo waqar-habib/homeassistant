@@ -1,6 +1,8 @@
 # Evening lights: all lights on at sunset, except the Nursery.
 # Requested by owner 2026-11-14. The Nursery exclusion uses the HA area, so new
 # lights in other areas are included automatically.
+# Since 2027-01-02 (owner, D192): at sunset every lamp is set to 3500 K at 100%, whatever it was set to before (plug
+# lamps only switch on), and at 21:30 every lamp upstairs is switched off, every day, whoever is home.
 
 # Skip switch (owner request 2026-11-25): turn input_boolean.skip_evening_lights ON to skip
 # tonight's sunset run (for example when sleeping at sunset). It clears itself at 03:00.
@@ -24,7 +26,7 @@ automation:
 
   - id: evening_all_lights_on_at_sunset
     alias: "Evening: all lights on at sunset except Nursery"
-    description: "At sunset, if an adult is home (sensor.household_adults_home, v2.0), turn on the evening lamps (label evening; no Nursery, no Porch)."
+    description: "At sunset, if an adult is home (sensor.household_adults_home, v2.0), turn on the evening lamps at 3500 K and 100% (label evening; no Nursery, no Porch)."
     mode: single
     trace:
       stored_traces: 20
@@ -57,23 +59,37 @@ automation:
           # lamps are lights now (switch_as_x), so they are in the label too.
           lamp_lights: >-
             {{ label_entities('evening') | select('match', '^light\.') | list }}
-          plug_lamps: []
-      - action: light.turn_on
-        continue_on_error: true
-        target:
-          entity_id: "{{ lamp_lights }}"
-      # Upstairs smart-plug lamps (I53, owner GREEN LIGHT 2026-11-25). Plugs are in the
-      # switch domain, so they need their own action.
-      - action: switch.turn_on
-        continue_on_error: true
-        target:
-          entity_id: "{{ plug_lamps }}"
-      # Check after 30 s (AiDot lamps report late); quiet on success, urgent on failure.
-      - delay: "00:00:30"
+      # Two rounds: a lamp that is not at 3500 K and 100% after 30 s (AiDot lamps report late) is sent it once more.
+      # Plug lamps know neither; Home Assistant leaves those values out for them.
+      - repeat:
+          count: 2
+          sequence:
+            - variables:
+                todo: >-
+                  {%- set ns = namespace(l=[]) -%}
+                  {%- for e in lamp_lights -%}
+                    {%- set modes = state_attr(e, 'supported_color_modes') or [] -%}
+                    {%- set white = 'color_temp' not in modes or (is_state_attr(e, 'color_mode', 'color_temp') and ((state_attr(e, 'color_temp_kelvin') or 0) - 3500) | abs <= 150) -%}
+                    {%- set full = modes == ['onoff'] or (state_attr(e, 'brightness') or 0) >= 247 -%}
+                    {%- if not (is_state(e, 'on') and white and full) -%}{%- set ns.l = ns.l + [e] -%}{%- endif -%}
+                  {%- endfor -%}
+                  {{ ns.l }}
+            - if:
+                - condition: template
+                  value_template: "{{ todo | count > 0 }}"
+              then:
+                - action: light.turn_on
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ todo }}"
+                  data:
+                    brightness_pct: 100
+                    color_temp_kelvin: 3500
+                - delay: "00:00:30"
+      # Quiet on success, urgent on failure.
       - variables:
           not_on: >-
-            {{ (lamp_lights + plug_lamps) | reject('is_state', 'on')
-               | map('state_attr', 'friendly_name') | list }}
+            {{ lamp_lights | reject('is_state', 'on') | map('state_attr', 'friendly_name') | list }}
       - if:
           - condition: template
             value_template: "{{ not_on | count == 0 }}"
@@ -93,6 +109,53 @@ automation:
               to: waqar
               level: urgent
               group: lights
+
+  # Upstairs off at 21:30, always (owner 2027-01-02, D192): no presence check, no skip switch.
+  - id: evening_upstairs_off_2130
+    alias: "Evening: upstairs lights off at 9:30 PM"
+    description: "21:30 every day: every lamp upstairs off (Game Room, Guest Room, Study). Tries twice; urgent notice to Waqar if one stays on."
+    mode: single
+    trace:
+      stored_traces: 10
+    triggers:
+      - trigger: time
+        at: "21:30:00"
+    actions:
+      - variables:
+          lit: "{{ expand('light.upstairs_lights') | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list }}"
+      - repeat:
+          count: 2
+          sequence:
+            - action: light.turn_off
+              continue_on_error: true
+              target:
+                entity_id: light.upstairs_lights
+            - delay: "00:00:30"
+      - variables:
+          still_on: "{{ expand('light.upstairs_lights') | selectattr('state', 'eq', 'on') | map(attribute='name') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ still_on | count > 0 }}"
+        then:
+          - action: script.notify_household
+            data:
+              title: "Lights"
+              message: "9:30 PM: {{ still_on | join(', ') }} did not turn off upstairs. Turn it off in the Home app, and check that it shows online."
+              to: waqar
+              level: urgent
+              group: lights
+        else:
+          - if:
+              - condition: template
+                value_template: "{{ lit | count > 0 }}"
+            then:
+              - action: script.notify_household
+                data:
+                  title: "Lights"
+                  message: "Upstairs lights are off for the night."
+                  to: waqar
+                  level: quiet
+                  group: lights
 
   # Departure (owner request 2026-12-01): sunset lights came on while someone was home for a
   # short visit, then everyone left again and the lights stayed on. When no adult has been home

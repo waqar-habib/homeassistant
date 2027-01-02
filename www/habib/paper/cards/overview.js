@@ -1,8 +1,8 @@
 // Overview: date and weather, prayer times, favorites, scenes, and the smaller household cards.
 import { html, nothing, repeat } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.8.1';
-import { icon, skyIcon, skyWord } from '../icons.js?v=1.8.1';
-import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.8.1';
+import * as K from '../core.js?v=1.8.2';
+import { icon, skyIcon, skyWord } from '../icons.js?v=1.8.2';
+import { head, foldButton, quick, favRow, line, tile, slider, quiet, countOn, deg } from '../kit.js?v=1.8.2';
 
 const sun = (p, key) => { const at = new Date(p.st('sun.sun')?.attributes?.[key]); return Number.isNaN(+at) ? null : K.clock(at); };
 
@@ -20,6 +20,16 @@ export default {
       return html`<div class="date"><span class="num">${now.getDate()}</span>
         <span class="wk"><b>${now.toLocaleDateString('en-US', { weekday: 'long' })}</b><span>${now.toLocaleDateString('en-US', { month: 'long' })}<span class="year"> ${now.getFullYear()}</span></span>${h ? html`<span class="hijri">${h}</span>` : nothing}</span>${foldButton(p, 'Date and Weather')}</div>
         ${K.offline(sky) ? nothing : html`<p class="under"><span class="sky"><b>${icon(skyIcon(sky.state))}${deg(sky.attributes.temperature)}</b><span>${skyWord(sky.state)}</span></span>${day ? html`<span class="quiet range" aria-label="High ${deg(day.temperature)}${day.templow == null ? '' : `, Low ${deg(day.templow)}`}">${deg(day.temperature)}${day.templow == null ? '' : ` / ${deg(day.templow)}`}</span>` : nothing}</p>`}`;
+    },
+  },
+  /** The month on the wall: today stands out, nothing to tap. */
+  month: {
+    title: 'Calendar',
+    brief: (p) => ({ text: p.now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) }),
+    draw(p) {
+      const { now } = p, { lead, days, today } = K.monthGrid(now), h = K.hijri(now);
+      return html`${head(p, now.toLocaleDateString('en-US', { month: 'long' }), quiet(now.getFullYear()), { name: 'Calendar', sub: h })}
+        <div class="month" role="img" aria-label=${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}>${[...'SMTWTFS'].map((d) => html`<i>${d}</i>`)}${[...Array(days).keys()].map((i) => html`<span class=${i + 1 === today ? 'today' : i + 1 < today ? 'past' : ''} style=${i ? nothing : `grid-column:${lead + 1}`}>${i + 1}</span>`)}</div>`;
     },
   },
   prayers: {
@@ -59,7 +69,10 @@ export default {
   item: {
     title: (p, entity) => { const x = p.choices.flatMap((g) => g.items).find((i) => i.entity === entity); return x ? `${x.name}, ${x.note}` : 'Button'; },
     brief: () => ({ text: '' }),
-    draw(p, entity) { const x = p.choices.flatMap((g) => g.items).find((i) => i.entity === entity); return x ? tile(p, x) : nothing; },
+    draw(p, entity) {
+      const x = p.choices.flatMap((g) => g.items).find((i) => i.entity === entity), only = p.who === 'kiosk' && p.c.rooms.some((r) => r.lights.length === 1 && r.lights[0].entity === entity);
+      return x ? tile(p, only ? { ...x, name: x.note, note: x.name } : x) : nothing;             // on the tablet a room's only lamp goes by its room: "Kitchen" is found faster than "Ceiling"
+    },
   },
   /** A thin line between sections of a free page. */
   line: { title: 'Separator Line', brief: () => ({ text: '' }), draw: () => html`<hr>` },

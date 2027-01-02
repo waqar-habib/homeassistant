@@ -1,7 +1,7 @@
 // Shared pieces every card is built from. `p` is the Paper element (habib-paper.js).
 import { html, nothing, classMap, live } from './lit-3.3.3.js';
-import * as K from './core.js?v=1.8.1';
-import { icon } from './icons.js?v=1.8.1';
+import * as K from './core.js?v=1.8.2';
+import { icon } from './icons.js?v=1.8.2';
 
 const HOLD_MS = 500, KEEP_MS = 900;
 export const deg = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');
@@ -25,7 +25,7 @@ export function folded(p, id, title, brief = {}) {
 export function quick(p, title, items) {
   return html`<header class="quick-row"><div class="ttl"><h2>${title}</h2></div><div class="quick">${items.map((i) => html`<button class=${classMap({ 'is-armed': p.isArmed(i.entity), 'is-wait': p.waiting(i.entity), [`is-${i.tone}`]: !!i.tone })} data-quick=${i.entity} aria-label=${i.label} title=${i.label} ?disabled=${i.off} @click=${i.tap}>${icon(i.icon)}</button>`)}</div>${foldButton(p, title, true)}</header>`;
 }
-/** Folded favorites: a round button and a short name each, switched like their tiles (one tap, the Nursery two). */
+/** Folded favorites: a round button and a short name each, switched like their tiles (one tap). */
 export function favRow(p, list) {
   return html`<header><div class="ttl"><h2>Favorites</h2></div>${quiet(countOn(p, list).text)}${foldButton(p, 'Favorites', true)}</header>
     <div class="favs">${list.map(({ entity, name, short, note, icon: mark }) => {
@@ -40,7 +40,7 @@ export function panel(p, id, title, brief, draw, cls = '') {
   p.at = id;
   return html`<section class="paper ${shut ? 'shut' : cls}" data-panel=${id} aria-label=${title}>${shut ? folded(p, id, title, brief()) : draw()}</section>`;
 }
-/** A tap does it, a long press opens Home Assistant's own details (colour, history). */
+/** A tap does it, a long press opens the light menu, or Home Assistant's own details of anything that is not a lamp. */
 export function button(p, cls, entity, press, inner, { on, label } = {}) {
   const stop = () => clearTimeout(p.press?.timer);                // kept on the element: a redraw may come between press and release
   return html`<button class=${cls} data-entity=${cls === 'hit' ? nothing : entity} aria-pressed=${on == null ? nothing : !!on} aria-label=${label ?? nothing} ?disabled=${!press}

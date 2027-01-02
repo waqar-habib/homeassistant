@@ -45,7 +45,7 @@ async function callService(domain, service, data) {
   window.calls.push({ domain, service, ...data });
   if (q.has('deaf')) return;
   const { entity_id: id } = data, hit = (e) => { if (Array.isArray(e)) return e.flatMap(hit); const kids = hass.states[e]?.attributes.entity_id; return [e, ...(Array.isArray(kids) ? kids.flatMap(hit) : [])]; };
-  if (domain === 'light' || domain === 'switch') for (const e of hit(id)) set(e, service === 'turn_on' ? 'on' : 'off', data.brightness_pct ? { brightness: Math.round(data.brightness_pct * 2.55) } : {});
+  if (domain === 'light' || domain === 'switch') for (const e of hit(id)) set(e, service === 'turn_on' ? 'on' : 'off', { ...(data.brightness_pct ? { brightness: Math.round(data.brightness_pct * 2.55) } : {}), ...(data.color_temp_kelvin ? { color_mode: 'color_temp', color_temp_kelvin: data.color_temp_kelvin, hs_color: null } : data.hs_color ? { color_mode: 'hs', hs_color: data.hs_color, color_temp_kelvin: null } : {}) });
   if (domain === 'scene') set(id, new Date().toISOString());
   if (domain === 'climate') { if (service === 'set_hvac_mode') set(id, data.hvac_mode, data.hvac_mode === 'heat_cool' ? { temperature: null, target_temp_low: 68, target_temp_high: 76 } : { temperature: data.hvac_mode === 'off' ? null : 70, target_temp_low: null, target_temp_high: null }); else set(id, hass.states[id].state, { ...data, entity_id: undefined }); }
   if (domain === 'lock') set(id, service === 'lock' ? 'locked' : 'unlocked');
@@ -56,6 +56,7 @@ async function callService(domain, service, data) {
 }
 window.addEventListener('hass-more-info', (e) => window.fired.push(e.detail.entityId));
 const cfg = dash.views[0].cards[0];
+if (!q.has('night')) delete cfg.personas.kiosk.night;   // the tablet's dark hours: only where a test asks, so the time of the run decides nothing
 const mod = await import('/www/habib/paper/habib-paper.js');
 const card = document.createElement('habib-paper');
 card.setConfig(cfg); card.hass = hass;

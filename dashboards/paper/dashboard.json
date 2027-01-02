@@ -7,7 +7,7 @@
       "cards": [
         {
           "type": "custom:habib-paper",
-          "version": "1.8.1",
+          "version": "1.8.2",
           "never_show": ["lock.804_front_door", "switch.804_front_door_1_touch_locking", "switch.804_front_door_keypress_beep", "light.820kiosk_screen", "switch.hatch"],
           "isolated": [
             "light.nursery_lights",
@@ -210,6 +210,7 @@
             "kiosk": {
               "users": ["820 Kiosk"],
               "fixed": true,
+              "night": [23, 6],
               "pills": ["prayer", "family", "lights", "outside"],
               "hide": ["system"],
               "hide_entities": ["switch.nursery_hatch_brown_noise"],
@@ -225,12 +226,12 @@
                   }
                 },
                 {
-                  "id": "favorites", "title": "Favorites", "icon": "star",
-                  "canvas": [["date", 0, 2, 12, 12], ["nursery", 0, 14, 12, 28], ["item:light.kitchen_ceiling", 12, 2, 4, 12], ["item:light.master_bedroom_lights", 16, 2, 4, 12], ["item:light.game_room_lamp", 20, 2, 4, 12], ["item:light.living_room_lights", 12, 14, 4, 12], ["floor:downstairs", 16, 14, 8, 12], ["scenes", 12, 26, 12, 16]],
+                  "id": "favorites", "title": "Favorites", "icon": "star", "arranged": "1.8.2",
+                  "canvas": [["nursery", 0, 0, 16, 30], ["month", 16, 0, 8, 20], ["floor:downstairs", 16, 20, 8, 28], ["item:light.living_room_lights", 0, 30, 4, 9], ["item:light.kitchen_ceiling", 4, 30, 4, 9], ["item:light.master_bedroom_lights", 8, 30, 4, 9], ["item:light.game_room_lamp", 12, 30, 4, 9], ["item:scene.turn_on_lights", 0, 39, 4, 9], ["item:scene.turn_off_lights", 4, 39, 4, 9], ["item:scene.i_m_home", 8, 39, 4, 9], ["item:scene.i_m_leaving", 12, 39, 4, 9]],
                   "layout": {
-                    "phone": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs", "scenes", "nursery"]],
-                    "tablet": [["date", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs"], ["scenes", "nursery"]],
-                    "wide": [["date", "nursery"], ["item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:light.living_room_lights", "floor:downstairs", "scenes"]]
+                    "phone": [["floor:downstairs", "nursery", "item:light.living_room_lights", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:scene.turn_on_lights", "item:scene.turn_off_lights", "item:scene.i_m_home", "item:scene.i_m_leaving", "month"]],
+                    "tablet": [["nursery", "item:light.living_room_lights", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp"], ["month", "floor:downstairs", "item:scene.turn_on_lights", "item:scene.turn_off_lights", "item:scene.i_m_home", "item:scene.i_m_leaving"]],
+                    "wide": [["nursery", "item:light.living_room_lights", "item:light.kitchen_ceiling", "item:light.master_bedroom_lights", "item:light.game_room_lamp", "item:scene.turn_on_lights", "item:scene.turn_off_lights", "item:scene.i_m_home", "item:scene.i_m_leaving"], ["month", "floor:downstairs"]]
                   }
                 },
                 {

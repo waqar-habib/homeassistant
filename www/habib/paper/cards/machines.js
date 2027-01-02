@@ -1,11 +1,11 @@
 // Appliances: the widget with what runs first, and one card per machine with its picture, levels and buttons.
 import { html, nothing } from '../lit-3.3.3.js';
-import * as K from '../core.js?v=1.8.1';
-import * as M from '../machines.js?v=1.8.1';
-import { icon } from '../icons.js?v=1.8.1';
-import { art } from '../art.js?v=1.8.1';
-import { head, quiet } from '../kit.js?v=1.8.1';
-import { toKwh } from '../data.js?v=1.8.1';
+import * as K from '../core.js?v=1.8.2';
+import * as M from '../machines.js?v=1.8.2';
+import { icon } from '../icons.js?v=1.8.2';
+import { art } from '../art.js?v=1.8.2';
+import { head, quiet } from '../kit.js?v=1.8.2';
+import { toKwh } from '../data.js?v=1.8.2';
 
 const view = (p, a) => M.machine(a, p.hass.states, +p.now);
 const all = (p) => p.c.appliances.map((a) => [a, view(p, a)]);

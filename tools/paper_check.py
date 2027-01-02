@@ -26,7 +26,7 @@ def problems(cfg, known, nursery):
         out.append("the 804 front door is no longer blocked")
     loose = sorted(nursery - set(card.get("isolated", [])))
     if loose:
-        out.append(f"Nursery devices no longer ask twice: {', '.join(loose)}")
+        out.append(f"Nursery devices are no longer kept out of groups and scenes: {', '.join(loose)}")
     if "switch.nursery_hatch_brown_noise" not in card["personas"]["kiosk"].get("hide_entities", []):
         out.append("the kitchen tablet can switch the Hatch")
     if [d["name"] for d in card.get("doors", []) if d.get("safety") not in SAFETY]:
